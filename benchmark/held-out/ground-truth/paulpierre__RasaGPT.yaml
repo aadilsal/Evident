@@ -1,0 +1,104 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: paulpierre, name: 'RasaGPT', sha: 2f1051031a3883397879ae113ac9dd35b4c8d0cf }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 15 }
+unlabelled: [edges] # edges are labelled for the first repo of each framework with models (ADR-0009)
+routes:
+  - { method: GET, path: '/health', kind: api, framework: fastapi, evidence: 'app/api/main.py:113' }
+  - { method: GET, path: '/org', kind: api, framework: fastapi, evidence: 'app/api/main.py:125' }
+  - { method: POST, path: '/org', kind: api, framework: fastapi, evidence: 'app/api/main.py:142' }
+  - {
+      method: GET,
+      path: '/org/:organization_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:186',
+    }
+  - {
+      method: PUT,
+      path: '/org/:organization_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:201',
+    }
+  - {
+      method: GET,
+      path: '/project',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:222',
+    }
+  - {
+      method: POST,
+      path: '/project',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:240',
+    }
+  - {
+      method: GET,
+      path: '/project/:project_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:257',
+    }
+  - {
+      method: POST,
+      path: '/document',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:275',
+    }
+  - {
+      method: GET,
+      path: '/document',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:356',
+    }
+  - {
+      method: GET,
+      path: '/document/:document_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:368',
+    }
+  - { method: GET, path: '/user', kind: api, framework: fastapi, evidence: 'app/api/main.py:386' }
+  - { method: POST, path: '/user', kind: api, framework: fastapi, evidence: 'app/api/main.py:397' }
+  - {
+      method: GET,
+      path: '/user/:user_uuid',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:413',
+    }
+  - {
+      method: PUT,
+      path: '/user/:user_uuid',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:426',
+    }
+  - {
+      method: POST,
+      path: '/webhooks/:channel/webhook',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/main.py:488',
+    }
+  - {
+      method: GET,
+      path: '/',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/rasa-credentials/main.py:199',
+    }
+models:
+  - { name: 'Organization', orm: sqlalchemy, evidence: 'app/api/models.py:94' }
+  - { name: 'User', orm: sqlalchemy, evidence: 'app/api/models.py:153' }
+  - { name: 'Project', orm: sqlalchemy, evidence: 'app/api/models.py:224' }
+  - { name: 'Document', orm: sqlalchemy, evidence: 'app/api/models.py:269' }
+  - { name: 'Node', orm: sqlalchemy, evidence: 'app/api/models.py:327' }
+  - { name: 'ChatSession', orm: sqlalchemy, evidence: 'app/api/models.py:435' }
+services:
+  - { provider: 'openai', evidence: 'app/api/llm.py:2' }
+  - { provider: 'langchain', evidence: 'app/api/llm.py:5', optional: true }

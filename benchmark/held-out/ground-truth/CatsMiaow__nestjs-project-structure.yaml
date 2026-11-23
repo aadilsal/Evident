@@ -1,0 +1,229 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  {
+    owner: CatsMiaow,
+    name: 'nestjs-project-structure',
+    sha: 1a75480c6ffd0dbe9ba0562ed9f2367070125c24,
+  }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 20 }
+# RouterModule.register in src/app.module.ts:52 mounts SampleModule and DebugSampleModule at /test.
+# First NestJS repo of the set with models, so it carries the edge labels (golevelup/nestjs has none).
+routes:
+  - {
+      method: POST,
+      path: '/login',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/base/controllers/auth.controller.ts:28',
+    }
+  - {
+      method: GET,
+      path: '/logout',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/base/controllers/auth.controller.ts:34',
+    }
+  - {
+      method: GET,
+      path: '/check',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/base/controllers/auth.controller.ts:41',
+    }
+  - {
+      method: POST,
+      path: '/jwt/login',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/base/controllers/auth.controller.ts:51',
+    }
+  - {
+      method: GET,
+      path: '/jwt/check',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/base/controllers/auth.controller.ts:57',
+    }
+  - {
+      method: POST,
+      path: '/jwt/refresh',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/base/controllers/auth.controller.ts:64',
+    }
+  - {
+      method: GET,
+      path: '/health',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/base/controllers/health.controller.ts:25',
+    }
+  - {
+      method: GET,
+      path: '/test/crud/:id',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/crud.controller.ts:25',
+    }
+  - {
+      method: POST,
+      path: '/test/crud',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/crud.controller.ts:35',
+    }
+  - {
+      method: PUT,
+      path: '/test/crud/:id',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/crud.controller.ts:45',
+    }
+  - {
+      method: DELETE,
+      path: '/test/crud/:id',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/crud.controller.ts:52',
+    }
+  - {
+      method: GET,
+      path: '/test/sample',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:24',
+    }
+  - {
+      method: GET,
+      path: '/test/sample/hello',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:34',
+    }
+  - {
+      method: GET,
+      path: '/test/sample/hello/query',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:41',
+    }
+  - {
+      method: GET,
+      path: '/test/sample/hello/param/:name',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:50',
+    }
+  - {
+      method: GET,
+      path: '/test/sample/hello/number/:foo',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:55',
+    }
+  - {
+      method: POST,
+      path: '/test/sample/hello/body',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:60',
+    }
+  - {
+      method: GET,
+      path: '/test/sample/database',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:65',
+    }
+  - {
+      method: GET,
+      path: '/test/sample/foobars',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:72',
+    }
+  - {
+      method: GET,
+      path: '/test/sample/admin',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/sample/controllers/sample.controller.ts:78',
+    }
+  - {
+      method: GET,
+      path: '/test/debug',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/debug/sample/sample.controller.ts:14',
+    }
+  - {
+      method: GET,
+      path: '/test/debug/chain',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/debug/sample/sample.controller.ts:23',
+    }
+  - {
+      method: GET,
+      path: '/test/debug/log',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/debug/sample/simple-log.controller.ts:10',
+    }
+models:
+  - {
+      name: 'Sampletable1',
+      orm: typeorm,
+      evidence: 'src/entity/sampledb1/sampletable1.entity.ts:3',
+    }
+  - {
+      name: 'Sampletable2',
+      orm: typeorm,
+      evidence: 'src/entity/sampledb2/sampletable2.entity.ts:3',
+    }
+services: []
+edges:
+  - {
+      route: 'GET /test/crud/:id',
+      model: 'Sampletable1',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/sample/providers/crud.service.ts:19',
+    }
+  - {
+      route: 'POST /test/crud',
+      model: 'Sampletable1',
+      op: write,
+      orm: typeorm,
+      evidence: 'src/sample/providers/crud.service.ts:15',
+    }
+  - {
+      route: 'PUT /test/crud/:id',
+      model: 'Sampletable1',
+      op: write,
+      orm: typeorm,
+      evidence: 'src/sample/providers/crud.service.ts:23',
+    }
+  - {
+      route: 'DELETE /test/crud/:id',
+      model: 'Sampletable1',
+      op: write,
+      orm: typeorm,
+      evidence: 'src/sample/providers/crud.service.ts:27',
+    }
+  - {
+      route: 'GET /test/sample/database',
+      model: 'Sampletable1',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/sample/providers/database.service.ts:45',
+    }
+  - {
+      route: 'GET /test/sample/foobars',
+      model: 'Sampletable1',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/shared/foobar/foobar.service.ts:15',
+    }
+out_of_scope:
+  - 'GraphQL resolvers under src/gql (not HTTP routes in the guide)'

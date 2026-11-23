@@ -1,0 +1,83 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: Buuntu, name: 'fastapi-react', sha: af17f2d422d0ebc5f173e83f2c6931045ab055b0 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 15 }
+# Redis is only a Celery broker URL (no SDK import), so it isn't a service.
+unlabelled: [edges] # edges are labelled for the first repo of each framework with models (ADR-0009)
+routes:
+  - {
+      method: GET,
+      path: '/api/v1',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/main.py:27',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/task',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/main.py:32',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:18',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users/me',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:37',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users/:user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:45',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/users',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:66',
+    }
+  - {
+      method: PUT,
+      path: '/api/v1/users/:user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:79',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/users/:user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/users.py:95',
+    }
+  - {
+      method: POST,
+      path: '/api/token',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/auth.py:12',
+    }
+  - {
+      method: POST,
+      path: '/api/signup',
+      kind: api,
+      framework: fastapi,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/api/api_v1/routers/auth.py:39',
+    }
+models:
+  - {
+      name: 'User',
+      orm: sqlalchemy,
+      evidence: '{{cookiecutter.project_slug}}/backend/app/db/models.py:6',
+    }
+services: []

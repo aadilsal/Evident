@@ -1,0 +1,120 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  {
+    owner: kyhsa93,
+    name: 'nestjs-rest-cqrs-example',
+    sha: da66be5d5868b88f631df354e5d26af310618bcb,
+  }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 15 }
+# The guide gives a slug for SES only; SQS, SNS and Secrets Manager are optional.
+unlabelled: [edges] # edges are labelled for the first repo of each framework with models (ADR-0009)
+routes:
+  - {
+      method: GET,
+      path: '/health',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/app-controller.ts:8',
+    }
+  - {
+      method: GET,
+      path: '/favicon.io',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/app-controller.ts:15',
+    }
+  - {
+      method: POST,
+      path: '/accounts',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/account/interface/accounts-controller.ts:119',
+    }
+  - {
+      method: POST,
+      path: '/accounts/:accountId/withdraw',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/account/interface/accounts-controller.ts:138',
+    }
+  - {
+      method: POST,
+      path: '/accounts/:accountId/deposit',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/account/interface/accounts-controller.ts:165',
+    }
+  - {
+      method: POST,
+      path: '/accounts/:accountId/remit',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/account/interface/accounts-controller.ts:188',
+    }
+  - {
+      method: PATCH,
+      path: '/accounts/:accountId/password',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/account/interface/accounts-controller.ts:215',
+    }
+  - {
+      method: DELETE,
+      path: '/accounts/:accountId',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/account/interface/accounts-controller.ts:236',
+    }
+  - {
+      method: GET,
+      path: '/accounts',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/account/interface/accounts-controller.ts:258',
+    }
+  - {
+      method: GET,
+      path: '/accounts/:accountId',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/account/interface/accounts-controller.ts:279',
+    }
+  - {
+      method: GET,
+      path: '/notifications',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/notification/interface/notification-controller.ts:25',
+    }
+  - {
+      method: GET,
+      path: '/accounts/:accountId/notifications',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/notification/interface/notification-controller.ts:36',
+    }
+models:
+  - {
+      name: 'AccountEntity',
+      orm: typeorm,
+      evidence: 'src/account/infrastructure/entity/account-entity.ts:5',
+    }
+  - {
+      name: 'BaseEntity',
+      orm: typeorm,
+      evidence: 'src/account/infrastructure/entity/base-entity.ts:9',
+    }
+  - {
+      name: 'NotificationEntity',
+      orm: typeorm,
+      evidence: 'src/notification/infrastructure/entities/notification-entity.ts:3',
+    }
+  - { name: 'OutboxEntity', orm: typeorm, evidence: 'src/outbox/outbox-entity.ts:9' }
+services:
+  - {
+      provider: 'aws-ses',
+      evidence: 'src/notification/infrastructure/adaptor/email-adaptor-implement.ts:1',
+    }
+  - { provider: 'aws-sqs', evidence: 'src/outbox/outbox-poller.ts:1', optional: true }
+  - { provider: 'aws-sns', evidence: 'libs/message/message-module.ts:21', optional: true }
+  - { provider: 'aws-secrets-manager', evidence: 'libs/secret/secret-manager.ts:4', optional: true }

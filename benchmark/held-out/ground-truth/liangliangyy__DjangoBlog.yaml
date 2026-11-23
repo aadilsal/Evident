@@ -1,0 +1,481 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: liangliangyy, name: 'DjangoBlog', sha: 448952816f3faeb7b4df4de3e7444d37950077d7 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 45 }
+# i18n_patterns has prefix_default_language=False, so the default-language paths have no prefix. Class views inherit methods through first-party bases (SecureFormView -> FormView).
+# Framework-invoked hooks (form_valid, get_context_data, get_queryset) are not handlers; their edges are optional. get_user_model() and instances from it are optional.
+routes:
+  - {
+      method: ALL,
+      path: '/health',
+      kind: api,
+      framework: django,
+      evidence: 'djangoblog/urls.py:58',
+    }
+  - { method: GET, path: '/', kind: api, framework: django, evidence: 'blog/urls.py:8' }
+  - { method: GET, path: '/page/:page', kind: api, framework: django, evidence: 'blog/urls.py:12' }
+  - {
+      method: GET,
+      path: '/article/:year/:month/:day/:article_id.html',
+      kind: api,
+      framework: django,
+      evidence: 'blog/urls.py:16',
+    }
+  - {
+      method: GET,
+      path: '/category/:category_name.html',
+      kind: api,
+      framework: django,
+      evidence: 'blog/urls.py:20',
+    }
+  - {
+      method: GET,
+      path: '/category/:category_name/:page.html',
+      kind: api,
+      framework: django,
+      evidence: 'blog/urls.py:24',
+    }
+  - {
+      method: GET,
+      path: '/author/:author_name.html',
+      kind: api,
+      framework: django,
+      evidence: 'blog/urls.py:28',
+    }
+  - {
+      method: GET,
+      path: '/author/:author_name/:page.html',
+      kind: api,
+      framework: django,
+      evidence: 'blog/urls.py:32',
+    }
+  - {
+      method: GET,
+      path: '/tag/:tag_name.html',
+      kind: api,
+      framework: django,
+      evidence: 'blog/urls.py:36',
+    }
+  - {
+      method: GET,
+      path: '/tag/:tag_name/:page.html',
+      kind: api,
+      framework: django,
+      evidence: 'blog/urls.py:40',
+    }
+  - {
+      method: GET,
+      path: '/archives.html',
+      kind: api,
+      framework: django,
+      evidence: 'blog/urls.py:44',
+    }
+  - { method: GET, path: '/links.html', kind: api, framework: django, evidence: 'blog/urls.py:50' }
+  - { method: ALL, path: '/upload', kind: api, framework: django, evidence: 'blog/urls.py:54' }
+  - { method: ALL, path: '/clean', kind: api, framework: django, evidence: 'blog/urls.py:58' }
+  - {
+      method: GET,
+      path: '/article/:article_id/postcomment',
+      kind: api,
+      framework: django,
+      evidence: 'comments/urls.py:7',
+    }
+  - {
+      method: GET,
+      path: '/comment/:comment_id/react',
+      kind: api,
+      framework: django,
+      evidence: 'comments/urls.py:11',
+    }
+  - { method: GET, path: '/login', kind: api, framework: django, evidence: 'accounts/urls.py:9' }
+  - {
+      method: GET,
+      path: '/register',
+      kind: api,
+      framework: django,
+      evidence: 'accounts/urls.py:13',
+    }
+  - {
+      method: GET,
+      path: '/forget_password',
+      kind: api,
+      framework: django,
+      evidence: 'accounts/urls.py:22',
+    }
+  - {
+      method: GET,
+      path: '/oauth/requireemail/:oauthid.html',
+      kind: api,
+      framework: django,
+      evidence: 'oauth/urls.py:10',
+    }
+  - {
+      method: POST,
+      path: '/article/:article_id/postcomment',
+      kind: api,
+      framework: django,
+      evidence: 'comments/urls.py:7',
+    }
+  - {
+      method: POST,
+      path: '/comment/:comment_id/react',
+      kind: api,
+      framework: django,
+      evidence: 'comments/urls.py:11',
+    }
+  - { method: POST, path: '/login', kind: api, framework: django, evidence: 'accounts/urls.py:9' }
+  - {
+      method: POST,
+      path: '/register',
+      kind: api,
+      framework: django,
+      evidence: 'accounts/urls.py:13',
+    }
+  - {
+      method: POST,
+      path: '/forget_password',
+      kind: api,
+      framework: django,
+      evidence: 'accounts/urls.py:22',
+    }
+  - {
+      method: POST,
+      path: '/oauth/requireemail/:oauthid.html',
+      kind: api,
+      framework: django,
+      evidence: 'oauth/urls.py:10',
+    }
+  - { method: GET, path: '/logout', kind: api, framework: django, evidence: 'accounts/urls.py:16' }
+  - {
+      method: ALL,
+      path: '/account/result.html',
+      kind: api,
+      framework: django,
+      evidence: 'accounts/urls.py:19',
+    }
+  - {
+      method: POST,
+      path: '/forget_password_code',
+      kind: api,
+      framework: django,
+      evidence: 'accounts/urls.py:25',
+    }
+  - {
+      method: ALL,
+      path: '/oauth/authorize',
+      kind: api,
+      framework: django,
+      evidence: 'oauth/urls.py:7',
+    }
+  - {
+      method: ALL,
+      path: '/oauth/emailconfirm/:id/:sign.html',
+      kind: api,
+      framework: django,
+      evidence: 'oauth/urls.py:14',
+    }
+  - {
+      method: ALL,
+      path: '/oauth/bindsuccess/:oauthid.html',
+      kind: api,
+      framework: django,
+      evidence: 'oauth/urls.py:18',
+    }
+  - {
+      method: ALL,
+      path: '/oauth/oauthlogin',
+      kind: api,
+      framework: django,
+      evidence: 'oauth/urls.py:22',
+    }
+  - {
+      method: ALL,
+      path: '/sitemap.xml',
+      kind: api,
+      framework: django,
+      evidence: 'djangoblog/urls.py:67',
+      optional: true,
+    }
+  - {
+      method: ALL,
+      path: '/feed',
+      kind: api,
+      framework: django,
+      evidence: 'djangoblog/urls.py:69',
+      optional: true,
+    }
+  - {
+      method: ALL,
+      path: '/rss',
+      kind: api,
+      framework: django,
+      evidence: 'djangoblog/urls.py:70',
+      optional: true,
+    }
+  - {
+      method: ALL,
+      path: '/search',
+      kind: api,
+      framework: django,
+      evidence: 'djangoblog/urls.py:71',
+      optional: true,
+    }
+  - {
+      method: ALL,
+      path: '/robot',
+      kind: api,
+      framework: django,
+      evidence: 'servermanager/urls.py:8',
+      optional: true,
+    }
+models:
+  - { name: 'BlogUser', orm: django-orm, evidence: 'accounts/models.py:11' }
+  - { name: 'Article', orm: django-orm, evidence: 'blog/models.py:62' }
+  - { name: 'Category', orm: django-orm, evidence: 'blog/models.py:191' }
+  - { name: 'Tag', orm: django-orm, evidence: 'blog/models.py:254' }
+  - { name: 'Links', orm: django-orm, evidence: 'blog/models.py:275' }
+  - { name: 'SideBar', orm: django-orm, evidence: 'blog/models.py:300' }
+  - { name: 'BlogSettings', orm: django-orm, evidence: 'blog/models.py:318' }
+  - { name: 'Comment', orm: django-orm, evidence: 'comments/models.py:11' }
+  - { name: 'CommentReaction', orm: django-orm, evidence: 'comments/models.py:94' }
+  - { name: 'OAuthUser', orm: django-orm, evidence: 'oauth/models.py:9' }
+  - { name: 'OAuthConfig', orm: django-orm, evidence: 'oauth/models.py:35' }
+  - { name: 'commands', orm: django-orm, evidence: 'servermanager/models.py:5' }
+  - { name: 'EmailSendLog', orm: django-orm, evidence: 'servermanager/models.py:20' }
+services:
+  - { provider: 'openai', evidence: 'servermanager/api/commonapi.py:4' }
+  - { provider: 'elasticsearch', evidence: 'blog/documents.py:3', optional: true }
+  - { provider: 'elastic', evidence: 'blog/documents.py:3', optional: true }
+  - { provider: 'cloudflare', evidence: 'plugins/cloudflare_cache/api.py:8', optional: true }
+edges:
+  - {
+      route: 'GET /article/:article_id/postcomment',
+      model: 'Article',
+      op: read,
+      orm: django-orm,
+      evidence: 'comments/views.py:27',
+    }
+  - {
+      route: 'POST /article/:article_id/postcomment',
+      model: 'Article',
+      op: read,
+      orm: django-orm,
+      evidence: 'comments/views.py:45',
+      optional: true,
+    }
+  - {
+      route: 'POST /article/:article_id/postcomment',
+      model: 'BlogUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'comments/views.py:43',
+      optional: true,
+    }
+  - {
+      route: 'POST /article/:article_id/postcomment',
+      model: 'Comment',
+      op: read,
+      orm: django-orm,
+      evidence: 'comments/views.py:58',
+      optional: true,
+    }
+  - {
+      route: 'POST /article/:article_id/postcomment',
+      model: 'Comment',
+      op: write,
+      orm: django-orm,
+      evidence: 'comments/views.py:62',
+      optional: true,
+    }
+  - {
+      route: 'GET /comment/:comment_id/react',
+      model: 'Comment',
+      op: read,
+      orm: django-orm,
+      evidence: 'comments/views.py:77',
+    }
+  - {
+      route: 'GET /comment/:comment_id/react',
+      model: 'CommentReaction',
+      op: read,
+      orm: django-orm,
+      evidence: 'comments/models.py:62',
+      optional: true,
+    }
+  - {
+      route: 'POST /comment/:comment_id/react',
+      model: 'Comment',
+      op: read,
+      orm: django-orm,
+      evidence: 'comments/views.py:96',
+    }
+  - {
+      route: 'POST /comment/:comment_id/react',
+      model: 'CommentReaction',
+      op: write,
+      orm: django-orm,
+      evidence: 'comments/views.py:109',
+    }
+  - {
+      route: 'POST /comment/:comment_id/react',
+      model: 'CommentReaction',
+      op: read,
+      orm: django-orm,
+      evidence: 'comments/models.py:62',
+      optional: true,
+    }
+  - {
+      route: 'ALL /oauth/authorize',
+      model: 'OAuthUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/views.py:84',
+    }
+  - {
+      route: 'ALL /oauth/authorize',
+      model: 'OAuthConfig',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/oauthmanager.py:506',
+    }
+  - {
+      route: 'ALL /oauth/authorize',
+      model: 'OAuthUser',
+      op: write,
+      orm: django-orm,
+      evidence: 'oauth/views.py:115',
+      optional: true,
+    }
+  - {
+      route: 'ALL /oauth/authorize',
+      model: 'BlogUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/views.py:98',
+      optional: true,
+    }
+  - {
+      route: 'ALL /oauth/authorize',
+      model: 'BlogUser',
+      op: write,
+      orm: django-orm,
+      evidence: 'oauth/views.py:102',
+      optional: true,
+    }
+  - {
+      route: 'ALL /oauth/oauthlogin',
+      model: 'OAuthConfig',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/oauthmanager.py:506',
+    }
+  - {
+      route: 'ALL /oauth/emailconfirm/:id/:sign.html',
+      model: 'OAuthUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/views.py:150',
+    }
+  - {
+      route: 'ALL /oauth/emailconfirm/:id/:sign.html',
+      model: 'OAuthUser',
+      op: write,
+      orm: django-orm,
+      evidence: 'oauth/views.py:163',
+      optional: true,
+    }
+  - {
+      route: 'ALL /oauth/emailconfirm/:id/:sign.html',
+      model: 'BlogUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/views.py:153',
+      optional: true,
+    }
+  - {
+      route: 'ALL /oauth/emailconfirm/:id/:sign.html',
+      model: 'BlogUser',
+      op: write,
+      orm: django-orm,
+      evidence: 'oauth/views.py:155',
+      optional: true,
+    }
+  - {
+      route: 'GET /oauth/requireemail/:oauthid.html',
+      model: 'OAuthUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/views.py:206',
+    }
+  - {
+      route: 'POST /oauth/requireemail/:oauthid.html',
+      model: 'OAuthUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/views.py:230',
+      optional: true,
+    }
+  - {
+      route: 'POST /oauth/requireemail/:oauthid.html',
+      model: 'OAuthUser',
+      op: write,
+      orm: django-orm,
+      evidence: 'oauth/views.py:232',
+      optional: true,
+    }
+  - {
+      route: 'ALL /oauth/bindsuccess/:oauthid.html',
+      model: 'OAuthUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'oauth/views.py:265',
+    }
+  - {
+      route: 'ALL /account/result.html',
+      model: 'BlogUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'accounts/views.py:166',
+      optional: true,
+    }
+  - {
+      route: 'ALL /account/result.html',
+      model: 'BlogUser',
+      op: write,
+      orm: django-orm,
+      evidence: 'accounts/views.py:182',
+      optional: true,
+    }
+  - {
+      route: 'POST /forget_password',
+      model: 'BlogUser',
+      op: read,
+      orm: django-orm,
+      evidence: 'accounts/views.py:206',
+      optional: true,
+    }
+  - {
+      route: 'POST /forget_password',
+      model: 'BlogUser',
+      op: write,
+      orm: django-orm,
+      evidence: 'accounts/views.py:208',
+      optional: true,
+    }
+  - {
+      route: 'GET /article/:year/:month/:day/:article_id.html',
+      model: 'Comment',
+      op: read,
+      orm: django-orm,
+      evidence: 'blog/views.py:103',
+      optional: true,
+    }
+  - {
+      route: 'GET /links.html',
+      model: 'Links',
+      op: read,
+      orm: django-orm,
+      evidence: 'blog/views.py:319',
+      optional: true,
+    }
+out_of_scope:
+  - 'admin, mdeditor, set_language (library URLconfs), static files'

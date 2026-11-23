@@ -1,0 +1,173 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  {
+    owner: frol,
+    name: 'flask-restplus-server-example',
+    sha: 53a3a156cc9df414537860ed677bd0cc98dd2271,
+  }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 20 }
+# The API is Flask-RESTPlus namespaces (class resources). Flask-RESTPlus has no counting rule of its own, but a client can call these, so they are required. Namespaces mount at /<name> on a blueprint at /api/v1.
+unlabelled: [edges] # edges are labelled for the first repo of each framework with models (ADR-0009)
+routes:
+  - {
+      method: GET,
+      path: '/auth/oauth2/token',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/auth/views.py:25',
+    }
+  - {
+      method: POST,
+      path: '/auth/oauth2/token',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/auth/views.py:25',
+    }
+  - {
+      method: POST,
+      path: '/auth/oauth2/revoke',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/auth/views.py:38',
+    }
+  - {
+      method: GET,
+      path: '/auth/oauth2/authorize',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/auth/views.py:46',
+    }
+  - {
+      method: POST,
+      path: '/auth/oauth2/authorize',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/auth/views.py:46',
+    }
+  - {
+      method: GET,
+      path: '/swaggerui/:path*',
+      kind: api,
+      framework: flask,
+      evidence: 'app/extensions/api/__init__.py:59',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/auth/oauth2_clients',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/auth/resources.py:34',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/auth/oauth2_clients',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/auth/resources.py:54',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/teams',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/teams/resources.py:36',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/teams',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/teams/resources.py:49',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/teams/:team_id',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/teams/resources.py:81',
+    }
+  - {
+      method: PATCH,
+      path: '/api/v1/teams/:team_id',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/teams/resources.py:96',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/teams/:team_id',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/teams/resources.py:116',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/teams/:team_id/members',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/teams/resources.py:147',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/teams/:team_id/members',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/teams/resources.py:162',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/teams/:team_id/members/:user_id',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/teams/resources.py:203',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/users/resources.py:34',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/users',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/users/resources.py:48',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users/signup-form',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/users/resources.py:68',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users/:user_id',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/users/resources.py:96',
+    }
+  - {
+      method: PATCH,
+      path: '/api/v1/users/:user_id',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/users/resources.py:111',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users/me',
+      kind: api,
+      framework: flask,
+      evidence: 'app/modules/users/resources.py:132',
+    }
+models:
+  - { name: 'OAuth2Client', orm: sqlalchemy, evidence: 'app/modules/auth/models.py:20' }
+  - { name: 'OAuth2Grant', orm: sqlalchemy, evidence: 'app/modules/auth/models.py:61' }
+  - { name: 'OAuth2Token', orm: sqlalchemy, evidence: 'app/modules/auth/models.py:98' }
+  - { name: 'TeamMember', orm: sqlalchemy, evidence: 'app/modules/teams/models.py:12' }
+  - { name: 'Team', orm: sqlalchemy, evidence: 'app/modules/teams/models.py:54' }
+  - { name: 'User', orm: sqlalchemy, evidence: 'app/modules/users/models.py:41' }
+services: []

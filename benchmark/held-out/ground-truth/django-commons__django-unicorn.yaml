@@ -1,0 +1,79 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  { owner: django-commons, name: 'django-unicorn', sha: 63043f40424455e189bd4d094beeeb1f3f2008bd }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 15 }
+# A library: its only app is example/ (out of scope in the guide). src/django_unicorn/urls.py is mounted only there and in tests, so its own routes are optional.
+unlabelled: [edges] # everything that defines models is under example/, out of scope
+routes:
+  - {
+      method: ALL,
+      path: '/message/:component_name',
+      kind: api,
+      framework: django,
+      evidence: 'src/django_unicorn/urls.py:1',
+      optional: true,
+      dynamic: true,
+    }
+  - {
+      method: ALL,
+      path: '/message',
+      kind: api,
+      framework: django,
+      evidence: 'src/django_unicorn/urls.py:1',
+      optional: true,
+    }
+  - {
+      method: ALL,
+      path: '/unicorn/message',
+      kind: api,
+      framework: django,
+      evidence: 'src/django_unicorn/urls.py:1',
+      optional: true,
+    }
+  - {
+      method: ALL,
+      path: '/unicorn/message/:component_name',
+      kind: api,
+      framework: django,
+      evidence: 'src/django_unicorn/urls.py:1',
+      optional: true,
+      dynamic: true,
+    }
+  - {
+      method: POST,
+      path: '/message',
+      kind: api,
+      framework: django,
+      evidence: 'src/django_unicorn/urls.py:1',
+      optional: true,
+    }
+  - {
+      method: POST,
+      path: '/unicorn/message',
+      kind: api,
+      framework: django,
+      evidence: 'src/django_unicorn/urls.py:1',
+      optional: true,
+    }
+  - {
+      method: POST,
+      path: '/message/:component_name',
+      kind: api,
+      framework: django,
+      evidence: 'src/django_unicorn/urls.py:1',
+      optional: true,
+      dynamic: true,
+    }
+  - {
+      method: POST,
+      path: '/unicorn/message/:component_name',
+      kind: api,
+      framework: django,
+      evidence: 'src/django_unicorn/urls.py:1',
+      optional: true,
+      dynamic: true,
+    }
+models: []
+services: []
+out_of_scope:
+  - 'example/ app'

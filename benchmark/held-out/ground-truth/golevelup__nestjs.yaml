@@ -1,0 +1,86 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: golevelup, name: 'nestjs', sha: 492c309620d4afcffc1c4d19e84f16ebbd692380 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 15 }
+# A library monorepo: the rule admits it because integration/* are apps. packages/hasura and packages/stripe are imported by no app, so their controllers are optional; so are broker clients, for which the guide has no slug.
+unlabelled: [edges] # the repo defines no models
+routes:
+  - {
+      method: GET,
+      path: '/',
+      kind: api,
+      framework: nestjs,
+      evidence: 'integration/rabbitmq/src/app.controller.ts:8',
+    }
+  - {
+      method: GET,
+      path: '/rpc',
+      kind: api,
+      framework: nestjs,
+      evidence: 'integration/rabbitmq/src/app.controller.ts:13',
+    }
+  - {
+      method: GET,
+      path: '/controller-discovery',
+      kind: api,
+      framework: nestjs,
+      evidence: 'integration/rabbitmq/src/controller-discovery/controller-discovery.controller.ts:24',
+    }
+  - {
+      method: GET,
+      path: '/controller-discovery/rpc',
+      kind: api,
+      framework: nestjs,
+      evidence: 'integration/rabbitmq/src/controller-discovery/controller-discovery.controller.ts:29',
+    }
+  - {
+      method: GET,
+      path: '/named-connection',
+      kind: api,
+      framework: nestjs,
+      evidence: 'integration/rabbitmq/src/named-connection/named-connection.controller.ts:29',
+    }
+  - {
+      method: GET,
+      path: '/named-connection/rpc',
+      kind: api,
+      framework: nestjs,
+      evidence: 'integration/rabbitmq/src/named-connection/named-connection.controller.ts:34',
+    }
+  - {
+      method: POST,
+      path: '/hasura/events',
+      kind: api,
+      framework: nestjs,
+      evidence: 'packages/hasura/src/hasura.event-handler.controller.ts:11',
+      optional: true,
+    }
+  - {
+      method: POST,
+      path: '/stripe/webhook',
+      kind: api,
+      framework: nestjs,
+      evidence: 'packages/stripe/src/stripe.webhook.controller.ts:21',
+      optional: true,
+    }
+models: []
+services:
+  - {
+      provider: 'stripe',
+      evidence: 'packages/stripe/src/stripe.webhook.controller.ts:1',
+      optional: true,
+    }
+  - {
+      provider: 'google-pubsub',
+      evidence: 'packages/google-cloud-pubsub/src/client/pubsub.client.ts:1',
+      optional: true,
+    }
+  - {
+      provider: 'google-cloud-pubsub',
+      evidence: 'packages/google-cloud-pubsub/src/client/pubsub.client.ts:1',
+      optional: true,
+    }
+  - {
+      provider: 'rabbitmq',
+      evidence: 'integration/rabbitmq/src/rpc/reply.error.callback.ts:1',
+      optional: true,
+    }

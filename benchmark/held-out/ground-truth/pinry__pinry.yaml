@@ -1,0 +1,193 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: pinry, name: 'pinry', sha: 05476b112401cf34a38bfbffc67c37f5f6c3b38f }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 20 }
+# core.Image and users.User are proxy models (no table of their own): User is optional; Image is also the concrete django_images.Image.
+unlabelled: [edges] # edges are labelled for the first repo of each framework with models (ADR-0009)
+routes:
+  - {
+      method: GET,
+      path: '/api/v2/pins',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:81',
+    }
+  - {
+      method: POST,
+      path: '/api/v2/pins',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:81',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/pins/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:81',
+    }
+  - {
+      method: PUT,
+      path: '/api/v2/pins/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:81',
+    }
+  - {
+      method: PATCH,
+      path: '/api/v2/pins/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:81',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v2/pins/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:81',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/boards',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:83',
+    }
+  - {
+      method: POST,
+      path: '/api/v2/boards',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:83',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/boards/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:83',
+    }
+  - {
+      method: PUT,
+      path: '/api/v2/boards/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:83',
+    }
+  - {
+      method: PATCH,
+      path: '/api/v2/boards/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:83',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v2/boards/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:83',
+    }
+  - {
+      method: POST,
+      path: '/api/v2/images',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:82',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/tags-auto-complete',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:84',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/boards-auto-complete',
+      kind: api,
+      framework: django,
+      evidence: 'core/views.py:85',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/profile/users',
+      kind: api,
+      framework: django,
+      evidence: 'users/views.py:105',
+    }
+  - {
+      method: POST,
+      path: '/api/v2/profile/users',
+      kind: api,
+      framework: django,
+      evidence: 'users/views.py:105',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/profile/users/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'users/views.py:105',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/profile/public-users',
+      kind: api,
+      framework: django,
+      evidence: 'users/views.py:106',
+    }
+  - {
+      method: GET,
+      path: '/api/v2/profile/public-users/:pk',
+      kind: api,
+      framework: django,
+      evidence: 'users/views.py:106',
+    }
+  - {
+      method: ALL,
+      path: '/api/v2/profile/login',
+      kind: api,
+      framework: django,
+      evidence: 'users/urls.py:10',
+    }
+  - {
+      method: ALL,
+      path: '/api/v2/profile/logout',
+      kind: api,
+      framework: django,
+      evidence: 'users/urls.py:11',
+    }
+  - {
+      method: GET,
+      path: '/api/v2',
+      kind: api,
+      framework: django,
+      evidence: 'pinry/urls.py:16',
+      optional: true,
+    }
+  - {
+      method: GET,
+      path: '/api/v2/profile',
+      kind: api,
+      framework: django,
+      evidence: 'users/urls.py:9',
+      optional: true,
+    }
+  - {
+      method: ALL,
+      path: '/api/v2/docs',
+      kind: api,
+      framework: django,
+      evidence: 'pinry/urls.py:18',
+      optional: true,
+    }
+models:
+  - { name: 'Image', orm: django-orm, evidence: 'django_images/models.py:46' }
+  - { name: 'Thumbnail', orm: django-orm, evidence: 'django_images/models.py:99' }
+  - { name: 'Board', orm: django-orm, evidence: 'core/models.py:87' }
+  - { name: 'Pin', orm: django-orm, evidence: 'core/models.py:100' }
+  - { name: 'User', orm: django-orm, evidence: 'users/models.py:17', optional: true }
+services: []
+out_of_scope:
+  - 'admin, rest_framework.urls'

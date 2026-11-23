@@ -1,0 +1,228 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  {
+    owner: afteracademy,
+    name: 'nodejs-backend-architecture-typescript',
+    sha: 9a49d09c77d9c58772cb724f4c4fa144a66b68d4,
+  }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 15 }
+unlabelled: [edges] # edges are labelled for the first repo of each framework (ADR-0009)
+routes:
+  - {
+      method: GET,
+      path: '/health',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/health/index.ts:7',
+    }
+  - {
+      method: POST,
+      path: '/signup/basic',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/access/signup.ts:18',
+    }
+  - {
+      method: POST,
+      path: '/login/basic',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/access/login.ts:17',
+    }
+  - {
+      method: DELETE,
+      path: '/logout',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/access/logout.ts:14',
+    }
+  - {
+      method: POST,
+      path: '/token/refresh',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/access/token.ts:21',
+    }
+  - {
+      method: POST,
+      path: '/credential/user/assign',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/access/credential.ts:24',
+    }
+  - {
+      method: GET,
+      path: '/profile/my',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/profile/index.ts:18',
+    }
+  - {
+      method: PUT,
+      path: '/profile',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/profile/index.ts:31',
+    }
+  - {
+      method: GET,
+      path: '/blog/url',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/index.ts:18',
+    }
+  - {
+      method: GET,
+      path: '/blog/id/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/index.ts:35',
+    }
+  - {
+      method: PUT,
+      path: '/blog/editor/publish/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/editor.ts:25',
+    }
+  - {
+      method: PUT,
+      path: '/blog/editor/unpublish/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/editor.ts:45',
+    }
+  - {
+      method: DELETE,
+      path: '/blog/editor/id/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/editor.ts:63',
+    }
+  - {
+      method: GET,
+      path: '/blog/editor/published/all',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/editor.ts:79',
+    }
+  - {
+      method: GET,
+      path: '/blog/editor/submitted/all',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/editor.ts:87',
+    }
+  - {
+      method: GET,
+      path: '/blog/editor/drafts/all',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/editor.ts:95',
+    }
+  - {
+      method: GET,
+      path: '/blog/editor/id/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/editor.ts:103',
+    }
+  - {
+      method: POST,
+      path: '/blog/writer',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:25',
+    }
+  - {
+      method: PUT,
+      path: '/blog/writer/id/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:51',
+    }
+  - {
+      method: PUT,
+      path: '/blog/writer/submit/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:82',
+    }
+  - {
+      method: PUT,
+      path: '/blog/writer/withdraw/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:101',
+    }
+  - {
+      method: DELETE,
+      path: '/blog/writer/id/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:120',
+    }
+  - {
+      method: GET,
+      path: '/blog/writer/submitted/all',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:144',
+    }
+  - {
+      method: GET,
+      path: '/blog/writer/published/all',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:152',
+    }
+  - {
+      method: GET,
+      path: '/blog/writer/drafts/all',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:160',
+    }
+  - {
+      method: GET,
+      path: '/blog/writer/id/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blog/writer.ts:168',
+    }
+  - {
+      method: GET,
+      path: '/blogs/tag/:tag',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blogs/index.ts:14',
+    }
+  - {
+      method: GET,
+      path: '/blogs/author/id/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blogs/index.ts:28',
+    }
+  - {
+      method: GET,
+      path: '/blogs/latest',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blogs/index.ts:39',
+    }
+  - {
+      method: GET,
+      path: '/blogs/similar/id/:id',
+      kind: api,
+      framework: express,
+      evidence: 'src/routes/blogs/index.ts:51',
+    }
+models:
+  - { name: 'ApiKey', orm: mongoose, evidence: 'src/database/model/ApiKey.ts:79' }
+  - { name: 'Blog', orm: mongoose, evidence: 'src/database/model/Blog.ts:157' }
+  - { name: 'Keystore', orm: mongoose, evidence: 'src/database/model/Keystore.ts:58' }
+  - { name: 'Role', orm: mongoose, evidence: 'src/database/model/Role.ts:50' }
+  - { name: 'User', orm: mongoose, evidence: 'src/database/model/User.ts:79' }
+services:
+  - { provider: 'redis', evidence: 'src/cache/index.ts:2' }

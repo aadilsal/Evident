@@ -1,0 +1,191 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  {
+    owner: wassim249,
+    name: 'fastapi-langgraph-agent-production-ready-template',
+    sha: fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7,
+  }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 35 }
+# API_V1_STR is set in Settings.__init__ from os.getenv with default /api/v1. Depends(get_current_user/session) are dependencies, not the handler, so their reads aren't counted. The guide has no slug for langfuse or mem0: optional.
+routes:
+  - { method: GET, path: '/', kind: api, framework: fastapi, evidence: 'app/main.py:156' }
+  - { method: GET, path: '/health', kind: api, framework: fastapi, evidence: 'app/main.py:171' }
+  - {
+      method: GET,
+      path: '/api/v1/health',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/api.py:20',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/auth/register',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/auth.py:158',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/auth/login',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/auth.py:201',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/auth/session',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/auth.py:247',
+    }
+  - {
+      method: PATCH,
+      path: '/api/v1/auth/session/:session_id/name',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/auth.py:281',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/auth/session/:session_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/auth.py:317',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/auth/sessions',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/auth.py:346',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/chatbot/chat',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/chatbot.py:35',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/chatbot/chat/stream',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/chatbot.py:77',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/chatbot/messages',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/chatbot.py:148',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/chatbot/messages',
+      kind: api,
+      framework: fastapi,
+      evidence: 'app/api/v1/chatbot.py:174',
+    }
+models:
+  - { name: 'Session', orm: sqlalchemy, evidence: 'app/models/session.py:19' }
+  - { name: 'Thread', orm: sqlalchemy, evidence: 'app/models/thread.py:14' }
+  - { name: 'User', orm: sqlalchemy, evidence: 'app/models/user.py:21' }
+services:
+  - { provider: 'openai', evidence: 'app/services/llm/service.py:18' }
+  - { provider: 'redis', evidence: 'app/core/cache.py:26' }
+  - { provider: 'langfuse', evidence: 'app/core/observability.py:3', optional: true }
+  - { provider: 'mem0', evidence: 'app/services/memory.py:4', optional: true }
+  - { provider: 'langchain', evidence: 'app/services/llm/registry.py:9', optional: true }
+edges:
+  - {
+      route: 'POST /api/v1/auth/register',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:113',
+    }
+  - {
+      route: 'POST /api/v1/auth/register',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:84',
+    }
+  - {
+      route: 'POST /api/v1/auth/login',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:113',
+    }
+  - {
+      route: 'POST /api/v1/auth/session',
+      model: 'Session',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:152',
+    }
+  - {
+      route: 'PATCH /api/v1/auth/session/:session_id/name',
+      model: 'Session',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:220',
+    }
+  - {
+      route: 'PATCH /api/v1/auth/session/:session_id/name',
+      model: 'Session',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:225',
+    }
+  - {
+      route: 'DELETE /api/v1/auth/session/:session_id',
+      model: 'Session',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:168',
+    }
+  - {
+      route: 'DELETE /api/v1/auth/session/:session_id',
+      model: 'Session',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:172',
+    }
+  - {
+      route: 'GET /api/v1/auth/sessions',
+      model: 'Session',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:201',
+    }
+  - {
+      route: 'POST /api/v1/chatbot/chat',
+      model: 'Session',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/services/session_naming.py:44',
+    }
+  - {
+      route: 'POST /api/v1/chatbot/chat/stream',
+      model: 'Session',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/services/session_naming.py:44',
+    }
+  - {
+      route: 'POST /api/v1/chatbot/chat',
+      model: 'Session',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:220',
+    }
+  - {
+      route: 'POST /api/v1/chatbot/chat/stream',
+      model: 'Session',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/services/database.py:220',
+    }

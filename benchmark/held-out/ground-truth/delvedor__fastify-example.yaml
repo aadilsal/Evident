@@ -1,0 +1,81 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: delvedor, name: 'fastify-example', sha: d87b6586d09d8b083e97f994969e9f0eeec6fcb2 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 15 }
+# autoload of routes/ with dirNameRoutePrefix: false; three plugins export autoPrefix '/_app'. @fastify/oauth2 registers its own start path: optional. The guide has no slug for Elasticsearch: optional.
+unlabelled: [edges] # the repo has no supported ORM (Elasticsearch is its store)
+routes:
+  - {
+      method: GET,
+      path: '/_app/refresh',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/admin.js:31',
+    }
+  - {
+      method: PUT,
+      path: '/_app/redirect',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/admin.js:54',
+    }
+  - {
+      method: POST,
+      path: '/_app/redirect',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/admin.js:157',
+    }
+  - {
+      method: DELETE,
+      path: '/_app/redirect',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/admin.js:199',
+    }
+  - {
+      method: GET,
+      path: '/_app/redirects',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/admin.js:232',
+    }
+  - {
+      method: GET,
+      path: '/_app/login/github/callback',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/frontend.js:66',
+    }
+  - {
+      method: GET,
+      path: '/_app',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/frontend.js:100',
+    }
+  - {
+      method: GET,
+      path: '/_app/status',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/status.js:45',
+    }
+  - {
+      method: GET,
+      path: '/*',
+      kind: api,
+      framework: fastify,
+      evidence: 'routes/redirect/index.js:44',
+    }
+  - {
+      method: GET,
+      path: '/_app/login/github',
+      kind: api,
+      framework: fastify,
+      evidence: 'plugins/authorization.js:38',
+      optional: true,
+    }
+models: []
+services:
+  - { provider: 'elasticsearch', evidence: 'plugins/elasticsearch.js:3', optional: true }
+  - { provider: 'elastic', evidence: 'plugins/elasticsearch.js:3', optional: true }

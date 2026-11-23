@@ -1,0 +1,242 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  {
+    owner: madhums,
+    name: 'node-express-mongoose-demo',
+    sha: 8a134ab5deeef553d6de51d91d4ed8ee378acace,
+  }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 25 }
+# Edges on req.article (loaded by app.param, type not in the source at the call) are optional; app.param loaders are middleware, not handlers.
+routes:
+  - { method: GET, path: '/login', kind: api, framework: express, evidence: 'config/routes.js:32' }
+  - { method: GET, path: '/signup', kind: api, framework: express, evidence: 'config/routes.js:33' }
+  - { method: GET, path: '/logout', kind: api, framework: express, evidence: 'config/routes.js:34' }
+  - { method: POST, path: '/users', kind: api, framework: express, evidence: 'config/routes.js:35' }
+  - {
+      method: POST,
+      path: '/users/session',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:36',
+    }
+  - {
+      method: GET,
+      path: '/users/:userId',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:44',
+    }
+  - {
+      method: GET,
+      path: '/auth/github',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:45',
+    }
+  - {
+      method: GET,
+      path: '/auth/github/callback',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:46',
+    }
+  - {
+      method: GET,
+      path: '/auth/twitter',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:47',
+    }
+  - {
+      method: GET,
+      path: '/auth/twitter/callback',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:48',
+    }
+  - {
+      method: GET,
+      path: '/auth/google',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:49',
+    }
+  - {
+      method: GET,
+      path: '/auth/google/callback',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:60',
+    }
+  - {
+      method: GET,
+      path: '/auth/linkedin',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:61',
+    }
+  - {
+      method: GET,
+      path: '/auth/linkedin/callback',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:69',
+    }
+  - {
+      method: GET,
+      path: '/articles',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:79',
+    }
+  - {
+      method: GET,
+      path: '/articles/new',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:80',
+    }
+  - {
+      method: POST,
+      path: '/articles',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:81',
+    }
+  - {
+      method: GET,
+      path: '/articles/:id',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:82',
+    }
+  - {
+      method: GET,
+      path: '/articles/:id/edit',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:83',
+    }
+  - {
+      method: PUT,
+      path: '/articles/:id',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:84',
+    }
+  - {
+      method: DELETE,
+      path: '/articles/:id',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:85',
+    }
+  - { method: GET, path: '/', kind: api, framework: express, evidence: 'config/routes.js:88' }
+  - {
+      method: POST,
+      path: '/articles/:id/comments',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:92',
+    }
+  - {
+      method: GET,
+      path: '/articles/:id/comments',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:93',
+    }
+  - {
+      method: DELETE,
+      path: '/articles/:id/comments/:commentId',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:94',
+    }
+  - {
+      method: GET,
+      path: '/tags/:tag',
+      kind: api,
+      framework: express,
+      evidence: 'config/routes.js:101',
+    }
+models:
+  - { name: 'Article', orm: mongoose, evidence: 'app/models/article.js:179' }
+  - { name: 'User', orm: mongoose, evidence: 'app/models/user.js:161' }
+services: []
+edges:
+  - {
+      route: 'GET /articles',
+      model: 'Article',
+      op: read,
+      orm: mongoose,
+      evidence: 'app/controllers/articles.js:43',
+    }
+  - {
+      route: 'GET /',
+      model: 'Article',
+      op: read,
+      orm: mongoose,
+      evidence: 'app/controllers/articles.js:43',
+    }
+  - {
+      route: 'POST /articles',
+      model: 'Article',
+      op: write,
+      orm: mongoose,
+      evidence: 'app/controllers/articles.js:72',
+    }
+  - {
+      route: 'PUT /articles/:id',
+      model: 'Article',
+      op: write,
+      orm: mongoose,
+      evidence: 'app/controllers/articles.js:103',
+      optional: true,
+    }
+  - {
+      route: 'DELETE /articles/:id',
+      model: 'Article',
+      op: write,
+      orm: mongoose,
+      evidence: 'app/controllers/articles.js:130',
+      optional: true,
+    }
+  - {
+      route: 'POST /articles/:id/comments',
+      model: 'Article',
+      op: write,
+      orm: mongoose,
+      evidence: 'app/controllers/comments.js:26',
+      optional: true,
+    }
+  - {
+      route: 'GET /articles/:id/comments',
+      model: 'Article',
+      op: write,
+      orm: mongoose,
+      evidence: 'app/controllers/comments.js:26',
+      optional: true,
+    }
+  - {
+      route: 'DELETE /articles/:id/comments/:commentId',
+      model: 'Article',
+      op: write,
+      orm: mongoose,
+      evidence: 'app/controllers/comments.js:35',
+      optional: true,
+    }
+  - {
+      route: 'POST /users',
+      model: 'User',
+      op: write,
+      orm: mongoose,
+      evidence: 'app/controllers/users.js:34',
+    }
+  - {
+      route: 'GET /tags/:tag',
+      model: 'Article',
+      op: read,
+      orm: mongoose,
+      evidence: 'app/controllers/tags.js:26',
+    }

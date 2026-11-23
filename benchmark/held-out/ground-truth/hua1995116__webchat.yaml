@@ -1,0 +1,132 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: hua1995116, name: 'webchat', sha: d3f37273bff43b297148846c5122384d618149fc }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 20 }
+# router/routes.js exports (app) => {...} but nothing calls it, so the paths only it registers are optional. qiniu and Tencent COS are used only by deploy scripts; the guide gives no slug, so they are optional.
+unlabelled: [edges] # edges are labelled for the first repo of each framework (ADR-0009)
+routes:
+  - { method: GET, path: '/', kind: api, framework: express, evidence: 'prod.server.js:23' }
+  - {
+      method: POST,
+      path: '/api/file/uploadimg',
+      kind: api,
+      framework: express,
+      evidence: 'router/files.js:92',
+    }
+  - {
+      method: POST,
+      path: '/api/file/avatar',
+      kind: api,
+      framework: express,
+      evidence: 'router/files.js:126',
+    }
+  - {
+      method: POST,
+      path: '/api/friend/add',
+      kind: api,
+      framework: express,
+      evidence: 'router/friends.js:9',
+    }
+  - {
+      method: POST,
+      path: '/api/friend/list',
+      kind: api,
+      framework: express,
+      evidence: 'router/friends.js:90',
+    }
+  - {
+      method: GET,
+      path: '/api/message/history/byUser',
+      kind: api,
+      framework: express,
+      evidence: 'router/messages.js:12',
+    }
+  - {
+      method: GET,
+      path: '/api/message/v2/history',
+      kind: api,
+      framework: express,
+      evidence: 'router/messages.js:59',
+    }
+  - {
+      method: GET,
+      path: '/api/message/history',
+      kind: api,
+      framework: express,
+      evidence: 'router/messages.js:111',
+    }
+  - {
+      method: GET,
+      path: '/api/message/robotapi',
+      kind: api,
+      framework: express,
+      evidence: 'router/messages.js:147',
+    }
+  - {
+      method: GET,
+      path: '/api/message/getHot',
+      kind: api,
+      framework: express,
+      evidence: 'router/messages.js:164',
+    }
+  - {
+      method: POST,
+      path: '/api/user/signup',
+      kind: api,
+      framework: express,
+      evidence: 'router/users.js:8',
+    }
+  - {
+      method: POST,
+      path: '/api/user/signin',
+      kind: api,
+      framework: express,
+      evidence: 'router/users.js:59',
+    }
+  - {
+      method: GET,
+      path: '/api/user/getInfo',
+      kind: api,
+      framework: express,
+      evidence: 'router/users.js:110',
+    }
+  - {
+      method: GET,
+      path: '/api/user/vipuser',
+      kind: api,
+      framework: express,
+      evidence: 'router/users.js:131',
+    }
+  - {
+      method: GET,
+      path: '/api/user/search',
+      kind: api,
+      framework: express,
+      evidence: 'router/users.js:139',
+    }
+  - {
+      method: GET,
+      path: '/api/history/message',
+      kind: api,
+      framework: express,
+      evidence: 'router/routes.js:284',
+      optional: true,
+    }
+  - {
+      method: GET,
+      path: '/api/robotapi',
+      kind: api,
+      framework: express,
+      evidence: 'router/routes.js:319',
+      optional: true,
+    }
+models:
+  - { name: 'Count', orm: mongoose, evidence: 'models/count.js:3' }
+  - { name: 'Friend', orm: mongoose, evidence: 'models/friend.js:3' }
+  - { name: 'Message', orm: mongoose, evidence: 'models/message.js:3' }
+  - { name: 'Search', orm: mongoose, evidence: 'models/search.js:3' }
+  - { name: 'Socket', orm: mongoose, evidence: 'models/socket.js:3' }
+  - { name: 'User', orm: mongoose, evidence: 'models/user.js:3' }
+services:
+  - { provider: 'redis', evidence: 'server_modules/RedisCache.js:1' }
+  - { provider: 'qiniu', evidence: 'deploy/qiniu.js:1', optional: true }
+  - { provider: 'tencent-cos', evidence: 'deploy/tx-upload.js:1', optional: true }

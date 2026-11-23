@@ -1,0 +1,11 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  { owner: pallets-eco, name: 'flask-sqlalchemy', sha: 80ac6ef26bd12a6b5472a494d541a7d2442a38a4 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 10 }
+# A library: its only apps are in examples/ (out of scope in the guide), so no route or model is required or optional.
+unlabelled: [edges] # everything that defines routes or models is under examples/, out of scope
+routes: []
+models: []
+services: []
+out_of_scope:
+  - 'examples/flaskr, examples/todo'

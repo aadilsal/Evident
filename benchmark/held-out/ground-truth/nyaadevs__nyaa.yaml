@@ -1,0 +1,2543 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: nyaadevs, name: 'nyaa', sha: 4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 60 }
+# models.Torrent, Comment, AdminLog... are aliases chosen by SITE_FLAVOR (nyaa/models.py:1053), so their edges are optional for both flavours; edges on single models are required.
+# The guide has no slug for Elasticsearch: optional.
+routes:
+  - {
+      method: GET,
+      path: '/login',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:17',
+    }
+  - {
+      method: POST,
+      path: '/login',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:17',
+    }
+  - {
+      method: GET,
+      path: '/logout',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:74',
+    }
+  - {
+      method: GET,
+      path: '/register',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:94',
+    }
+  - {
+      method: POST,
+      path: '/register',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:94',
+    }
+  - {
+      method: GET,
+      path: '/password-reset/:payload',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:149',
+    }
+  - {
+      method: POST,
+      path: '/password-reset/:payload',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:149',
+    }
+  - {
+      method: GET,
+      path: '/password-reset',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:150',
+    }
+  - {
+      method: POST,
+      path: '/password-reset',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:150',
+    }
+  - {
+      method: GET,
+      path: '/profile',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:204',
+    }
+  - {
+      method: POST,
+      path: '/profile',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:204',
+    }
+  - {
+      method: GET,
+      path: '/trusted/request',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:257',
+    }
+  - {
+      method: POST,
+      path: '/trusted/request',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/account.py:257',
+    }
+  - {
+      method: GET,
+      path: '/admin/log',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:13',
+    }
+  - {
+      method: GET,
+      path: '/admin/bans',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:27',
+    }
+  - {
+      method: POST,
+      path: '/admin/bans',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:27',
+    }
+  - {
+      method: GET,
+      path: '/admin/reports',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:66',
+    }
+  - {
+      method: POST,
+      path: '/admin/reports',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:66',
+    }
+  - {
+      method: GET,
+      path: '/admin/trusted/:list_filter',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:121',
+    }
+  - {
+      method: GET,
+      path: '/admin/trusted',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:122',
+    }
+  - {
+      method: GET,
+      path: '/admin/trusted/application/:app_id',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:146',
+    }
+  - {
+      method: POST,
+      path: '/admin/trusted/application/:app_id',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/admin.py:146',
+    }
+  - { method: GET, path: '/rss', kind: api, framework: flask, evidence: 'nyaa/views/main.py:63' }
+  - { method: GET, path: '/', kind: api, framework: flask, evidence: 'nyaa/views/main.py:64' }
+  - { method: GET, path: '/rules', kind: api, framework: flask, evidence: 'nyaa/views/site.py:11' }
+  - { method: GET, path: '/help', kind: api, framework: flask, evidence: 'nyaa/views/site.py:16' }
+  - {
+      method: GET,
+      path: '/xmlns/nyaa',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/site.py:21',
+    }
+  - {
+      method: GET,
+      path: '/trusted',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/site.py:26',
+    }
+  - {
+      method: GET,
+      path: '/view/:torrent_id',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:18',
+    }
+  - {
+      method: POST,
+      path: '/view/:torrent_id',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:18',
+    }
+  - {
+      method: GET,
+      path: '/view/:torrent_id/edit',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:83',
+    }
+  - {
+      method: POST,
+      path: '/view/:torrent_id/edit',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:83',
+    }
+  - {
+      method: GET,
+      path: '/view/:torrent_id/magnet',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:306',
+    }
+  - {
+      method: GET,
+      path: '/view/:torrent_id/torrent',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:316',
+    }
+  - {
+      method: GET,
+      path: '/download/:torrent_id.torrent',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:317',
+    }
+  - {
+      method: POST,
+      path: '/view/:torrent_id/comment/:comment_id/edit',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:338',
+    }
+  - {
+      method: POST,
+      path: '/view/:torrent_id/comment/:comment_id/delete',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:372',
+    }
+  - {
+      method: POST,
+      path: '/view/:torrent_id/submit_report',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:412',
+    }
+  - {
+      method: GET,
+      path: '/upload',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:442',
+    }
+  - {
+      method: POST,
+      path: '/upload',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/torrents.py:442',
+    }
+  - {
+      method: GET,
+      path: '/user/:user_name',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/users.py:22',
+    }
+  - {
+      method: POST,
+      path: '/user/:user_name',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/users.py:22',
+    }
+  - {
+      method: GET,
+      path: '/user/:user_name/comments',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/users.py:206',
+    }
+  - {
+      method: GET,
+      path: '/user/activate/:payload',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/users.py:233',
+    }
+  - {
+      method: POST,
+      path: '/user/:user_name/nuke/torrents',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/users.py:266',
+    }
+  - {
+      method: POST,
+      path: '/user/:user_name/nuke/comments',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/views/users.py:307',
+    }
+  - {
+      method: POST,
+      path: '/api/upload',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/api_handler.py:71',
+    }
+  - {
+      method: POST,
+      path: '/api/v2/upload',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/api_handler.py:72',
+    }
+  - {
+      method: GET,
+      path: '/api/info/:torrent_id_or_hash',
+      kind: api,
+      framework: flask,
+      evidence: 'nyaa/api_handler.py:126',
+    }
+models:
+  - { name: 'Trackers', orm: sqlalchemy, evidence: 'nyaa/models.py:325' }
+  - { name: 'User', orm: sqlalchemy, evidence: 'nyaa/models.py:482' }
+  - { name: 'UserPreferences', orm: sqlalchemy, evidence: 'nyaa/models.py:670' }
+  - { name: 'Ban', orm: sqlalchemy, evidence: 'nyaa/models.py:776' }
+  - { name: 'RangeBan', orm: sqlalchemy, evidence: 'nyaa/models.py:834' }
+  - { name: 'TrustedApplication', orm: sqlalchemy, evidence: 'nyaa/models.py:880' }
+  - { name: 'TrustedReview', orm: sqlalchemy, evidence: 'nyaa/models.py:928' }
+  - { name: 'NyaaTorrent', orm: sqlalchemy, evidence: 'nyaa/models.py:946' }
+  - { name: 'SukebeiTorrent', orm: sqlalchemy, evidence: 'nyaa/models.py:950' }
+  - { name: 'NyaaTorrentFilelist', orm: sqlalchemy, evidence: 'nyaa/models.py:973' }
+  - { name: 'SukebeiTorrentFilelist', orm: sqlalchemy, evidence: 'nyaa/models.py:977' }
+  - { name: 'NyaaStatistic', orm: sqlalchemy, evidence: 'nyaa/models.py:982' }
+  - { name: 'SukebeiStatistic', orm: sqlalchemy, evidence: 'nyaa/models.py:986' }
+  - { name: 'NyaaTorrentTrackers', orm: sqlalchemy, evidence: 'nyaa/models.py:991' }
+  - { name: 'SukebeiTorrentTrackers', orm: sqlalchemy, evidence: 'nyaa/models.py:995' }
+  - { name: 'NyaaMainCategory', orm: sqlalchemy, evidence: 'nyaa/models.py:1000' }
+  - { name: 'SukebeiMainCategory', orm: sqlalchemy, evidence: 'nyaa/models.py:1004' }
+  - { name: 'NyaaSubCategory', orm: sqlalchemy, evidence: 'nyaa/models.py:1009' }
+  - { name: 'SukebeiSubCategory', orm: sqlalchemy, evidence: 'nyaa/models.py:1013' }
+  - { name: 'NyaaComment', orm: sqlalchemy, evidence: 'nyaa/models.py:1018' }
+  - { name: 'SukebeiComment', orm: sqlalchemy, evidence: 'nyaa/models.py:1022' }
+  - { name: 'NyaaAdminLog', orm: sqlalchemy, evidence: 'nyaa/models.py:1027' }
+  - { name: 'SukebeiAdminLog', orm: sqlalchemy, evidence: 'nyaa/models.py:1031' }
+  - { name: 'NyaaReport', orm: sqlalchemy, evidence: 'nyaa/models.py:1036' }
+  - { name: 'SukebeiReport', orm: sqlalchemy, evidence: 'nyaa/models.py:1040' }
+  - { name: 'NyaaTrackerApi', orm: sqlalchemy, evidence: 'nyaa/models.py:1045' }
+  - { name: 'SukebeiTrackerApi', orm: sqlalchemy, evidence: 'nyaa/models.py:1049' }
+  - {
+      name: 'NyaaTorrentNameSearch',
+      orm: sqlalchemy,
+      evidence: 'nyaa/models.py:956',
+      optional: true,
+    }
+  - {
+      name: 'SukebeiTorrentNameSearch',
+      orm: sqlalchemy,
+      evidence: 'nyaa/models.py:960',
+      optional: true,
+    }
+services:
+  - { provider: 'elasticsearch', evidence: 'nyaa/search.py:12', optional: true }
+  - { provider: 'elastic', evidence: 'nyaa/search.py:12', optional: true }
+edges:
+  - {
+      route: 'GET /login',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:35',
+    }
+  - {
+      route: 'GET /login',
+      model: 'Ban',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:46',
+    }
+  - {
+      route: 'GET /login',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:61',
+      optional: true,
+    }
+  - {
+      route: 'POST /login',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:35',
+    }
+  - {
+      route: 'POST /login',
+      model: 'Ban',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:46',
+    }
+  - {
+      route: 'POST /login',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:61',
+      optional: true,
+    }
+  - {
+      route: 'GET /register',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:89',
+    }
+  - {
+      route: 'GET /register',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:112',
+    }
+  - {
+      route: 'GET /register',
+      model: 'RangeBan',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:124',
+    }
+  - {
+      route: 'POST /register',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:89',
+    }
+  - {
+      route: 'POST /register',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:112',
+    }
+  - {
+      route: 'POST /register',
+      model: 'RangeBan',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:124',
+    }
+  - {
+      route: 'GET /password-reset/:payload',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:161',
+    }
+  - {
+      route: 'GET /password-reset/:payload',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:194',
+      optional: true,
+    }
+  - {
+      route: 'POST /password-reset/:payload',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:161',
+    }
+  - {
+      route: 'POST /password-reset/:payload',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:194',
+      optional: true,
+    }
+  - {
+      route: 'GET /password-reset',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:161',
+    }
+  - {
+      route: 'GET /password-reset',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:194',
+      optional: true,
+    }
+  - {
+      route: 'POST /password-reset',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:161',
+    }
+  - {
+      route: 'POST /password-reset',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:194',
+      optional: true,
+    }
+  - {
+      route: 'GET /profile',
+      model: 'UserPreferences',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:244',
+    }
+  - {
+      route: 'GET /profile',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:235',
+      optional: true,
+    }
+  - {
+      route: 'POST /profile',
+      model: 'UserPreferences',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:244',
+    }
+  - {
+      route: 'POST /profile',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:235',
+      optional: true,
+    }
+  - {
+      route: 'GET /trusted/request',
+      model: 'TrustedApplication',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:267',
+    }
+  - {
+      route: 'GET /trusted/request',
+      model: 'TrustedApplication',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:288',
+    }
+  - {
+      route: 'POST /trusted/request',
+      model: 'TrustedApplication',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:267',
+    }
+  - {
+      route: 'POST /trusted/request',
+      model: 'TrustedApplication',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/account.py:288',
+    }
+  - {
+      route: 'GET /admin/log',
+      model: 'NyaaAdminLog',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:19',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/log',
+      model: 'SukebeiAdminLog',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:19',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/bans',
+      model: 'Ban',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:34',
+    }
+  - {
+      route: 'GET /admin/bans',
+      model: 'Ban',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:51',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/bans',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:43',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/bans',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:49',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/bans',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:49',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/bans',
+      model: 'Ban',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:34',
+    }
+  - {
+      route: 'POST /admin/bans',
+      model: 'Ban',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:51',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/bans',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:43',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/bans',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:49',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/bans',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:49',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:85',
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'NyaaReport',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:72',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'SukebeiReport',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:72',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:79',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:79',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:109',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:109',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'NyaaReport',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:111',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/reports',
+      model: 'SukebeiReport',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:111',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:85',
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'NyaaReport',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:72',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'SukebeiReport',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:72',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:79',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:79',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:109',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:109',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'NyaaReport',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:111',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/reports',
+      model: 'SukebeiReport',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:111',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/trusted/:list_filter',
+      model: 'TrustedApplication',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:128',
+    }
+  - {
+      route: 'GET /admin/trusted',
+      model: 'TrustedApplication',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:128',
+    }
+  - {
+      route: 'GET /admin/trusted/application/:app_id',
+      model: 'TrustedApplication',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:151',
+    }
+  - {
+      route: 'GET /admin/trusted/application/:app_id',
+      model: 'TrustedReview',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:181',
+    }
+  - {
+      route: 'GET /admin/trusted/application/:app_id',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:164',
+      optional: true,
+    }
+  - {
+      route: 'GET /admin/trusted/application/:app_id',
+      model: 'TrustedApplication',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:163',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/trusted/application/:app_id',
+      model: 'TrustedApplication',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:151',
+    }
+  - {
+      route: 'POST /admin/trusted/application/:app_id',
+      model: 'TrustedReview',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:181',
+    }
+  - {
+      route: 'POST /admin/trusted/application/:app_id',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:164',
+      optional: true,
+    }
+  - {
+      route: 'POST /admin/trusted/application/:app_id',
+      model: 'TrustedApplication',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/admin.py:163',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/main.py:93',
+    }
+  - {
+      route: 'GET /rss',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/main.py:116',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/main.py:116',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'NyaaTorrentNameSearch',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'SukebeiTorrentNameSearch',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'NyaaSubCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:449',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'SukebeiSubCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:449',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:451',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:451',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'NyaaStatistic',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:576',
+      optional: true,
+    }
+  - {
+      route: 'GET /rss',
+      model: 'SukebeiStatistic',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:576',
+      optional: true,
+    }
+  - { route: 'GET /', model: 'User', op: read, orm: sqlalchemy, evidence: 'nyaa/views/main.py:93' }
+  - {
+      route: 'GET /',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/main.py:116',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/main.py:116',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'NyaaTorrentNameSearch',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'SukebeiTorrentNameSearch',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'NyaaSubCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:449',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'SukebeiSubCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:449',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:451',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:451',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'NyaaStatistic',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:576',
+      optional: true,
+    }
+  - {
+      route: 'GET /',
+      model: 'SukebeiStatistic',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:576',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:21',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:21',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id',
+      model: 'NyaaComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:70',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id',
+      model: 'SukebeiComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:70',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id',
+      model: 'NyaaComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:51',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id',
+      model: 'SukebeiComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:51',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:51',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:51',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:21',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:21',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id',
+      model: 'NyaaComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:70',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id',
+      model: 'SukebeiComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:70',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id',
+      model: 'NyaaComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:51',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id',
+      model: 'SukebeiComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:51',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:51',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:51',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'Ban',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:169',
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'Ban',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:264',
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:268',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:248',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:85',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:85',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:134',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:134',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:201',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:201',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'NyaaTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:209',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'SukebeiTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:209',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/edit',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'Ban',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:169',
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'Ban',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:264',
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:268',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:248',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:85',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:85',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:134',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:134',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:201',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:201',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'NyaaTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:209',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'SukebeiTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:209',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/edit',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/magnet',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:308',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/magnet',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:308',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/torrent',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:319',
+      optional: true,
+    }
+  - {
+      route: 'GET /view/:torrent_id/torrent',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:319',
+      optional: true,
+    }
+  - {
+      route: 'GET /download/:torrent_id.torrent',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:319',
+      optional: true,
+    }
+  - {
+      route: 'GET /download/:torrent_id.torrent',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:319',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/edit',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:342',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/edit',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:342',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/edit',
+      model: 'NyaaComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:346',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/edit',
+      model: 'SukebeiComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:346',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/edit',
+      model: 'NyaaComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:346',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/edit',
+      model: 'SukebeiComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:346',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:376',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:376',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'NyaaComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:380',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'SukebeiComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:380',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'NyaaComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:396',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'SukebeiComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:396',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:404',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:404',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:396',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/comment/:comment_id/delete',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:396',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/submit_report',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:418',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/submit_report',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:418',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/submit_report',
+      model: 'NyaaReport',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:433',
+      optional: true,
+    }
+  - {
+      route: 'POST /view/:torrent_id/submit_report',
+      model: 'SukebeiReport',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/torrents.py:433',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'RangeBan',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:190',
+    }
+  - {
+      route: 'GET /upload',
+      model: 'Trackers',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:329',
+    }
+  - {
+      route: 'GET /upload',
+      model: 'Trackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:334',
+    }
+  - {
+      route: 'GET /upload',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:157',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:157',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:303',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:303',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'NyaaTorrentTrackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:361',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'SukebeiTorrentTrackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:361',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'NyaaTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:367',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'SukebeiTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:367',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'NyaaTorrentFilelist',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:301',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'SukebeiTorrentFilelist',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:301',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'NyaaStatistic',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:245',
+      optional: true,
+    }
+  - {
+      route: 'GET /upload',
+      model: 'SukebeiStatistic',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:245',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'RangeBan',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:190',
+    }
+  - {
+      route: 'POST /upload',
+      model: 'Trackers',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:329',
+    }
+  - {
+      route: 'POST /upload',
+      model: 'Trackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:334',
+    }
+  - {
+      route: 'POST /upload',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:157',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:157',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:303',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:303',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'NyaaTorrentTrackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:361',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'SukebeiTorrentTrackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:361',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'NyaaTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:367',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'SukebeiTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:367',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'NyaaTorrentFilelist',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:301',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'SukebeiTorrentFilelist',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:301',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'NyaaStatistic',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:245',
+      optional: true,
+    }
+  - {
+      route: 'POST /upload',
+      model: 'SukebeiStatistic',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:245',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:24',
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'Ban',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:44',
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'Ban',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:97',
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:68',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:58',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:58',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'NyaaTorrentNameSearch',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'SukebeiTorrentNameSearch',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'NyaaSubCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:449',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'SukebeiSubCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:449',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:451',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:451',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:24',
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'Ban',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:44',
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'Ban',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:97',
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:68',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:58',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:58',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'NyaaTorrentNameSearch',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'SukebeiTorrentNameSearch',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:463',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'NyaaSubCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:449',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'SukebeiSubCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:449',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:451',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/search.py:451',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name/comments',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:208',
+    }
+  - {
+      route: 'GET /user/:user_name/comments',
+      model: 'NyaaComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:225',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/:user_name/comments',
+      model: 'SukebeiComment',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:225',
+      optional: true,
+    }
+  - {
+      route: 'GET /user/activate/:payload',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:245',
+    }
+  - {
+      route: 'GET /user/activate/:payload',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:253',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/torrents',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:269',
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/torrents',
+      model: 'NyaaTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:286',
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/torrents',
+      model: 'SukebeiTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:289',
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/torrents',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:284',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/torrents',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:299',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/torrents',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:299',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/torrents',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:284',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/torrents',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:284',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:310',
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'NyaaAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:343',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'SukebeiAdminLog',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:343',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'NyaaComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:325',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'SukebeiComment',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:325',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:332',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:332',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:332',
+      optional: true,
+    }
+  - {
+      route: 'POST /user/:user_name/nuke/comments',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/views/users.py:332',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'RangeBan',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:190',
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'Trackers',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:329',
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'Trackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:334',
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:157',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:157',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:303',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:303',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'NyaaTorrentTrackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:361',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'SukebeiTorrentTrackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:361',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'NyaaTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:367',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'SukebeiTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:367',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'NyaaTorrentFilelist',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:301',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'SukebeiTorrentFilelist',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:301',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'NyaaStatistic',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:245',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/upload',
+      model: 'SukebeiStatistic',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:245',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'RangeBan',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:190',
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'Trackers',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:329',
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'Trackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:334',
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:157',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:157',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'NyaaTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:303',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'SukebeiTorrent',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:303',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'NyaaTorrentTrackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:361',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'SukebeiTorrentTrackers',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:361',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'NyaaTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:367',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'SukebeiTrackerApi',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:367',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'NyaaMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'SukebeiMainCategory',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:53',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'NyaaTorrentFilelist',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:301',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'SukebeiTorrentFilelist',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:301',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'NyaaStatistic',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:245',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v2/upload',
+      model: 'SukebeiStatistic',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'nyaa/backend.py:245',
+      optional: true,
+    }
+  - {
+      route: 'GET /api/info/:torrent_id_or_hash',
+      model: 'NyaaTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/api_handler.py:138',
+      optional: true,
+    }
+  - {
+      route: 'GET /api/info/:torrent_id_or_hash',
+      model: 'SukebeiTorrent',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'nyaa/api_handler.py:138',
+      optional: true,
+    }

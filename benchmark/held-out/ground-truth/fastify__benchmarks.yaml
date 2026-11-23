@@ -1,0 +1,34 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: fastify, name: 'benchmarks', sha: 368b4073f518288600e26b10eaf040c075b40585 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 10 }
+# Many one-file servers in one repo; a method+path is one route however many of them register it. The metrics/ loop registers computed paths.
+unlabelled: [edges] # the repo has no models
+routes:
+  - { method: GET, path: '/', kind: api, framework: fastify, evidence: 'benchmarks/fastify.cjs:20' }
+  - {
+      method: POST,
+      path: '/',
+      kind: api,
+      framework: fastify,
+      evidence: 'benchmarks/post/fastify.cjs:20',
+    }
+  - {
+      method: GET,
+      path: '/*',
+      kind: api,
+      framework: fastify,
+      evidence: 'metrics/startup-routes.cjs:11',
+      optional: true,
+      dynamic: true,
+    }
+  - {
+      method: GET,
+      path: '/:i',
+      kind: api,
+      framework: fastify,
+      evidence: 'metrics/startup-routes.cjs:11',
+      optional: true,
+      dynamic: true,
+    }
+models: []
+services: []

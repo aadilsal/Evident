@@ -1,0 +1,29 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  { owner: seriousme, name: 'fastify-openapi-glue', sha: fc86eace2e1b2f593f193c0ee1d1880f046e7408 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 10 }
+# A plugin that registers routes from an OpenAPI file at run time (index.js:107). examples/ and test/ are out of scope in the guide, and lib/templates are strings, so no route is required.
+unlabelled: [edges] # the repo has no models
+routes:
+  - {
+      method: GET,
+      path: '/*',
+      kind: api,
+      framework: fastify,
+      evidence: 'index.js:107',
+      optional: true,
+      dynamic: true,
+    }
+  - {
+      method: ALL,
+      path: '/*',
+      kind: api,
+      framework: fastify,
+      evidence: 'index.js:107',
+      optional: true,
+      dynamic: true,
+    }
+models: []
+services: []
+out_of_scope:
+  - 'examples/ (petstore, generated projects)'

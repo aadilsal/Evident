@@ -5,6 +5,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+Found by running 0.3.0 on nine well-known apps outside the benchmark: the handlers were found, but six of the nine lost their URL prefixes. Engine version 0.4.0, so cached maps are rebuilt.
+
+### Fixed
+
+- Prefixes that aren't plain literals are resolved in every framework: constants, config tables, settings classes, f-strings and templates, and env defaults. A prefix that can't be read makes its routes `dynamic` (drawn dashed) instead of wrong at confidence 1.0
+- Django: `path(prefix, include(...))` no longer drops everything under it; `include(list)`, `include((list, "ns"))`, `include([...])` and `include(module)` are followed, and included lists aren't also drawn at the top level
+- Express: chained routers (`export default Router().use('/api', api)`), mounts in a loop over a literal list, `routes(app)` / `require('./routes')(app)`, and `require('express').Router()`
+- Fastify: `@fastify/autoload` folder prefixes, `withTypeProvider()`
+- Flask and FastAPI: `init_app(app)` / `register_routes(app)` helpers, routers included in a loop, `{param}` in prefixes
+- NestJS: global prefixes and controller paths from constants
+- SQLModel: request and response schemas without `table=True` are not models
+- CommonJS barrels (`module.exports.User = require('./user')`) keep their call and read/write edges
+- Test code is out of scope, as the labelling guide says: no routes, models or edges from tests. `.well-known` folders are no longer skipped
+
+### Changed
+
+- A supported framework with no recognised routes is reported in `stack.message` instead of passing silently
+- Labelling guide: prefix certainty, and constant, loop and chained registrations are now required rather than optional
+
 ## [0.3.0] - 2026-11-16
 
 ### Added

@@ -42,6 +42,7 @@ Adapter("flask", "Flask", "framework", "python", flask.link)
 | `ctx.access[fn_key]` | ORMs: attach read/write facts the adapter found directly (for example, a repository method). |
 
 Helpers worth reusing:
+- `adapters/_text.py` with `prefix_of` (Python) and `js_text` (JS/TS): read a path or prefix argument as `(value, confidence)`. Use them for every path, never `desc["k"] == "str"`, and keep the route as `dynamic` when the confidence is 0;
 - `adapters/_py.py`: `from_package` (is this name imported from package X?), `fn_of` and `class_of` (resolve a decorator or argument to a function or class), `emit_route` (route + handler + guard edges in one call), `join` and the path normalisers;
 - `adapters/_js.py`: `load_query`, `describe`, `walk_calls`, `callee`, `binding_of`.
 

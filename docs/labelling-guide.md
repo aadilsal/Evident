@@ -11,6 +11,8 @@ How a route, model, service or edge is counted in the ground-truth YAML. If the 
 5. Second pass on another day: re-check 20% of the items at random. Log disagreements in `notes:` and resolve them against this guide; if the guide was unclear, update the guide.
 6. Only then run the engine and diff. A diff is a **dispute** until you decide whether the label or the engine is wrong. Never change a label just because the engine disagrees; cite the line.
 
+Held-out repos ([ADR-0009](adr/0009-held-out-benchmark.md)) follow the same rules with two additions: all labels are committed before the engine runs on any of them, and after scoring a label changes only if it breaks this guide, with both scores published.
+
 ## General rules
 
 - **Scope:** only first-party code in the repo. Exclude `node_modules/`, vendored code, generated code (`.next/`, `dist/`, Prisma client output), tests (`**/*.test.*`, `**/*.spec.*`, `test_*.py`, `*_test.py`, `tests.py`, `conftest.py`, `__tests__/`, `__mocks__/`; and `test/`, `tests/`, `e2e/`, `spec/`, `cypress/` at a package root or holding test files), examples and storybook files. A folder called `tests` that serves routes (`page.tsx`, `route.ts`, `urls.py`) is a feature, not test code.

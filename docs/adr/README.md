@@ -12,5 +12,6 @@ One short note per significant decision: the context, the choice, and what it co
 | [0006](0006-adapter-architecture.md) | Per-framework adapters on a universal layer; widens v1 scope | Accepted |
 | [0007](0007-groq-for-llm-grouping.md) | Groq (free tier) for grouping, provider-agnostic, auto-fallback | Accepted |
 | [0008](0008-static-web-on-vercel-api-on-one-server.md) | Static web app on Vercel; API and workers on one server | Accepted |
+| [0009](0009-held-out-benchmark.md) | Report accuracy on a held-out benchmark | Accepted |
 
 New ADR: copy [0000-template.md](0000-template.md) to `NNNN-short-title.md`.

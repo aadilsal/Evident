@@ -4,10 +4,22 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from evident.bench import Item, norm_path, predictions, regressions, route_key, score, truth_items
+from evident.bench import (
+    Item,
+    Score,
+    held_out_report,
+    norm_path,
+    predictions,
+    regressions,
+    route_key,
+    score,
+    strict,
+    truth_items,
+)
 from tests.graph_helpers import analyse_fixture
 
 
@@ -59,6 +71,26 @@ def test_dynamic_predictions_dont_cost_precision_but_count_as_unmatched() -> Non
     s = score(pred, req, opt)["routes"]
     assert (s.tp, s.fp, s.fn, s.precision) == (1, 0, 0, 1.0)
     assert s.hallucination == 0.5
+
+
+def test_strict_score_gives_no_free_passes() -> None:
+    pred = {Item("routes", "GET /a"), Item("routes", "GET /*", dynamic=True)}
+    required, optional = {Item("routes", "GET /a")}, {Item("routes", "GET /b")}
+    lenient = score(pred, required, optional)["routes"]
+    assert (lenient.tp, lenient.fp, lenient.fn) == (1, 0, 0)
+    hard = score(*strict(pred, required, optional), set())["routes"]
+    assert (hard.tp, hard.fp, hard.fn) == (1, 1, 1)
+
+
+def test_held_out_report_resamples_repos() -> None:
+    def repo(tp: int, fp: int, fn: int) -> dict[str, Any]:
+        s = {"routes": Score(tp=tp, fp=fp, fn=fn).to_dict()}
+        return {"categories": s, "strict": s}
+
+    r = held_out_report([repo(10, 0, 0), repo(0, 0, 10)], samples=500)["routes"]
+    assert (r["repos"], r["items"], r["perfectRepos"], r["f1Worst"]) == (2, 20, 1, 0.0)
+    recall = r["recall"]
+    assert (recall["value"], recall["low"], recall["high"]) == (0.5, 0.0, 1.0)
 
 
 def test_gate_fails_on_more_than_two_points() -> None:

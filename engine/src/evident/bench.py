@@ -3,13 +3,18 @@
 Match rules, optional items and metrics follow docs/labelling-guide.md exactly. Repos are cloned
 read-only at their pinned SHA (never installed or run). With `--baseline`, exits 1 if any
 category's micro-averaged precision or recall drops by more than 2 points.
+
+`--held-out` scores the repos the engine wasn't developed on (ADR-0009), adding bootstrap
+intervals and the strict score.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import random
 import re
+import statistics
 import sys
 import time
 from collections.abc import Sequence
@@ -199,8 +204,13 @@ def score_by_adapter(pred: set[Item], required: set[Item], optional: set[Item]) 
 # --- runner -------------------------------------------------------------------
 
 
-def _repos(root: Path) -> list[JSON]:
-    data = yaml.safe_load((root / "benchmark" / "repos.yaml").read_text(encoding="utf-8")) or {}
+def _bench_dir(root: Path, held_out: bool) -> Path:
+    return root / "benchmark" / "held-out" if held_out else root / "benchmark"
+
+
+def _repos(root: Path, held_out: bool = False) -> list[JSON]:
+    listing = _bench_dir(root, held_out) / "repos.yaml"
+    data = yaml.safe_load(listing.read_text(encoding="utf-8")) or {}
     return [r for section in data.values() if isinstance(section, list) for r in section]
 
 
@@ -210,8 +220,16 @@ def drop_unlabelled(pred: set[Item], gt: JSON) -> tuple[set[Item], set[str]]:
     return {i for i in pred if i.category not in skipped}, skipped
 
 
-def run_repo(root: Path, repo: JSON) -> JSON | None:
-    gt_path = root / "benchmark" / "ground-truth" / f"{repo['owner']}__{repo['name']}.yaml"
+def strict(
+    pred: set[Item], required: set[Item], optional: set[Item]
+) -> tuple[set[Item], set[Item]]:
+    """No free passes: dynamic predictions count, and optional labels must be found."""
+    return {Item(i.category, i.key, i.adapter) for i in pred}, required | optional
+
+
+def run_repo(root: Path, repo: JSON, held_out: bool = False) -> JSON | None:
+    truth = _bench_dir(root, held_out) / "ground-truth"
+    gt_path = truth / f"{repo['owner']}__{repo['name']}.yaml"
     if not gt_path.is_file():
         return None
     gt = yaml.safe_load(gt_path.read_text(encoding="utf-8"))
@@ -238,6 +256,11 @@ def run_repo(root: Path, repo: JSON) -> JSON | None:
         "misses": {c: s.misses for c, s in scores.items() if s.misses},
         "extras": {c: s.extras for c, s in scores.items() if s.extras},
         "byAdapter": score_by_adapter(pred, required, optional),
+        "strict": {
+            c: s.to_dict()
+            for c, s in score(*strict(pred, required, optional), set()).items()
+            if c not in skipped
+        },
         "_scores": scores,
         "_items": (pred, required, optional),
     }
@@ -261,6 +284,64 @@ def summarise(results: list[JSON]) -> JSON:
         "byAdapter": score_by_adapter(pred_all, req_all, opt_all),
         "repos": [{k: v for k, v in r.items() if not k.startswith("_")} for r in results],
     }
+
+
+def _micro(rows: list[JSON]) -> tuple[float, float]:
+    tp, fp, fn = (sum(r[k] for r in rows) for k in ("tp", "fp", "fn"))
+    s = Score(tp=tp, fp=fp, fn=fn)
+    return s.precision, s.recall
+
+
+def held_out_report(repos: list[JSON], *, samples: int = 10_000) -> JSON:
+    """Micro scores with a 95% interval from resampling repos (errors cluster by repo), the
+    per-repo spread, and the strict score. Deterministic: the seed is fixed."""
+    out: JSON = {}
+    for cat in CATEGORIES:
+        rows = [r["categories"][cat] for r in repos if cat in r["categories"]]
+        hard = [r["strict"][cat] for r in repos if cat in r["strict"]]
+        rows = [r for r in rows if r["tp"] + r["fp"] + r["fn"]]
+        if not rows:
+            continue
+        rng = random.Random(0)  # noqa: S311 - resampling, not security
+        draws = [_micro(rng.choices(rows, k=len(rows))) for _ in range(samples)]
+        lo, hi = int(samples * 0.025), int(samples * 0.975) - 1
+        f1s = sorted(r["f1"] for r in rows)
+        out[cat] = {
+            "repos": len(rows),
+            "items": sum(r["tp"] + r["fn"] for r in rows),
+            **{
+                name: {
+                    "value": round(_micro(rows)[i], 4),
+                    "low": round(sorted(d[i] for d in draws)[lo], 4),
+                    "high": round(sorted(d[i] for d in draws)[hi], 4),
+                    "strict": round(_micro(hard)[i], 4),
+                }
+                for i, name in enumerate(("precision", "recall"))
+            },
+            "f1Median": round(statistics.median(f1s), 4),
+            "f1Worst": f1s[0],
+            "perfectRepos": sum(1 for f in f1s if f == 1.0),
+        }
+    return out
+
+
+def _held_out_table(report: JSON) -> str:
+    lines = [
+        "| Category | Repos | Items | Precision (95% CI) | Recall (95% CI) | Strict P / R | "
+        "Median F1 | Worst F1 | Perfect repos |",
+        "| --- | --: | --: | --: | --: | --: | --: | --: | --: |",
+    ]
+    for cat, r in report.items():
+        p, q = (
+            f"{r[m]['value']:.1%} ({r[m]['low']:.1%} to {r[m]['high']:.1%})"
+            for m in ("precision", "recall")
+        )
+        hard = f"{r['precision']['strict']:.1%} / {r['recall']['strict']:.1%}"
+        lines.append(
+            f"| {cat} | {r['repos']} | {r['items']} | {p} | {q} | {hard} | {r['f1Median']:.1%} | "
+            f"{r['f1Worst']:.1%} | {r['perfectRepos']} |"
+        )
+    return "\n".join(lines)
 
 
 def regressions(current: JSON, baseline: JSON) -> list[str]:
@@ -330,15 +411,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         type=Path,
         help="append this run to a history file (the /benchmarks chart)",
     )
+    ap.add_argument("--held-out", action="store_true", help="score the held-out repos")
     args = ap.parse_args(argv)
     root = repo_root()
     results = []
     failed: list[str] = []
-    for repo in _repos(root):
+    for repo in _repos(root, args.held_out):
         if args.repo and repo["name"] not in args.repo:
             continue
         try:
-            res = run_repo(root, repo)
+            res = run_repo(root, repo, args.held_out)
         except AnalysisError as exc:
             failed.append(f"{repo['owner']}/{repo['name']}: {exc}")
             print(f"FAILED {failed[-1]}", file=sys.stderr)
@@ -351,6 +433,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     summary = summarise(results)
     print(_table(summary))
+    if args.held_out:
+        summary["heldOut"] = held_out_report(summary["repos"])
+        summary["evidentSha"] = local_head(root)
+        print("\n" + _held_out_table(summary["heldOut"]))
     if args.verbose:
         for r in summary["repos"]:
             print(f"\n## {r['repo']}")

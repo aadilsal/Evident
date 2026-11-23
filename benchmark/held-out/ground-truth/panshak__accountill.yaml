@@ -1,0 +1,358 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo: { owner: panshak, name: 'accountill', sha: 399f2a35dcdd542fc84ffaf4f35a064e62c6d22a }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 25 }
+# Saves on an instance received by a callback (User.findOne().then(user => user.save())) are optional. Nodemailer is plain SMTP, not a provider.
+routes:
+  - {
+      method: GET,
+      path: '/clients',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/clients.js:6',
+    }
+  - {
+      method: GET,
+      path: '/clients/user',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/clients.js:7',
+    }
+  - {
+      method: POST,
+      path: '/clients',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/clients.js:8',
+    }
+  - {
+      method: PATCH,
+      path: '/clients/:id',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/clients.js:9',
+    }
+  - {
+      method: DELETE,
+      path: '/clients/:id',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/clients.js:10',
+    }
+  - {
+      method: GET,
+      path: '/invoices/count',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/invoices.js:6',
+    }
+  - {
+      method: GET,
+      path: '/invoices/:id',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/invoices.js:7',
+    }
+  - {
+      method: GET,
+      path: '/invoices',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/invoices.js:8',
+    }
+  - {
+      method: POST,
+      path: '/invoices',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/invoices.js:9',
+    }
+  - {
+      method: PATCH,
+      path: '/invoices/:id',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/invoices.js:10',
+    }
+  - {
+      method: DELETE,
+      path: '/invoices/:id',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/invoices.js:11',
+    }
+  - {
+      method: GET,
+      path: '/profiles/:id',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/profile.js:6',
+    }
+  - {
+      method: GET,
+      path: '/profiles',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/profile.js:8',
+    }
+  - {
+      method: POST,
+      path: '/profiles',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/profile.js:9',
+    }
+  - {
+      method: PATCH,
+      path: '/profiles/:id',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/profile.js:10',
+    }
+  - {
+      method: DELETE,
+      path: '/profiles/:id',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/profile.js:11',
+    }
+  - {
+      method: POST,
+      path: '/users/signin',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/userRoutes.js:6',
+    }
+  - {
+      method: POST,
+      path: '/users/signup',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/userRoutes.js:7',
+    }
+  - {
+      method: POST,
+      path: '/users/forgot',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/userRoutes.js:8',
+    }
+  - {
+      method: POST,
+      path: '/users/reset',
+      kind: api,
+      framework: express,
+      evidence: 'server/routes/userRoutes.js:9',
+    }
+  - {
+      method: POST,
+      path: '/send-pdf',
+      kind: api,
+      framework: express,
+      evidence: 'server/index.js:53',
+    }
+  - {
+      method: POST,
+      path: '/create-pdf',
+      kind: api,
+      framework: express,
+      evidence: 'server/index.js:87',
+    }
+  - {
+      method: GET,
+      path: '/fetch-pdf',
+      kind: api,
+      framework: express,
+      evidence: 'server/index.js:97',
+    }
+  - { method: GET, path: '/', kind: api, framework: express, evidence: 'server/index.js:102' }
+models:
+  - { name: 'ClientModel', orm: mongoose, evidence: 'server/models/ClientModel.js:16' }
+  - { name: 'InvoiceModel', orm: mongoose, evidence: 'server/models/InvoiceModel.js:25' }
+  - { name: 'Profile', orm: mongoose, evidence: 'server/models/ProfileModel.js:15' }
+  - { name: 'User', orm: mongoose, evidence: 'server/models/userModel.js:11' }
+services: []
+edges:
+  - {
+      route: 'GET /clients',
+      model: 'ClientModel',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/clients.js:45',
+    }
+  - {
+      route: 'GET /clients/user',
+      model: 'ClientModel',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/clients.js:94',
+    }
+  - {
+      route: 'POST /clients',
+      model: 'ClientModel',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/clients.js:60',
+    }
+  - {
+      route: 'PATCH /clients/:id',
+      model: 'ClientModel',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/clients.js:73',
+    }
+  - {
+      route: 'DELETE /clients/:id',
+      model: 'ClientModel',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/clients.js:84',
+    }
+  - {
+      route: 'GET /invoices/count',
+      model: 'InvoiceModel',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/invoices.js:27',
+    }
+  - {
+      route: 'GET /invoices/:id',
+      model: 'InvoiceModel',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/invoices.js:72',
+    }
+  - {
+      route: 'GET /invoices',
+      model: 'InvoiceModel',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/invoices.js:13',
+    }
+  - {
+      route: 'POST /invoices',
+      model: 'InvoiceModel',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/invoices.js:60',
+    }
+  - {
+      route: 'PATCH /invoices/:id',
+      model: 'InvoiceModel',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/invoices.js:87',
+    }
+  - {
+      route: 'DELETE /invoices/:id',
+      model: 'InvoiceModel',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/invoices.js:98',
+    }
+  - {
+      route: 'GET /profiles/:id',
+      model: 'Profile',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/profile.js:22',
+    }
+  - {
+      route: 'GET /profiles',
+      model: 'Profile',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/profile.js:75',
+    }
+  - {
+      route: 'POST /profiles',
+      model: 'Profile',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/profile.js:56',
+    }
+  - {
+      route: 'POST /profiles',
+      model: 'Profile',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/profile.js:59',
+    }
+  - {
+      route: 'PATCH /profiles/:id',
+      model: 'Profile',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/profile.js:107',
+    }
+  - {
+      route: 'DELETE /profiles/:id',
+      model: 'Profile',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/profile.js:118',
+    }
+  - {
+      route: 'POST /users/signin',
+      model: 'User',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:22',
+    }
+  - {
+      route: 'POST /users/signin',
+      model: 'Profile',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:25',
+    }
+  - {
+      route: 'POST /users/signup',
+      model: 'User',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:50',
+    }
+  - {
+      route: 'POST /users/signup',
+      model: 'Profile',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:51',
+    }
+  - {
+      route: 'POST /users/signup',
+      model: 'User',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:59',
+    }
+  - {
+      route: 'POST /users/forgot',
+      model: 'User',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:108',
+    }
+  - {
+      route: 'POST /users/forgot',
+      model: 'User',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:115',
+      optional: true,
+    }
+  - {
+      route: 'POST /users/reset',
+      model: 'User',
+      op: read,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:140',
+    }
+  - {
+      route: 'POST /users/reset',
+      model: 'User',
+      op: write,
+      orm: mongoose,
+      evidence: 'server/controllers/user.js:149',
+      optional: true,
+    }

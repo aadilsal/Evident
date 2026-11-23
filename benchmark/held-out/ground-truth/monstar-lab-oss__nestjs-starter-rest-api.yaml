@@ -1,0 +1,211 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  {
+    owner: monstar-lab-oss,
+    name: 'nestjs-starter-rest-api',
+    sha: 6da20f930269d68c1417f6b1992fd820172ce013,
+  }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 25 }
+# Data access goes through classes that extend Repository<Entity>; their calls are real repository calls, so they are required.
+routes:
+  - {
+      method: GET,
+      path: '/api/v1',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/app.controller.ts:17',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/articles',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/article/controllers/article.controller.ts:50',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/articles',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/article/controllers/article.controller.ts:69',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/articles/:id',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/article/controllers/article.controller.ts:95',
+    }
+  - {
+      method: PATCH,
+      path: '/api/v1/articles/:id',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/article/controllers/article.controller.ts:120',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/articles/:id',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/article/controllers/article.controller.ts:144',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/auth/login',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/auth/controllers/auth.controller.ts:39',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/auth/register',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/auth/controllers/auth.controller.ts:65',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/auth/refresh-token',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/auth/controllers/auth.controller.ts:81',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users/me',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/user/controllers/user.controller.ts:50',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/user/controllers/user.controller.ts:72',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/users/:id',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/user/controllers/user.controller.ts:105',
+    }
+  - {
+      method: PATCH,
+      path: '/api/v1/users/:id',
+      kind: api,
+      framework: nestjs,
+      evidence: 'src/user/controllers/user.controller.ts:129',
+    }
+models:
+  - { name: 'Article', orm: typeorm, evidence: 'src/article/entities/article.entity.ts:12' }
+  - { name: 'User', orm: typeorm, evidence: 'src/user/entities/user.entity.ts:13' }
+services: []
+edges:
+  - {
+      route: 'POST /api/v1/articles',
+      model: 'User',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/user/repositories/user.repository.ts:13',
+    }
+  - {
+      route: 'POST /api/v1/articles',
+      model: 'Article',
+      op: write,
+      orm: typeorm,
+      evidence: 'src/article/services/article.service.ts:52',
+    }
+  - {
+      route: 'GET /api/v1/articles',
+      model: 'Article',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/article/services/article.service.ts:74',
+    }
+  - {
+      route: 'GET /api/v1/articles/:id',
+      model: 'Article',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/article/repositories/article.repository.ts:13',
+    }
+  - {
+      route: 'PATCH /api/v1/articles/:id',
+      model: 'Article',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/article/repositories/article.repository.ts:13',
+    }
+  - {
+      route: 'PATCH /api/v1/articles/:id',
+      model: 'Article',
+      op: write,
+      orm: typeorm,
+      evidence: 'src/article/services/article.service.ts:135',
+    }
+  - {
+      route: 'DELETE /api/v1/articles/:id',
+      model: 'Article',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/article/repositories/article.repository.ts:13',
+    }
+  - {
+      route: 'DELETE /api/v1/articles/:id',
+      model: 'Article',
+      op: write,
+      orm: typeorm,
+      evidence: 'src/article/services/article.service.ts:158',
+    }
+  - {
+      route: 'POST /api/v1/auth/register',
+      model: 'User',
+      op: write,
+      orm: typeorm,
+      evidence: 'src/user/services/user.service.ts:32',
+    }
+  - {
+      route: 'POST /api/v1/auth/refresh-token',
+      model: 'User',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/user/services/user.service.ts:83',
+    }
+  - {
+      route: 'GET /api/v1/users/me',
+      model: 'User',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/user/services/user.service.ts:83',
+    }
+  - {
+      route: 'GET /api/v1/users',
+      model: 'User',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/user/services/user.service.ts:66',
+    }
+  - {
+      route: 'GET /api/v1/users/:id',
+      model: 'User',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/user/repositories/user.repository.ts:13',
+    }
+  - {
+      route: 'PATCH /api/v1/users/:id',
+      model: 'User',
+      op: read,
+      orm: typeorm,
+      evidence: 'src/user/repositories/user.repository.ts:13',
+    }
+  - {
+      route: 'PATCH /api/v1/users/:id',
+      model: 'User',
+      op: write,
+      orm: typeorm,
+      evidence: 'src/user/services/user.service.ts:137',
+    }

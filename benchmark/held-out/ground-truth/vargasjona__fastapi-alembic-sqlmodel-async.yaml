@@ -1,0 +1,995 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  {
+    owner: vargasjona,
+    name: 'fastapi-alembic-sqlmodel-async',
+    sha: 96f10870e7a9cd0fb7fcc678674d7b409545b942,
+  }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 55 }
+# Data access goes through CRUDBase[Model] (backend/app/app/crud/base_crud.py), where self.model is the class each module-level instance was built with (group = CRUDGroup(Group)): really read and written, so required. Reads inside Depends(...) are not the handler's. PeriodicTask is a library model.
+# Writes of a User passed in as a parameter, and cascaded media rows, are optional. No slug in the guide for MinIO; OpenAI is reached through langchain only.
+routes:
+  - {
+      method: GET,
+      path: '/',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/main.py:157',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/cache/cached',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/cache.py:11',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/cache/no_cached',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/cache.py:20',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/cache/heroe_count/cached',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/cache.py:28',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/cache/heroe_count/no_cached',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/cache.py:48',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/group',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/group.py:31',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/group/:group_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/group.py:43',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/group',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/group.py:58',
+    }
+  - {
+      method: PUT,
+      path: '/api/v1/group/:group_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/group.py:79',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/group/add_user/:user_id/:group_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/group.py:98',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/hero',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/hero.py:31',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/hero/get_by_created_at',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/hero.py:43',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/hero/get_by_id/:hero_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/hero.py:59',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/hero/get_by_name/:hero_name',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/hero.py:75',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/hero',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/hero.py:90',
+    }
+  - {
+      method: PUT,
+      path: '/api/v1/hero/:hero_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/hero.py:108',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/hero/:hero_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/hero.py:136',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/login',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/login.py:24',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/login/change_password',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/login.py:81',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/login/new_access_token',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/login.py:141',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/login/access-token',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/login.py:202',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/natural_language/sentiment_analysis',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/natural_language.py:14',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/natural_language/text_generation_prediction_batch_task',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/natural_language.py:32',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/natural_language/text_generation_prediction_batch_task_after_some_seconds',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/natural_language.py:50',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/natural_language/get_result_from_batch_task',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/natural_language.py:73',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/periodic_tasks/by_crontab',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/periodic_tasks.py:13',
+    }
+  - {
+      method: PUT,
+      path: '/api/v1/periodic_tasks/by_crontab',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/periodic_tasks.py:32',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/periodic_tasks/by_crontab',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/periodic_tasks.py:49',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/periodic_tasks/by_interval',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/periodic_tasks.py:64',
+    }
+  - {
+      method: PUT,
+      path: '/api/v1/periodic_tasks/by_interval',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/periodic_tasks.py:82',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/periodic_tasks/by_interval',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/periodic_tasks.py:102',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/report/users_list',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/report.py:26',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/report/heroes_list',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/report.py:73',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/role',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/role.py:24',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/role/:role_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/role.py:36',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/role',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/role.py:47',
+    }
+  - {
+      method: PUT,
+      path: '/api/v1/role/:role_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/role.py:68',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/team',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/team.py:31',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/team/:team_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/team.py:44',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/team',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/team.py:58',
+    }
+  - {
+      method: PUT,
+      path: '/api/v1/team/:team_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/team.py:79',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/team/:team_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/team.py:112',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/list',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:54',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/list/by_role_name',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:72',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/order_by_created_at',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:120',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/following',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:140',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/following/:user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:164',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/followers',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:185',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/:user_id/followers',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:209',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/:user_id/following',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:234',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/:user_id/following/:target_user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:259',
+    }
+  - {
+      method: PUT,
+      path: '/api/v1/user/following/:target_user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:292',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/user/following/:target_user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:320',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user/:user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:349',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/user',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:366',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/user',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:376',
+    }
+  - {
+      method: DELETE,
+      path: '/api/v1/user/:user_id',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:393',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/user/image',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:413',
+    }
+  - {
+      method: POST,
+      path: '/api/v1/user/:user_id/image',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:448',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/weather/weather_sync/sync1',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/weather.py:44',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/weather/weather_sync/sync2',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/weather.py:56',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/weather/weather_async',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/weather.py:68',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/weather/weather_async_list/sequencial',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/weather.py:80',
+    }
+  - {
+      method: GET,
+      path: '/api/v1/weather/weather_async_list/concurrent',
+      kind: api,
+      framework: fastapi,
+      evidence: 'backend/app/app/api/v1/endpoints/weather.py:103',
+    }
+models:
+  - { name: 'Group', orm: sqlalchemy, evidence: 'backend/app/app/models/group_model.py:13' }
+  - { name: 'Hero', orm: sqlalchemy, evidence: 'backend/app/app/models/hero_model.py:13' }
+  - {
+      name: 'ImageMedia',
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/models/image_media_model.py:13',
+    }
+  - { name: 'LinkGroupUser', orm: sqlalchemy, evidence: 'backend/app/app/models/links_model.py:6' }
+  - { name: 'Media', orm: sqlalchemy, evidence: 'backend/app/app/models/media_model.py:15' }
+  - { name: 'Role', orm: sqlalchemy, evidence: 'backend/app/app/models/role_model.py:10' }
+  - { name: 'Team', orm: sqlalchemy, evidence: 'backend/app/app/models/team_model.py:12' }
+  - {
+      name: 'UserFollow',
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/models/user_follow_model.py:12',
+    }
+  - { name: 'User', orm: sqlalchemy, evidence: 'backend/app/app/models/user_model.py:33' }
+services:
+  - { provider: 'redis', evidence: 'backend/app/app/utils/token.py:3' }
+  - { provider: 'minio', evidence: 'backend/app/app/utils/minio_client.py:5', optional: true }
+  - { provider: 'openai', evidence: 'backend/app/app/main.py:21', optional: true }
+  - { provider: 'langchain', evidence: 'backend/app/app/main.py:21', optional: true }
+edges:
+  - {
+      route: 'GET /api/v1/cache/heroe_count/cached',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/hero_crud.py:19',
+    }
+  - {
+      route: 'GET /api/v1/cache/heroe_count/no_cached',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/hero_crud.py:19',
+    }
+  - {
+      route: 'GET /api/v1/group',
+      model: 'Group',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'GET /api/v1/group/:group_id',
+      model: 'Group',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'POST /api/v1/group',
+      model: 'Group',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/group_crud.py:11',
+    }
+  - {
+      route: 'POST /api/v1/group',
+      model: 'Group',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:150',
+    }
+  - {
+      route: 'PUT /api/v1/group/:group_id',
+      model: 'Group',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:175',
+    }
+  - {
+      route: 'POST /api/v1/group/add_user/:user_id/:group_id',
+      model: 'Group',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'POST /api/v1/group/add_user/:user_id/:group_id',
+      model: 'Group',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/group_crud.py:18',
+    }
+  - {
+      route: 'GET /api/v1/hero',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'GET /api/v1/hero/get_by_created_at',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:92',
+    }
+  - {
+      route: 'GET /api/v1/hero/get_by_id/:hero_id',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'GET /api/v1/hero/get_by_name/:hero_name',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/hero_crud.py:10',
+    }
+  - {
+      route: 'POST /api/v1/hero',
+      model: 'Hero',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:150',
+    }
+  - {
+      route: 'PUT /api/v1/hero/:hero_id',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'PUT /api/v1/hero/:hero_id',
+      model: 'Hero',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:175',
+    }
+  - {
+      route: 'DELETE /api/v1/hero/:hero_id',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'DELETE /api/v1/hero/:hero_id',
+      model: 'Hero',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:198',
+    }
+  - {
+      route: 'POST /api/v1/login',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:17',
+    }
+  - {
+      route: 'POST /api/v1/login/change_password',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:175',
+    }
+  - {
+      route: 'POST /api/v1/login/new_access_token',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'POST /api/v1/login/access-token',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:17',
+    }
+  - {
+      route: 'GET /api/v1/report/users_list',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:116',
+    }
+  - {
+      route: 'GET /api/v1/report/heroes_list',
+      model: 'Hero',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:116',
+    }
+  - {
+      route: 'GET /api/v1/role',
+      model: 'Role',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'POST /api/v1/role',
+      model: 'Role',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/role_crud.py:11',
+    }
+  - {
+      route: 'POST /api/v1/role',
+      model: 'Role',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:150',
+    }
+  - {
+      route: 'PUT /api/v1/role/:role_id',
+      model: 'Role',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/role_crud.py:11',
+    }
+  - {
+      route: 'PUT /api/v1/role/:role_id',
+      model: 'Role',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:175',
+    }
+  - {
+      route: 'GET /api/v1/team',
+      model: 'Team',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'GET /api/v1/team/:team_id',
+      model: 'Team',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'POST /api/v1/team',
+      model: 'Team',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/team_crud.py:9',
+    }
+  - {
+      route: 'POST /api/v1/team',
+      model: 'Team',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:150',
+    }
+  - {
+      route: 'PUT /api/v1/team/:team_id',
+      model: 'Team',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'PUT /api/v1/team/:team_id',
+      model: 'Team',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:175',
+    }
+  - {
+      route: 'DELETE /api/v1/team/:team_id',
+      model: 'Team',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'DELETE /api/v1/team/:team_id',
+      model: 'Team',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:198',
+    }
+  - {
+      route: 'GET /api/v1/user/list',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'GET /api/v1/user/list/by_role_name',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:96',
+    }
+  - {
+      route: 'GET /api/v1/user/list/by_role_name',
+      model: 'Role',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:97',
+      optional: true,
+    }
+  - {
+      route: 'GET /api/v1/user/order_by_created_at',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:92',
+    }
+  - {
+      route: 'GET /api/v1/user/following',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'GET /api/v1/user/following',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:157',
+      optional: true,
+    }
+  - {
+      route: 'GET /api/v1/user/following/:user_id',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:90',
+    }
+  - {
+      route: 'GET /api/v1/user/followers',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'GET /api/v1/user/followers',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:202',
+      optional: true,
+    }
+  - {
+      route: 'GET /api/v1/user/:user_id/followers',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'GET /api/v1/user/:user_id/followers',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:227',
+      optional: true,
+    }
+  - {
+      route: 'GET /api/v1/user/:user_id/following',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:78',
+    }
+  - {
+      route: 'GET /api/v1/user/:user_id/following',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/api/v1/endpoints/user.py:252',
+      optional: true,
+    }
+  - {
+      route: 'GET /api/v1/user/:user_id/following/:target_user_id',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'GET /api/v1/user/:user_id/following/:target_user_id',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:90',
+    }
+  - {
+      route: 'PUT /api/v1/user/following/:target_user_id',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'PUT /api/v1/user/following/:target_user_id',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:90',
+    }
+  - {
+      route: 'PUT /api/v1/user/following/:target_user_id',
+      model: 'UserFollow',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:11',
+    }
+  - {
+      route: 'PUT /api/v1/user/following/:target_user_id',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:11',
+      optional: true,
+    }
+  - {
+      route: 'DELETE /api/v1/user/following/:target_user_id',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/base_crud.py:35',
+    }
+  - {
+      route: 'DELETE /api/v1/user/following/:target_user_id',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:79',
+    }
+  - {
+      route: 'DELETE /api/v1/user/following/:target_user_id',
+      model: 'UserFollow',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:42',
+    }
+  - {
+      route: 'DELETE /api/v1/user/following/:target_user_id',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:42',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v1/user',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:33',
+    }
+  - {
+      route: 'DELETE /api/v1/user/:user_id',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:86',
+    }
+  - {
+      route: 'DELETE /api/v1/user/:user_id',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:86',
+    }
+  - {
+      route: 'DELETE /api/v1/user/:user_id',
+      model: 'UserFollow',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_follow_crud.py:70',
+    }
+  - {
+      route: 'DELETE /api/v1/user/:user_id',
+      model: 'UserFollow',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:86',
+    }
+  - {
+      route: 'POST /api/v1/user/image',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:65',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v1/user/image',
+      model: 'ImageMedia',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:65',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v1/user/image',
+      model: 'Media',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:65',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v1/user/:user_id/image',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:65',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v1/user/:user_id/image',
+      model: 'ImageMedia',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:65',
+      optional: true,
+    }
+  - {
+      route: 'POST /api/v1/user/:user_id/image',
+      model: 'Media',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'backend/app/app/crud/user_crud.py:65',
+      optional: true,
+    }
+out_of_scope:
+  - 'WebSocket /chat/:user_id'

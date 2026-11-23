@@ -1,0 +1,343 @@
+# Held-out ground truth (ADR-0009). Rules: docs/labelling-guide.md. Labelled before any engine run.
+repo:
+  { owner: qzq1111, name: 'flask-restful-example', sha: 2793c33d018c860ca99d389d8134cde864937417 }
+labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 25 }
+# Most routes use a first-party wrapper, @route(bp, '/x', methods=[...]) (app/utils/util.py:14), which calls bp.route: literal in the source, so required. The ArticleAPI MethodView gets its URL from service_name at run time (app/factory.py:92): optional. No slug in the guide for Aliyun SMS: optional.
+# db.session(UserLoginMethod) and column-only session.query(User.id, ...) are optional reads.
+routes:
+  - { method: GET, path: '/logs', kind: api, framework: flask, evidence: 'app/api/api_test.py:27' }
+  - {
+      method: GET,
+      path: '/unifiedResponse',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:41',
+    }
+  - {
+      method: GET,
+      path: '/packedResponse',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:56',
+    }
+  - {
+      method: GET,
+      path: '/typeResponse',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:71',
+    }
+  - {
+      method: GET,
+      path: '/testRedisWrite',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:91',
+    }
+  - {
+      method: GET,
+      path: '/testRedisRead',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:101',
+    }
+  - {
+      method: GET,
+      path: '/testGetCaptcha',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:112',
+    }
+  - {
+      method: POST,
+      path: '/testVerifyCaptcha',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:126',
+    }
+  - {
+      method: POST,
+      path: '/testLogin',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:148',
+    }
+  - {
+      method: GET,
+      path: '/testGetData',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:176',
+    }
+  - {
+      method: GET,
+      path: '/testRefreshToken',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:190',
+    }
+  - {
+      method: GET,
+      path: '/testExcel',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:220',
+    }
+  - {
+      method: GET,
+      path: '/testWord',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:238',
+    }
+  - {
+      method: GET,
+      path: '/testTree',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:256',
+    }
+  - {
+      method: GET,
+      path: '/testWXLoginOrRegister',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:287',
+    }
+  - {
+      method: GET,
+      path: '/testGetVerificationCode',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:322',
+    }
+  - {
+      method: POST,
+      path: '/testPhoneLoginOrRegister',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:380',
+    }
+  - {
+      method: GET,
+      path: '/testPDF',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:412',
+    }
+  - {
+      method: GET,
+      path: '/testCeleryAdd',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:431',
+    }
+  - {
+      method: GET,
+      path: '/testCeleryFlaskAppContext',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/api_test.py:441',
+    }
+  - {
+      method: GET,
+      path: '/article',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/services.py:17',
+      optional: true,
+    }
+  - {
+      method: GET,
+      path: '/article/:key',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/services.py:17',
+      optional: true,
+    }
+  - {
+      method: POST,
+      path: '/article',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/services.py:17',
+      optional: true,
+    }
+  - {
+      method: PUT,
+      path: '/article/:key',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/services.py:17',
+      optional: true,
+    }
+  - {
+      method: DELETE,
+      path: '/article/:key',
+      kind: api,
+      framework: flask,
+      evidence: 'app/api/services.py:17',
+      optional: true,
+    }
+  - {
+      method: GET,
+      path: '/*',
+      kind: api,
+      framework: flask,
+      evidence: 'app/factory.py:96',
+      optional: true,
+      dynamic: true,
+    }
+  - {
+      method: POST,
+      path: '/*',
+      kind: api,
+      framework: flask,
+      evidence: 'app/factory.py:99',
+      optional: true,
+      dynamic: true,
+    }
+  - {
+      method: PUT,
+      path: '/*',
+      kind: api,
+      framework: flask,
+      evidence: 'app/factory.py:101',
+      optional: true,
+      dynamic: true,
+    }
+  - {
+      method: DELETE,
+      path: '/*',
+      kind: api,
+      framework: flask,
+      evidence: 'app/factory.py:103',
+      optional: true,
+      dynamic: true,
+    }
+models:
+  - { name: 'User', orm: sqlalchemy, evidence: 'app/models/model.py:5' }
+  - { name: 'UserLoginMethod', orm: sqlalchemy, evidence: 'app/models/model.py:15' }
+  - { name: 'Article', orm: sqlalchemy, evidence: 'app/models/model.py:27' }
+  - { name: 'ChangeLogs', orm: sqlalchemy, evidence: 'app/models/model.py:39' }
+services:
+  - { provider: 'redis', evidence: 'app/utils/util.py:8' }
+  - { provider: 'aliyun', evidence: 'app/api/phone_login_or_register.py:3', optional: true }
+  - { provider: 'aliyun-sms', evidence: 'app/api/phone_login_or_register.py:3', optional: true }
+edges:
+  - {
+      route: 'POST /testPhoneLoginOrRegister',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/api/phone_login_or_register.py:166',
+    }
+  - {
+      route: 'POST /testPhoneLoginOrRegister',
+      model: 'UserLoginMethod',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/api/phone_login_or_register.py:173',
+    }
+  - {
+      route: 'POST /testPhoneLoginOrRegister',
+      model: 'UserLoginMethod',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/api/phone_login_or_register.py:152',
+      optional: true,
+    }
+  - {
+      route: 'POST /testPhoneLoginOrRegister',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/api/phone_login_or_register.py:158',
+      optional: true,
+    }
+  - {
+      route: 'GET /testWXLoginOrRegister',
+      model: 'User',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/api/wx_login_or_register.py:135',
+    }
+  - {
+      route: 'GET /testWXLoginOrRegister',
+      model: 'UserLoginMethod',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/api/wx_login_or_register.py:142',
+    }
+  - {
+      route: 'GET /testWXLoginOrRegister',
+      model: 'UserLoginMethod',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/api/wx_login_or_register.py:122',
+      optional: true,
+    }
+  - {
+      route: 'GET /testWXLoginOrRegister',
+      model: 'User',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/api/wx_login_or_register.py:127',
+      optional: true,
+    }
+  - {
+      route: 'GET /article',
+      model: 'Article',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/api/base.py:25',
+      optional: true,
+    }
+  - {
+      route: 'GET /article/:key',
+      model: 'Article',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/api/base.py:25',
+      optional: true,
+    }
+  - {
+      route: 'POST /article',
+      model: 'Article',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/api/base.py:25',
+      optional: true,
+    }
+  - {
+      route: 'PUT /article/:key',
+      model: 'Article',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/api/base.py:25',
+      optional: true,
+    }
+  - {
+      route: 'PUT /article/:key',
+      model: 'Article',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/api/base.py:25',
+      optional: true,
+    }
+  - {
+      route: 'DELETE /article/:key',
+      model: 'Article',
+      op: read,
+      orm: sqlalchemy,
+      evidence: 'app/api/base.py:25',
+      optional: true,
+    }
+  - {
+      route: 'DELETE /article/:key',
+      model: 'Article',
+      op: write,
+      orm: sqlalchemy,
+      evidence: 'app/api/base.py:25',
+      optional: true,
+    }

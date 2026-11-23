@@ -102,3 +102,31 @@ held_out:
     framework: fastify
     license: MIT
     status: labelled
+  - owner: panshak
+    name: accountill
+    sha: 399f2a35dcdd542fc84ffaf4f35a064e62c6d22a
+    framework: express
+    license: MIT
+    status: labelled
+    added: 0.5.0
+  - owner: monstar-lab-oss
+    name: nestjs-starter-rest-api
+    sha: 6da20f930269d68c1417f6b1992fd820172ce013
+    framework: nestjs
+    license: MIT
+    status: labelled
+    added: 0.5.0
+  - owner: vargasjona
+    name: fastapi-alembic-sqlmodel-async
+    sha: 96f10870e7a9cd0fb7fcc678674d7b409545b942
+    framework: fastapi
+    license: MIT
+    status: labelled
+    added: 0.5.0
+  - owner: qzq1111
+    name: flask-restful-example
+    sha: 2793c33d018c860ca99d389d8134cde864937417
+    framework: flask
+    license: MIT
+    status: labelled
+    added: 0.5.0

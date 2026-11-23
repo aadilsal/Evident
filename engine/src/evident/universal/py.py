@@ -17,6 +17,9 @@ JSON = dict[str, Any]
 MAX_ARG_DEPTH = 3
 BODY_ATTRS = frozenset({"json", "get_json", "body", "form", "data", "POST", "files", "stream"})
 REQUEST_NAMES = frozenset({"request", "req"})
+# URLconf calls keep their byte span, so nested `include([path(...)])` can be told apart.
+SPANNED_CALLS = frozenset({"path", "re_path", "url", "include"})
+TEXT_KINDS = frozenset({"str", "fstr", "or", "id", "member", "call"})  # may stand for a string
 ENV_CALLS = (["os", "getenv"], ["getenv"], ["os", "environ", "get"], ["environ", "get"])
 
 
@@ -61,6 +64,23 @@ def py_describe(node: ts.Node, depth: int = 0) -> JSON:
         return {"k": "id", "name": c[0]} if len(c) == 1 else {"k": "member", "chain": c}
     if depth >= MAX_ARG_DEPTH:
         return {"k": "other"}
+    if t == "string":  # an f-string: literal pieces and interpolated expressions, in order
+        parts: list[JSON] = []
+        for piece in node.named_children:
+            if piece.type == "string_content":
+                parts.append({"k": "str", "value": text(piece)})
+            elif piece.type == "interpolation" and piece.named_children:
+                parts.append(py_describe(piece.named_children[0], depth + 1))
+        return {"k": "fstr", "parts": parts}
+    if t == "concatenated_string":
+        return {"k": "fstr", "parts": [py_describe(c, depth + 1) for c in node.named_children]}
+    if t in ("binary_operator", "boolean_operator"):
+        left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+        op = text(node.child_by_field_name("operator"))
+        if left is None or right is None or op not in ("+", "or"):
+            return {"k": "other"}
+        both = [py_describe(left, depth + 1), py_describe(right, depth + 1)]
+        return {"k": "fstr" if op == "+" else "or", "parts": both}
     if t == "call":
         args, kw = _call_args(node, depth + 1)
         return {
@@ -167,7 +187,7 @@ class _PySummary:
 
     # --- module level ----------------------------------------------------------
 
-    def _top(self, stmt: ts.Node) -> None:
+    def _top(self, stmt: ts.Node, *, conditional: bool = False) -> None:
         t = stmt.type
         if t == "import_statement":
             for item in stmt.named_children:
@@ -223,14 +243,17 @@ class _PySummary:
         elif t == "expression_statement" and stmt.named_children:
             expr = stmt.named_children[0]
             if expr.type == "assignment":
-                self._module_assign(expr)
+                self._module_assign(expr, conditional)
+            elif expr.type == "augmented_assignment":
+                name = text(expr.child_by_field_name("left"))
+                self.vars.get(name, {}).pop("value", None)  # built in steps: not a constant
         elif t in ("if_statement", "try_statement", "with_statement"):
             for block in stmt.named_children:
                 if block.type == "block":
                     for inner in block.named_children:
-                        self._top(inner)
+                        self._top(inner, conditional=conditional or t != "with_statement")
 
-    def _module_assign(self, expr: ts.Node) -> None:
+    def _module_assign(self, expr: ts.Node, conditional: bool = False) -> None:
         left, right = expr.child_by_field_name("left"), expr.child_by_field_name("right")
         if left is None or right is None or left.type != "identifier":
             return
@@ -243,9 +266,21 @@ class _PySummary:
         elif right.type in ("list", "tuple"):
             info["items"] = len(right.named_children)
             info["elems"] = py_describe(right)["items"]
+            info["sp"] = [right.start_byte, right.end_byte]
         value = py_string(right)
         if value is not None:
             info["string"] = value
+        desc = py_describe(right)
+        if desc["k"] in TEXT_KINDS:
+            info["value"] = desc
+        prev = self.vars.get(text(left))
+        if conditional and (prev or {}).get("value", {}).get("k") in ("str", "fstr"):
+            self.vars[text(left)]["conditional"] = (
+                True  # keep the unconditional default, but it may change
+            )
+            return
+        if conditional:
+            info["conditional"] = True
         self.vars[text(left)] = info
 
     def _definition(self, node: ts.Node, decos: list[JSON]) -> None:
@@ -268,6 +303,9 @@ class _PySummary:
             scope["defaults"] = defaults
         if annos:
             scope["annos"] = annos
+        ret_type = fn.child_by_field_name("return_type")
+        if ret_type is not None:
+            scope["retType"] = text(ret_type).strip("\"'")[:200]
         if parent != MODULE:
             scope["parent"] = parent
         self.scopes[key] = scope
@@ -395,7 +433,7 @@ class _PySummary:
                 self.scopes[scope]["refs"].setdefault(text(n), line(n))
             elif t == "assignment" and scope != MODULE:
                 self._local(n, scope)
-            elif t == "for_statement" and scope != MODULE:
+            elif t == "for_statement":
                 left, right = n.child_by_field_name("left"), n.child_by_field_name("right")
                 if left is not None and right is not None and left.type == "identifier":
                     self.scopes[scope].setdefault("loops", {})[text(left)] = py_describe(right)
@@ -403,6 +441,10 @@ class _PySummary:
                 ret = n.named_children[0]
                 if ret.type == "identifier":
                     self.scopes[scope].setdefault("returns", []).append(text(ret))
+                elif ret.type == "call":
+                    c = py_chain(ret.child_by_field_name("function"))
+                    if c:
+                        self.scopes[scope].setdefault("returnCalls", []).append(c)
             stack.extend(reversed(n.children))
 
     def _call(self, node: ts.Node, scope: str) -> None:
@@ -415,6 +457,8 @@ class _PySummary:
         if len(c) == 2 and c[0] in REQUEST_NAMES and c[1] in BODY_ATTRS:
             self.scopes[scope].setdefault("body", line(node))
         call: JSON = {"c": c, "l": line(node), "e": end_line(node)}
+        if c[-1] in SPANNED_CALLS:
+            call["sp"] = [node.start_byte, node.end_byte]
         if args:
             call["a"] = args
         if kw:
@@ -436,15 +480,22 @@ class _PySummary:
                 "elems": elems,
             }
             return
+        bindings = self.scopes[scope].setdefault("locals", {})
         if right.type != "call":
+            desc = py_describe(right)
+            if desc["k"] in TEXT_KINDS:
+                entry: JSON = {"l": line(node), "value": desc}
+                if text(left) in bindings:
+                    entry["conditional"] = True  # assigned more than once
+                bindings[text(left)] = entry
             return
         c = py_chain(right.child_by_field_name("function"))
         if c:
-            info: JSON = {"l": line(node), "callee": c}
+            info: JSON = {"l": line(node), "callee": c, "value": py_describe(right)}
             _, kw = _call_args(right)
             if kw:
                 info["kw"] = kw  # APIRouter(prefix=...) built inside an app factory
-            self.scopes[scope].setdefault("locals", {})[text(left)] = info
+            bindings[text(left)] = info
 
     def to_json(self) -> JSON:
         return {

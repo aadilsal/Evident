@@ -13,10 +13,23 @@ How a route, model, service or edge is counted in the ground-truth YAML. If the 
 
 ## General rules
 
-- **Scope:** only first-party code in the repo. Exclude `node_modules/`, vendored code, generated code (`.next/`, `dist/`, Prisma client output), tests (`**/*.test.*`, `**/*.spec.*`, `__tests__/`, `e2e/`), examples and storybook files.
+- **Scope:** only first-party code in the repo. Exclude `node_modules/`, vendored code, generated code (`.next/`, `dist/`, Prisma client output), tests (`**/*.test.*`, `**/*.spec.*`, `test_*.py`, `*_test.py`, `tests.py`, `conftest.py`, `__tests__/`, `__mocks__/`; and `test/`, `tests/`, `e2e/`, `spec/`, `cypress/` at a package root or holding test files), examples and storybook files. A folder called `tests` that serves routes (`page.tsx`, `route.ts`, `urls.py`) is a feature, not test code.
 - **Monorepos:** include every workspace package that contains an app (`apps/*`) or is imported by one (`packages/*`). Paths are repo-relative.
 - **`optional: true`:** mark items that a reasonable static analyser can't be expected to find (computed paths, runtime plugin registration). Optional items **don't count against recall** if missed and **don't count against precision** if found.
 - **Every item needs `evidence: file:line`**, the line where the thing is declared or called, so disputes can be settled quickly.
+
+## Prefix certainty
+
+The same rule for every framework. The engine's confidence says how the path is known:
+
+| In the source | Engine output | Scored |
+| --- | --- | --- |
+| Literal, or a constant that is only ever one literal | `extracted`, 1.0 | Required |
+| Settings-class default or env default | `extracted`, 0.9 | Required |
+| Constant that some branch reassigns (`prefix = ""`, then `if x: prefix = ...`) | `inferred`, 0.5, with the unconditional value | Required |
+| Not in the source | `dynamic: true`, 0.4, the known part of the path | Optional |
+
+A route is never dropped because its prefix can't be read.
 
 ## Adapters covered
 
@@ -42,7 +55,10 @@ A route is one **(method, normalised path)** pair that a client can call.
 | Express inline param pattern `/:id([0-9]+)` | `/:id` (the pattern is dropped) |
 | Express router from a factory: `createRouter((router) => { router.get(...) })` | Routes on the callback's router, mounted wherever the factory's result is mounted |
 | Same method and path registered twice | 1 route (note the duplicate) |
-| Path built from a variable or a loop | `optional: true`, path as best understood, `dynamic: true` |
+| Path or prefix from a constant, a config table, a settings default or an env default (`process.env.X \|\| '/api'`) | Required, with the value in the source |
+| Registration in a loop over a literal list (`list.forEach(r => router.use(r.path, r.route))`, `for ... of`, `Object.entries`) | Required, 1 per element |
+| `Router().use('/api', api)` chains; `routes(app)` / `require('./routes')(app)` functions that register on the app they're given | Required, same as separate statements |
+| Path computed at run time (function result, database, unreadable expression) | `optional: true`, path as best understood, `dynamic: true` |
 | Pages Router (`pages/api/*`) | **Not counted** in v1 (out of scope); list under `out_of_scope:` |
 
 Trailing slashes are removed (`/api/users/` → `/api/users`). The root page is `/`.
@@ -68,12 +84,14 @@ Trailing slashes are removed (`/api/users/` → `/api/users`). The root page is 
 | `app.register(plugin, { prefix: '/api' })` | Routes inside the plugin get the prefix, nested registrations stack |
 | Inline plugin `app.register(async (api) => { api.register(r, { prefix: '/b' }) }, { prefix: '/a' })` | Routes in `r` get `/a/b` |
 | A plugin that is never registered | Its local paths, `optional: true` |
+| `register(autoload, { dir: join(__dirname, 'routes') })` | Each plugin under `dir`, prefixed with its folder path; `_id` folders are `:id` with `routeParams`; an exported `autoPrefix` replaces the folder path |
 
 ### FastAPI
 
 | Situation | Count as |
 | --- | --- |
 | `@router.get("/{id}")` on `APIRouter(prefix="/users")`, included with `include_router(router, prefix="/api")` | `GET /api/users/:id` (prefixes stack) |
+| `include_router(router, prefix=settings.API_V1_STR)`, or a prefix built with an f-string | The setting's default value, resolved through the settings class |
 | `@app.api_route("/x", methods=["GET", "POST"])` | 1 route per method |
 | `{file_path:path}` | `:file_path*` |
 | `app.mount("/", StaticFiles(...))` | Not a route |
@@ -96,6 +114,8 @@ Trailing slashes are removed (`/api/users/` → `/api/users`). The root page is 
 | Situation | Count as |
 | --- | --- |
 | `path("users/<int:pk>/", view)` reached from `ROOT_URLCONF` through `include("app.urls")` | `/users/:pk` (prefixes join; trailing slash removed) |
+| `path(prefix, include(...))` with a variable prefix | The included routes under the prefix's value |
+| `include(api_urls)`, `include((api_urls, "ns"))`, `include([path(...)])` | The listed routes under that path only; a list that is included somewhere isn't also top-level |
 | Function view with no method decorator | Method `ALL` |
 | `@require_http_methods(["GET", "POST"])`, `@require_GET`, `@api_view(["POST"])` | Those methods |
 | Class view (`as_view()`) | 1 route per HTTP method it defines, plus the methods its generic base implies (`ListView`/`RetrieveAPIView` = GET, `CreateAPIView` = POST, `RetrieveUpdateAPIView` = GET/PUT/PATCH, `RetrieveUpdateDestroyAPIView` = GET/PUT/PATCH/DELETE, ...) |
@@ -118,7 +138,7 @@ One entry per model the app defines, by ORM:
 | TypeORM | `@Entity()` class | Class name; table from `@Entity('name')` |
 | Mongoose | `model('Name', schema)` call | The string name |
 | Django ORM | Concrete `models.Model` subclass (not `abstract = True`); table from `Meta.db_table` or `<app>_<model>` | Class name |
-| SQLAlchemy | Declarative class with `__tablename__` (or SQLModel with `table=True`, Flask-SQLAlchemy `db.Model`); not a base with `__abstract__ = True` | Class name |
+| SQLAlchemy | Declarative class with `__tablename__` (or a base that computes it), SQLModel with `table=True` on the class itself, Flask-SQLAlchemy `db.Model`; not a base with `__abstract__ = True`, and not a SQLModel schema without `table=True` | Class name |
 
 Models from libraries (Django's `User`) are not counted.
 

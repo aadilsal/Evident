@@ -35,6 +35,9 @@ CALLBACK_METHODS = frozenset(
 )
 ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 MAX_STRINGS = 50
+MAX_TEXT_DEPTH = 5
+MAX_TEXT_PROPS = 60
+MAX_TEXT_LEN = 200
 
 
 def _span(node: ts.Node) -> tuple[int, int]:
@@ -196,13 +199,17 @@ class _Summary:
         v = unwrap(value)
         info: JSON = {"l": line(node)}
         if v.type == "call_expression":
-            c = chain(v.child_by_field_name("function"))
+            c = callee_chain(v.child_by_field_name("function"))
             if c:
                 info["callee"] = c
         elif v.type == "new_expression":
             c = chain(v.child_by_field_name("constructor"))
             if c:
                 info["new"] = c
+        else:
+            value_desc = text_desc(v)
+            if value_desc is not None:
+                info["value"] = value_desc
         if len(info) > 1:
             self.scopes[scope].setdefault("locals", {})[text(name)] = info
 
@@ -384,13 +391,16 @@ class _Summary:
         v = unwrap(value)
         info: JSON = {"line": line(decl or value), "refs": sorted(_refs_outside_functions(v))}
         if v.type == "call_expression":
-            c = chain(v.child_by_field_name("function"))
+            c = callee_chain(v.child_by_field_name("function"))
             if c:
                 info["callee"] = c
         elif v.type == "new_expression":
             c = chain(v.child_by_field_name("constructor"))
             if c:
                 info["new"] = c
+        value_desc = text_desc(v)
+        if value_desc is not None:
+            info["value"] = value_desc
         if name == "config":
             info["strings"] = _strings(v)[:MAX_STRINGS]
         self.vars[name] = info
@@ -471,7 +481,10 @@ class _Summary:
             target = left[-1]
         else:
             return
-        if right.type == "identifier":
+        spec = _require_spec(right)
+        if spec is not None:  # exports.User = require('./user'): a barrel
+            self._cjs_reexport(spec, target, right)
+        elif right.type == "identifier":
             self.exports[target] = text(right)
         elif right.type in FUNC_TYPES:
             self.exports[target] = target
@@ -482,13 +495,22 @@ class _Summary:
                 elif prop.type == "pair":
                     key = text(prop.child_by_field_name("key")).strip("'\"")
                     val = prop.child_by_field_name("value")
-                    if val is not None and val.type == "identifier":
+                    inner = _require_spec(val) if val is not None else None
+                    if inner is not None and val is not None:
+                        self._cjs_reexport(inner, key, val)
+                    elif val is not None and val.type == "identifier":
                         self.exports[key] = text(val)
             self._pseudo_var("default", right)
             self.exports["default"] = "default"
         else:
             self._pseudo_var(target, right)
             self.exports[target] = target
+
+    def _cjs_reexport(self, spec: str, exported: str, node: ts.Node) -> None:
+        star = exported == "default"  # module.exports = require('./x') passes everything on
+        self.reexports.append(
+            {"spec": spec, "line": line(node), "names": [["default", exported]], "star": star}
+        )
 
     def _link_var_fns(self) -> None:
         spans = {key: span for span, key in self.fn_keys.items()}
@@ -509,6 +531,71 @@ class _Summary:
         if self.directive:
             out["directive"] = self.directive
         return out
+
+
+def callee_chain(fn: ts.Node | None) -> list[str] | None:
+    """A callee's chain; `require('express').Router` starts with the pseudo-name
+    `require:express`, which the linker resolves like an import."""
+    c = chain(fn)
+    if c is not None or fn is None:
+        return c
+    parts: list[str] = []
+    node = unwrap(fn)
+    while node.type == "member_expression":
+        obj = node.child_by_field_name("object")
+        if obj is None:
+            return None
+        parts.append(text(node.child_by_field_name("property")))
+        node = unwrap(obj)
+    spec = _require_spec(node)
+    return [f"require:{spec}", *reversed(parts)] if spec else None
+
+
+def text_desc(node: ts.Node, depth: int = 0) -> JSON | None:
+    """An expression that may stand for a string: a literal, template, constant or table of them."""
+    n = unwrap(node)
+    if depth > MAX_TEXT_DEPTH:
+        return None
+    value = string_value(n)
+    if value is not None:
+        return {"k": "str", "value": value} if len(value) <= MAX_TEXT_LEN else None
+    if n.type == "identifier":
+        return {"k": "id", "name": text(n)}
+    if n.type == "member_expression":
+        c = chain(n)
+        return {"k": "member", "chain": c} if c else None
+    if n.type == "template_string":
+        parts: list[JSON] = []
+        for piece in n.named_children:
+            if piece.type == "string_fragment":
+                parts.append({"k": "str", "value": text(piece)})
+            elif piece.type == "template_substitution" and piece.named_children:
+                parts.append(text_desc(piece.named_children[0], depth + 1) or {"k": "other"})
+        return {"k": "fstr", "parts": parts}
+    if n.type == "binary_expression":
+        op = text(n.child_by_field_name("operator"))
+        left, right = n.child_by_field_name("left"), n.child_by_field_name("right")
+        if op not in ("+", "||", "??") or left is None or right is None:
+            return None
+        both = [text_desc(x, depth + 1) or {"k": "other"} for x in (left, right)]
+        return {"k": "fstr" if op == "+" else "or", "parts": both}
+    if n.type == "call_expression" and chain(n.child_by_field_name("function")) == [
+        "Object",
+        "freeze",
+    ]:
+        args = n.child_by_field_name("arguments")
+        return text_desc(args.named_children[0], depth) if args and args.named_children else None
+    if n.type == "object":
+        props: JSON = {}
+        for pair in n.named_children[:MAX_TEXT_PROPS]:
+            if pair.type != "pair":
+                continue
+            val = pair.child_by_field_name("value")
+            desc = text_desc(val, depth + 1) if val is not None else None
+            if desc is not None:
+                props[text(pair.child_by_field_name("key")).strip("'\"")] = desc
+        return {"k": "obj", "props": props} if props else None
+    return None
 
 
 def _param_names(fn: ts.Node) -> list[str]:
@@ -560,7 +647,7 @@ def _deco_arg(node: ts.Node) -> JSON:
             "chain": chain(fn),
             "args": [_deco_arg(a) for a in args.named_children] if args is not None else [],
         }
-    return {"k": "other"}
+    return text_desc(n) or {"k": "other"}
 
 
 def _decorator(node: ts.Node) -> JSON:

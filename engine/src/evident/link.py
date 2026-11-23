@@ -278,6 +278,11 @@ class Project:
         s = self.js.get(file)
         if s is None or depth > MAX_DEPTH:
             return None
+        if name.startswith("require:"):  # an inline require('x')
+            spec = self.resolve_spec(file, name.removeprefix("require:"))
+            if spec is None or spec[0] == "pkg":
+                return Pkg(spec[1] if spec else name.removeprefix("require:"), "default")
+            return self.resolve_export(spec[1], "default", depth + 1) or Ns(spec[1])
         hit = self.imports_of(file).get(name)
         if hit is not None:
             imp, imported = hit
@@ -336,7 +341,9 @@ class Project:
                     return Pkg(res[1] if res else re_exp["spec"], imported)
                 if imported == "*":
                     return Ns(res[1])
-                return self.resolve_export(res[1], imported, depth + 1)
+                hit = self.resolve_export(res[1], imported, depth + 1)
+                cjs = imported == "default" and not file.endswith((".mjs", ".mts"))
+                return hit or (Ns(res[1]) if cjs else None)
         for re_exp in s["reexports"]:
             if re_exp["star"]:
                 res = self.resolve_spec(file, re_exp["spec"])

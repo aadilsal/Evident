@@ -13,11 +13,12 @@ from typing import Any
 
 import tree_sitter as ts
 
-from evident.adapters._js import call_args, walk_calls
-from evident.adapters.express import _join
-from evident.link import FnKey, LinkContext, Pkg, Sym
-from evident.syntax import chain, line, string_value, text, unwrap
-from evident.universal.js import FnKeys
+from evident.adapters._js import call_args, describe, enclosing_scope, js_text, walk_calls
+from evident.adapters._text import MAYBE_CONF, NONE, UNKNOWN, Text
+from evident.adapters.express import add
+from evident.link import FnKey, LinkContext, Pkg, Project, Sym
+from evident.syntax import chain, line, text, unwrap
+from evident.universal.js import MODULE, FnKeys
 
 JSON = dict[str, Any]
 FRAMEWORK = "nestjs"
@@ -35,7 +36,6 @@ _APP_GUARD = re.compile(r"provide\s*:\s*APP_GUARD\s*,\s*useClass\s*:\s*(\w+)")
 
 
 def extract(rel_path: str, tree: ts.Tree, fn_keys: FnKeys) -> JSON | None:
-    del fn_keys
     prefixes, guards = [], []
     for call in walk_calls(tree.root_node):
         fn = call.child_by_field_name("function")
@@ -43,8 +43,9 @@ def extract(rel_path: str, tree: ts.Tree, fn_keys: FnKeys) -> JSON | None:
             continue
         prop = text(fn.child_by_field_name("property"))
         args = call_args(call)
-        if prop == "setGlobalPrefix" and args and string_value(args[0]) is not None:
-            prefixes.append([string_value(args[0]), line(call)])
+        if prop == "setGlobalPrefix" and args:
+            scope = enclosing_scope(call, fn_keys)
+            prefixes.append([describe(args[0], fn_keys), line(call), scope])
         elif prop == "useGlobalGuards":
             for a in args:
                 a = unwrap(a)
@@ -63,22 +64,16 @@ def extract(rel_path: str, tree: ts.Tree, fn_keys: FnKeys) -> JSON | None:
     return out or None
 
 
-def _path(args: list[JSON]) -> str | None:
+def _path(project: Project, file: str, args: list[JSON]) -> Text:
     """Decorator path argument: 'users', ['a', 'b'] (first wins) or { path: 'users' }."""
     if not args:
-        return ""
+        return NONE
     a = args[0]
-    if a["k"] == "str":
-        return str(a["value"])
     if a["k"] == "array":
-        first = next((i for i in a["items"] if i["k"] == "str"), None)
-        return str(first["value"]) if first else None
-    if a["k"] == "obj":
-        p = a["props"].get("path")
-        if p is None:
-            return ""
-        return str(p["value"]) if p["k"] == "str" else None
-    return None
+        a = a["items"][0] if a["items"] else {"k": "str", "value": ""}
+    elif a["k"] == "obj":
+        a = a["props"].get("path", {"k": "str", "value": ""})
+    return js_text(project, file, MODULE, a) or UNKNOWN
 
 
 def _guard_id(ctx: LinkContext, file: str, desc: JSON, at: int) -> str | None:
@@ -106,12 +101,13 @@ def _guard_id(ctx: LinkContext, file: str, desc: JSON, at: int) -> str | None:
 
 def link(ctx: LinkContext) -> None:
     project = ctx.project
-    prefix = ""
+    prefix = NONE
     global_guards: list[tuple[str, JSON, int]] = []
     for file, raw in sorted(project.raw.items()):
         nest = raw.get("nestjs", {})
-        if nest.get("prefixes") and not prefix:
-            prefix = str(nest["prefixes"][0][0])
+        if nest.get("prefixes") and prefix == NONE:
+            desc, _, scope = nest["prefixes"][0]
+            prefix = js_text(project, file, scope, desc) or UNKNOWN
         for name, at in nest.get("guards", []):
             global_guards.append((file, {"k": "id", "name": name}, at))
     found = False
@@ -123,9 +119,7 @@ def link(ctx: LinkContext) -> None:
             origin = project.resolve(file, "Controller")
             if not (isinstance(origin, Pkg) and origin.package == "@nestjs/common"):
                 continue
-            base = _path(ctrl["args"])
-            if base is None:
-                continue
+            base = add(prefix, _path(project, file, ctrl["args"]))
             class_guards = [
                 (file, a, d["line"])
                 for d in info.get("decorators", [])
@@ -138,9 +132,10 @@ def link(ctx: LinkContext) -> None:
                 key: FnKey = (file, f"{cls}.{method}")
                 if verb is None or key[1] not in s["scopes"]:
                     continue
-                local = _path(verb["args"])
-                dynamic = local is None
-                path = _join(_join(prefix, base), "*" if dynamic else local or "")
+                local = _path(project, file, verb["args"])
+                path, conf = add(base, ("*", 0.0) if local == UNKNOWN else local)
+                dynamic = conf == 0.0  # a prefix or path the source doesn't spell out
+                inferred = conf <= MAYBE_CONF
                 http = HTTP[verb["name"]]
                 route_id = f"route:{http} {path}"
                 attrs: JSON = {
@@ -159,8 +154,8 @@ def link(ctx: LinkContext) -> None:
                     f"{http} {path}",
                     [ev],
                     attrs,
-                    source="inferred" if dynamic else "extracted",
-                    confidence=0.4 if dynamic else 1.0,
+                    source="inferred" if inferred else "extracted",
+                    confidence=0.4 if dynamic else conf,
                 )
                 ctx.edge("handles", route_id, attrs["handlerRef"], [ctx.ev(file, verb["line"])])
                 method_guards = [

@@ -40,8 +40,11 @@ def link(ctx: LinkContext) -> None:
                 ):
                     bases.add((f, cls))
 
+    def is_sqlmodel(file: str, base: str) -> bool:
+        return base.split(".")[-1] == "SQLModel" and _from_sqla(project, file, base.split(".")[0])
+
     def is_base(file: str, base: str) -> bool:
-        if base.split(".")[-1] == "SQLModel" and _from_sqla(project, file, base.split(".")[0]):
+        if is_sqlmodel(file, base):
             return True
         head, _, rest = base.partition(".")
         target = project.resolve(file, head)
@@ -50,6 +53,12 @@ def link(ctx: LinkContext) -> None:
         return False
 
     models: dict[tuple[str, str], JSON] = {}
+    flavour: dict[tuple[str, str], str] = {}  # which kind of root a class inherits from
+    named: set[tuple[str, str]] = set()  # an ancestor computes `__tablename__`
+    for f, s in py.items():
+        named |= {
+            (f, c) for c, i in s["classes"].items() if "__tablename__" in i.get("methods", {})
+        }
     changed = True
     while changed:
         changed = False
@@ -62,6 +71,14 @@ def link(ctx: LinkContext) -> None:
                     parent = (target.file, target.name) if isinstance(target, Sym) else None
                     if is_base(f, base) or parent in models:
                         models[(f, cls)] = info
+                        if parent in models:
+                            flavour[(f, cls)] = flavour[parent]
+                        elif is_sqlmodel(f, base):
+                            flavour[(f, cls)] = "sqlmodel"
+                        else:
+                            flavour[(f, cls)] = "flask" if base.endswith(".Model") else "orm"
+                        if parent in named:
+                            named.add((f, cls))
                         changed = True
                         break
     tables = {}
@@ -70,8 +87,13 @@ def link(ctx: LinkContext) -> None:
         if (info.get("fields", {}).get("__abstract__", {}).get("value") or {}).get("value"):
             continue  # an abstract base: no table, but subclasses still inherit from it
         tname = (info.get("fields", {}).get("__tablename__", {}).get("value") or {}).get("value")
-        sqlmodel_table = info.get("baseKw", {}).get("table") == "True"
-        if tname or sqlmodel_table or any("Model" in b for b in info.get("bases", [])):
+        kind = flavour[(f, cls)]
+        if kind == "sqlmodel":
+            # A SQLModel class without table=True is a request/response schema, not a table.
+            is_table = info.get("baseKw", {}).get("table") == "True"
+        else:  # Flask-SQLAlchemy names tables itself; plain SQLAlchemy needs a name
+            is_table = bool(tname) or kind == "flask" or (f, cls) in named
+        if is_table:
             concrete[(f, cls)] = info
             tables[str(tname or cls.lower())] = cls
     if not concrete:

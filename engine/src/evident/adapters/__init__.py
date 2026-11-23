@@ -118,4 +118,13 @@ def detect_stack(project: Project, active: list[str]) -> JSON:
                 f"Routes and models aren't supported for {names} yet. "
                 "Here's the module and service map we found."
             )
+    elif not any(a.kind == "framework" and a.name in active for a in ADAPTERS):
+        # A supported framework with no routes: say so instead of drawing a map without them.
+        framework_labels = {a.label for a in ADAPTERS if a.kind == "framework"}
+        silent = sorted(framework_labels & set(detected))
+        if silent:
+            stack["message"] = (
+                f"{', '.join(silent)} is in the manifests, but no routes were recognised. "
+                "Routes may be registered in a way Evident doesn't read yet."
+            )
     return stack

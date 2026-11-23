@@ -1,0 +1,6 @@
+{
+  "name": "fastify-autoload",
+  "private": true,
+  "type": "module",
+  "dependencies": { "fastify": "^5.0.0", "@fastify/autoload": "^6.0.0", "fastify-plugin": "^5.0.0" }
+}

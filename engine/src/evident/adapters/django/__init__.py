@@ -8,8 +8,18 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from evident.adapters._py import class_of, deco_desc, emit_route, flask_path, fn_of, join, str_list
-from evident.link import LinkContext, Pkg, Project, Sym
+from evident.adapters._py import (
+    add,
+    class_of,
+    deco_desc,
+    emit_route,
+    flask_path,
+    fn_of,
+    prefix_of,
+    str_list,
+)
+from evident.adapters._text import UNKNOWN, Text
+from evident.link import LinkContext, Ns, Pkg, Project, Sym
 from evident.universal.js import MODULE
 
 JSON = dict[str, Any]
@@ -67,6 +77,61 @@ def _is_django(project: Project, file: str, chain: list[str] | None) -> bool:
         return False
     target = project.resolve(file, chain[0])
     return isinstance(target, Pkg) and target.package.startswith("django")
+
+
+class _Patterns:
+    """Who owns each URL call in a module: `urlpatterns`, another list, or an inline include()."""
+
+    def __init__(self, summary: JSON) -> None:
+        self.calls = [c for c in summary["scopes"][MODULE]["calls"] if "sp" in c]
+        self.lists = {
+            name: v["sp"]
+            for name, v in summary["vars"].items()
+            if "sp" in v and name != "urlpatterns"
+        }
+        self.includes = [c for c in self.calls if c["c"][-1] == "include"]
+
+    @staticmethod
+    def _inside(call: JSON, span: list[int]) -> bool:
+        return bool(span[0] <= call["sp"][0] and call["sp"][1] <= span[1])
+
+    def include_in(self, call: JSON) -> JSON | None:
+        """The include() that is this call's view argument."""
+        return next((i for i in self.includes if self._inside(i, call["sp"])), None)
+
+    def inline(self, include: JSON) -> list[JSON]:
+        """URL calls written directly inside an include([...])."""
+        return [c for c in self._urls() if self._innermost(c) is include]
+
+    def of_list(self, name: str) -> list[JSON]:
+        span = self.lists[name]
+        return [c for c in self._urls() if self._innermost(c) is None and self._inside(c, span)]
+
+    def top(self, skip: set[str]) -> list[JSON]:
+        """Calls that count as `urlpatterns`, leaving out lists mounted somewhere by include()."""
+        spans = [span for name, span in self.lists.items() if name in skip]
+        return [
+            c
+            for c in self._urls()
+            if self._innermost(c) is None and not any(self._inside(c, s) for s in spans)
+        ]
+
+    def _urls(self) -> list[JSON]:
+        return [c for c in self.calls if len(c["c"]) == 1 and c["c"][0] in URL_FNS]
+
+    def _innermost(self, call: JSON) -> JSON | None:
+        around = [i for i in self.includes if i is not call and self._inside(call, i["sp"])]
+        return min(around, key=lambda i: i["sp"][1] - i["sp"][0], default=None)
+
+
+def _first_arg(desc: JSON) -> JSON:
+    """include()'s target, unwrapping `include((patterns, "app_name"))`."""
+    inner = (desc.get("a") or desc.get("args") or [{}])[0]
+    if inner.get("k") == "array" and inner["items"] and inner["items"][0].get("k") != "call":
+        first: JSON = inner["items"][0]
+        return first
+    found: JSON = inner
+    return found
 
 
 def _route_path(fn: str, raw: str) -> tuple[str, bool]:
@@ -135,12 +200,12 @@ def link(ctx: LinkContext) -> None:
                 prefix = call["a"][0]
                 if prefix.get("k") == "str":
                     routers[(f, c[0])].append((prefix["value"], call["a"][1], call["l"]))
-    included: set[str] = set()
     emitted = False
 
-    def view_routes(file: str, view: JSON, path: str, dynamic: bool, at: tuple[int, int]) -> None:
+    def view_routes(file: str, view: JSON, full: Text, dynamic: bool, at: tuple[int, int]) -> None:
         nonlocal emitted
         start, end = at
+        path, conf = full
         if view.get("k") == "call" and (view.get("chain") or [""])[-1] == "as_view":
             chain = view["chain"][:-1]
             cls = class_of(
@@ -175,6 +240,7 @@ def link(ctx: LinkContext) -> None:
                     handler=handler,
                     guards=guards,
                     dynamic=dynamic or unknown,
+                    conf=conf,
                 )
                 emitted = True
             return
@@ -209,10 +275,11 @@ def link(ctx: LinkContext) -> None:
                 handler=handler,
                 guards=fn_guards,
                 dynamic=dynamic,
+                conf=conf,
             )
             emitted = True
 
-    def router_routes(rkey: tuple[str, str], base: str) -> None:
+    def router_routes(rkey: tuple[str, str], base: Text) -> None:
         nonlocal emitted
         file = rkey[0]
         for prefix, view, at in routers[rkey]:
@@ -226,7 +293,7 @@ def link(ctx: LinkContext) -> None:
             guards = _class_guards(cls.file, info)
             for action in actions:
                 method, detail = VIEWSET_ACTIONS[action]
-                path = join(base, prefix, ":pk" if detail else "")
+                path, conf = add(base, (prefix, 1.0), (":pk" if detail else "", 1.0))
                 key = (cls.file, f"{cls.name}.{action}")
                 handler = key if key[1] in project.js[cls.file]["scopes"] else None
                 emit_route(
@@ -239,6 +306,7 @@ def link(ctx: LinkContext) -> None:
                     end=at,
                     handler=handler,
                     guards=guards,
+                    conf=conf,
                 )
                 emitted = True
             for mname, m in info.get("methods", {}).items():
@@ -258,7 +326,9 @@ def link(ctx: LinkContext) -> None:
                     0
                 ]
                 for method in [x.upper() for x in str_list(kw.get("methods"))] or ["GET"]:
-                    path = join(base, prefix, ":pk" if detail else "", url_path)
+                    path, conf = add(
+                        base, (prefix, 1.0), (":pk" if detail else "", 1.0), (url_path, 1.0)
+                    )
                     emit_route(
                         ctx,
                         file=file,
@@ -269,45 +339,95 @@ def link(ctx: LinkContext) -> None:
                         end=at,
                         handler=(cls.file, f"{cls.name}.{mname}"),
                         guards=guards,
+                        conf=conf,
                     )
                     emitted = True
 
-    def walk(file: str, base: str, seen: frozenset[str]) -> None:
-        mounted: set[tuple[str, str]] = set()
-        for call in project.js[file]["scopes"][MODULE]["calls"]:
-            c, args = call["c"], call.get("a", [])
-            if (
-                len(c) != 1
-                or c[0] not in URL_FNS
-                or not _is_django(project, file, c)
-                or len(args) < 2
-            ):
+    patterns = {f: _Patterns(project.js[f]) for f in urlconfs}
+
+    def list_of(file: str, desc: JSON) -> tuple[str, str] | None:
+        """A pattern list an include() names: `include(api_urls)`, `include(mod.patterns)`."""
+        target: object = None
+        if desc.get("k") == "id":
+            target = project.resolve(file, desc["name"])
+        elif desc.get("k") == "member" and len(desc["chain"]) == 2:
+            ns = project.resolve(file, desc["chain"][0])
+            if isinstance(ns, Ns):
+                target = project.resolve_export(ns.file, desc["chain"][1])
+        if not isinstance(target, Sym) or target.file not in patterns:
+            return None
+        known = target.name == "urlpatterns" or target.name in patterns[target.file].lists
+        return (target.file, target.name) if known else None
+
+    # Lists mounted by some include() get their prefix there, not as part of `urlpatterns`.
+    mounted_lists: dict[str, set[str]] = {}
+    for f, pats in patterns.items():
+        for inc in pats.includes:
+            hit = list_of(f, _first_arg(inc))
+            if hit is not None:
+                mounted_lists.setdefault(hit[0], set()).add(hit[1])
+
+    mounted_routers: dict[str, set[tuple[str, str]]] = {}
+
+    def walk_calls(file: str, calls: list[JSON], base: Text, seen: frozenset[str]) -> None:
+        for call in calls:
+            c, args, kw = call["c"], call.get("a", []), call.get("kw", {})
+            if not _is_django(project, file, c):
                 continue
-            if args[0].get("k") != "str":
+            pattern = args[0] if args else kw.get("route") or kw.get("regex")
+            view = args[1] if len(args) > 1 else kw.get("view")
+            if not pattern or not view:
                 continue
-            local, dynamic = _route_path(c[0], args[0]["value"])
-            view = args[1]
-            if view.get("k") == "call" and (view.get("chain") or [""])[-1] == "include":
-                inner = (view.get("args") or [{}])[0]
-                if inner.get("k") == "str":
-                    res = project.resolve_spec(file, inner["value"])
-                    if res is not None and res[0] == "file" and res[1] not in seen:
-                        included.add(res[1])
-                        walk(res[1], join(base, local), seen | {res[1]})
-                elif inner.get("k") == "member" and inner["chain"][-1] == "urls":
-                    target = project.resolve(file, inner["chain"][0])
-                    rkey = (
-                        (target.file, target.name)
-                        if isinstance(target, Sym)
-                        else (file, inner["chain"][0])
-                    )
-                    if rkey in routers:
-                        mounted.add(rkey)
-                        router_routes(rkey, join(base, local))
+            # A pattern that can't be read keeps its routes: they're drawn dashed, not dropped.
+            raw, conf = prefix_of(project, file, MODULE, pattern)
+            local, dynamic = _route_path(c[0], raw)
+            full = add(base, (local, conf))
+            include = patterns[file].include_in(call)
+            if include is None:
+                if (raw, conf) == UNKNOWN:
+                    full = add(base, ("/*", 0.0))
+                view_routes(file, view, full, dynamic, (call["l"], call["e"]))
                 continue
-            view_routes(file, view, join(base, local), dynamic, (call["l"], call["e"]))
+            if dynamic:
+                full = (full[0], 0.0)
+            walk_include(file, include, full, seen)
+
+    def walk_include(file: str, include: JSON, full: Text, seen: frozenset[str]) -> None:
+        inner = _first_arg(include)
+        if inner.get("k") == "str":
+            res = project.resolve_spec(file, inner["value"])
+            if res is not None and res[0] == "file" and res[1] not in seen:
+                walk(res[1], full, seen | {res[1]})
+            return
+        target = list_of(file, inner)
+        if target is not None:
+            key = f"{target[0]}#{target[1]}"
+            if target[1] == "urlpatterns":
+                if target[0] not in seen:
+                    walk(target[0], full, seen | {target[0]})
+            elif key not in seen:
+                owned = patterns[target[0]].of_list(target[1])
+                walk_calls(target[0], owned, full, seen | {key})
+            return
+        if inner.get("k") == "member" and inner["chain"][-1] == "urls":
+            sym = project.resolve(file, inner["chain"][0])
+            rkey = (sym.file, sym.name) if isinstance(sym, Sym) else (file, inner["chain"][0])
+            if rkey in routers:
+                mounted_routers.setdefault(file, set()).add(rkey)
+                router_routes(rkey, full)
+            return
+        ns = project.resolve(file, inner["name"]) if inner.get("k") == "id" else None
+        if isinstance(ns, Ns):  # include(app_urls) with `from app import urls as app_urls`
+            if ns.file in patterns and ns.file not in seen:
+                walk(ns.file, full, seen | {ns.file})
+            return
+        walk_calls(file, patterns[file].inline(include), full, seen)
+
+    def walk(file: str, base: Text, seen: frozenset[str]) -> None:
+        if file in patterns:
+            walk_calls(file, patterns[file].top(mounted_lists.get(file, set())), base, seen)
         for rkey in routers:
-            if rkey[0] == file and rkey not in mounted:
+            if rkey[0] == file and rkey not in mounted_routers.get(file, set()):
                 router_routes(rkey, base)  # urlpatterns += router.urls
 
     roots = [root] if root in urlconfs else []
@@ -315,15 +435,13 @@ def link(ctx: LinkContext) -> None:
         referenced = {
             res[1]
             for f in urlconfs
-            for call in project.js[f]["scopes"][MODULE]["calls"]
-            if call["c"] == ["include"]
-            and call.get("a")
-            and call["a"][0].get("k") == "str"
-            and (res := project.resolve_spec(f, call["a"][0]["value"])) is not None
+            for inc in patterns[f].includes
+            if _first_arg(inc).get("k") == "str"
+            and (res := project.resolve_spec(f, _first_arg(inc)["value"])) is not None
             and res[0] == "file"
         }
         roots = sorted(urlconfs - referenced)
     for r in roots:
-        walk(r, "", frozenset({r}))
+        walk(r, ("", 1.0), frozenset({r}))
     if emitted:
         ctx.adapters.append("django")

@@ -8,10 +8,13 @@ docs/labelling-guide.md (Fastify).
 
 from __future__ import annotations
 
+import posixpath
 from dataclasses import dataclass, field
 from typing import Any
 
-from evident.adapters.express import METHODS, Route, _join, emit_route, fn_target
+from evident.adapters._js import js_text
+from evident.adapters._text import NONE, UNKNOWN, Text
+from evident.adapters.express import METHODS, Route, add, emit_route, fn_target
 from evident.link import FnKey, LinkContext, Pkg, Project, Sym
 from evident.universal.js import MODULE
 
@@ -27,7 +30,7 @@ class _Instance:
     root: bool
     routes: list[Route] = field(default_factory=list)
     hooks: list[tuple[str, JSON, int]] = field(default_factory=list)
-    children: list[tuple[str, IKey]] = field(default_factory=list)
+    children: list[tuple[Text, IKey]] = field(default_factory=list)
 
 
 def _is_fastify(project: Project, file: str, callee: list[str] | None) -> bool:
@@ -57,6 +60,70 @@ def _plugin_key(project: Project, file: str, desc: JSON) -> IKey | None:
     return (key[0], key[1], params[0]) if params and params[0] else None
 
 
+AUTOLOAD = frozenset({"@fastify/autoload", "fastify-autoload"})
+
+
+def _is_package(project: Project, file: str, name: str, packages: frozenset[str]) -> bool:
+    target = project.resolve(file, name)
+    return isinstance(target, Pkg) and target.package in packages
+
+
+def _autoload_dir(file: str, desc: JSON | None) -> str | None:
+    """`path.join(__dirname, 'routes')`, `join(import.meta.dirname, 'routes')`, `${dir}/routes`."""
+    if desc is None:
+        return None
+    parts = desc.get("args") if desc["k"] == "call" else desc.get("parts")
+    if not parts or (desc["k"] == "call" and (desc.get("chain") or [""])[-1] != "join"):
+        return None
+    names = [p["value"] for p in parts if p["k"] == "str"]
+    # Everything that isn't literal must be the one leading "this file's directory" expression.
+    head = parts[0]
+    here = head["k"] == "other" or (head["k"] == "id" and head["name"].lower().endswith("dirname"))
+    if len(names) != len(parts) - 1 or not here:
+        return None
+    joined = posixpath.normpath(
+        posixpath.join(posixpath.dirname(file), *(n.strip("/") for n in names))
+    )
+    return None if joined.startswith("..") else joined
+
+
+def _autoloaded(project: Project, file: str, opts: JSON) -> list[tuple[Text, IKey]]:
+    """Plugins @fastify/autoload finds under `dir`: each gets its folder path as its prefix."""
+    props = opts.get("props", {})
+    root = _autoload_dir(file, props.get("dir"))
+    if root is None:
+        return []
+    extra = (props.get("options") or {}).get("props", {}).get("prefix")
+    base = (js_text(project, file, MODULE, extra) or UNKNOWN) if extra else NONE
+    by_folder = props.get("dirNameRoutePrefix", {}).get("value") is not False
+    params = props.get("routeParams", {}).get("value") is True
+    out = []
+    for f in sorted(project.js):
+        if not f.startswith(root + "/") or posixpath.basename(f).startswith("autohooks."):
+            continue
+        fn = project.scope_of(project.resolve_export(f, "default"))
+        names = project.js[fn[0]]["scopes"][fn[1]].get("params") if fn else None
+        if fn is None or not names or not names[0]:
+            continue
+        key: IKey = (fn[0], fn[1], names[0])
+        folder = posixpath.dirname(f)[len(root) :] if by_folder else ""
+        if params:
+            folder = "/".join(
+                f":{s.lstrip('_')}" if s.startswith("_") else s for s in folder.split("/")
+            )
+        own = project.js[f]["vars"].get("autoPrefix")
+        if own is not None:
+            folder_text = js_text(project, f, MODULE, own.get("value")) or UNKNOWN
+        else:
+            folder_text = (folder, 1.0)
+        # fastify-plugin breaks encapsulation, so its routes don't take the prefix.
+        callee = project.js[f]["vars"].get("default", {}).get("callee") or []
+        if callee and _is_package(project, f, callee[0], frozenset({"fastify-plugin"})):
+            folder_text = NONE
+        out.append((add(base, folder_text), key))
+    return out
+
+
 def link(ctx: LinkContext) -> None:
     project = ctx.project
     instances: dict[IKey, _Instance] = {}
@@ -82,6 +149,10 @@ def link(ctx: LinkContext) -> None:
                 instances.setdefault((file, cur, name), _Instance(root=False))
                 return (file, cur, name)
             cur = scopes.get(cur, {}).get("parent")
+        local = project.local_binding(file, scope, name) or project.js[file]["vars"].get(name)
+        made_from = (local or {}).get("callee") or []
+        if made_from[1:] == ["withTypeProvider"] and made_from[0] != name:
+            return lookup(file, scope, made_from[0])  # const app = fastify.withTypeProvider()
         target = project.resolve(file, name)
         if isinstance(target, Sym) and (target.file, MODULE, target.name) in instances:
             return (target.file, MODULE, target.name)
@@ -96,14 +167,15 @@ def link(ctx: LinkContext) -> None:
                 continue
             inst = instances[key]
             args, m = c["args"], c["m"]
-            if m in METHODS and len(args) >= 2 and args[0]["k"] == "str":
+            scope = c.get("s", MODULE)
+            if m in METHODS and len(args) >= 2:
                 opts = args[1] if len(args) > 2 and args[1]["k"] == "obj" else None
                 mws = [
                     (file, d, c["l"])
                     for o in GUARD_OPTS
                     for d in _flat((opts or {}).get("props", {}).get(o))
                 ]
-                inst.routes.append(Route(file, m, args[0], args[-1], mws, c["l"], c["e"]))
+                inst.routes.append(Route(file, m, args[0], args[-1], mws, c["l"], c["e"], scope))
             elif m == "route" and args and args[0]["k"] == "obj":
                 props = args[0]["props"]
                 url, handler = props.get("url") or props.get("path"), props.get("handler")
@@ -112,18 +184,21 @@ def link(ctx: LinkContext) -> None:
                 mws = [(file, d, c["l"]) for o in GUARD_OPTS for d in _flat(props.get(o))]
                 for verb in _flat(props.get("method")):
                     if verb["k"] == "str" and verb["value"].lower() in METHODS:
-                        inst.routes.append(
-                            Route(file, verb["value"].lower(), url, handler, mws, c["l"], c["e"])
-                        )
+                        at, name = (c["l"], c["e"]), verb["value"].lower()
+                        inst.routes.append(Route(file, name, url, handler, mws, *at, scope))
             elif m == "register" and args:
+                opts = args[1] if len(args) > 1 and args[1]["k"] == "obj" else {}
+                if args[0]["k"] == "id" and _is_package(project, file, args[0]["name"], AUTOLOAD):
+                    for autoloaded in _autoloaded(project, file, opts):
+                        instances.setdefault(autoloaded[1], _Instance(root=False))
+                        inst.children.append(autoloaded)
+                    continue
                 child = _plugin_key(project, file, args[0])
                 if child is None:
                     continue
                 instances.setdefault(child, _Instance(root=False))
-                prefix = ""
-                if len(args) > 1 and args[1]["k"] == "obj":
-                    p = args[1]["props"].get("prefix")
-                    prefix = p["value"] if p is not None and p["k"] == "str" else ""
+                p = opts.get("props", {}).get("prefix")
+                prefix = (js_text(project, file, scope, p) or UNKNOWN) if p is not None else NONE
                 inst.children.append((prefix, child))
             elif m == "addHook" and len(args) >= 2 and args[0].get("value") in HOOKS:
                 inst.hooks.extend((file, d, c["l"]) for d in _flat(args[1]))
@@ -132,7 +207,7 @@ def link(ctx: LinkContext) -> None:
 
     def walk(
         key: IKey,
-        base: str,
+        base: Text,
         inherited: list[tuple[str, JSON, int]],
         seen: frozenset[IKey],
         inferred: bool,
@@ -141,17 +216,17 @@ def link(ctx: LinkContext) -> None:
         inst = instances[key]
         hooks = [*inherited, *inst.hooks]
         for route in sorted(inst.routes, key=lambda r: r.line):
-            local = route.path.get("value") if route.path["k"] == "str" else None
+            local = js_text(project, route.file, route.scope, route.path)
             emit_route(ctx, route, base, local, [*hooks, *route.mws], inferred, FRAMEWORK)
         for prefix, child in inst.children:
             if child not in seen:
-                walk(child, _join(base, prefix), hooks, seen | {child}, inferred)
+                walk(child, add(base, prefix), hooks, seen | {child}, inferred)
 
     for key, inst in sorted(instances.items()):
         if inst.root:
-            walk(key, "", [], frozenset({key}), False)
+            walk(key, NONE, [], frozenset({key}), False)
     for key, inst in sorted(instances.items()):
         if key not in reached and inst.routes:
-            walk(key, "", [], frozenset({key}), True)
+            walk(key, NONE, [], frozenset({key}), True)
     if any(i.routes for i in instances.values()):
         ctx.adapters.append("fastify")

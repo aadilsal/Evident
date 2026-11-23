@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import shutil
 import tempfile
 import time
@@ -88,15 +89,53 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+TEST_FILE = re.compile(
+    r"(?i)(\.(test|spec|e2e|e2e-spec|stories|cy)\.[cm]?[jt]sx?$|^test_[^/]*\.py$|_test\.py$"
+    r"|^conftest\.py$|^tests\.py$)"
+)
+# Always test code, wherever they are.
+TEST_DIRS = frozenset({"__tests__", "__mocks__"})
+# Test code at a package root, or when the folder holds test files; otherwise maybe a feature
+# (an exam app has `app/tests/page.tsx`).
+MAYBE_TEST_DIRS = frozenset({"test", "tests", "e2e", "cypress", "spec"})
+PACKAGE_FILES = frozenset(
+    {"package.json", "pyproject.toml", "requirements.txt", "setup.py", "setup.cfg", "manage.py"}
+)
+# A folder with one of these serves routes or models, so it's the app itself.
+APP_FILE = re.compile(r"^((page|route|layout)\.[cm]?[jt]sx?|urls\.py|apps\.py)$")
+DOT_DIRS = frozenset({".well-known"})  # a URL segment, not a hidden folder
+
+
+def _is_test_dir(path: Path, siblings: list[str]) -> bool:
+    if path.name in TEST_DIRS:
+        return True
+    if path.name not in MAYBE_TEST_DIRS:
+        return False
+    try:
+        inside = [p.name for p in path.iterdir()]
+    except OSError:
+        return False
+    if any(APP_FILE.match(n) for n in inside):
+        return False
+    return not PACKAGE_FILES.isdisjoint(siblings) or any(TEST_FILE.search(n) for n in inside)
+
+
 def discover(root: Path) -> list[tuple[str, Path, os.stat_result]]:
-    """Analysable files under root. Never follows symlinks; skips dot-dirs and build output."""
+    """Analysable first-party files under root (docs/labelling-guide.md, Scope). Never follows
+    symlinks; skips dot-dirs, build output and tests."""
     found = []
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if not d.startswith(".") and d not in SKIP_DIRS)
+        dirnames[:] = sorted(
+            d
+            for d in dirnames
+            if (d in DOT_DIRS or not d.startswith("."))
+            and d not in SKIP_DIRS
+            and not _is_test_dir(Path(dirpath) / d, filenames)
+        )
         for name in sorted(filenames):
             path = Path(dirpath) / name
             rel = path.relative_to(root).as_posix()
-            if path.is_symlink() or not is_parsed(rel):
+            if path.is_symlink() or not is_parsed(rel) or TEST_FILE.search(name):
                 continue
             found.append((rel, path, path.stat()))
             if len(found) > MAX_FILES:

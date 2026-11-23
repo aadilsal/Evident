@@ -3,193 +3,187 @@ repo: { owner: shadcn-ui, name: 'taxonomy', sha: 298a8857c7128a0d121e7f699dfd729
 labelled: { by: 'claude (from source text; owner review pending)', date: '2026-11-23', minutes: 25 }
 # Edges: getServerSession(authOptions) callbacks in lib/auth.ts are framework-invoked (NextAuth), not counted.
 routes:
-  - {
-      method: GET,
-      path: '/',
-      kind: layout,
-      framework: next-app-router,
-      evidence: 'app/layout.tsx:74',
-    }
+  - { method: GET, path: '/', kind: layout, framework: nextjs, evidence: 'app/layout.tsx:74' }
   - {
       method: GET,
       path: '/',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(marketing)/page.tsx:35',
     }
   - {
       method: GET,
       path: '/login',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(auth)/login/page.tsx:14',
     }
   - {
       method: GET,
       path: '/register',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(auth)/register/page.tsx:13',
     }
   - {
       method: GET,
       path: '/dashboard/billing',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(dashboard)/dashboard/billing/page.tsx:25',
     }
   - {
       method: GET,
       path: '/dashboard',
       kind: layout,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(dashboard)/dashboard/layout.tsx:14',
     }
   - {
       method: GET,
       path: '/dashboard',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(dashboard)/dashboard/page.tsx:16',
     }
   - {
       method: GET,
       path: '/dashboard/settings',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(dashboard)/dashboard/settings/page.tsx:14',
     }
   - {
       method: GET,
       path: '/docs/:slug*?',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(docs)/docs/[[...slug]]/page.tsx:83',
     }
   - {
       method: GET,
       path: '/docs',
       kind: layout,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(docs)/docs/layout.tsx:8',
     }
   - {
       method: GET,
       path: '/guides/:slug*',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(docs)/guides/[...slug]/page.tsx:85',
     }
   - {
       method: GET,
       path: '/guides',
       kind: layout,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(docs)/guides/layout.tsx:5',
     }
   - {
       method: GET,
       path: '/guides',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(docs)/guides/page.tsx:14',
     }
   - {
       method: GET,
       path: '/editor/:postId',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(editor)/editor/[postId]/page.tsx:22',
     }
   - {
       method: GET,
       path: '/editor',
       kind: layout,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(editor)/editor/layout.tsx:5',
     }
   - {
       method: GET,
       path: '/:slug*',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(marketing)/[...slug]/page.tsx:78',
     }
   - {
       method: GET,
       path: '/blog/:slug*',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(marketing)/blog/[...slug]/page.tsx:86',
     }
   - {
       method: GET,
       path: '/blog',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(marketing)/blog/page.tsx:12',
     }
   - {
       method: GET,
       path: '/pricing',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/(marketing)/pricing/page.tsx:11',
     }
   - {
       method: GET,
       path: '/api/og',
       kind: api,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/api/og/route.tsx:15',
     }
   - {
       method: GET,
       path: '/api/posts',
       kind: api,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/api/posts/route.ts:14',
     }
   - {
       method: POST,
       path: '/api/posts',
       kind: api,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/api/posts/route.ts:41',
     }
   - {
       method: DELETE,
       path: '/api/posts/:postId',
       kind: api,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/api/posts/[postId]/route.ts:14',
     }
   - {
       method: PATCH,
       path: '/api/posts/:postId',
       kind: api,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/api/posts/[postId]/route.ts:44',
     }
   - {
       method: GET,
       path: '/api/users/stripe',
       kind: api,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/api/users/stripe/route.ts:12',
     }
   - {
       method: PATCH,
       path: '/api/users/:userId',
       kind: api,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/api/users/[userId]/route.ts:14',
     }
   - {
       method: POST,
       path: '/api/webhooks/stripe',
       kind: api,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'app/api/webhooks/stripe/route.ts:8',
     }
 models:

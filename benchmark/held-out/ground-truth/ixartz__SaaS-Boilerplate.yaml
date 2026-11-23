@@ -7,63 +7,63 @@ routes:
       method: GET,
       path: '/:locale',
       kind: layout,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/layout.tsx:43',
     }
   - {
       method: GET,
       path: '/:locale',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/(marketing)/page.tsx:30',
     }
   - {
       method: GET,
       path: '/:locale/sign-in/:sign-in*?',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/(auth)/(center)/sign-in/[[...sign-in]]/page.tsx:23',
     }
   - {
       method: GET,
       path: '/:locale/sign-up/:sign-up*?',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/(auth)/(center)/sign-up/[[...sign-up]]/page.tsx:23',
     }
   - {
       method: GET,
       path: '/:locale/dashboard',
       kind: layout,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/(auth)/dashboard/layout.tsx:23',
     }
   - {
       method: GET,
       path: '/:locale/dashboard',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/(auth)/dashboard/page.tsx:6',
     }
   - {
       method: GET,
       path: '/:locale/dashboard/organization-profile/:organization-profile*?',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/(auth)/dashboard/organization-profile/[[...organization-profile]]/page.tsx:6',
     }
   - {
       method: GET,
       path: '/:locale/dashboard/user-profile/:user-profile*?',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/(auth)/dashboard/user-profile/[[...user-profile]]/page.tsx:6',
     }
   - {
       method: GET,
       path: '/:locale/onboarding/organization-selection',
       kind: page,
-      framework: next-app-router,
+      framework: nextjs,
       evidence: 'src/app/[locale]/(auth)/onboarding/organization-selection/page.tsx:22',
     }
 models:

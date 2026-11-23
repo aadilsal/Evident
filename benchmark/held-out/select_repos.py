@@ -1,7 +1,8 @@
 """Choose the held-out repos by a fixed rule (docs/adr/0009-held-out-benchmark.md).
 
 Text search only: never imports Evident, never runs repo code. Clones are read-only and shallow.
-Usage: python benchmark/held-out/select_repos.py <clone-dir>
+Usage: python benchmark/held-out/select_repos.py <clone-dir> [--no-orm FRAMEWORK]
+`--no-orm` reruns one framework without the ORM check and adds to the log (ADR-0009, Amendments).
 Writes benchmark/held-out/selection.json: what was taken, and why each other repo wasn't.
 """
 
@@ -51,7 +52,9 @@ FRAMEWORKS: dict[str, tuple[str, tuple[str, ...], str, str, str]] = {
         JS,
         r'"fastify"\s*:',
         r"\b[fF]astify\(",
-        r"\b(app|fastify|server|instance|\w*[rR]outer?s?)" + JS_VERB + r"|\.route\(\s*\{",
+        r"\b(app|fastify|server|instance|\w*[rR]outer?s?)"
+        + JS_VERB
+        + r"|\.route\(\s*\{",
     ),
     "fastapi": (
         "fastapi",
@@ -81,7 +84,9 @@ SKIP = re.compile(
     r"(^|/)(node_modules|dist|build|out|vendor|generated|migrations|\.[^/]+|tests?|__tests__|e2e|spec|"
     r"cypress)/|\.(test|spec|d)\.[jt]sx?$|(^|/)(test_[^/]*|conftest|tests)\.py$"
 )
-MANIFEST = re.compile(r"(^|/)(package\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile)$")
+MANIFEST = re.compile(
+    r"(^|/)(package\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile)$"
+)
 # Already used to develop or inspect the engine (ADR-0009).
 SEEN = {
     "umami-software/umami",
@@ -112,7 +117,11 @@ def candidates(topic: str, languages: tuple[str, ...]) -> list[dict]:
         {"q": q, "sort": "stars", "order": "desc", "per_page": MAX_CANDIDATES}
     )
     req = urllib.request.Request(
-        url, headers={"User-Agent": "benchmark-selection", "Accept": "application/vnd.github+json"}
+        url,
+        headers={
+            "User-Agent": "benchmark-selection",
+            "Accept": "application/vnd.github+json",
+        },
     )
     for attempt in range(4):
         try:
@@ -126,8 +135,22 @@ def candidates(topic: str, languages: tuple[str, ...]) -> list[dict]:
 def clone(full: str, dest: Path) -> bool:
     if (dest / ".git").is_dir():
         return True
-    cmd = ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.symlinks=false", "clone", "-q"]
-    cmd += ["--depth", "1", "--single-branch", f"https://github.com/{full}.git", str(dest)]
+    cmd = [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.symlinks=false",
+        "clone",
+        "-q",
+    ]
+    cmd += [
+        "--depth",
+        "1",
+        "--single-branch",
+        f"https://github.com/{full}.git",
+        str(dest),
+    ]
     try:
         subprocess.run(cmd, check=True, capture_output=True, timeout=180)
     except (subprocess.SubprocessError, OSError):
@@ -152,7 +175,7 @@ def read(path: Path) -> str:
         return ""
 
 
-def check(name: str, repo: Path) -> tuple[str | None, dict]:
+def check(name: str, repo: Path, need_orm: bool = True) -> tuple[str | None, dict]:
     """(reason it fails or None, facts)."""
     _, languages, dep, app, route = FRAMEWORKS[name]
     files = tracked(repo)
@@ -160,7 +183,7 @@ def check(name: str, repo: Path) -> tuple[str | None, dict]:
     facts: dict = {}
     if not re.search(dep, manifests):
         return "framework not in a manifest", facts
-    if not (JS_ORM if languages == JS else PY_ORM).search(manifests):
+    if need_orm and not (JS_ORM if languages == JS else PY_ORM).search(manifests):
         return "no supported ORM in a manifest", facts
     source = [f for f in files if SOURCE.search(f) and not SKIP.search(f)]
     facts["files"] = len(source)
@@ -187,7 +210,13 @@ def main() -> None:
     seen = {s.lower() for s in SEEN | development_repos()}
     owners: set[str] = set()
     log: dict = {"taken": [], "rejected": []}
+    waived = sys.argv[3] if sys.argv[2:3] == ["--no-orm"] else None
+    if waived:
+        log = json.loads((HERE / "selection.json").read_text(encoding="utf-8"))
+        owners = {t["repo"].split("/")[0] for t in log["taken"]}
     for name, (topic, languages, *_) in FRAMEWORKS.items():
+        if waived and name != waived:
+            continue
         taken = 0
         for item in candidates(topic, languages):
             if taken == PER_FRAMEWORK:
@@ -195,6 +224,8 @@ def main() -> None:
             full = item["full_name"]
             owner = item["owner"]["login"]
             row = {"framework": name, "repo": full, "stars": item["stargazers_count"]}
+            if waived:
+                row["pass"] = "no ORM check"
             licence = (item.get("license") or {}).get("spdx_id")
             reason: str | None = None
             if full.lower() in seen or owner.lower() == "aadilsal":
@@ -210,15 +241,19 @@ def main() -> None:
                 if not clone(full, dest):
                     reason = "clone failed"
                 else:
-                    reason, facts = check(name, dest)
+                    reason, facts = check(name, dest, need_orm=not waived)
                     row |= facts
             if reason is not None:
                 log["rejected"].append({**row, "reason": reason})
                 continue
             head = subprocess.run(
-                ["git", "-C", str(dest), "rev-parse", "HEAD"], check=True, capture_output=True
+                ["git", "-C", str(dest), "rev-parse", "HEAD"],
+                check=True,
+                capture_output=True,
             )
-            log["taken"].append({**row, "sha": head.stdout.decode().strip(), "license": licence})
+            log["taken"].append(
+                {**row, "sha": head.stdout.decode().strip(), "license": licence}
+            )
             owners.add(owner)
             taken += 1
             print(name, full, row, flush=True)

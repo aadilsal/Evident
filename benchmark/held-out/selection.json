@@ -1,0 +1,2150 @@
+{
+  "taken": [
+    {
+      "framework": "nextjs",
+      "repo": "shadcn-ui/taxonomy",
+      "stars": 19290,
+      "files": 129,
+      "apps": 1,
+      "routes": 28,
+      "sha": "298a8857c7128a0d121e7f699dfd729f23b3966d",
+      "license": "MIT"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "nextjs/saas-starter",
+      "stars": 16263,
+      "files": 42,
+      "apps": 1,
+      "routes": 15,
+      "sha": "6e33e58b1e553a41fe22e6b941a7229a002de361",
+      "license": "MIT"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "ixartz/SaaS-Boilerplate",
+      "stars": 7492,
+      "files": 83,
+      "apps": 1,
+      "routes": 11,
+      "sha": "e3952a7ed5b0ef172ac4363c4644b8c334d1094b",
+      "license": "MIT"
+    },
+    {
+      "framework": "express",
+      "repo": "madhums/node-express-mongoose-demo",
+      "stars": 5090,
+      "files": 28,
+      "apps": 1,
+      "routes": 27,
+      "sha": "8a134ab5deeef553d6de51d91d4ed8ee378acace",
+      "license": "MIT"
+    },
+    {
+      "framework": "express",
+      "repo": "afteracademy/nodejs-backend-architecture-typescript",
+      "stars": 3075,
+      "files": 55,
+      "apps": 1,
+      "routes": 30,
+      "sha": "9a49d09c77d9c58772cb724f4c4fa144a66b68d4",
+      "license": "Apache-2.0"
+    },
+    {
+      "framework": "express",
+      "repo": "hua1995116/webchat",
+      "stars": 2026,
+      "files": 69,
+      "apps": 1,
+      "routes": 22,
+      "sha": "d3f37273bff43b297148846c5122384d618149fc",
+      "license": "MIT"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "golevelup/nestjs",
+      "stars": 2751,
+      "files": 130,
+      "apps": 2,
+      "routes": 8,
+      "sha": "492c309620d4afcffc1c4d19e84f16ebbd692380",
+      "license": "MIT"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "CatsMiaow/nestjs-project-structure",
+      "stars": 1360,
+      "files": 107,
+      "apps": 2,
+      "routes": 23,
+      "sha": "1a75480c6ffd0dbe9ba0562ed9f2367070125c24",
+      "license": "MIT"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "kyhsa93/nestjs-rest-cqrs-example",
+      "stars": 879,
+      "files": 108,
+      "apps": 1,
+      "routes": 12,
+      "sha": "da66be5d5868b88f631df354e5d26af310618bcb",
+      "license": "MIT"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "stars": 2750,
+      "files": 45,
+      "apps": 1,
+      "routes": 13,
+      "sha": "fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7",
+      "license": "MIT"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "Buuntu/fastapi-react",
+      "stars": 2590,
+      "files": 45,
+      "apps": 1,
+      "routes": 10,
+      "sha": "af17f2d422d0ebc5f173e83f2c6931045ab055b0",
+      "license": "MIT"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "paulpierre/RasaGPT",
+      "stars": 2455,
+      "files": 11,
+      "apps": 2,
+      "routes": 17,
+      "sha": "2f1051031a3883397879ae113ac9dd35b4c8d0cf",
+      "license": "MIT"
+    },
+    {
+      "framework": "flask",
+      "repo": "pallets-eco/flask-sqlalchemy",
+      "stars": 4301,
+      "files": 20,
+      "apps": 2,
+      "routes": 11,
+      "sha": "80ac6ef26bd12a6b5472a494d541a7d2442a38a4",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "framework": "flask",
+      "repo": "nyaadevs/nyaa",
+      "stars": 3406,
+      "files": 34,
+      "apps": 1,
+      "routes": 37,
+      "sha": "4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676",
+      "license": "GPL-3.0"
+    },
+    {
+      "framework": "flask",
+      "repo": "frol/flask-restplus-server-example",
+      "stars": 1332,
+      "files": 52,
+      "apps": 1,
+      "routes": 13,
+      "sha": "53a3a156cc9df414537860ed677bd0cc98dd2271",
+      "license": "MIT"
+    },
+    {
+      "framework": "django",
+      "repo": "liangliangyy/DjangoBlog",
+      "stars": 7426,
+      "files": 122,
+      "apps": 1,
+      "routes": 43,
+      "sha": "448952816f3faeb7b4df4de3e7444d37950077d7",
+      "license": "MIT"
+    },
+    {
+      "framework": "django",
+      "repo": "pinry/pinry",
+      "stars": 3436,
+      "files": 71,
+      "apps": 1,
+      "routes": 12,
+      "sha": "05476b112401cf34a38bfbffc67c37f5f6c3b38f",
+      "license": "BSD-2-Clause"
+    },
+    {
+      "framework": "django",
+      "repo": "django-commons/django-unicorn",
+      "stars": 2662,
+      "files": 95,
+      "apps": 1,
+      "routes": 10,
+      "sha": "63043f40424455e189bd4d094beeeb1f3f2008bd",
+      "license": "MIT"
+    },
+    {
+      "framework": "fastify",
+      "repo": "delvedor/fastify-example",
+      "stars": 784,
+      "pass": "no ORM check",
+      "files": 18,
+      "apps": 1,
+      "routes": 9,
+      "sha": "d87b6586d09d8b083e97f994969e9f0eeec6fcb2",
+      "license": "Apache-2.0"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/benchmarks",
+      "stars": 635,
+      "pass": "no ORM check",
+      "files": 44,
+      "apps": 3,
+      "routes": 20,
+      "sha": "368b4073f518288600e26b10eaf040c075b40585",
+      "license": "MIT"
+    },
+    {
+      "framework": "fastify",
+      "repo": "seriousme/fastify-openapi-glue",
+      "stars": 251,
+      "pass": "no ORM check",
+      "files": 35,
+      "apps": 2,
+      "routes": 22,
+      "sha": "fc86eace2e1b2f593f193c0ee1d1880f046e7408",
+      "license": "MIT"
+    }
+  ],
+  "rejected": [
+    {
+      "framework": "nextjs",
+      "repo": "JCodesMore/ai-website-cloner-template",
+      "stars": 39650,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "DayuanJiang/next-ai-draw-io",
+      "stars": 37136,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "vercel/swr",
+      "stars": 32495,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "t3-oss/create-t3-app",
+      "stars": 29250,
+      "files": 175,
+      "reason": "175 source files"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "LibreSpark/LibreTV",
+      "stars": 25623,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "Open-Dev-Society/OpenStock",
+      "stars": 21876,
+      "files": 167,
+      "reason": "167 source files"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "vercel/chatbot",
+      "stars": 21066,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "Renhuai123/ziwei-doushu",
+      "stars": 19341,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "giscus/giscus",
+      "stars": 12238,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "chimurai/http-proxy-middleware",
+      "stars": 11130,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "timlrx/tailwind-nextjs-starter-blog",
+      "stars": 10555,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "BartoszJarocki/cv",
+      "stars": 9679,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "miurla/morphic",
+      "stars": 9353,
+      "files": 417,
+      "reason": "417 source files"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "Snouzy/workout-cool",
+      "stars": 8705,
+      "files": 615,
+      "reason": "615 source files"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "garmeeh/next-seo",
+      "stars": 8545,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "juliencrn/usehooks-ts",
+      "stars": 7861,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "expressjs/express",
+      "stars": 69786,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "goldbergyoni/javascript-testing-best-practices",
+      "stars": 24611,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "jaredhanson/passport",
+      "stars": 23519,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "nswbmw/N-blog",
+      "stars": 15349,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "express",
+      "repo": "linnovate/mean",
+      "stars": 12036,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "express",
+      "repo": "chimurai/http-proxy-middleware",
+      "stars": 11130,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "goofychris/art-template",
+      "stars": 9833,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "any86/any-rule",
+      "stars": 8626,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "expressjs/morgan",
+      "stars": 8202,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "hagopj13/node-express-boilerplate",
+      "stars": 7664,
+      "reason": "already used in development"
+    },
+    {
+      "framework": "express",
+      "repo": "express-validator/express-validator",
+      "stars": 6230,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "santiq/bulletproof-nodejs",
+      "stars": 5774,
+      "files": 27,
+      "apps": 1,
+      "routes": 5,
+      "reason": "5 route registrations"
+    },
+    {
+      "framework": "express",
+      "repo": "async-labs/saas",
+      "stars": 4535,
+      "files": 897,
+      "reason": "897 source files"
+    },
+    {
+      "framework": "express",
+      "repo": "clintonwoo/hackernews-react-graphql",
+      "stars": 4442,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "simov/grant",
+      "stars": 4163,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "RafalWilinski/express-status-monitor",
+      "stars": 3610,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "animir/node-rate-limiter-flexible",
+      "stars": 3605,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "jaredhanson/oauth2orize",
+      "stars": 3531,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "express-rate-limit/express-rate-limit",
+      "stars": 3318,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "jsynowiec/node-typescript-boilerplate",
+      "stars": 2965,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "golevelup/nestjs",
+      "stars": 2751,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "developit/express-es6-rest-api",
+      "stars": 2433,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "danielfsousa/express-rest-boilerplate",
+      "stars": 2354,
+      "files": 23,
+      "apps": 1,
+      "routes": 1,
+      "reason": "1 route registrations"
+    },
+    {
+      "framework": "express",
+      "repo": "liyupi/yuindex",
+      "stars": 2111,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "express",
+      "repo": "kartikk221/hyper-express",
+      "stars": 2036,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "Sairyss/domain-driven-hexagon",
+      "stars": 15035,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "brocoders/nestjs-boilerplate",
+      "stars": 4429,
+      "files": 159,
+      "reason": "159 source files"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "nestjsx/crud",
+      "stars": 4318,
+      "files": 123,
+      "apps": 1,
+      "routes": 0,
+      "reason": "0 route registrations"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "animir/node-rate-limiter-flexible",
+      "stars": 3605,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "growchief/growchief",
+      "stars": 3521,
+      "files": 319,
+      "reason": "319 source files"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "lujakob/nestjs-realworld-example-app",
+      "stars": 3363,
+      "reason": "already used in development"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "jmcdo29/testing-nestjs",
+      "stars": 3014,
+      "files": 143,
+      "apps": 15,
+      "routes": 51,
+      "reason": "15 app constructions"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "juicycleff/ultimate-backend",
+      "stars": 2908,
+      "files": 728,
+      "reason": "728 source files"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "notiz-dev/nestjs-prisma-starter",
+      "stars": 2541,
+      "files": 44,
+      "apps": 1,
+      "routes": 2,
+      "reason": "2 route registrations"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "buqiyuan/nest-admin",
+      "stars": 2291,
+      "files": 232,
+      "reason": "232 source files"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "nestjs/typeorm",
+      "stars": 2168,
+      "files": 19,
+      "apps": 0,
+      "routes": 0,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "nestjs/typescript-starter",
+      "stars": 2159,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "fantasticit/think",
+      "stars": 2142,
+      "files": 827,
+      "reason": "827 source files"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "tsrpc/tsrpc",
+      "stars": 1937,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "NiGhTTraX/ts-monorepo",
+      "stars": 1629,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "iamolegga/nestjs-pino",
+      "stars": 1549,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "pvarentsov/typescript-clean-architecture",
+      "stars": 1506,
+      "files": 185,
+      "reason": "185 source files"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "bitloops/ddd-hexagonal-cqrs-es-eda",
+      "stars": 1451,
+      "reason": "clone failed"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "nestjsx/nest-access-control",
+      "stars": 1160,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "BenLorantfy/nestjs-zod",
+      "stars": 1128,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "Denrox/nestjs-microservices-example",
+      "stars": 995,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "kuangshp/nestjs-mysql-api",
+      "stars": 903,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify",
+      "stars": 37456,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "chimurai/http-proxy-middleware",
+      "stars": 11130,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "mercurius-js/mercurius",
+      "stars": 2492,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "ducktors/turborepo-remote-cache",
+      "stars": 1497,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "alan345/AI-Fullstack-SaaS-Boilerplate",
+      "stars": 1439,
+      "files": 75,
+      "apps": 1,
+      "routes": 3,
+      "reason": "3 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-vite",
+      "stars": 1128,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-swagger",
+      "stars": 1102,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "stripe/sync-engine",
+      "stars": 1089,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "delvedor/fastify-example",
+      "stars": 784,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-cli",
+      "stars": 740,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "arugaz/whatsapp-bot",
+      "stars": 718,
+      "files": 68,
+      "apps": 1,
+      "routes": 2,
+      "reason": "2 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/benchmarks",
+      "stars": 635,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-rate-limit",
+      "stars": 606,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "Tony133/fastify-api-boilerplate-jwt",
+      "stars": 596,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-jwt",
+      "stars": 587,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/aws-lambda-fastify",
+      "stars": 560,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-nextjs",
+      "stars": 557,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-sensible",
+      "stars": 544,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-multipart",
+      "stars": 539,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-static",
+      "stars": 498,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-cors",
+      "stars": 496,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "marcoturi/fastify-boilerplate",
+      "stars": 475,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-websocket",
+      "stars": 469,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/avvio",
+      "stars": 467,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-helmet",
+      "stars": 465,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "enisdenjo/graphql-sse",
+      "stars": 461,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/under-pressure",
+      "stars": 416,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "ata-core/ata-validator",
+      "stars": 395,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-http-proxy",
+      "stars": 394,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "VladimirMikulic/route-list",
+      "stars": 385,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/point-of-view",
+      "stars": 383,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-auth",
+      "stars": 380,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-autoload",
+      "stars": 370,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "graphql/graphql-http",
+      "stars": 366,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "kitajs/kitajs",
+      "stars": 350,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "gquittet/graceful-server",
+      "stars": 349,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-oauth2",
+      "stars": 319,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "puzpuzpuz/cls-rtracer",
+      "stars": 311,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "L2jLiga/fastify-decorators",
+      "stars": 306,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "eevan7a9/real-estate-management",
+      "stars": 305,
+      "reason": "clone failed"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-passport",
+      "stars": 302,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-cookie",
+      "stars": 302,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/middie",
+      "stars": 277,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-express",
+      "stars": 272,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-mongodb",
+      "stars": 268,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "matschik/fastify-typescript-starter",
+      "stars": 257,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "seriousme/fastify-openapi-glue",
+      "stars": 251,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-env",
+      "stars": 244,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/demo",
+      "stars": 241,
+      "reason": "already used in development"
+    },
+    {
+      "framework": "fastify",
+      "repo": "hmake98/fastify-typescript",
+      "stars": 241,
+      "files": 17,
+      "apps": 1,
+      "routes": 5,
+      "reason": "5 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-plugin",
+      "stars": 240,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "dottorblaster/stocazzo",
+      "stars": 239,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-compress",
+      "stars": 231,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-secure-session",
+      "stars": 229,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-redis",
+      "stars": 229,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-caching",
+      "stars": 229,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "mcansh/remix-fastify",
+      "stars": 221,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "laxamentumtech/audnexus",
+      "stars": 217,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-postgres",
+      "stars": 215,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-request-context",
+      "stars": 205,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-type-provider-typebox",
+      "stars": 205,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "acik-kuran/acikkuran-api",
+      "stars": 203,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-swagger-ui",
+      "stars": 192,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-bearer-auth",
+      "stars": 190,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "JamieLivingstone/node-clean-architecture",
+      "stars": 186,
+      "files": 24,
+      "apps": 1,
+      "routes": 2,
+      "reason": "2 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "Priyanshu-1622/skiff",
+      "stars": 173,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/csrf-protection",
+      "stars": 173,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "taneba/fullstack-graphql-app",
+      "stars": 170,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "i18next/i18next-http-middleware",
+      "stars": 170,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-circuit-breaker",
+      "stars": 169,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-reply-from",
+      "stars": 166,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "lifefloating/LotteryMaster",
+      "stars": 163,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/example",
+      "stars": 153,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "msanvarov/nest-rest-typeorm-boilerplate",
+      "stars": 153,
+      "files": 31,
+      "apps": 0,
+      "routes": 0,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "fastify",
+      "repo": "assansolution-cell/options-commander-cli",
+      "stars": 153,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "foxifyjs/foxify",
+      "stars": 152,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "StellarHyperion/stellarhyperion-backend",
+      "stars": 148,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/create-fastify",
+      "stars": 144,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-formbody",
+      "stars": 138,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "sooluh/kodepos",
+      "stars": 137,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-error",
+      "stars": 134,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-awilix",
+      "stars": 134,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "dougdotcon/drive-tube",
+      "stars": 133,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "diendh/zca-bridge",
+      "stars": 130,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/session",
+      "stars": 129,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "kenso312/nestjs-v10-webpack-boilerplate",
+      "stars": 128,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fabgcruz/bagre",
+      "stars": 127,
+      "files": 126,
+      "apps": 1,
+      "routes": 114,
+      "reason": "114 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "jmcdo29/nest-lab",
+      "stars": 127,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "jellydn/fastify-starter",
+      "stars": 126,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "getlarge/ticketing",
+      "stars": 126,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "thelastbackspace/traceperf",
+      "stars": 125,
+      "files": 75,
+      "apps": 1,
+      "routes": 7,
+      "reason": "7 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-routes",
+      "stars": 125,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "samchungy/fastify-zod-openapi",
+      "stars": 121,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "mpetrunic/fastify-sse-v2",
+      "stars": 119,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "SkeLLLa/fastify-metrics",
+      "stars": 119,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-schedule",
+      "stars": 118,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "duthanhduoc/nextjs-free",
+      "stars": 117,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "jkyberneees/fastify-gateway",
+      "stars": 111,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "mattaharish/fastify-boilerplate",
+      "stars": 110,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/restartable",
+      "stars": 109,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "mouredev/Hello-Python",
+      "stars": 38110,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "fastapi/sqlmodel",
+      "stars": 18655,
+      "files": 165,
+      "reason": "165 source files"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "tadata-org/fastapi_mcp",
+      "stars": 12031,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "fastapi-users/fastapi-users",
+      "stars": 6265,
+      "files": 67,
+      "apps": 4,
+      "routes": 20,
+      "reason": "4 app constructions"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "AhmadHassan-BTed/AutoSwarm-Shadow-Adapter",
+      "stars": 5173,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "arvin341az-glitch/RVG",
+      "stars": 4365,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "dynaconf/dynaconf",
+      "stars": 4340,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "Lightning-AI/LitServe",
+      "stars": 4017,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "fastapi-admin/fastapi-admin",
+      "stars": 3826,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "GanymedeNil/document.ai",
+      "stars": 3662,
+      "files": 152,
+      "reason": "152 source files"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "lxf746/any-auto-register",
+      "stars": 3454,
+      "files": 246,
+      "reason": "246 source files"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "ml-tooling/opyrator",
+      "stars": 3133,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "tiangolo/uvicorn-gunicorn-fastapi-docker",
+      "stars": 2916,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "smithyhq/sqladmin",
+      "stars": 2856,
+      "files": 35,
+      "apps": 1,
+      "routes": 0,
+      "reason": "0 route registrations"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "s3rius/FastAPI-template",
+      "stars": 2835,
+      "reason": "clone failed"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "supabase/supabase-py",
+      "stars": 2639,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "CJackHwang/AIstudioProxyAPI",
+      "stars": 2538,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "pallets/flask",
+      "stars": 75354,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "Miserlou/Zappa",
+      "stars": 11812,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "jofpin/trape",
+      "stars": 9086,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "flask",
+      "repo": "miguelgrinberg/flasky",
+      "stars": 8725,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "joeyespo/grip",
+      "stars": 6847,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "Python3WebSpider/ProxyPool",
+      "stars": 6262,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "miguelgrinberg/Flask-SocketIO",
+      "stars": 5505,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "authlib/authlib",
+      "stars": 5461,
+      "files": 246,
+      "reason": "246 source files"
+    },
+    {
+      "framework": "flask",
+      "repo": "miguelgrinberg/microblog",
+      "stars": 4771,
+      "reason": "already used in development"
+    },
+    {
+      "framework": "flask",
+      "repo": "cookiecutter-flask/cookiecutter-flask",
+      "stars": 4719,
+      "files": 26,
+      "apps": 1,
+      "routes": 5,
+      "reason": "5 route registrations"
+    },
+    {
+      "framework": "flask",
+      "repo": "schenkd/nginx-ui",
+      "stars": 4459,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "dynaconf/dynaconf",
+      "stars": 4340,
+      "files": 360,
+      "reason": "360 source files"
+    },
+    {
+      "framework": "flask",
+      "repo": "coleifer/sqlite-web",
+      "stars": 4185,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "zappa/Zappa",
+      "stars": 3700,
+      "files": 18,
+      "apps": 1,
+      "routes": 1,
+      "reason": "1 route registrations"
+    },
+    {
+      "framework": "flask",
+      "repo": "pallets/quart",
+      "stars": 3683,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "elliotgao2/toapi",
+      "stars": 3557,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "christabor/flask_jsondash",
+      "stars": 3279,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "tiangolo/uwsgi-nginx-flask-docker",
+      "stars": 2999,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "reloadware/reloadium",
+      "stars": 2979,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "noirbizarre/flask-restplus",
+      "stars": 2726,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "flask",
+      "repo": "supabase/supabase-py",
+      "stars": 2639,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "miguelgrinberg/Flask-Migrate",
+      "stars": 2401,
+      "files": 7,
+      "reason": "7 source files"
+    },
+    {
+      "framework": "flask",
+      "repo": "mjhea0/flaskr-tdd",
+      "stars": 2337,
+      "files": 5,
+      "reason": "5 source files"
+    },
+    {
+      "framework": "flask",
+      "repo": "python-restx/flask-restx",
+      "stars": 2227,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "flask",
+      "repo": "greyli/helloflask",
+      "stars": 2077,
+      "files": 481,
+      "reason": "481 source files"
+    },
+    {
+      "framework": "flask",
+      "repo": "fabston/TradingView-Webhook-Bot",
+      "stars": 1917,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "johnwheeler/flask-ask",
+      "stars": 1908,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "karpathy/arxiv-sanity-lite",
+      "stars": 1723,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "rpicard/explore-flask",
+      "stars": 1685,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "flask",
+      "repo": "zwczou/weixin-python",
+      "stars": 1676,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "flask",
+      "repo": "vimalloc/flask-jwt-extended",
+      "stars": 1576,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "daveebbelaar/python-whatsapp-bot",
+      "stars": 1553,
+      "reason": "no supported ORM in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "pallets-eco/flask-wtf",
+      "stars": 1509,
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "flask",
+      "repo": "lepture/flask-oauthlib",
+      "stars": 1442,
+      "files": 30,
+      "apps": 15,
+      "routes": 54,
+      "reason": "15 app constructions"
+    },
+    {
+      "framework": "flask",
+      "repo": "marshmallow-code/webargs",
+      "stars": 1410,
+      "files": 24,
+      "apps": 5,
+      "routes": 10,
+      "reason": "5 app constructions"
+    },
+    {
+      "framework": "flask",
+      "repo": "sloria/environs",
+      "stars": 1370,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "graphql-python/flask-graphql",
+      "stars": 1339,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "flask",
+      "repo": "slackapi/bolt-python",
+      "stars": 1335,
+      "files": 342,
+      "reason": "342 source files"
+    },
+    {
+      "framework": "django",
+      "repo": "cookiecutter/cookiecutter-django",
+      "stars": 13638,
+      "reason": "clone failed"
+    },
+    {
+      "framework": "django",
+      "repo": "Miserlou/Zappa",
+      "stars": 11812,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "wsvincent/awesome-django",
+      "stars": 11311,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "vitalik/django-ninja",
+      "stars": 9253,
+      "files": 57,
+      "apps": 0,
+      "routes": 1,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "django",
+      "repo": "joerick/pyinstrument",
+      "stars": 8034,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "coleifer/huey",
+      "stars": 6066,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "adamchainz/django-cors-headers",
+      "stars": 5581,
+      "files": 7,
+      "reason": "7 source files"
+    },
+    {
+      "framework": "django",
+      "repo": "authlib/authlib",
+      "stars": 5461,
+      "files": 246,
+      "reason": "246 source files"
+    },
+    {
+      "framework": "django",
+      "repo": "jazzband/django-silk",
+      "stars": 5005,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "graphql-python/graphene-django",
+      "stars": 4394,
+      "files": 93,
+      "apps": 3,
+      "routes": 2,
+      "reason": "2 route registrations"
+    },
+    {
+      "framework": "django",
+      "repo": "dynaconf/dynaconf",
+      "stars": 4340,
+      "files": 360,
+      "reason": "360 source files"
+    },
+    {
+      "framework": "django",
+      "repo": "FuzzyGrim/Yamtrack",
+      "stars": 3858,
+      "files": 118,
+      "apps": 1,
+      "routes": 94,
+      "reason": "94 route registrations"
+    },
+    {
+      "framework": "django",
+      "repo": "newpanjing/simpleui",
+      "stars": 3832,
+      "files": 162,
+      "reason": "162 source files"
+    },
+    {
+      "framework": "django",
+      "repo": "FactoryBoy/factory_boy",
+      "stars": 3810,
+      "files": 28,
+      "apps": 1,
+      "routes": 1,
+      "reason": "1 route registrations"
+    },
+    {
+      "framework": "django",
+      "repo": "unfoldadmin/django-unfold",
+      "stars": 3771,
+      "files": 89,
+      "apps": 0,
+      "routes": 4,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "django",
+      "repo": "zappa/Zappa",
+      "stars": 3700,
+      "files": 18,
+      "apps": 0,
+      "routes": 0,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "django",
+      "repo": "geex-arts/django-jet",
+      "stars": 3616,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "django-oauth/django-oauth-toolkit",
+      "stars": 3349,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "django",
+      "repo": "django-import-export/django-import-export",
+      "stars": 3335,
+      "files": 28,
+      "apps": 0,
+      "routes": 3,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "django",
+      "repo": "awesto/django-shop",
+      "stars": 3318,
+      "files": 147,
+      "apps": 0,
+      "routes": 3,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "django",
+      "repo": "joke2k/django-environ",
+      "stars": 3172,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "reloadware/reloadium",
+      "stars": 2979,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "jschneier/django-storages",
+      "stars": 2958,
+      "files": 15,
+      "apps": 0,
+      "routes": 0,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "django",
+      "repo": "tfranzel/drf-spectacular",
+      "stars": 2873,
+      "files": 53,
+      "apps": 0,
+      "routes": 0,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "django",
+      "repo": "evansd/whitenoise",
+      "stars": 2769,
+      "files": 14,
+      "apps": 0,
+      "routes": 0,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "django",
+      "repo": "brightbeanxyz/brightbean-studio",
+      "stars": 2665,
+      "files": 316,
+      "reason": "316 source files"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify",
+      "stars": 37456,
+      "pass": "no ORM check",
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "chimurai/http-proxy-middleware",
+      "stars": 11130,
+      "pass": "no ORM check",
+      "files": 51,
+      "apps": 0,
+      "routes": 0,
+      "reason": "0 app constructions"
+    },
+    {
+      "framework": "fastify",
+      "repo": "mercurius-js/mercurius",
+      "stars": 2492,
+      "pass": "no ORM check",
+      "files": 51,
+      "apps": 22,
+      "routes": 15,
+      "reason": "22 app constructions"
+    },
+    {
+      "framework": "fastify",
+      "repo": "ducktors/turborepo-remote-cache",
+      "stars": 1497,
+      "pass": "no ORM check",
+      "files": 31,
+      "apps": 1,
+      "routes": 1,
+      "reason": "1 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "alan345/AI-Fullstack-SaaS-Boilerplate",
+      "stars": 1439,
+      "pass": "no ORM check",
+      "files": 75,
+      "apps": 1,
+      "routes": 3,
+      "reason": "3 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-vite",
+      "stars": 1128,
+      "pass": "no ORM check",
+      "files": 163,
+      "reason": "163 source files"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-swagger",
+      "stars": 1102,
+      "pass": "no ORM check",
+      "files": 31,
+      "apps": 4,
+      "routes": 18,
+      "reason": "4 app constructions"
+    },
+    {
+      "framework": "fastify",
+      "repo": "stripe/sync-engine",
+      "stars": 1089,
+      "pass": "no ORM check",
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-cli",
+      "stars": 740,
+      "pass": "no ORM check",
+      "files": 61,
+      "apps": 7,
+      "routes": 26,
+      "reason": "7 app constructions"
+    },
+    {
+      "framework": "fastify",
+      "repo": "arugaz/whatsapp-bot",
+      "stars": 718,
+      "pass": "no ORM check",
+      "files": 68,
+      "apps": 1,
+      "routes": 2,
+      "reason": "2 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-rate-limit",
+      "stars": 606,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "Tony133/fastify-api-boilerplate-jwt",
+      "stars": 596,
+      "pass": "no ORM check",
+      "files": 42,
+      "apps": 1,
+      "routes": 5,
+      "reason": "5 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-jwt",
+      "stars": 587,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/aws-lambda-fastify",
+      "stars": 560,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-nextjs",
+      "stars": 557,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-sensible",
+      "stars": 544,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-multipart",
+      "stars": 539,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-static",
+      "stars": 498,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-cors",
+      "stars": 496,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "marcoturi/fastify-boilerplate",
+      "stars": 475,
+      "pass": "no ORM check",
+      "files": 74,
+      "apps": 1,
+      "routes": 4,
+      "reason": "4 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-websocket",
+      "stars": 469,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/avvio",
+      "stars": 467,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-helmet",
+      "stars": 465,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "enisdenjo/graphql-sse",
+      "stars": 461,
+      "pass": "no ORM check",
+      "files": 25,
+      "apps": 1,
+      "routes": 1,
+      "reason": "1 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/under-pressure",
+      "stars": 416,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "ata-core/ata-validator",
+      "stars": 395,
+      "pass": "no ORM check",
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-http-proxy",
+      "stars": 394,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "VladimirMikulic/route-list",
+      "stars": 385,
+      "pass": "no ORM check",
+      "files": 7,
+      "reason": "7 source files"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/point-of-view",
+      "stars": 383,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-auth",
+      "stars": 380,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-autoload",
+      "stars": 370,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "graphql/graphql-http",
+      "stars": 366,
+      "pass": "no ORM check",
+      "files": 33,
+      "apps": 2,
+      "routes": 3,
+      "reason": "3 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "kitajs/kitajs",
+      "stars": 350,
+      "pass": "no ORM check",
+      "files": 102,
+      "apps": 2,
+      "routes": 2,
+      "reason": "2 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "gquittet/graceful-server",
+      "stars": 349,
+      "pass": "no ORM check",
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-oauth2",
+      "stars": 319,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "puzpuzpuz/cls-rtracer",
+      "stars": 311,
+      "pass": "no ORM check",
+      "files": 10,
+      "apps": 2,
+      "routes": 4,
+      "reason": "4 route registrations"
+    },
+    {
+      "framework": "fastify",
+      "repo": "L2jLiga/fastify-decorators",
+      "stars": 306,
+      "pass": "no ORM check",
+      "files": 147,
+      "apps": 10,
+      "routes": 1,
+      "reason": "10 app constructions"
+    },
+    {
+      "framework": "fastify",
+      "repo": "eevan7a9/real-estate-management",
+      "stars": 305,
+      "pass": "no ORM check",
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-passport",
+      "stars": 302,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-cookie",
+      "stars": 302,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/middie",
+      "stars": 277,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-express",
+      "stars": 272,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-mongodb",
+      "stars": 268,
+      "pass": "no ORM check",
+      "reason": "owner already in the set"
+    },
+    {
+      "framework": "fastify",
+      "repo": "matschik/fastify-typescript-starter",
+      "stars": 257,
+      "pass": "no ORM check",
+      "reason": "no recognised licence"
+    }
+  ]
+}

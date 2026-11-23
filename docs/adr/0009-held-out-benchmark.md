@@ -30,6 +30,11 @@ The nine apps named in the 0.4.0 changelog, plus `documenso/documenso` and `getr
 
 **Overfitting test:** development minus held-out. Target: held-out precision ≥ 90%, recall ≥ 85%, gap ≤ 5 points.
 
+### Amendments (made before any held-out repo was scored)
+
+- **Fastify:** no repo in the first 100 passed, mostly for want of a supported ORM. The ORM check is waived for Fastify only (`--no-orm fastify`), so its repos may have no models or edges. (The rerun was started before this amendment was committed, because a formatting hook rejected the commit; the rule did not change in between.)
+- **Edge labels** go to the first repo of each framework that has models, because `golevelup/nestjs` has none.
+
 ## Consequences
 
 - The published number will be lower than 100% and believable, with the failures listed.

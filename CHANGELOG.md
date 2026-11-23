@@ -5,7 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-Found by running 0.3.0 on nine well-known apps outside the benchmark: the handlers were found, but six of the nine lost their URL prefixes. Engine version 0.4.0, so cached maps are rebuilt.
+## [0.5.0] - 2026-11-23
+
+Found by running 0.3.0 on nine well-known apps outside the benchmark: the handlers were found, but six of the nine lost their URL prefixes. Cached maps are rebuilt. 0.4.0 was an engine version used for benchmarking and was never released.
 
 ### Fixed
 
@@ -18,8 +20,7 @@ Found by running 0.3.0 on nine well-known apps outside the benchmark: the handle
 - SQLModel: request and response schemas without `table=True` are not models
 - CommonJS barrels (`module.exports.User = require('./user')`) keep their call and read/write edges
 - Test code is out of scope, as the labelling guide says: no routes, models or edges from tests. `.well-known` folders are no longer skipped
-
-- Route→model edges (engine 0.5.0): models reached through a module (`models.User`) or an alias, reads inside inherited classmethods, `session.add(Model(...))`, objects loaded with `session.get`; services held by a module, by `self.x` or injected as a typed parameter; methods inherited from first-party bases; Mongoose schema methods and statics. A model picked by a branch gets no edge rather than a guess
+- Route→model edges: models reached through a module (`models.User`) or an alias, reads inside inherited classmethods, `session.add(Model(...))`, objects loaded with `session.get`; services held by a module, by `self.x` or injected as a typed parameter; methods inherited from first-party bases; Mongoose schema methods and statics. A model picked by a branch gets no edge rather than a guess
 - NestJS: `RouterModule.register` prefixes, and a comment after a decorator no longer drops the route
 - Settings assigned in `__init__` resolve as prefixes
 

@@ -3,7 +3,7 @@
 Library entry points: ``evident.analyze.analyze`` builds a graph; ``evident.query`` reads it.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.5.0"
 # Bump whenever extraction output can change; part of the cache key.
 ENGINE_VERSION = "0.5.0"
 GRAPH_SCHEMA_VERSION = "1.2.0"

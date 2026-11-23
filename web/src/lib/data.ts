@@ -39,6 +39,33 @@ export interface BenchmarkRun {
   categories: Record<string, Metric>;
 }
 
+/** One metric on the held-out repos: value, 95% interval over repos, and with no free passes. */
+export interface Interval {
+  value: number;
+  low: number;
+  high: number;
+  strict: number;
+}
+
+export interface HeldOutCategory {
+  repos: number;
+  items: number;
+  precision: Interval;
+  recall: Interval;
+  f1Median: number;
+  f1Worst: number;
+  perfectRepos: number;
+}
+
+export interface HeldOut extends BenchmarkLatest {
+  engine: string;
+  heldOut: Record<string, HeldOutCategory>;
+  repos: (BenchmarkLatest["repos"][number] & {
+    misses: Record<string, string[]>;
+    extras: Record<string, string[]>;
+  })[];
+}
+
 const PUBLIC = join(process.cwd(), "public", "data");
 
 function read<T>(...parts: string[]): T {
@@ -51,6 +78,11 @@ export function gallery(): GalleryEntry[] {
 
 export function benchmarkLatest(): BenchmarkLatest {
   return read<BenchmarkLatest>("benchmarks", "latest.json");
+}
+
+/** Accuracy on repos the engine wasn't developed on (ADR-0009): the number the site quotes. */
+export function heldOut(): HeldOut {
+  return read<HeldOut>("benchmarks", "held-out.json");
 }
 
 export function benchmarkHistory(): BenchmarkRun[] {

@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { plural } from "@/lib/format";
 import { exportImage, downloadJson } from "@/lib/exporting";
 import { GraphIndex, countsByType, type Graph } from "@/lib/graph";
 import type { Finding } from "@/lib/schema";
@@ -324,8 +325,8 @@ function LoadedMap({
 function Legend({ counts, findings }: { counts: Record<string, number>; findings: number }) {
   return (
     <p className="pointer-events-none absolute right-lg top-md z-10 font-mono text-code-sm tabular text-on-surface-muted">
-      {counts.route} routes · {counts.model} models · {counts.service} services · {findings}{" "}
-      findings
+      {plural(counts.route, "route")} · {plural(counts.model, "model")} ·{" "}
+      {plural(counts.service, "service")} · {plural(findings, "finding")}
     </p>
   );
 }

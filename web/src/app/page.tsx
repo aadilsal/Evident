@@ -5,7 +5,8 @@ import { CompareTable, Section, TraceExhibit, TransitSteps } from "@/components/
 import { RepoInput } from "@/components/RepoInput";
 import { Page } from "@/components/SiteChrome";
 import { ButtonLink, Mono, Severity } from "@/components/ui";
-import { benchmarkLatest, gallery, pct, STACKS } from "@/lib/data";
+import { gallery, heldOut, pct, STACKS } from "@/lib/data";
+import { plural } from "@/lib/format";
 import { showcase } from "@/lib/showcase";
 
 const USES = [
@@ -27,14 +28,13 @@ const USES = [
 ];
 
 export default function Home() {
-  const bench = benchmarkLatest();
+  const bench = heldOut();
   const featured = gallery();
   const sample = featured[0] ? showcase(featured[0].slug) : null;
   const totalRepos = bench.repos.length;
   const frameworks = STACKS.adapters.filter((a) => a.kind === "framework").map((a) => a.label);
   const orms = STACKS.adapters.filter((a) => a.kind === "orm").map((a) => a.label);
-  const routes = bench.categories.routes;
-  const edges = bench.categories.edges;
+  const routes = bench.heldOut.routes;
 
   return (
     <Page>
@@ -67,13 +67,13 @@ export default function Home() {
           </div>
           <ul className="mt-lg flex flex-wrap gap-x-lg gap-y-xs text-body-sm text-on-surface-muted">
             <li>
-              <Mono className="text-on-surface">{pct(routes.precision)}</Mono> route precision
+              <Mono className="text-on-surface">{pct(routes.precision.value)}</Mono> route precision
             </li>
             <li>
-              <Mono className="text-on-surface">{pct(edges.recall)}</Mono> route→table recall
+              <Mono className="text-on-surface">{pct(routes.recall.value)}</Mono> route recall
             </li>
             <li>
-              <Mono className="text-on-surface">{totalRepos}</Mono> benchmark repos
+              <Mono className="text-on-surface">{totalRepos}</Mono> repos it had never seen
             </li>
             <li>
               <Mono className="text-on-surface">0</Mono> lines of your code executed
@@ -145,7 +145,7 @@ export default function Home() {
                 table and service it touches, with the code for each hop.
               </p>
               <Mono className="mt-md block text-code-sm">
-                {sample.trace.route} → {sample.trace.hops.length - 1} hops
+                {sample.trace.route} → {plural(sample.trace.hops.length - 1, "hop")}
               </Mono>
             </div>
             <div className="border-t-[3px] border-layer-model pt-md">
@@ -156,8 +156,8 @@ export default function Home() {
               </p>
               {sample.blast.model && (
                 <Mono className="mt-md block text-code-sm">
-                  {sample.blast.model}: {sample.blast.routes.length} routes, {sample.blast.total}{" "}
-                  dependents
+                  {sample.blast.model}: {plural(sample.blast.routes.length, "route")},{" "}
+                  {plural(sample.blast.total, "dependent")}
                 </Mono>
               )}
             </div>
@@ -180,8 +180,8 @@ export default function Home() {
             <Link href={`/map/?gallery=${sample.slug}`} className="underline underline-offset-4">
               {sample.repo}
             </Link>
-            , {sample.counts.routes} routes, {sample.counts.models} models, {sample.counts.services}{" "}
-            services.
+            , {plural(sample.counts.routes, "route")}, {plural(sample.counts.models, "model")},{" "}
+            {plural(sample.counts.services, "service")}.
           </p>
         </Section>
       )}
@@ -191,7 +191,7 @@ export default function Home() {
         id="accuracy"
         eyebrow="Accuracy"
         title="Measured, not promised"
-        lead={`${totalRepos} repos, each pinned to a commit and labelled by hand. Every engine change is scored in CI, and the build fails if any number drops by more than 2 points.`}
+        lead={`Scored on ${totalRepos} repos the engine wasn't developed on, chosen by a fixed rule and labelled before it ran. It isn't perfect, and the misses are published too.`}
         className="mt-3xl"
       >
         <div className="overflow-x-auto">
@@ -206,20 +206,20 @@ export default function Home() {
             </thead>
             <tbody>
               {(["routes", "models", "services", "edges"] as const).map((c) => {
-                const m = bench.categories[c];
+                const m = bench.heldOut[c];
                 return (
                   <tr key={c} className="border-b border-outline">
                     <td className="py-sm capitalize">
                       {c === "edges" ? "route → table edges" : c}
                     </td>
                     <td className="py-sm text-right">
-                      <Mono>{pct(m.precision)}</Mono>
+                      <Mono>{pct(m.precision.value)}</Mono>
                     </td>
                     <td className="py-sm text-right">
-                      <Mono>{pct(m.recall)}</Mono>
+                      <Mono>{pct(m.recall.value)}</Mono>
                     </td>
                     <td className="py-sm text-right">
-                      <Mono className="text-on-surface-muted">{(m.tp ?? 0) + (m.fn ?? 0)}</Mono>
+                      <Mono className="text-on-surface-muted">{m.items}</Mono>
                     </td>
                   </tr>
                 );
@@ -228,8 +228,10 @@ export default function Home() {
           </table>
         </div>
         <p className="mt-md text-body-sm text-on-surface-muted">
+          Engine {bench.engine}. Labels were written by an AI assistant and are awaiting the
+          owner&apos;s review.{" "}
           <Link href="/benchmarks/" className="underline underline-offset-4">
-            Full results and history
+            Full results, intervals and misses
           </Link>{" "}
           · Supports {frameworks.join(", ")} with {orms.join(", ")}.{" "}
           <Link href="/stacks/" className="underline underline-offset-4">
@@ -275,7 +277,8 @@ export default function Home() {
                 <Mono className="text-code-md">{g.repo}</Mono>
                 <span className="text-body-sm text-on-surface-muted">{g.blurb}</span>
                 <Mono className="ml-auto text-code-sm tabular text-on-surface-muted">
-                  {g.routes} routes · {g.models} models · {g.findings} findings
+                  {plural(g.routes, "route")} · {plural(g.models, "model")} ·{" "}
+                  {plural(g.findings, "finding")}
                 </Mono>
               </Link>
             </li>

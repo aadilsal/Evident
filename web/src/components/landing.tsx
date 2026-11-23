@@ -152,7 +152,7 @@ const COMPARE: [string, string, string][] = [
     "Routes → middleware → handlers → tables, services, env vars",
   ],
   ["Proof for an arrow", "None", "file:line at the exact commit, one click away"],
-  ["Accuracy", "Not measured", "Hand-labelled benchmark, re-run in CI on every change"],
+  ["Accuracy", "Usually not published", "Scored on repos it wasn't developed on, misses included"],
   [
     "What the LLM decides",
     "What exists and how it connects",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Page } from "@/components/SiteChrome";
 import { Mono, shortSha } from "@/components/ui";
 import { gallery } from "@/lib/data";
+import { plural } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Gallery" };
 
@@ -28,7 +29,8 @@ export default function GalleryPage() {
                 <span className="mt-xs block text-body-sm text-on-surface-muted">{g.blurb}</span>
               </span>
               <Mono className="text-code-sm tabular text-on-surface-muted">
-                {g.routes} routes · {g.models} models · {g.findings} findings
+                {plural(g.routes, "route")} · {plural(g.models, "model")} ·{" "}
+                {plural(g.findings, "finding")}
               </Mono>
             </Link>
             {g.license && (

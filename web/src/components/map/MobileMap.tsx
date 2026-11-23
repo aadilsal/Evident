@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { plural } from "@/lib/format";
 import { countsByType, type Graph, type GraphIndex } from "@/lib/graph";
 import type { GraphSource } from "@/lib/url";
 import { layerOf, TYPE_TAG, type ViewModel } from "@/lib/views";
@@ -65,8 +66,8 @@ export function MobileMap({
           {repo} <span className="text-on-surface-muted">@ {shortSha(graph.repo.sha)}</span>
         </p>
         <p className="mt-xs font-mono text-code-sm tabular text-on-surface-muted">
-          {counts.route} routes · {counts.model} models · {counts.service} services ·{" "}
-          {graph.findings.length} findings
+          {plural(counts.route, "route")} · {plural(counts.model, "model")} ·{" "}
+          {plural(counts.service, "service")} · {plural(graph.findings.length, "finding")}
         </p>
         <p className="mt-sm text-body-sm text-on-surface-muted">
           Open on a larger screen for the interactive map.

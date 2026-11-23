@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Page } from "@/components/SiteChrome";
 import { Mono } from "@/components/ui";
-import { benchmarkLatest, pct, STACKS } from "@/lib/data";
+import { heldOut, pct, STACKS } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Supported stacks" };
 
-const ECOSYSTEM: Record<string, string> = { js: "JavaScript / TypeScript", py: "Python" };
+const ECOSYSTEM: Record<string, string> = { js: "JavaScript / TypeScript", python: "Python" };
 
 export default function StacksPage() {
-  const bench = benchmarkLatest();
+  const bench = heldOut();
   const groups = Object.entries(
     STACKS.adapters.reduce<Record<string, typeof STACKS.adapters>>((acc, a) => {
       (acc[a.ecosystem] ??= []).push(a);
@@ -20,8 +20,9 @@ export default function StacksPage() {
       <h1 className="pt-2xl text-headline-lg">Supported stacks</h1>
       <p className="mt-sm max-w-[48rem] text-body-lg text-on-surface-muted">
         Imports, env vars, external SDKs and docker-compose services are found in any JS, TS or
-        Python repo. Routes and models need an adapter for the framework or ORM. Scores are from the
-        benchmark; an adapter without labelled repos yet says so.
+        Python repo. Routes and models need an adapter for the framework or ORM. Scores are for
+        engine {bench.engine} on repos it wasn&apos;t developed on: three per framework, so treat a
+        single adapter&apos;s score as rough.
       </p>
       {groups.map(([eco, adapters]) => (
         <section key={eco} className="mt-2xl overflow-x-auto">
@@ -51,7 +52,7 @@ export default function StacksPage() {
                         colSpan={3}
                         className="py-sm text-right text-body-sm text-on-surface-muted"
                       >
-                        fixture-tested; no benchmark repo yet
+                        not measured on unseen repos yet
                       </td>
                     </tr>
                   );
@@ -61,7 +62,7 @@ export default function StacksPage() {
                     <td className="py-sm">{i === 0 ? a.label : ""}</td>
                     <td className="py-sm text-on-surface-muted">{cat}</td>
                     <td className="py-sm text-right">
-                      <Mono>{pct(m.precision)}</Mono>
+                      <Mono>{(m.tp ?? 0) + (m.fp ?? 0) ? pct(m.precision) : "none drawn"}</Mono>
                     </td>
                     <td className="py-sm text-right">
                       <Mono>{pct(m.recall)}</Mono>

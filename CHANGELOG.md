@@ -22,6 +22,7 @@ Found by running 0.3.0 on nine well-known apps outside the benchmark: the handle
 ### Changed
 
 - A supported framework with no recognised routes is reported in `stack.message` instead of passing silently
+- Published accuracy is now measured on 21 held-out repos the engine wasn't developed on (ADR-0009), with intervals and every miss; the previous 100% was on repos the engine had been fixed against. `evident-bench --held-out` runs it, and the README and site quote it
 - Labelling guide: prefix certainty, and constant, loop and chained registrations are now required rather than optional
 
 ## [0.3.0] - 2026-11-16

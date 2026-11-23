@@ -2,6 +2,7 @@
 
 Text search only: never imports Evident, never runs repo code. Clones are read-only and shallow.
 Usage: python benchmark/held-out/select_repos.py <clone-dir> [--no-orm FRAMEWORK]
+`--replace FRAMEWORK...` takes one more repo per framework, for repos moved to development.
 `--no-orm` reruns one framework without the ORM check and adds to the log (ADR-0009, Amendments).
 Writes benchmark/held-out/selection.json: what was taken, and why each other repo wasn't.
 """
@@ -210,22 +211,25 @@ def main() -> None:
     seen = {s.lower() for s in SEEN | development_repos()}
     owners: set[str] = set()
     log: dict = {"taken": [], "rejected": []}
+    replace = sys.argv[3:] if sys.argv[2:3] == ["--replace"] else []
     waived = sys.argv[3] if sys.argv[2:3] == ["--no-orm"] else None
-    if waived:
+    if waived or replace:
         log = json.loads((HERE / "selection.json").read_text(encoding="utf-8"))
         owners = {t["repo"].split("/")[0] for t in log["taken"]}
     for name, (topic, languages, *_) in FRAMEWORKS.items():
-        if waived and name != waived:
+        if (waived and name != waived) or (replace and name not in replace):
             continue
         taken = 0
         for item in candidates(topic, languages):
-            if taken == PER_FRAMEWORK:
+            if taken == (1 if replace else PER_FRAMEWORK):
                 break
             full = item["full_name"]
             owner = item["owner"]["login"]
             row = {"framework": name, "repo": full, "stars": item["stargazers_count"]}
             if waived:
                 row["pass"] = "no ORM check"
+            if replace:
+                row["pass"] = "replacement"
             licence = (item.get("license") or {}).get("spdx_id")
             reason: str | None = None
             if full.lower() in seen or owner.lower() == "aadilsal":

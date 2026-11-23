@@ -35,6 +35,10 @@ The nine apps named in the 0.4.0 changelog, plus `documenso/documenso` and `getr
 - **Fastify:** no repo in the first 100 passed, mostly for want of a supported ORM. The ORM check is waived for Fastify only (`--no-orm fastify`), so its repos may have no models or edges. (The rerun was started before this amendment was committed, because a formatting hook rejected the commit; the rule did not change in between.)
 - **Edge labels** go to the first repo of each framework that has models, because `golevelup/nestjs` has none.
 
+### Second cycle (engine 0.5.0, frozen at `ae53693`)
+
+Four repos drove fixes and moved to development: one each for Flask, FastAPI, NestJS and Express. `select_repos.py --replace` takes the next repo in star order that passes the same checks, and their route→model edges are labelled when they have models. The other 17 repos are unchanged and no fix was made against them, but their 0.4.0 misses have been read, so the four replacements are also reported separately as the only fully unseen part.
+
 ## Consequences
 
 - The published number will be lower than 100% and believable, with the failures listed.

@@ -1,0 +1,2570 @@
+{
+  "categories": {
+    "routes": {
+      "tp": 222,
+      "fp": 22,
+      "fn": 137,
+      "precision": 0.9098,
+      "recall": 0.6184,
+      "f1": 0.7363,
+      "hallucinationRate": 0.3
+    },
+    "models": {
+      "tp": 61,
+      "fp": 7,
+      "fn": 14,
+      "precision": 0.8971,
+      "recall": 0.8133,
+      "f1": 0.8531,
+      "hallucinationRate": 0.1029
+    },
+    "services": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9167,
+      "f1": 0.9565,
+      "hallucinationRate": 0.0
+    },
+    "edges": {
+      "tp": 48,
+      "fp": 0,
+      "fn": 77,
+      "precision": 1.0,
+      "recall": 0.384,
+      "f1": 0.5549,
+      "hallucinationRate": 0.1864
+    }
+  },
+  "byAdapter": {
+    "django": {
+      "routes": {
+        "tp": 34,
+        "fp": 0,
+        "fn": 21,
+        "precision": 1.0,
+        "recall": 0.6182,
+        "f1": 0.764,
+        "hallucinationRate": 0.28
+      }
+    },
+    "django-orm": {
+      "models": {
+        "tp": 16,
+        "fp": 7,
+        "fn": 1,
+        "precision": 0.6957,
+        "recall": 0.9412,
+        "f1": 0.8,
+        "hallucinationRate": 0.3043
+      },
+      "edges": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      }
+    },
+    "drizzle": {
+      "models": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      }
+    },
+    "express": {
+      "routes": {
+        "tp": 69,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.9718,
+        "recall": 1.0,
+        "f1": 0.9857,
+        "hallucinationRate": 0.0282
+      }
+    },
+    "fastapi": {
+      "routes": {
+        "tp": 20,
+        "fp": 0,
+        "fn": 71,
+        "precision": 1.0,
+        "recall": 0.2198,
+        "f1": 0.3604,
+        "hallucinationRate": 0.759
+      }
+    },
+    "fastify": {
+      "routes": {
+        "tp": 1,
+        "fp": 8,
+        "fn": 10,
+        "precision": 0.1111,
+        "recall": 0.0909,
+        "f1": 0.1,
+        "hallucinationRate": 0.8
+      }
+    },
+    "flask": {
+      "routes": {
+        "tp": 5,
+        "fp": 14,
+        "fn": 37,
+        "precision": 0.2632,
+        "recall": 0.119,
+        "f1": 0.1639,
+        "hallucinationRate": 0.6087
+      }
+    },
+    "mongoose": {
+      "models": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "hallucinationRate": 0.0
+      },
+      "edges": {
+        "tp": 24,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      }
+    },
+    "nestjs": {
+      "routes": {
+        "tp": 31,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      }
+    },
+    "nextjs": {
+      "routes": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      }
+    },
+    "prisma": {
+      "models": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      },
+      "edges": {
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      }
+    },
+    "sqlalchemy": {
+      "models": {
+        "tp": 18,
+        "fp": 0,
+        "fn": 8,
+        "precision": 1.0,
+        "recall": 0.6923,
+        "f1": 0.8182,
+        "hallucinationRate": 0.0
+      },
+      "edges": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 62,
+        "precision": 1.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "hallucinationRate": 1.0
+      }
+    },
+    "typeorm": {
+      "models": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      },
+      "edges": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 15,
+        "precision": 1.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "hallucinationRate": 0.0
+      }
+    }
+  },
+  "repos": [
+    {
+      "repo": "shadcn-ui/taxonomy",
+      "sha": "298a8857c7128a0d121e7f699dfd729f23b3966d",
+      "seconds": 31.24,
+      "categories": {
+        "routes": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "services": ["postmark"]
+      },
+      "extras": {},
+      "byAdapter": {
+        "nextjs": {
+          "routes": {
+            "tp": 27,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "prisma": {
+          "models": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "nextjs/saas-starter",
+      "sha": "6e33e58b1e553a41fe22e6b941a7229a002de361",
+      "seconds": 5.23,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "drizzle": {
+          "models": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "nextjs": {
+          "routes": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "ixartz/SaaS-Boilerplate",
+      "sha": "e3952a7ed5b0ef172ac4363c4644b8c334d1094b",
+      "seconds": 29.37,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "drizzle": {
+          "models": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "nextjs": {
+          "routes": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "afteracademy/nodejs-backend-architecture-typescript",
+      "sha": "9a49d09c77d9c58772cb724f4c4fa144a66b68d4",
+      "seconds": 8.93,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 30,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "models": ["ApiKey", "Blog", "Keystore", "Role", "User"]
+      },
+      "extras": {},
+      "byAdapter": {
+        "express": {
+          "routes": {
+            "tp": 30,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "mongoose": {
+          "models": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5,
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 30,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "hua1995116/webchat",
+      "sha": "d3f37273bff43b297148846c5122384d618149fc",
+      "seconds": 5.66,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "express": {
+          "routes": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "mongoose": {
+          "models": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8824,
+          "f1": 0.9375,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "golevelup/nestjs",
+      "sha": "492c309620d4afcffc1c4d19e84f16ebbd692380",
+      "seconds": 11.98,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "nestjs": {
+          "routes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "kyhsa93/nestjs-rest-cqrs-example",
+      "sha": "da66be5d5868b88f631df354e5d26af310618bcb",
+      "seconds": 6.68,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "nestjs": {
+          "routes": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "typeorm": {
+          "models": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "Buuntu/fastapi-react",
+      "sha": "af17f2d422d0ebc5f173e83f2c6931045ab055b0",
+      "seconds": 16.73,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "routes": [
+          "DELETE /api/v1/users/:_",
+          "GET /api/v1/users",
+          "GET /api/v1/users/:_",
+          "GET /api/v1/users/me",
+          "POST /api/signup",
+          "POST /api/token",
+          "POST /api/v1/users",
+          "PUT /api/v1/users/:_"
+        ]
+      },
+      "extras": {},
+      "byAdapter": {
+        "fastapi": {
+          "routes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 8,
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1": 0.3333,
+            "hallucinationRate": 0.0
+          }
+        },
+        "sqlalchemy": {
+          "models": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "paulpierre/RasaGPT",
+      "sha": "2f1051031a3883397879ae113ac9dd35b4c8d0cf",
+      "seconds": 6.79,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "fastapi": {
+          "routes": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "sqlalchemy": {
+          "models": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "pallets-eco/flask-sqlalchemy",
+      "sha": "80ac6ef26bd12a6b5472a494d541a7d2442a38a4",
+      "seconds": 6.29,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 0,
+          "fp": 14,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 1.0,
+          "f1": 0.0,
+          "hallucinationRate": 1.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {
+        "routes": [
+          "GET /",
+          "GET /:_/update",
+          "GET /auth/login",
+          "GET /auth/logout",
+          "GET /auth/register",
+          "GET /create",
+          "GET /new",
+          "POST /:_/delete",
+          "POST /:_/update",
+          "POST /auth/login",
+          "POST /auth/register",
+          "POST /create",
+          "POST /new",
+          "POST /update"
+        ]
+      },
+      "byAdapter": {
+        "flask": {
+          "routes": {
+            "tp": 0,
+            "fp": 14,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 1.0,
+            "f1": 0.0,
+            "hallucinationRate": 1.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 0,
+          "fp": 14,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 1.0,
+          "f1": 0.0,
+          "hallucinationRate": 1.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "frol/flask-restplus-server-example",
+      "sha": "53a3a156cc9df414537860ed677bd0cc98dd2271",
+      "seconds": 5.27,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 17,
+          "precision": 1.0,
+          "recall": 0.2273,
+          "f1": 0.3704,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "routes": [
+          "DELETE /api/v1/teams/:_",
+          "DELETE /api/v1/teams/:_/members/:_",
+          "GET /api/v1/auth/oauth2_clients",
+          "GET /api/v1/teams",
+          "GET /api/v1/teams/:_",
+          "GET /api/v1/teams/:_/members",
+          "GET /api/v1/users",
+          "GET /api/v1/users/:_",
+          "GET /api/v1/users/me",
+          "GET /api/v1/users/signup-form",
+          "GET /swaggerui/:_",
+          "PATCH /api/v1/teams/:_",
+          "PATCH /api/v1/users/:_",
+          "POST /api/v1/auth/oauth2_clients",
+          "POST /api/v1/teams",
+          "POST /api/v1/teams/:_/members",
+          "POST /api/v1/users"
+        ],
+        "models": ["OAuth2Client", "OAuth2Grant", "OAuth2Token", "Team", "TeamMember", "User"]
+      },
+      "extras": {},
+      "byAdapter": {
+        "flask": {
+          "routes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 17,
+            "precision": 1.0,
+            "recall": 0.2273,
+            "f1": 0.3704,
+            "hallucinationRate": 0.0
+          }
+        },
+        "sqlalchemy": {
+          "models": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 17,
+          "precision": 1.0,
+          "recall": 0.2273,
+          "f1": 0.3704,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "liangliangyy/DjangoBlog",
+      "sha": "448952816f3faeb7b4df4de3e7444d37950077d7",
+      "seconds": 8.99,
+      "categories": {
+        "routes": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 16,
+          "precision": 1.0,
+          "recall": 0.5152,
+          "f1": 0.68,
+          "hallucinationRate": 0.3929
+        },
+        "models": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9231,
+          "f1": 0.96,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "routes": [
+          "GET /",
+          "GET /archives.html",
+          "GET /author/:_.html",
+          "GET /author/:_/:_.html",
+          "GET /category/:_.html",
+          "GET /category/:_/:_.html",
+          "GET /forget_password",
+          "GET /login",
+          "GET /page/:_",
+          "GET /register",
+          "GET /tag/:_.html",
+          "GET /tag/:_/:_.html",
+          "POST /article/:_/postcomment",
+          "POST /forget_password",
+          "POST /login",
+          "POST /register"
+        ],
+        "models": ["BlogUser"]
+      },
+      "extras": {},
+      "byAdapter": {
+        "django": {
+          "routes": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 16,
+            "precision": 1.0,
+            "recall": 0.5152,
+            "f1": 0.68,
+            "hallucinationRate": 0.3929
+          }
+        },
+        "django-orm": {
+          "models": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9231,
+            "f1": 0.96,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 17,
+          "fp": 11,
+          "fn": 21,
+          "precision": 0.6071,
+          "recall": 0.4474,
+          "f1": 0.5152,
+          "hallucinationRate": 0.3929
+        },
+        "models": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9231,
+          "f1": 0.96,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 20,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "pinry/pinry",
+      "sha": "05476b112401cf34a38bfbffc67c37f5f6c3b38f",
+      "seconds": 6.79,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.7727,
+          "f1": 0.8718,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "routes": [
+          "GET /api/v2/profile/public-users",
+          "GET /api/v2/profile/public-users/:_",
+          "GET /api/v2/profile/users",
+          "GET /api/v2/profile/users/:_",
+          "POST /api/v2/profile/users"
+        ]
+      },
+      "extras": {},
+      "byAdapter": {
+        "django": {
+          "routes": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 5,
+            "precision": 1.0,
+            "recall": 0.7727,
+            "f1": 0.8718,
+            "hallucinationRate": 0.0
+          }
+        },
+        "django-orm": {
+          "models": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.68,
+          "f1": 0.8095,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "django-commons/django-unicorn",
+      "sha": "63043f40424455e189bd4d094beeeb1f3f2008bd",
+      "seconds": 7.12,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.6
+        },
+        "models": {
+          "tp": 0,
+          "fp": 7,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 1.0,
+          "f1": 0.0,
+          "hallucinationRate": 1.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {
+        "models": ["Author", "Book", "Favorite", "Flavor", "NewFlavor", "Origin", "Taste"]
+      },
+      "byAdapter": {
+        "django": {},
+        "django-orm": {
+          "models": {
+            "tp": 0,
+            "fp": 7,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 1.0,
+            "f1": 0.0,
+            "hallucinationRate": 1.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 6,
+          "precision": 0.4,
+          "recall": 0.25,
+          "f1": 0.3077,
+          "hallucinationRate": 0.6
+        },
+        "models": {
+          "tp": 0,
+          "fp": 7,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 1.0,
+          "f1": 0.0,
+          "hallucinationRate": 1.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "delvedor/fastify-example",
+      "sha": "d87b6586d09d8b083e97f994969e9f0eeec6fcb2",
+      "seconds": 5.39,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 1,
+          "fp": 8,
+          "fn": 8,
+          "precision": 0.1111,
+          "recall": 0.1111,
+          "f1": 0.1111,
+          "hallucinationRate": 0.8889
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "routes": [
+          "DELETE /_app/redirect",
+          "GET /_app",
+          "GET /_app/login/github/callback",
+          "GET /_app/redirects",
+          "GET /_app/refresh",
+          "GET /_app/status",
+          "POST /_app/redirect",
+          "PUT /_app/redirect"
+        ]
+      },
+      "extras": {
+        "routes": [
+          "DELETE /redirect",
+          "GET /",
+          "GET /login/github/callback",
+          "GET /redirects",
+          "GET /refresh",
+          "GET /status",
+          "POST /redirect",
+          "PUT /redirect"
+        ]
+      },
+      "byAdapter": {
+        "fastify": {
+          "routes": {
+            "tp": 1,
+            "fp": 8,
+            "fn": 8,
+            "precision": 0.1111,
+            "recall": 0.1111,
+            "f1": 0.1111,
+            "hallucinationRate": 0.8889
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 1,
+          "fp": 8,
+          "fn": 9,
+          "precision": 0.1111,
+          "recall": 0.1,
+          "f1": 0.1053,
+          "hallucinationRate": 0.8889
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "fastify/benchmarks",
+      "sha": "368b4073f518288600e26b10eaf040c075b40585",
+      "seconds": 5.06,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "express": {
+          "routes": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 1.0,
+            "f1": 0.0,
+            "hallucinationRate": 1.0
+          }
+        },
+        "fastify": {
+          "routes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "seriousme/fastify-openapi-glue",
+      "sha": "fc86eace2e1b2f593f193c0ee1d1880f046e7408",
+      "seconds": 5.45,
+      "unlabelled": ["edges"],
+      "categories": {
+        "routes": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {},
+      "strict": {
+        "routes": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "panshak/accountill",
+      "sha": "399f2a35dcdd542fc84ffaf4f35a064e62c6d22a",
+      "seconds": 6.23,
+      "categories": {
+        "routes": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "express": {
+          "routes": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "mongoose": {
+          "models": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.9231,
+          "f1": 0.96,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "monstar-lab-oss/nestjs-starter-rest-api",
+      "sha": "6da20f930269d68c1417f6b1992fd820172ce013",
+      "seconds": 5.36,
+      "categories": {
+        "routes": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "edges": [
+          "DELETE /api/v1/articles/:_ -> Article read",
+          "DELETE /api/v1/articles/:_ -> Article write",
+          "GET /api/v1/articles -> Article read",
+          "GET /api/v1/articles/:_ -> Article read",
+          "GET /api/v1/users -> User read",
+          "GET /api/v1/users/:_ -> User read",
+          "GET /api/v1/users/me -> User read",
+          "PATCH /api/v1/articles/:_ -> Article read",
+          "PATCH /api/v1/articles/:_ -> Article write",
+          "PATCH /api/v1/users/:_ -> User read",
+          "PATCH /api/v1/users/:_ -> User write",
+          "POST /api/v1/articles -> Article write",
+          "POST /api/v1/articles -> User read",
+          "POST /api/v1/auth/refresh-token -> User read",
+          "POST /api/v1/auth/register -> User write"
+        ]
+      },
+      "extras": {},
+      "byAdapter": {
+        "nestjs": {
+          "routes": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "typeorm": {
+          "models": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "vargasjona/fastapi-alembic-sqlmodel-async",
+      "sha": "96f10870e7a9cd0fb7fcc678674d7b409545b942",
+      "seconds": 6.17,
+      "categories": {
+        "routes": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 63,
+          "precision": 1.0,
+          "recall": 0.0156,
+          "f1": 0.0308,
+          "hallucinationRate": 0.9844
+        },
+        "models": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.7778,
+          "f1": 0.875,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 58,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 1.0
+        }
+      },
+      "misses": {
+        "routes": [
+          "DELETE /api/v1/hero/:_",
+          "DELETE /api/v1/periodic_tasks/by_crontab",
+          "DELETE /api/v1/periodic_tasks/by_interval",
+          "DELETE /api/v1/team/:_",
+          "DELETE /api/v1/user/:_",
+          "DELETE /api/v1/user/following/:_",
+          "GET /api/v1/cache/cached",
+          "GET /api/v1/cache/heroe_count/cached",
+          "GET /api/v1/cache/heroe_count/no_cached",
+          "GET /api/v1/cache/no_cached",
+          "GET /api/v1/group",
+          "GET /api/v1/group/:_",
+          "GET /api/v1/hero",
+          "GET /api/v1/hero/get_by_created_at",
+          "GET /api/v1/hero/get_by_id/:_",
+          "GET /api/v1/hero/get_by_name/:_",
+          "GET /api/v1/natural_language/get_result_from_batch_task",
+          "GET /api/v1/report/heroes_list",
+          "GET /api/v1/report/users_list",
+          "GET /api/v1/role",
+          "GET /api/v1/role/:_",
+          "GET /api/v1/team",
+          "GET /api/v1/team/:_",
+          "GET /api/v1/user",
+          "GET /api/v1/user/:_",
+          "GET /api/v1/user/:_/followers",
+          "GET /api/v1/user/:_/following",
+          "GET /api/v1/user/:_/following/:_",
+          "GET /api/v1/user/followers",
+          "GET /api/v1/user/following",
+          "GET /api/v1/user/following/:_",
+          "GET /api/v1/user/list",
+          "GET /api/v1/user/list/by_role_name",
+          "GET /api/v1/user/order_by_created_at",
+          "GET /api/v1/weather/weather_async",
+          "GET /api/v1/weather/weather_async_list/concurrent",
+          "GET /api/v1/weather/weather_async_list/sequencial",
+          "GET /api/v1/weather/weather_sync/sync1",
+          "GET /api/v1/weather/weather_sync/sync2",
+          "POST /api/v1/group",
+          "POST /api/v1/group/add_user/:_/:_",
+          "POST /api/v1/hero",
+          "POST /api/v1/login",
+          "POST /api/v1/login/access-token",
+          "POST /api/v1/login/change_password",
+          "POST /api/v1/login/new_access_token",
+          "POST /api/v1/natural_language/sentiment_analysis",
+          "POST /api/v1/natural_language/text_generation_prediction_batch_task",
+          "POST /api/v1/natural_language/text_generation_prediction_batch_task_after_some_seconds",
+          "POST /api/v1/periodic_tasks/by_crontab",
+          "POST /api/v1/periodic_tasks/by_interval",
+          "POST /api/v1/role",
+          "POST /api/v1/team",
+          "POST /api/v1/user",
+          "POST /api/v1/user/:_/image",
+          "POST /api/v1/user/image",
+          "PUT /api/v1/group/:_",
+          "PUT /api/v1/hero/:_",
+          "PUT /api/v1/periodic_tasks/by_crontab",
+          "PUT /api/v1/periodic_tasks/by_interval",
+          "PUT /api/v1/role/:_",
+          "PUT /api/v1/team/:_",
+          "PUT /api/v1/user/following/:_"
+        ],
+        "models": ["LinkGroupUser", "UserFollow"],
+        "edges": [
+          "DELETE /api/v1/hero/:_ -> Hero read",
+          "DELETE /api/v1/hero/:_ -> Hero write",
+          "DELETE /api/v1/team/:_ -> Team read",
+          "DELETE /api/v1/team/:_ -> Team write",
+          "DELETE /api/v1/user/:_ -> User read",
+          "DELETE /api/v1/user/:_ -> User write",
+          "DELETE /api/v1/user/:_ -> UserFollow read",
+          "DELETE /api/v1/user/:_ -> UserFollow write",
+          "DELETE /api/v1/user/following/:_ -> User read",
+          "DELETE /api/v1/user/following/:_ -> UserFollow read",
+          "DELETE /api/v1/user/following/:_ -> UserFollow write",
+          "GET /api/v1/cache/heroe_count/cached -> Hero read",
+          "GET /api/v1/cache/heroe_count/no_cached -> Hero read",
+          "GET /api/v1/group -> Group read",
+          "GET /api/v1/group/:_ -> Group read",
+          "GET /api/v1/hero -> Hero read",
+          "GET /api/v1/hero/get_by_created_at -> Hero read",
+          "GET /api/v1/hero/get_by_id/:_ -> Hero read",
+          "GET /api/v1/hero/get_by_name/:_ -> Hero read",
+          "GET /api/v1/report/heroes_list -> Hero read",
+          "GET /api/v1/report/users_list -> User read",
+          "GET /api/v1/role -> Role read",
+          "GET /api/v1/team -> Team read",
+          "GET /api/v1/team/:_ -> Team read",
+          "GET /api/v1/user/:_/followers -> User read",
+          "GET /api/v1/user/:_/following -> User read",
+          "GET /api/v1/user/:_/following/:_ -> User read",
+          "GET /api/v1/user/:_/following/:_ -> UserFollow read",
+          "GET /api/v1/user/followers -> User read",
+          "GET /api/v1/user/following -> User read",
+          "GET /api/v1/user/following/:_ -> UserFollow read",
+          "GET /api/v1/user/list -> User read",
+          "GET /api/v1/user/list/by_role_name -> User read",
+          "GET /api/v1/user/order_by_created_at -> User read",
+          "POST /api/v1/group -> Group read",
+          "POST /api/v1/group -> Group write",
+          "POST /api/v1/group/add_user/:_/:_ -> Group read",
+          "POST /api/v1/group/add_user/:_/:_ -> Group write",
+          "POST /api/v1/hero -> Hero write",
+          "POST /api/v1/login -> User read",
+          "POST /api/v1/login/access-token -> User read",
+          "POST /api/v1/login/change_password -> User write",
+          "POST /api/v1/login/new_access_token -> User read",
+          "POST /api/v1/role -> Role read",
+          "POST /api/v1/role -> Role write",
+          "POST /api/v1/team -> Team read",
+          "POST /api/v1/team -> Team write",
+          "POST /api/v1/user -> User write",
+          "PUT /api/v1/group/:_ -> Group write",
+          "PUT /api/v1/hero/:_ -> Hero read",
+          "PUT /api/v1/hero/:_ -> Hero write",
+          "PUT /api/v1/role/:_ -> Role read",
+          "PUT /api/v1/role/:_ -> Role write",
+          "PUT /api/v1/team/:_ -> Team read",
+          "PUT /api/v1/team/:_ -> Team write",
+          "PUT /api/v1/user/following/:_ -> User read",
+          "PUT /api/v1/user/following/:_ -> UserFollow read",
+          "PUT /api/v1/user/following/:_ -> UserFollow write"
+        ]
+      },
+      "extras": {},
+      "byAdapter": {
+        "fastapi": {
+          "routes": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 63,
+            "precision": 1.0,
+            "recall": 0.0156,
+            "f1": 0.0308,
+            "hallucinationRate": 0.9844
+          }
+        },
+        "sqlalchemy": {
+          "models": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.7778,
+            "f1": 0.875,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 58,
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "hallucinationRate": 1.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 1,
+          "fp": 63,
+          "fn": 63,
+          "precision": 0.0156,
+          "recall": 0.0156,
+          "f1": 0.0156,
+          "hallucinationRate": 0.9844
+        },
+        "models": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.7778,
+          "f1": 0.875,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 11,
+          "fn": 71,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 1.0
+        }
+      }
+    },
+    {
+      "repo": "qzq1111/flask-restful-example",
+      "sha": "2793c33d018c860ca99d389d8134cde864937417",
+      "seconds": 6.26,
+      "categories": {
+        "routes": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "routes": [
+          "GET /logs",
+          "GET /packedResponse",
+          "GET /testCeleryAdd",
+          "GET /testCeleryFlaskAppContext",
+          "GET /testExcel",
+          "GET /testGetCaptcha",
+          "GET /testGetData",
+          "GET /testGetVerificationCode",
+          "GET /testPDF",
+          "GET /testRedisRead",
+          "GET /testRedisWrite",
+          "GET /testRefreshToken",
+          "GET /testTree",
+          "GET /testWXLoginOrRegister",
+          "GET /testWord",
+          "GET /typeResponse",
+          "GET /unifiedResponse",
+          "POST /testLogin",
+          "POST /testPhoneLoginOrRegister",
+          "POST /testVerifyCaptcha"
+        ],
+        "edges": [
+          "GET /testWXLoginOrRegister -> User write",
+          "GET /testWXLoginOrRegister -> UserLoginMethod write",
+          "POST /testPhoneLoginOrRegister -> User write",
+          "POST /testPhoneLoginOrRegister -> UserLoginMethod write"
+        ]
+      },
+      "extras": {},
+      "byAdapter": {
+        "flask": {
+          "routes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "sqlalchemy": {
+          "models": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 25,
+          "precision": 1.0,
+          "recall": 0.1379,
+          "f1": 0.2424,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    }
+  ],
+  "heldOut": {
+    "routes": {
+      "repos": 19,
+      "items": 359,
+      "precision": {
+        "value": 0.9098,
+        "low": 0.7573,
+        "high": 1.0,
+        "strict": 0.7
+      },
+      "recall": {
+        "value": 0.6184,
+        "low": 0.3756,
+        "high": 0.8787,
+        "strict": 0.5878
+      },
+      "f1Median": 1.0,
+      "f1Worst": 0.0,
+      "perfectRepos": 11
+    },
+    "models": {
+      "repos": 16,
+      "items": 75,
+      "precision": {
+        "value": 0.8971,
+        "low": 0.6818,
+        "high": 1.0,
+        "strict": 0.8971
+      },
+      "recall": {
+        "value": 0.8133,
+        "low": 0.6056,
+        "high": 0.975,
+        "strict": 0.8026
+      },
+      "f1Median": 1.0,
+      "f1Worst": 0.0,
+      "perfectRepos": 11
+    },
+    "services": {
+      "repos": 10,
+      "items": 12,
+      "precision": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "strict": 1.0
+      },
+      "recall": {
+        "value": 0.9167,
+        "low": 0.7692,
+        "high": 1.0,
+        "strict": 0.3529
+      },
+      "f1Median": 1.0,
+      "f1Worst": 0.6667,
+      "perfectRepos": 9
+    },
+    "edges": {
+      "repos": 6,
+      "items": 125,
+      "precision": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "strict": 0.8136
+      },
+      "recall": {
+        "value": 0.384,
+        "low": 0.0521,
+        "high": 0.9556,
+        "strict": 0.2807
+      },
+      "f1Median": 0.5,
+      "f1Worst": 0.0,
+      "perfectRepos": 3
+    }
+  },
+  "evidentSha": "607249afc566c4df715dd70acd455a070d12a17c"
+}

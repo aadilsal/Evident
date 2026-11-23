@@ -25,6 +25,7 @@ Found by running 0.3.0 on nine well-known apps outside the benchmark: the handle
 
 ### Changed
 
+- Held-out score of 0.5.0: routes 91.0% / 61.8%, models 89.7% / 81.3%, edges 100% / 38.4% (precision / recall, 21 repos). The edge fixes above did not change any score on the four newly selected repos
 - Four held-out repos (nyaa, fastapi-langgraph, nestjs-project-structure, node-express-mongoose-demo) drove these fixes and moved to the regression suite (19 repos)
 - A supported framework with no recognised routes is reported in `stack.message` instead of passing silently
 - Published accuracy is now measured on 21 held-out repos the engine wasn't developed on (ADR-0009), with intervals and every miss; the previous 100% was on repos the engine had been fixed against. `evident-bench --held-out` runs it, and the README and site quote it

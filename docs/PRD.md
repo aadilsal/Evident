@@ -38,7 +38,7 @@ Extraction runs through **per-framework adapters on a universal layer** ([ADR-00
 
 **Goals (v1)**
 
-1. Extract routes, models, DB read/write edges and external services with **≥ 90% precision and ≥ 85% recall** on **held-out** repos ([ADR-0009](adr/0009-held-out-benchmark.md)), reported per category **and per adapter**. Engine 0.4.0: routes 91.8% / 76.8%, models 91.8% / 86.7%, edges 93.3% / 25.9%, so route and edge recall miss the target.
+1. Extract routes, models, DB read/write edges and external services with **≥ 90% precision and ≥ 85% recall** on **held-out** repos ([ADR-0009](adr/0009-held-out-benchmark.md)), reported per category **and per adapter**. Engine 0.5.0: routes 91.0% / 61.8%, models 89.7% / 81.3%, edges 100% / 38.4%, so recall misses the target in all three.
 2. Every node and edge carries line-level evidence; no surface (CLI, skill, UI) shows an element without a receipt.
 3. Demo works in 10 seconds with no waiting (featured gallery).
 4. Publish accuracy openly (`/benchmarks`), with a GitDiagram baseline.

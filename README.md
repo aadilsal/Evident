@@ -99,16 +99,16 @@ Not a static Mermaid image. A zoomable map built with React Flow and ELK auto-la
 
 "It doesn't hallucinate" is a claim. Evident publishes a number instead.
 
-Engine 0.4.0 on **21 repos it wasn't developed on**, three per supported framework:
+Engine 0.5.0 on **21 repos it wasn't developed on**, three per supported framework:
 
-| Category                             | Precision (95% interval) | Recall (95% interval) |  Target   |
-| ------------------------------------ | :----------------------: | :-------------------: | :-------: |
-| Routes (349)                         |  **91.8%** (78 to 100)   | **76.8%** (59 to 91)  | 90% / 85% |
-| Models (90)                          |  **91.8%** (70 to 100)   | **86.7%** (63 to 100) | 90% / 85% |
-| External services (12)               |         **100%**         | **91.7%** (77 to 100) |  tracked  |
-| Route → model read/write edges (108) |  **93.3%** (50 to 100)   |  **25.9%** (3 to 87)  | 90% / 85% |
+| Category | Precision (95% interval) | Recall (95% interval) | Target |
+| --- | :-: | :-: | :-: |
+| Routes (359) | **91.0%** (76 to 100) | **61.8%** (38 to 88) | 90% / 85% |
+| Models (75) | **89.7%** (68 to 100) | **81.3%** (61 to 97) | 90% / 85% |
+| External services (12) | **100%** | **91.7%** (77 to 100) | tracked |
+| Route → model read/write edges (125) | **100%** | **38.4%** (5 to 96) | 90% / 85% |
 
-So what it draws is usually right, and it still misses things: a quarter of routes and, for now, most route → model edges on unfamiliar code. It's uneven, too: 11 of 19 repos have every route right, and a few are badly wrong. [Every failure and its cause](benchmark/held-out/README.md) is published.
+So what it draws is usually right, and it misses a lot: over a third of routes and most route → model edges on unfamiliar code. It's uneven, too: 11 of 19 repos have every route right, and a few are nearly empty. When a path can't be read, the route is drawn dashed instead of guessed. [Every failure and its cause](benchmark/held-out/README.md) is published.
 
 How it's measured ([ADR-0009](docs/adr/0009-held-out-benchmark.md)): repos are picked by a fixed rule, labelled from source before the engine runs, and scored once on a frozen commit. A repo that leads to a fix moves out and is replaced. The labels were written by an AI assistant that also worked on the engine and are awaiting the owner's review.
 

@@ -189,8 +189,9 @@ def _attr_text(project: Project, owner: Ns | Sym, attr: str, depth: int) -> Text
     cls = project.js[owner.file]["classes"].get(owner.name)
     if cls is None:
         return None
-    if attr in cls.get("fields", {}):
-        value = cls["fields"][attr].get("value")
+    held = {**cls.get("selfAttrs", {}), **cls.get("fields", {})}
+    if attr in held:
+        value = held[attr].get("value")
         got = const_text(project, owner.file, MODULE_SCOPE, value, depth + 1)
         return capped(got, DEFAULT_CONF)
     for base in cls.get("bases", []):

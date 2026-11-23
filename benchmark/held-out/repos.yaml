@@ -1,170 +1,104 @@
 # Held-out repos (ADR-0009), chosen by select_repos.py. Never develop the engine on these.
 held_out:
-  - {
-      owner: shadcn-ui,
-      name: 'taxonomy',
-      sha: 298a8857c7128a0d121e7f699dfd729f23b3966d,
-      framework: nextjs,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: nextjs,
-      name: 'saas-starter',
-      sha: 6e33e58b1e553a41fe22e6b941a7229a002de361,
-      framework: nextjs,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: ixartz,
-      name: 'SaaS-Boilerplate',
-      sha: e3952a7ed5b0ef172ac4363c4644b8c334d1094b,
-      framework: nextjs,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: madhums,
-      name: 'node-express-mongoose-demo',
-      sha: 8a134ab5deeef553d6de51d91d4ed8ee378acace,
-      framework: express,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: afteracademy,
-      name: 'nodejs-backend-architecture-typescript',
-      sha: 9a49d09c77d9c58772cb724f4c4fa144a66b68d4,
-      framework: express,
-      license: Apache-2.0,
-      status: labelled,
-    }
-  - {
-      owner: hua1995116,
-      name: 'webchat',
-      sha: d3f37273bff43b297148846c5122384d618149fc,
-      framework: express,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: golevelup,
-      name: 'nestjs',
-      sha: 492c309620d4afcffc1c4d19e84f16ebbd692380,
-      framework: nestjs,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: CatsMiaow,
-      name: 'nestjs-project-structure',
-      sha: 1a75480c6ffd0dbe9ba0562ed9f2367070125c24,
-      framework: nestjs,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: kyhsa93,
-      name: 'nestjs-rest-cqrs-example',
-      sha: da66be5d5868b88f631df354e5d26af310618bcb,
-      framework: nestjs,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: wassim249,
-      name: 'fastapi-langgraph-agent-production-ready-template',
-      sha: fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7,
-      framework: fastapi,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: Buuntu,
-      name: 'fastapi-react',
-      sha: af17f2d422d0ebc5f173e83f2c6931045ab055b0,
-      framework: fastapi,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: paulpierre,
-      name: 'RasaGPT',
-      sha: 2f1051031a3883397879ae113ac9dd35b4c8d0cf,
-      framework: fastapi,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: pallets-eco,
-      name: 'flask-sqlalchemy',
-      sha: 80ac6ef26bd12a6b5472a494d541a7d2442a38a4,
-      framework: flask,
-      license: BSD-3-Clause,
-      status: labelled,
-    }
-  - {
-      owner: nyaadevs,
-      name: 'nyaa',
-      sha: 4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676,
-      framework: flask,
-      license: GPL-3.0,
-      status: labelled,
-    }
-  - {
-      owner: frol,
-      name: 'flask-restplus-server-example',
-      sha: 53a3a156cc9df414537860ed677bd0cc98dd2271,
-      framework: flask,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: liangliangyy,
-      name: 'DjangoBlog',
-      sha: 448952816f3faeb7b4df4de3e7444d37950077d7,
-      framework: django,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: pinry,
-      name: 'pinry',
-      sha: 05476b112401cf34a38bfbffc67c37f5f6c3b38f,
-      framework: django,
-      license: BSD-2-Clause,
-      status: labelled,
-    }
-  - {
-      owner: django-commons,
-      name: 'django-unicorn',
-      sha: 63043f40424455e189bd4d094beeeb1f3f2008bd,
-      framework: django,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: delvedor,
-      name: 'fastify-example',
-      sha: d87b6586d09d8b083e97f994969e9f0eeec6fcb2,
-      framework: fastify,
-      license: Apache-2.0,
-      status: labelled,
-    }
-  - {
-      owner: fastify,
-      name: 'benchmarks',
-      sha: 368b4073f518288600e26b10eaf040c075b40585,
-      framework: fastify,
-      license: MIT,
-      status: labelled,
-    }
-  - {
-      owner: seriousme,
-      name: 'fastify-openapi-glue',
-      sha: fc86eace2e1b2f593f193c0ee1d1880f046e7408,
-      framework: fastify,
-      license: MIT,
-      status: labelled,
-    }
+  - owner: shadcn-ui
+    name: taxonomy
+    sha: 298a8857c7128a0d121e7f699dfd729f23b3966d
+    framework: nextjs
+    license: MIT
+    status: labelled
+  - owner: nextjs
+    name: saas-starter
+    sha: 6e33e58b1e553a41fe22e6b941a7229a002de361
+    framework: nextjs
+    license: MIT
+    status: labelled
+  - owner: ixartz
+    name: SaaS-Boilerplate
+    sha: e3952a7ed5b0ef172ac4363c4644b8c334d1094b
+    framework: nextjs
+    license: MIT
+    status: labelled
+  - owner: afteracademy
+    name: nodejs-backend-architecture-typescript
+    sha: 9a49d09c77d9c58772cb724f4c4fa144a66b68d4
+    framework: express
+    license: Apache-2.0
+    status: labelled
+  - owner: hua1995116
+    name: webchat
+    sha: d3f37273bff43b297148846c5122384d618149fc
+    framework: express
+    license: MIT
+    status: labelled
+  - owner: golevelup
+    name: nestjs
+    sha: 492c309620d4afcffc1c4d19e84f16ebbd692380
+    framework: nestjs
+    license: MIT
+    status: labelled
+  - owner: kyhsa93
+    name: nestjs-rest-cqrs-example
+    sha: da66be5d5868b88f631df354e5d26af310618bcb
+    framework: nestjs
+    license: MIT
+    status: labelled
+  - owner: Buuntu
+    name: fastapi-react
+    sha: af17f2d422d0ebc5f173e83f2c6931045ab055b0
+    framework: fastapi
+    license: MIT
+    status: labelled
+  - owner: paulpierre
+    name: RasaGPT
+    sha: 2f1051031a3883397879ae113ac9dd35b4c8d0cf
+    framework: fastapi
+    license: MIT
+    status: labelled
+  - owner: pallets-eco
+    name: flask-sqlalchemy
+    sha: 80ac6ef26bd12a6b5472a494d541a7d2442a38a4
+    framework: flask
+    license: BSD-3-Clause
+    status: labelled
+  - owner: frol
+    name: flask-restplus-server-example
+    sha: 53a3a156cc9df414537860ed677bd0cc98dd2271
+    framework: flask
+    license: MIT
+    status: labelled
+  - owner: liangliangyy
+    name: DjangoBlog
+    sha: 448952816f3faeb7b4df4de3e7444d37950077d7
+    framework: django
+    license: MIT
+    status: labelled
+  - owner: pinry
+    name: pinry
+    sha: 05476b112401cf34a38bfbffc67c37f5f6c3b38f
+    framework: django
+    license: BSD-2-Clause
+    status: labelled
+  - owner: django-commons
+    name: django-unicorn
+    sha: 63043f40424455e189bd4d094beeeb1f3f2008bd
+    framework: django
+    license: MIT
+    status: labelled
+  - owner: delvedor
+    name: fastify-example
+    sha: d87b6586d09d8b083e97f994969e9f0eeec6fcb2
+    framework: fastify
+    license: Apache-2.0
+    status: labelled
+  - owner: fastify
+    name: benchmarks
+    sha: 368b4073f518288600e26b10eaf040c075b40585
+    framework: fastify
+    license: MIT
+    status: labelled
+  - owner: seriousme
+    name: fastify-openapi-glue
+    sha: fc86eace2e1b2f593f193c0ee1d1880f046e7408
+    framework: fastify
+    license: MIT
+    status: labelled

@@ -107,3 +107,29 @@ public_oss: # Gate B: public open-source apps for adapters with no owned repo (l
     adapters: [fastapi, sqlalchemy]
     license: MIT
     status: labelled
+
+from_held_out: # held-out until their 0.4.0 failures drove the 0.5.0 edge fixes (ADR-0009)
+  - owner: madhums
+    name: node-express-mongoose-demo
+    sha: 8a134ab5deeef553d6de51d91d4ed8ee378acace
+    adapters: [express, mongoose]
+    license: MIT
+    status: labelled
+  - owner: CatsMiaow
+    name: nestjs-project-structure
+    sha: 1a75480c6ffd0dbe9ba0562ed9f2367070125c24
+    adapters: [nestjs, typeorm]
+    license: MIT
+    status: labelled
+  - owner: wassim249
+    name: fastapi-langgraph-agent-production-ready-template
+    sha: fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7
+    adapters: [fastapi, sqlalchemy]
+    license: MIT
+    status: labelled
+  - owner: nyaadevs
+    name: nyaa
+    sha: 4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676
+    adapters: [flask, sqlalchemy]
+    license: GPL-3.0
+    status: labelled

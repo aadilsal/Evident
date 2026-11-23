@@ -1,0 +1,5 @@
+{
+  "name": "mongoose-schema-methods",
+  "private": true,
+  "dependencies": { "express": "^4.19.0", "mongoose": "^8.0.0" }
+}

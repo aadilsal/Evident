@@ -439,6 +439,8 @@ class _Summary:
         methods: JSON = {}
         pending: list[JSON] = []
         for member in body.named_children if body is not None else []:
+            if member.type == "comment":
+                continue  # `@Get() // note` still decorates the next method
             if member.type == "decorator":
                 pending.append(_decorator(member))
                 continue

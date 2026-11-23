@@ -149,80 +149,86 @@ def link(ctx: LinkContext) -> None:
                     {"relationField": fname},
                 )
 
-    def model_of(file: str, desc: JSON | None) -> str | None:
-        if not desc or desc.get("k") != "id":
-            return None
-        target = project.resolve(file, desc["name"])
-        if isinstance(target, Sym) and (target.file, target.name) in concrete:
-            return target.name
+    def model_at(file: str, chain: list[str]) -> tuple[tuple[str, str], list[str]] | None:
+        """The model a chain starts with, and what follows: `models.User.query.get`."""
+        for n in (1, 2):
+            target = project.class_ref(file, chain[:n]) if len(chain) >= n else None
+            if isinstance(target, Sym) and (target.file, target.name) in concrete:
+                return (target.file, target.name), chain[n:]
         return None
 
+    def model_of(file: str, desc: JSON | None) -> str | None:
+        """The model an argument names: `User`, `models.User`."""
+        if not desc or desc.get("k") not in ("id", "member"):
+            return None
+        hit = model_at(file, [desc["name"]] if desc["k"] == "id" else desc["chain"])
+        return hit[0][1] if hit is not None and not hit[1] else None
+
     def queries_cls(model: tuple[str, str], method: str, depth: int = 0) -> bool:
-        """`Model.first_by(...)` where an ancestor classmethod runs `cls.query...`."""
-        f, cls = model
-        info = models.get(model)
-        if info is None or depth > 5:
+        """`Model.first_by(...)` where that classmethod, or one it calls, runs `cls.query...`."""
+        if depth > 5:
             return False
-        if method in info.get("methods", {}):
-            body = project.js[f]["scopes"].get(f"{cls}.{method}", {})
-            return any(
-                c["c"][:2] == ["this", "query"] for c in body.get("calls", [])
-            )  # cls -> this
-        for base in info.get("bases", []):
-            target = project.resolve(f, base.split(".")[0])
-            if isinstance(target, Sym) and queries_cls(
-                (target.file, target.name), method, depth + 1
-            ):
+        fn = project.method_scope(Sym(*model), method)
+        if fn is None:
+            return False
+        for call in project.js[fn[0]]["scopes"][fn[1]].get("calls", []):
+            c = call["c"]
+            if c[:2] == ["this", "query"]:
+                return True
+            if c[-1] == "query" and (call.get("a") or [{}])[0] == {"k": "id", "name": "this"}:
+                return True
+            own = len(c) == 2 and c[0] == "this" and c[1] != method
+            if own and queries_cls(model, c[1], depth + 1):
                 return True
         return False
+
+    def loaded(file: str, desc: JSON) -> str | None:
+        """The model of a value: `User(...)`, `User.query.get(1)`, `User.by_id(1)`,
+        `session.get(User, 1)`."""
+        chain = desc.get("chain") or []
+        hit = model_at(file, chain) if chain else None
+        if hit is not None:
+            model, rest = hit
+            if not rest or rest[0] == "query" or (len(rest) == 1 and queries_cls(model, rest[0])):
+                return model[1]
+        if chain[-1:] == ["get"] and len(desc.get("args") or []) >= 2:
+            return model_of(file, desc["args"][0])
+        return None
 
     def classify(ctx: LinkContext, file: str, scope: str, call: JSON) -> Fact | None:
         if not file.endswith(".py"):
             return None
         c, args = call["c"], call.get("a", [])
-        ev = ctx.ev(file, call["l"], call["e"])
-        if len(c) == 3 and c[1] == "query":  # Flask-SQLAlchemy: Post.query.all()
-            model = model_of(file, {"k": "id", "name": c[0]})
-            if model:
-                return ("reads", f"model:{model}", ev, {"operation": c[2]}, "extracted", 1.0)
-        if len(c) == 2:
-            target = project.resolve(file, c[0])
-            if (
-                isinstance(target, Sym)
-                and (target.file, target.name) in concrete
-                and queries_cls((target.file, target.name), c[1])
-            ):
-                return ("reads", f"model:{c[0]}", ev, {"operation": c[1]}, "extracted", 1.0)
+
+        def fact(kind: str, model: str, op: str) -> Fact:
+            ev = ctx.ev(file, call["l"], call["e"])
+            return (kind, f"model:{model}", ev, {"operation": op}, "extracted", 1.0)
+
+        hit = model_at(file, c)
+        if hit is not None:
+            model, rest = hit
+            if len(rest) == 2 and rest[0] == "query":  # Flask-SQLAlchemy: Post.query.all()
+                return fact("reads", model[1], rest[1])
+            if len(rest) == 1 and queries_cls(model, rest[0]):
+                return fact("reads", model[1], rest[0])
         if not args:
             return None
-        if c[-1] == "query" and len(c) >= 2:
-            model = model_of(file, args[0])
-            if model:
-                return ("reads", f"model:{model}", ev, {"operation": "query"}, "extracted", 1.0)
-        if len(c) == 1 and c[0] in STATEMENTS and _from_sqla(project, file, c[0]):
-            model = model_of(file, args[0])
-            if model:
-                return (
-                    STATEMENTS[c[0]],
-                    f"model:{model}",
-                    ev,
-                    {"operation": c[0]},
-                    "extracted",
-                    1.0,
-                )
-        if len(c) >= 2 and c[-1] == "get" and len(args) >= 2:
-            model = model_of(file, args[0])
-            if model:
-                return ("reads", f"model:{model}", ev, {"operation": "get"}, "extracted", 1.0)
-        if len(c) >= 2 and c[-1] in SESSION_WRITES and args[0].get("k") == "id":
-            local = project.local_binding(file, scope, args[0]["name"])
-            callee = (local or {}).get("callee") or []
-            # A constructed instance, or one loaded with Model.query.<get/first...>().
-            loaded = len(callee) == 3 and callee[1] == "query"
-            name = callee[0] if callee and (len(callee) == 1 or loaded) else None
-            model = model_of(file, {"k": "id", "name": name}) if name else None
-            if model:
-                return ("writes", f"model:{model}", ev, {"operation": c[-1]}, "extracted", 1.0)
+        first = model_of(file, args[0])
+        if first is not None:
+            if c[-1] == "query" and len(c) >= 2:
+                return fact("reads", first, "query")
+            if len(c) == 1 and c[0] in STATEMENTS and _from_sqla(project, file, c[0]):
+                return fact(STATEMENTS[c[0]], first, c[0])
+            if len(c) >= 2 and c[-1] == "get" and len(args) >= 2:
+                return fact("reads", first, "get")
+        if len(c) >= 2 and c[-1] in SESSION_WRITES:
+            arg = args[0]
+            if arg.get("k") == "id":  # session.add(x): x was built or loaded in this function
+                local = project.local_binding(file, scope, arg["name"]) or {}
+                arg = {"k": "call", **(local.get("value") or {}), "chain": local.get("callee")}
+            written = loaded(file, arg) if arg.get("k") == "call" else None
+            if written is not None:
+                return fact("writes", written, c[-1])
         return None
 
     ctx.classifiers.append(classify)

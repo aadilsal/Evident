@@ -379,6 +379,9 @@ class _PySummary:
                     if right is not None:
                         field["value"] = py_describe(right)
                     fields[text(left)] = field
+        init = self.scopes.get(f"{name}.__init__")
+        if init is not None and init.get("selfAttrs"):
+            info["selfAttrs"] = init.pop("selfAttrs")
         if fields:
             info["fields"] = fields
         if methods:
@@ -471,6 +474,8 @@ class _PySummary:
 
     def _local(self, node: ts.Node, scope: str) -> None:
         left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+        if left is not None and right is not None and scope.endswith(".__init__"):
+            self._self_attr(left, right, node, scope)
         if left is None or right is None or left.type != "identifier":
             return
         if right.type in ("list", "tuple"):
@@ -496,6 +501,22 @@ class _PySummary:
             if kw:
                 info["kw"] = kw  # APIRouter(prefix=...) built inside an app factory
             bindings[text(left)] = info
+
+    def _self_attr(self, left: ts.Node, right: ts.Node, node: ts.Node, scope: str) -> None:
+        """`self.repo = UserRepo()` / `self.repo = repo` (typed parameter) / `self.URL = "/x"`."""
+        c = py_chain(left)
+        if not c or len(c) != 2 or c[0] != "this":
+            return
+        attr: JSON = {"line": line(node), "value": py_describe(right)}
+        info = self.scopes[scope]
+        callee = attr["value"].get("chain") if attr["value"]["k"] == "call" else None
+        if callee:
+            attr["type"] = ".".join(callee)
+        elif attr["value"]["k"] == "id":
+            anno = info.get("annos", {}).get(attr["value"]["name"])
+            if anno:
+                attr["type"] = anno
+        info.setdefault("selfAttrs", {}).setdefault(c[1], attr)
 
     def to_json(self) -> JSON:
         return {

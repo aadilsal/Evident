@@ -411,8 +411,51 @@ class Project:
         cls = self.class_of_scope(file, scope)
         if cls is None:
             return None
-        found: JSON | None = self.js[file]["classes"][cls].get("fields", {}).get(name)
+        info = self.js[file]["classes"][cls]
+        found: JSON | None = info.get("selfAttrs", {}).get(name) or info.get("fields", {}).get(name)
         return found
+
+    def method_scope(self, cls: Target | None, method: str, depth: int = 0) -> FnKey | None:
+        """A method of a first-party class, or of the first base that defines it."""
+        if not isinstance(cls, Sym) or depth > MAX_DEPTH:
+            return None
+        info = self.js[cls.file]["classes"].get(cls.name)
+        if info is None:
+            return None
+        key = f"{cls.name}.{method}"
+        if key in self.js[cls.file]["scopes"]:
+            return (cls.file, key)
+        for base in info.get("bases") or ([info["extends"]] if info.get("extends") else []):
+            hit = self.method_scope(self.class_ref(cls.file, base.split(".")), method, depth + 1)
+            if hit is not None:
+                return hit
+        return None
+
+    def class_ref(self, file: str, chain: list[str]) -> Target | None:
+        """What `User` or `models.User` names, seeing through one plain alias."""
+        target = self.resolve(file, chain[0])
+        for part in chain[1:]:
+            target = self.resolve_export(target.file, part) if isinstance(target, Ns) else None
+        if isinstance(target, Sym) and target.name not in self.js[target.file]["classes"]:
+            var = self.js[target.file]["vars"].get(target.name, {})
+            value = var.get("value") or {}
+            alias = value.get("k") == "id" and value["name"] != target.name
+            if alias and not var.get("conditional"):  # a branch may pick another class
+                return self.resolve(target.file, value["name"])
+        return target
+
+    def instance_class(self, target: Target | None, depth: int = 0) -> Target | None:
+        """The class a module-level name is an instance of: `svc = Service()`, `alias = svc`."""
+        if not isinstance(target, Sym) or depth > MAX_DEPTH:
+            return None
+        var = self.js[target.file]["vars"].get(target.name, {})
+        ctor = var.get("new") or (var.get("callee") if target.file.endswith(".py") else None)
+        if ctor:
+            return self.class_ref(target.file, ctor)
+        value = var.get("value") or {}
+        if value.get("k") == "id" and value["name"] != target.name:
+            return self.instance_class(self.resolve(target.file, value["name"]), depth + 1)
+        return None
 
     def type_target(self, file: str, type_text: str | None) -> Target | None:
         """The class or binding a type annotation names: `UsersService`, `Repository<User>`."""
@@ -442,14 +485,9 @@ class Project:
                 hit = self.scope_of(self.resolve_export(target.file, prop))
                 if hit is not None:
                     return hit
-            var = s["vars"].get(target.name)
-            ctor = (var or {}).get("new")
-            if ctor and len(ctor) == 1:
-                cls = self.resolve(target.file, ctor[0])
-                if isinstance(cls, Sym):
-                    key = f"{cls.name}.{prop}"
-                    if key in self.js[cls.file]["scopes"]:
-                        return (cls.file, key)
+            return self.method_scope(target, prop) or self.method_scope(
+                self.instance_class(target), prop
+            )
         return None
 
 

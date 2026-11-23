@@ -289,7 +289,7 @@ export default function BenchmarksPage() {
             counted here, not as false positives.
           </li>
           <li>
-            {latest.repos.length} repos: 8 of the author&apos;s public projects and 7 public
+            {latest.repos.length} repos: 8 of the author&apos;s public projects, the rest public
             open-source apps.
           </li>
           <li>

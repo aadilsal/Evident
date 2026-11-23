@@ -16,7 +16,7 @@ import tree_sitter as ts
 from evident.adapters._js import call_args, describe, enclosing_scope, js_text, walk_calls
 from evident.adapters._text import MAYBE_CONF, NONE, UNKNOWN, Text
 from evident.adapters.express import add
-from evident.link import FnKey, LinkContext, Pkg, Project, Sym
+from evident.link import FnKey, LinkContext, Ns, Pkg, Project, Sym
 from evident.syntax import chain, line, text, unwrap
 from evident.universal.js import MODULE, FnKeys
 
@@ -76,6 +76,68 @@ def _path(project: Project, file: str, args: list[JSON]) -> Text:
     return js_text(project, file, MODULE, a) or UNKNOWN
 
 
+def _named_classes(project: Project, file: str, desc: JSON) -> list[Sym]:
+    """Classes in `controllers: [A, B]` or `controllers: Object.values(controllers)`."""
+    if desc["k"] == "array":
+        return [c for d in desc["items"] for c in _named_classes(project, file, d)]
+    if desc["k"] == "call" and desc.get("chain") == ["Object", "values"] and desc["args"]:
+        ns = project.resolve(file, desc["args"][0].get("name", ""))
+        return _exported_classes(project, ns.file) if isinstance(ns, Ns) else []
+    target = project.resolve(file, desc["name"]) if desc["k"] == "id" else None
+    return [target] if isinstance(target, Sym) else []
+
+
+def _exported_classes(project: Project, file: str, depth: int = 0) -> list[Sym]:
+    """Every class a barrel file exports, through `export * from`."""
+    s = project.js[file]
+    out = [Sym(file, n) for n in s["exports"].values() if n in s["classes"]]
+    for re_exp in s["reexports"] if depth < 5 else []:
+        res = project.resolve_spec(file, re_exp["spec"])
+        if res is None or res[0] != "file":
+            continue
+        if re_exp["star"]:
+            out += _exported_classes(project, res[1], depth + 1)
+        for name, _ in re_exp["names"]:
+            hit = project.resolve_export(res[1], name)
+            if isinstance(hit, Sym):
+                out.append(hit)
+    return out
+
+
+def _router_prefixes(project: Project) -> dict[Sym, Text]:
+    """`RouterModule.register([{ path, module, children }])`: controller -> its module's prefix."""
+    modules: dict[Sym, JSON] = {}
+    for file, s in project.js.items():
+        for cls, info in s["classes"].items():
+            for d in info.get("decorators", []):
+                if d["name"] == "Module" and d["args"] and d["args"][0]["k"] == "obj":
+                    modules[Sym(file, cls)] = d["args"][0]["props"]
+    out: dict[Sym, Text] = {}
+
+    def mount(file: str, routes: JSON, base: Text) -> None:
+        for route in routes["items"] if routes["k"] == "array" else []:
+            if route["k"] == "id":  # children may name a module directly: no extra path
+                route = {"k": "obj", "props": {"module": route}}
+            props = route.get("props", {})
+            path = base
+            if "path" in props:
+                path = add(base, js_text(project, file, MODULE, props["path"]) or UNKNOWN)
+            module = props.get("module") or {}
+            target = project.resolve(file, module["name"]) if module.get("k") == "id" else None
+            if isinstance(target, Sym) and target in modules:
+                controllers = modules[target].get("controllers", {"k": "array", "items": []})
+                for cls in _named_classes(project, target.file, controllers):
+                    out[cls] = path
+            mount(file, props.get("children", {"k": "other"}), path)
+
+    for owner, props in modules.items():
+        imports = props.get("imports", {})
+        for item in imports.get("items", []) if imports.get("k") == "array" else []:
+            if item["k"] == "call" and item.get("chain") == ["RouterModule", "register"]:
+                mount(owner.file, (item["args"] or [{"k": "other"}])[0], NONE)
+    return out
+
+
 def _guard_id(ctx: LinkContext, file: str, desc: JSON, at: int) -> str | None:
     project = ctx.project
     name: str | None = None
@@ -111,6 +173,7 @@ def link(ctx: LinkContext) -> None:
         for name, at in nest.get("guards", []):
             global_guards.append((file, {"k": "id", "name": name}, at))
     found = False
+    mounted = _router_prefixes(project)
     for file, s in sorted(project.js.items()):
         for cls, info in sorted(s["classes"].items()):
             ctrl = next((d for d in info.get("decorators", []) if d["name"] == "Controller"), None)
@@ -119,7 +182,8 @@ def link(ctx: LinkContext) -> None:
             origin = project.resolve(file, "Controller")
             if not (isinstance(origin, Pkg) and origin.package == "@nestjs/common"):
                 continue
-            base = add(prefix, _path(project, file, ctrl["args"]))
+            base = add(prefix, mounted.get(Sym(file, cls), NONE))
+            base = add(base, _path(project, file, ctrl["args"]))
             class_guards = [
                 (file, a, d["line"])
                 for d in info.get("decorators", [])

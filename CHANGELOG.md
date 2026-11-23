@@ -19,8 +19,13 @@ Found by running 0.3.0 on nine well-known apps outside the benchmark: the handle
 - CommonJS barrels (`module.exports.User = require('./user')`) keep their call and read/write edges
 - Test code is out of scope, as the labelling guide says: no routes, models or edges from tests. `.well-known` folders are no longer skipped
 
+- Route→model edges (engine 0.5.0): models reached through a module (`models.User`) or an alias, reads inside inherited classmethods, `session.add(Model(...))`, objects loaded with `session.get`; services held by a module, by `self.x` or injected as a typed parameter; methods inherited from first-party bases; Mongoose schema methods and statics. A model picked by a branch gets no edge rather than a guess
+- NestJS: `RouterModule.register` prefixes, and a comment after a decorator no longer drops the route
+- Settings assigned in `__init__` resolve as prefixes
+
 ### Changed
 
+- Four held-out repos (nyaa, fastapi-langgraph, nestjs-project-structure, node-express-mongoose-demo) drove these fixes and moved to the regression suite (19 repos)
 - A supported framework with no recognised routes is reported in `stack.message` instead of passing silently
 - Published accuracy is now measured on 21 held-out repos the engine wasn't developed on (ADR-0009), with intervals and every miss; the previous 100% was on repos the engine had been fixed against. `evident-bench --held-out` runs it, and the README and site quote it
 - Labelling guide: prefix certainty, and constant, loop and chained registrations are now required rather than optional

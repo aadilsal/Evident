@@ -112,7 +112,7 @@ So what it draws is usually right, and it still misses things: a quarter of rout
 
 How it's measured ([ADR-0009](docs/adr/0009-held-out-benchmark.md)): repos are picked by a fixed rule, labelled from source before the engine runs, and scored once on a frozen commit. A repo that leads to a fix moves out and is replaced. The labels were written by an AI assistant that also worked on the engine and are awaiting the owner's review.
 
-A separate suite of 15 repos is used to _develop_ the engine. It scores about 100% by construction, so it's only a regression gate: CI fails if any metric drops by more than 2 points. Run both yourself: `cd engine && uv run evident-bench` and `uv run evident-bench --held-out`.
+A separate suite of 19 repos is used to _develop_ the engine. It scores about 100% by construction, so it's only a regression gate: CI fails if any metric drops by more than 2 points. Run both yourself: `cd engine && uv run evident-bench` and `uv run evident-bench --held-out`.
 
 A GitDiagram baseline is planned. Method: [labelling guide](docs/labelling-guide.md). Results: the public [`/benchmarks`](https://www.evident-pk.company/benchmarks/) page.
 

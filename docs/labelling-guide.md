@@ -212,6 +212,8 @@ The same reachability rule applies to the other ORMs; only the call shapes diffe
 | SQLAlchemy | `session.query(M)`, `select(M)`, `session.get(M, id)`, Flask-SQLAlchemy `M.query.<op>()`, and `M.first_by(...)` where an inherited classmethod runs `cls.query` | `insert(M)`, `update(M)`, `delete(M)`, `session.add/merge/delete(x)` where `x = M(...)` or `x = M.query.<op>()` |
 | Mongoose (model binding, or `@InjectModel` field typed `Model<E>`) | `find*`, `countDocuments`, `estimatedDocumentCount`, `exists`, `aggregate`, `distinct` | `create`, `insertMany`, `update*`, `delete*`, `replaceOne`, `bulkWrite`, `findOneAnd*`/`findByIdAnd*`, `new Model().save()` |
 
+Reached indirectly, all required: a model through its module (`models.User`) or a plain alias; a classmethod, schema method or static that runs the query, also when a base class defines it; a service held by a module, by `self.x`, or injected as a typed parameter. A name that a branch binds to one of several models is `optional: true` for each of them.
+
 A route with both a read and a write to the same model gets two edges. Multiple calls of the same op count once.
 
 **Match rule:** route matches (above), model name equal, op equal.

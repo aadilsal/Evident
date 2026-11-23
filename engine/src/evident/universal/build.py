@@ -15,7 +15,17 @@ from functools import cache
 from importlib.resources import files
 from typing import Any
 
-from evident.link import AUTH_RE, Fact, FnKey, LinkContext, Project, Sym, fn_ref, package_name
+from evident.link import (
+    AUTH_RE,
+    Fact,
+    FnKey,
+    LinkContext,
+    Ns,
+    Project,
+    Sym,
+    fn_ref,
+    package_name,
+)
 from evident.universal.js import MODULE
 
 JSON = dict[str, Any]
@@ -88,11 +98,13 @@ def _workspace(project: Project, file: str) -> str | None:
 
 
 def _method_of(project: Project, target: object, method: str) -> FnKey | None:
-    if isinstance(target, Sym) and target.name in project.js[target.file]["classes"]:
-        key = f"{target.name}.{method}"
-        if key in project.js[target.file]["scopes"]:
-            return (target.file, key)
-    return None
+    return project.method_scope(target if isinstance(target, Sym) else None, method)
+
+
+def _bare_type(anno: str) -> str:
+    """`Annotated[UserService, Depends(...)]` and `UserService | None` -> `UserService`."""
+    m = re.match(r"\s*(?:Annotated|Optional)\[\s*([\w.]+)", anno)
+    return (m.group(1) if m else anno).split("|")[0].strip().split(".")[-1]
 
 
 def call_target(project: Project, file: str, scope: str, c: list[str]) -> FnKey | None:
@@ -104,8 +116,7 @@ def call_target(project: Project, file: str, scope: str, c: list[str]) -> FnKey 
         if cls is None:
             return None
         if len(c) == 2:
-            key = f"{cls}.{c[1]}"
-            return (file, key) if key in project.js[file]["scopes"] else None
+            return project.method_scope(Sym(file, cls), c[1])
         if len(c) == 3:  # this.users.findOne(): constructor-injected or typed field
             fld = project.field(file, scope, c[1])
             if fld is not None:
@@ -114,11 +125,23 @@ def call_target(project: Project, file: str, scope: str, c: list[str]) -> FnKey 
     if len(c) == 2:
         local = project.local_binding(file, scope, c[0])
         ctor = (local or {}).get("new") or (local or {}).get("callee")
-        if ctor and len(ctor) == 1:  # `new Svc()` in JS, `Svc()` in Python
-            hit = _method_of(project, project.resolve(file, ctor[0]), c[1])
+        if ctor:  # `new Svc()` in JS, `Svc()` / `services.Svc()` in Python
+            hit = _method_of(project, project.class_ref(file, ctor), c[1])
+            if hit is not None:
+                return hit
+        anno = project.js[file]["scopes"].get(scope, {}).get("annos", {}).get(c[0])
+        if anno is not None:  # a typed parameter: `svc: UserService = Depends()`
+            hit = _method_of(project, project.type_target(file, _bare_type(anno)), c[1])
             if hit is not None:
                 return hit
         return project.member_scope(file, c[0], c[1])
+    if len(c) == 3:  # services.users.create(), models.User.by_id()
+        ns = project.resolve(file, c[0])
+        if isinstance(ns, Ns):
+            target = project.resolve_export(ns.file, c[1])
+            return _method_of(project, target, c[2]) or _method_of(
+                project, project.instance_class(target), c[2]
+            )
     return None
 
 

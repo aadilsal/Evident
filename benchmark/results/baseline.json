@@ -1,16 +1,16 @@
 {
   "categories": {
     "routes": {
-      "tp": 592,
+      "tp": 702,
       "fp": 0,
-      "fn": 0,
+      "fn": 1,
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "hallucinationRate": 0.005
+      "recall": 0.9986,
+      "f1": 0.9993,
+      "hallucinationRate": 0.0014
     },
     "models": {
-      "tp": 50,
+      "tp": 84,
       "fp": 0,
       "fn": 0,
       "precision": 1.0,
@@ -19,7 +19,7 @@
       "hallucinationRate": 0.0
     },
     "services": {
-      "tp": 19,
+      "tp": 21,
       "fp": 0,
       "fn": 0,
       "precision": 1.0,
@@ -28,7 +28,7 @@
       "hallucinationRate": 0.0
     },
     "edges": {
-      "tp": 218,
+      "tp": 302,
       "fp": 0,
       "fn": 0,
       "precision": 1.0,
@@ -91,18 +91,18 @@
     },
     "express": {
       "routes": {
-        "tp": 226,
+        "tp": 252,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "hallucinationRate": 0.0087
+        "hallucinationRate": 0.0
       }
     },
     "fastapi": {
       "routes": {
-        "tp": 123,
+        "tp": 136,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -124,7 +124,7 @@
     },
     "flask": {
       "routes": {
-        "tp": 15,
+        "tp": 64,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -135,7 +135,16 @@
     },
     "mongoose": {
       "models": {
-        "tp": 7,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "hallucinationRate": 0.0
+      },
+      "edges": {
+        "tp": 5,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -146,12 +155,12 @@
     },
     "nestjs": {
       "routes": {
-        "tp": 20,
+        "tp": 42,
         "fp": 0,
-        "fn": 0,
+        "fn": 1,
         "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
+        "recall": 0.9767,
+        "f1": 0.9882,
         "hallucinationRate": 0.0
       }
     },
@@ -188,7 +197,7 @@
     },
     "sqlalchemy": {
       "models": {
-        "tp": 12,
+        "tp": 42,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -197,7 +206,7 @@
         "hallucinationRate": 0.0
       },
       "edges": {
-        "tp": 14,
+        "tp": 87,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -208,7 +217,7 @@
     },
     "typeorm": {
       "models": {
-        "tp": 2,
+        "tp": 4,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -217,7 +226,7 @@
         "hallucinationRate": 0.0
       },
       "edges": {
-        "tp": 14,
+        "tp": 20,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -231,7 +240,7 @@
     {
       "repo": "aadilsal/Munshi",
       "sha": "40ad91b6e58e2d20cc60f29ddc035688c8eb7ae6",
-      "seconds": 0.2,
+      "seconds": 1.06,
       "categories": {
         "routes": {
           "tp": 55,
@@ -240,7 +249,7 @@
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0,
-          "hallucinationRate": 0.0179
+          "hallucinationRate": 0.0
         },
         "models": {
           "tp": 11,
@@ -281,7 +290,7 @@
             "precision": 1.0,
             "recall": 1.0,
             "f1": 1.0,
-            "hallucinationRate": 0.0256
+            "hallucinationRate": 0.0
           }
         },
         "nextjs": {
@@ -315,12 +324,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 56,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 71,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "aadilsal/MotorAi",
       "sha": "c10fa5d77f0daa0d40a26ab681e795d5fc589a55",
-      "seconds": 0.11,
+      "seconds": 0.7,
       "categories": {
         "routes": {
           "tp": 39,
@@ -393,12 +440,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 39,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 73,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "aadilsal/AjaiConsultancyAssignment",
       "sha": "df83d726c11513d2076fdb2a764b2a7d6cdde9ef",
-      "seconds": 0.13,
+      "seconds": 0.87,
       "categories": {
         "routes": {
           "tp": 24,
@@ -482,12 +567,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 16,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "aadilsal/TournamentMatchMaker",
       "sha": "973998e38d0906dfe661505e78e77f46cdc4d42a",
-      "seconds": 0.28,
+      "seconds": 3.79,
       "categories": {
         "routes": {
           "tp": 146,
@@ -540,12 +663,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 146,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "aadilsal/MdcatExpert",
       "sha": "34c226da59c2da8989b7053cf4a41bbce4e578e3",
-      "seconds": 0.2,
+      "seconds": 2.63,
       "categories": {
         "routes": {
           "tp": 102,
@@ -598,12 +759,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 102,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "aadilsal/Insight-OS",
       "sha": "38ded8337547f5705d58943f481e17457ff3b841",
-      "seconds": 0.1,
+      "seconds": 0.36,
       "categories": {
         "routes": {
           "tp": 24,
@@ -667,12 +866,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "aadilsal/SpotterTruckLogging",
       "sha": "3cded29a1e127af7b772160ca1de12cb31d700f0",
-      "seconds": 0.11,
+      "seconds": 0.55,
       "categories": {
         "routes": {
           "tp": 23,
@@ -745,12 +982,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 23,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.9583,
+          "recall": 0.8846,
+          "f1": 0.92,
+          "hallucinationRate": 0.0417
+        },
+        "models": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "aadilsal/JobFinder",
       "sha": "13d8d0d6358f49e22307c2f055f5460838d6253f",
-      "seconds": 0.09,
+      "seconds": 0.69,
       "categories": {
         "routes": {
           "tp": 47,
@@ -803,12 +1078,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 47,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "mkosir/typeorm-express-typescript",
       "sha": "117f6647c5aabf97b5d40af060106230a103c714",
-      "seconds": 0.1,
+      "seconds": 0.22,
       "categories": {
         "routes": {
           "tp": 8,
@@ -881,12 +1194,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "danielm/fastify-prisma-swagger-rest-boilerplate",
       "sha": "f4e1cedcb6653fc9cbfcac05fbe50f30df1eaae0",
-      "seconds": 0.09,
+      "seconds": 0.18,
       "categories": {
         "routes": {
           "tp": 10,
@@ -959,12 +1310,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8333,
+          "f1": 0.9091,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "jatindotdev/express-drizzle-postgres-starter",
       "sha": "58bfd065f15b18d11f85c8988e94b94aadf8160b",
-      "seconds": 0.09,
+      "seconds": 0.25,
       "categories": {
         "routes": {
           "tp": 11,
@@ -1037,12 +1426,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "arsalasif/flask-rest-api",
       "sha": "ed458830451d94c325e149a6b6956031cfa9a5b7",
-      "seconds": 0.1,
+      "seconds": 0.19,
       "categories": {
         "routes": {
           "tp": 15,
@@ -1115,12 +1542,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 10,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "watscho/express-mongodb-rest-api-boilerplate",
       "sha": "0ed1f89bc3e2f1a86b1b3f57f8569fa0405aa3d7",
-      "seconds": 0.16,
+      "seconds": 0.85,
       "unlabelled": ["edges"],
       "categories": {
         "routes": {
@@ -1130,7 +1595,7 @@
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0,
-          "hallucinationRate": 0.0417
+          "hallucinationRate": 0.0
         },
         "models": {
           "tp": 7,
@@ -1162,7 +1627,7 @@
             "precision": 1.0,
             "recall": 1.0,
             "f1": 1.0,
-            "hallucinationRate": 0.0417
+            "hallucinationRate": 0.0
           }
         },
         "mongoose": {
@@ -1176,12 +1641,41 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 25,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "Vivify-Ideas/nestjs-boilerplate",
       "sha": "93aa9a806edd9708457a690468a3654ad0ce1a32",
-      "seconds": 0.09,
+      "seconds": 0.19,
       "categories": {
         "routes": {
           "tp": 4,
@@ -1254,12 +1748,50 @@
             "hallucinationRate": 0.0
           }
         }
+      },
+      "strict": {
+        "routes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
       }
     },
     {
       "repo": "JakubPluta/gymhero",
       "sha": "890b0db70d58a59d7589af34aff8bd58b5b876a2",
-      "seconds": 0.14,
+      "seconds": 0.73,
       "unlabelled": ["edges"],
       "categories": {
         "routes": {
@@ -1314,6 +1846,501 @@
             "f1": 1.0,
             "hallucinationRate": 0.0
           }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 61,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "sha": "8a134ab5deeef553d6de51d91d4ed8ee378acace",
+      "seconds": 6.28,
+      "categories": {
+        "routes": {
+          "tp": 26,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "express": {
+          "routes": {
+            "tp": 26,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "mongoose": {
+          "models": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 26,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "CatsMiaow/nestjs-project-structure",
+      "sha": "1a75480c6ffd0dbe9ba0562ed9f2367070125c24",
+      "seconds": 5.07,
+      "categories": {
+        "routes": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9565,
+          "f1": 0.9778,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {
+        "routes": ["GET /test/debug/log"]
+      },
+      "extras": {},
+      "byAdapter": {
+        "nestjs": {
+          "routes": {
+            "tp": 22,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9565,
+            "f1": 0.9778,
+            "hallucinationRate": 0.0
+          }
+        },
+        "typeorm": {
+          "models": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9565,
+          "f1": 0.9778,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "sha": "fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7",
+      "seconds": 4.7,
+      "categories": {
+        "routes": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "fastapi": {
+          "routes": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "sqlalchemy": {
+          "models": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      }
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "sha": "4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676",
+      "seconds": 6.01,
+      "categories": {
+        "routes": {
+          "tp": 49,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 60,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        }
+      },
+      "misses": {},
+      "extras": {},
+      "byAdapter": {
+        "flask": {
+          "routes": {
+            "tp": 49,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        },
+        "sqlalchemy": {
+          "models": {
+            "tp": 27,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          },
+          "edges": {
+            "tp": 60,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "hallucinationRate": 0.0
+          }
+        }
+      },
+      "strict": {
+        "routes": {
+          "tp": 49,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "models": {
+          "tp": 29,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hallucinationRate": 0.0
+        },
+        "services": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "hallucinationRate": 0.0
+        },
+        "edges": {
+          "tp": 73,
+          "fp": 0,
+          "fn": 207,
+          "precision": 1.0,
+          "recall": 0.2607,
+          "f1": 0.4136,
+          "hallucinationRate": 0.0
         }
       }
     }

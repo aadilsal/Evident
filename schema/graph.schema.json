@@ -100,6 +100,10 @@
         "endLine": { "type": "integer", "minimum": 1 },
         "status": { "enum": ["resolved", "suspected", "unresolved"] },
         "reason": { "$ref": "#/$defs/coverageReason" },
+        "factory": {
+          "description": "Since 1.6.0. For a suspected binding: the first-party function whose call makes it (`h = make_handler()`).",
+          "$ref": "#/$defs/symbolId"
+        },
         "nodeId": {
           "description": "The graph node this symbol already is (a handler, middleware or function), if any.",
           "$ref": "#/$defs/nodeId"

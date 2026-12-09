@@ -9,11 +9,13 @@ import time
 import webbrowser
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
-from evident import __version__, viewer
+from evident import __version__, gitdiff, viewer
 from evident import share as sharing
 from evident.analyze import analyze
 from evident.coverage import lines as coverage_lines
+from evident.impact import DEPTH, impact
 from evident.models import JSON, AnalysisError, CommandResult, Graph, ResultItem, UsageError
 from evident.query import (
     TRACE_EDGES,
@@ -27,6 +29,7 @@ from evident.query import (
     resolve_targets,
     walk,
 )
+from evident.repo import local_dirty, local_head
 from evident.report import render_markdown
 
 EXIT_OK, EXIT_MATCH, EXIT_USAGE, EXIT_ERROR = 0, 1, 2, 3
@@ -89,6 +92,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("show", parents=[common], help="one node with its evidence and edges")
     s.add_argument("node_id", metavar="NODE")
+
+    d = sub.add_parser(
+        "diff",
+        parents=[common],
+        help="what a change touches and what it may affect, with evidence and unknowns",
+    )
+    d.add_argument("base", nargs="?", default="HEAD", help="base revision (default HEAD)")
+    d.add_argument(
+        "head",
+        nargs="?",
+        default=None,
+        help="head revision; must be checked out (default: working tree)",
+    )
 
     y = sub.add_parser(
         "symbol",
@@ -360,6 +376,129 @@ def _symbol_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
     return CommandResult("symbol", EXIT_OK, summary, shown, total, cut, query=query)
 
 
+def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
+    """Changed symbols and nodes, then impact by class (docs/impact-taxonomy.md)."""
+    graph = _require(graph)
+    root = Path(args.repo)
+    if not root.is_dir():
+        raise UsageError("diff needs a local git checkout (--repo PATH)")
+    base = gitdiff.rev(root, args.base)
+    head = None
+    if args.head:
+        head = gitdiff.rev(root, args.head)
+        if head != local_head(root):
+            raise UsageError(f"check out {args.head} first; diff analyses the checked-out code")
+        if local_dirty(root):
+            raise UsageError("uncommitted changes: omit <head> to diff against the working tree")
+    change = gitdiff.changed(root, graph, base, head)
+    imp = impact(graph, change.symbols, change.nodes, depth=args.depth or DEPTH)
+    syms = {x["id"]: x for x in graph.symbols or []}
+    query: JSON = {"base": base, "head": head or "working tree", "depth": args.depth or DEPTH}
+    rows: list[ResultItem] = []
+
+    def row(section: str, item_id: str | None, text: str, refs: list[str], **attrs: Any) -> None:
+        rows.append(
+            ResultItem(id=item_id, type=section, message=text, evidence=refs, attrs=attrs or None)
+        )
+
+    for sid in change.symbols:
+        x = syms[sid]
+        new = " (new)" if sid in change.added else ""
+        row(
+            "changed",
+            sid,
+            f"{x['kind']} {x['name']}{new}",
+            [f"{x['file']}:{x['line']}-{x['endLine']}"],
+        )
+    for nid in change.nodes:
+        n = next(n for n in graph.nodes if n.id == nid)
+        row("changed", nid, f"{n.type} {n.label}", [e.ref for e in n.evidence[:1]])
+    for d in change.removed:
+        row(
+            "removed",
+            None,
+            f"{d['name']} (deleted; line is in the base version)",
+            [f"{d['file']}:{d['line']}"],
+        )
+    for r in gitdiff.dangling_callers(graph, change.removed):
+        row(
+            "affected",
+            r["from"],
+            f"{r['from'].split('#')[-1]} still {r['type']} {r['removedSymbol']}"
+            "  [high: now dangling]",
+            [f"{e['file']}:{e['startLine']}" for e in r["evidence"]],
+            impact="affected",
+            confidence="high",
+        )
+    for item in imp.affected:
+        why = f", via {item.reason}" if item.reason else ""
+        section = "route" if item.kind == "route" else "affected"
+        row(
+            section,
+            item.id,
+            f"{item.label}  [{item.confidence}{why}]",
+            item.path,
+            impact="affected",
+            confidence=item.confidence,
+            kind=item.kind,
+            **({"reason": item.reason} if item.reason else {}),
+        )
+    for item in imp.components:
+        row("component", item.id, item.label, item.path, impact="component")
+    for item in imp.touches:
+        row("touches", item.id, f"{item.kind} {item.label}", item.path, impact="touches")
+    for r in imp.unknown:
+        subject = f" {r['subject']}" if r.get("subject") else ""
+        row(
+            "unknown",
+            r["from"],
+            f"{r['from'].split('#')[-1]} {r['type']}{subject}  [{r['reason']}]",
+            [f"{e['file']}:{e['startLine']}" for e in r["evidence"]],
+            impact="unknown",
+            reason=r["reason"],
+        )
+    for sid, count in imp.hubs.items():
+        name = syms.get(sid, {}).get("name", sid)
+        row("hub", sid, f"{name}: {count} callers, blast radius not expanded", [])
+
+    out_calls = [
+        r for r in graph.relations or [] if r["type"] == "calls" and r["from"] in change.symbols
+    ]
+    resolved = sum(1 for r in out_calls if r["status"] == "resolved")
+    routes = sum(1 for i in imp.affected if i.kind == "route")
+    others = sum(1 for i in imp.affected if i.kind != "route")
+    if not change.files:
+        summary = "No changes between the base and the code being analysed."
+    else:
+        parts = [
+            f"{len(change.symbols) + len(change.nodes)} changed"
+            + (f", {len(change.removed)} removed" if change.removed else ""),
+            f"affects {routes} route{'s' * (routes != 1)} "
+            f"and {others} other symbol{'s' * (others != 1)}",
+            f"touches {len(imp.touches)}",
+            f"{len(imp.unknown)} unknown",
+        ]
+        cov = (
+            f"analysis coverage: change {change.mapped}/{change.hunks} hunks mapped, "
+            f"calls of changed code {resolved}/{len(out_calls)} resolved"
+        )
+        extra = []
+        if change.not_analysed:
+            extra.append(f"not analysed: {', '.join(change.not_analysed[:5])}")
+        if change.unmapped:
+            extra.append(f"module-level changes: {', '.join(change.unmapped[:5])}")
+        if imp.cut:
+            extra.append(f"walk stopped at depth {args.depth or DEPTH}")
+        summary = (
+            "Change impact: "
+            + "; ".join(parts)
+            + f".\n  {cov}"
+            + "".join(f"\n  {e}" for e in extra)
+        )
+    shown, total, cut = _cap(rows, args.limit)
+    return CommandResult("diff", EXIT_OK, summary, shown, total, cut, query=query)
+
+
 def _symbol_row(sym: JSON) -> ResultItem:
     attrs: JSON = {"kind": sym["kind"], "status": sym["status"]}
     if sym.get("reason"):
@@ -436,6 +575,7 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, Graph | None], CommandResult]]
     "health": _health_cmd,
     "show": _show_cmd,
     "symbol": _symbol_cmd,
+    "diff": _diff_cmd,
     "export": _export_cmd,
     "open": _open_cmd,
     "share": _share_cmd,

@@ -67,6 +67,8 @@ def _git(args: list[str], *, cwd: Path | None = None, timeout: int = GIT_TIMEOUT
             env=_GIT_ENV,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             check=True,
         )

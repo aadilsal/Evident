@@ -47,4 +47,4 @@ Fixed before looking at any engine output:
 
 **Human baseline:** an engineer new to the repo labels 5 of the changes with 30 minutes each, scored with the same metrics. The bar for Evident is to beat that.
 
-CI gate (once scoring exists): no metric drops more than 2 points.
+Scoring is `evident.bench.score_pr(diff_json, impacted)`: impact recall, impact precision (high and medium claims only), path quality and unknown rate, as defined in [docs/impact-taxonomy.md](../../docs/impact-taxonomy.md). Label `impacted.yaml` as `affected: [{id, path: [file:line, ...]}]` with ids as `evident diff --json` writes them. CI gate (once PRs are labelled): no metric drops more than 2 points.

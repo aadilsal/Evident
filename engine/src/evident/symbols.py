@@ -63,6 +63,7 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
     called = _called_names(project)
     cat = _Category()
     symbols: list[JSON] = []
+    factories: list[tuple[JSON, str, list[str]]] = []
     for file, s in sorted(project.js.items()):
         classes: dict[str, Any] = s.get("classes", {})
         scopes: dict[str, Any] = s.get("scopes", {})
@@ -129,8 +130,16 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
                 }
             )
             cat.miss("dynamic-definition", file, var["line"], subject=name)
+            factories.append((symbols[-1], file, var.get("callee") or var.get("new") or []))
         for at in s.get("dynDefs", []):
             cat.miss("dynamic-registration", file, at)
+    # Which function makes each suspected binding (`h = make_handler()`), when it's first-party:
+    # a change to the factory may change the binding (impact: possible, low).
+    ids_known = {x["id"] for x in symbols}
+    for entry, file, callee in factories:
+        target = project.resolve(file, callee[0]) if len(callee) == 1 else None
+        if isinstance(target, Sym) and symbol_id(target.file, target.name) in ids_known:
+            entry["factory"] = symbol_id(target.file, target.name)
     return symbols, cat.to_dict()
 
 

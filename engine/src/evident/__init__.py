@@ -5,6 +5,6 @@ Library entry points: ``evident.analyze.analyze`` builds a graph; ``evident.quer
 
 __version__ = "0.5.0"
 # Bump whenever extraction output can change; part of the cache key.
-ENGINE_VERSION = "0.6.0-dev.12"
-GRAPH_SCHEMA_VERSION = "1.5.0"
-CLI_SCHEMA_VERSION = "1.4.0"
+ENGINE_VERSION = "0.6.0-dev.13"
+GRAPH_SCHEMA_VERSION = "1.6.0"
+CLI_SCHEMA_VERSION = "1.5.0"

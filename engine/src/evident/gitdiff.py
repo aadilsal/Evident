@@ -1,0 +1,195 @@
+"""What a change touched: git hunks mapped onto symbols and map nodes.
+
+Read-only git: `diff` and `show` with external diff tools and textconv drivers off, on top of
+the hardened config in `repo._git` (no hooks, no fsmonitor). Never checks anything out.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from evident.extract import PARSED_SUFFIXES
+from evident.models import JSON, AnalysisError, Graph, UsageError
+from evident.repo import _git
+
+_HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+_SAFE_DIFF = ["--no-ext-diff", "--no-textconv", "--no-renames", "--no-color", "-U0"]
+NODE_TYPES = frozenset({"route", "model", "middleware"})
+
+
+@dataclass
+class FileChange:
+    path: str  # head path, or the base path when deleted
+    status: str  # added | modified | deleted
+    removed: list[tuple[int, int]] = field(default_factory=list)  # base side (start, count)
+    added: list[tuple[int, int]] = field(default_factory=list)  # head side (start, count)
+
+
+@dataclass
+class Change:
+    files: list[FileChange]
+    symbols: list[str]  # changed symbol ids (head)
+    nodes: list[str]  # changed route/model/middleware node ids
+    removed: list[JSON]  # symbols the change deleted (from the base version)
+    added: list[str] = field(default_factory=list)  # changed symbols that are entirely new lines
+    hunks: int = 0  # hunks in source files Evident parses
+    mapped: int = 0  # of those, hunks that landed on a symbol or node
+    unmapped: list[str] = field(default_factory=list)  # file:line of module-level changes
+    not_analysed: list[str] = field(default_factory=list)  # changed files Evident doesn't parse
+
+
+def rev(root: Path, name: str) -> str:
+    if name.startswith("-"):
+        raise UsageError(f"not a revision: {name}")
+    try:
+        return _git(["rev-parse", "--verify", f"{name}^{{commit}}"], cwd=root).strip()
+    except AnalysisError as exc:
+        raise UsageError(f"unknown revision {name!r}") from exc
+
+
+def file_changes(root: Path, base: str, head: str | None) -> list[FileChange]:
+    """Hunks between base and head (or the working tree when head is None)."""
+    out = _git(["diff", *_SAFE_DIFF, base, *([head] if head else []), "--", "."], cwd=root)
+    files: list[FileChange] = []
+    cur: FileChange | None = None
+    old_path = new_path = ""
+    for line in out.splitlines():
+        if line.startswith("diff --git "):
+            cur = None
+        elif line.startswith("--- "):
+            old_path = line[4:].removeprefix("a/")
+        elif line.startswith("+++ "):
+            new_path = line[4:].removeprefix("b/")
+            status = (
+                "added"
+                if old_path == "/dev/null"
+                else "deleted"
+                if new_path == "/dev/null"
+                else "modified"
+            )
+            cur = FileChange(old_path if status == "deleted" else new_path, status)
+            files.append(cur)
+        elif cur is not None and (m := _HUNK.match(line)):
+            o_start, o_count = int(m[1]), int(m[2] if m[2] is not None else 1)
+            n_start, n_count = int(m[3]), int(m[4] if m[4] is not None else 1)
+            if o_count:
+                cur.removed.append((o_start, o_count))
+            cur.added.append((n_start, n_count))
+    return [f for f in files if not f.path.startswith(".evident/")]
+
+
+def _lines(start: int, count: int) -> range:
+    """Changed head lines; a pure deletion touches the line it happened after."""
+    return range(start, start + count) if count else range(max(start, 1), max(start, 1) + 1)
+
+
+def _innermost(items: list[JSON], at: int) -> JSON | None:
+    hits = [s for s in items if s["line"] <= at <= s["endLine"]]
+    return min(hits, key=lambda s: (s["endLine"] - s["line"], -s["line"]), default=None)
+
+
+def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
+    files = file_changes(root, base, head)
+    by_file: dict[str, list[JSON]] = {}
+    for s in graph.symbols or []:
+        if s["status"] == "resolved" or s["kind"] == "binding":
+            by_file.setdefault(s["file"], []).append(s)
+    nodes_by_file: dict[str, list[tuple[str, int, int]]] = {}
+    for n in graph.nodes:
+        if n.type in NODE_TYPES:
+            for ev in n.evidence:
+                nodes_by_file.setdefault(ev.file, []).append((n.id, ev.start_line, ev.end_line))
+    change = Change(files, [], [], [])
+    new_lines: dict[str, set[int]] = {}
+    for f in files:
+        for start, count in f.added:
+            new_lines.setdefault(f.path, set()).update(range(start, start + count))
+    syms: set[str] = set()
+    nodes: set[str] = set()
+    for f in files:
+        source = f.path.endswith(PARSED_SUFFIXES) and not f.path.endswith(".d.ts")
+        if not source:
+            change.not_analysed.append(f.path)
+            continue
+        if f.status == "deleted":
+            change.hunks += 1
+            continue  # its symbols show up as removed
+        for start, count in f.added:
+            change.hunks += 1
+            hit = False
+            for at in _lines(start, count):
+                sym = _innermost(by_file.get(f.path, []), at)
+                if sym is not None:
+                    syms.add(sym["id"])
+                    hit = True
+                for nid, first, last in nodes_by_file.get(f.path, []):
+                    if first <= at <= last:
+                        nodes.add(nid)
+                        hit = True
+            if hit:
+                change.mapped += 1
+            else:
+                change.unmapped.append(f"{f.path}:{start}")
+    change.symbols = sorted(syms)
+    sym_by_id = {x["id"]: x for x in graph.symbols or []}
+    change.added = [
+        sid
+        for sid in change.symbols
+        if set(range(sym_by_id[sid]["line"], sym_by_id[sid]["endLine"] + 1))
+        <= new_lines.get(sym_by_id[sid]["file"], set())
+    ]
+    change.nodes = sorted(nodes)
+    change.removed = removed_symbols(root, base, files, graph)
+    return change
+
+
+def removed_symbols(root: Path, base: str, files: list[FileChange], graph: Graph) -> list[JSON]:
+    """Symbols whose definition was deleted: parsed from the base version of each changed file
+    (git show, read-only), kept when the head no longer has a symbol of that name there."""
+    from evident.syntax import parse
+    from evident.universal.js import MODULE
+    from evident.universal.js import summarise as summarise_js
+    from evident.universal.py import summarise as summarise_py
+
+    head_names = {(s["file"], s["name"]) for s in graph.symbols or []}
+    out: list[JSON] = []
+    for f in files:
+        if not f.removed or not f.path.endswith(PARSED_SUFFIXES) or f.path.endswith(".prisma"):
+            continue
+        try:
+            text = _git(["show", "--no-textconv", f"{base}:{f.path}"], cwd=root)
+        except AnalysisError:
+            continue
+        tree = parse(f.path, text)
+        if tree is None:
+            continue
+        summary: Any = (summarise_py if f.path.endswith(".py") else summarise_js)(tree)[0]
+        defs = [
+            {"name": k, "line": v["line"], "endLine": v.get("end", v["line"])}
+            for k, v in [*summary.get("scopes", {}).items(), *summary.get("classes", {}).items()]
+            if k != MODULE and not re.match(r"^L\d+", k.split(".")[-1])
+        ]
+        gone: dict[str, JSON] = {}
+        for start, count in f.removed:
+            for at in range(start, start + count):
+                d = _innermost(defs, at)
+                if d is not None and (f.path, d["name"]) not in head_names:
+                    gone.setdefault(d["name"], {"file": f.path, **d})
+        out += gone.values()
+    return sorted(out, key=lambda d: (d["file"], d["line"]))
+
+
+def dangling_callers(graph: Graph, removed: list[JSON]) -> list[JSON]:
+    """Head-side unresolved calls or imports that name a removed symbol: they now point at
+    nothing. Matched on the last name segment, within or across files."""
+    names = {d["name"].rsplit(".", 1)[-1]: d for d in removed}
+    out = []
+    for r in graph.relations or []:
+        subject = str(r.get("subject", ""))
+        last = re.split(r"[.:]", subject)[-1] if subject else ""
+        if r["status"] == "unresolved" and last in names:
+            out.append({**r, "removedSymbol": names[last]["name"]})
+    return out

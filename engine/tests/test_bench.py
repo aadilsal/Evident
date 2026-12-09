@@ -185,3 +185,43 @@ def test_honesty_counts_silent_misses() -> None:
     assert honesty(repos) == {
         "routes": {"missed": 3, "flagged": 2, "silent": ["silent/looks-complete"]}
     }
+
+
+def test_pr_impact_scoring() -> None:
+    from evident.bench import score_pr
+
+    def row(
+        kind: str, id_: str, conf: str | None = None, ev: list[str] | None = None
+    ) -> dict[str, Any]:
+        return {
+            "type": kind, "id": id_, "evidence": ev or [],
+            **({"attrs": {"confidence": conf}} if conf else {}),
+        }  # fmt: skip
+
+    diff = {
+        "results": [
+            row("changed", "sym:p.py#pay"),
+            row("changed", "sym:p.py#log"),
+            row("route", "route:POST /checkout", "medium", ["api.py:9", "c.py:7"]),
+            row("affected", "sym:c.py#checkout", "high", ["c.py:7"]),
+            row("affected", "sym:x.py#innocent", "high", ["x.py:3"]),
+            row("route", "route:POST /refund", "low", ["api.py:14"]),
+            row("unknown", "sym:p.py#pay"),
+        ]
+    }
+    labels = {
+        "affected": [
+            {"id": "route:POST /checkout", "path": ["api.py:9", "c.py:7"]},
+            {"id": "sym:c.py#checkout", "path": ["c.py:8"]},
+            {"id": "route:POST /refund"},
+            {"id": "route:GET /orders"},
+        ]
+    }
+    assert score_pr(diff, labels) == {
+        "recall": 0.75,  # 3 of 4 found, the low one included
+        "precision": 0.6667,  # 2 of 3 high/medium claims confirmed; low isn't a claim
+        "pathQuality": 0.5,  # checkout's path differs from the labeller's
+        "unknownRate": 0.5,  # pay has an unknown, log doesn't
+        "missed": ["route:GET /orders"],
+        "falseClaims": ["sym:x.py#innocent"],
+    }

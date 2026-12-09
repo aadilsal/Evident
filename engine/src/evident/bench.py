@@ -393,6 +393,44 @@ def honesty(repos: list[JSON]) -> JSON:
     return out
 
 
+def score_pr(diff: JSON, labels: JSON) -> JSON:
+    """Score one `evident diff --json` result against benchmark/prs/<id>/impacted.yaml
+    (docs/impact-taxonomy.md, Metrics). Labels list what really breaks:
+    `affected: [{id, path: [file:line, ...]}]`, ids as Evident writes them (route:..., sym:...).
+
+    - recall: labelled items reported at any confidence
+    - precision: high/medium items the labels confirm (low items are possibilities, not claims)
+    - path quality: of correctly reported items with a labelled path, the share whose evidence
+      path matches hop for hop
+    - unknown rate: changed symbols with at least one unknown relationship
+    """
+    rows = diff.get("results", [])
+    reported = {r["id"]: r for r in rows if r.get("type") in ("route", "affected") and r.get("id")}
+    claims = {
+        i
+        for i, r in reported.items()
+        if (r.get("attrs") or {}).get("confidence") in ("high", "medium")
+    }
+    truth = {a["id"]: a for a in labels.get("affected", [])}
+    found = set(reported) & set(truth)
+    with_path = [i for i in found if truth[i].get("path")]
+    exact = [i for i in with_path if reported[i].get("evidence") == truth[i]["path"]]
+    changed = {r["id"] for r in rows if r.get("type") == "changed" and r.get("id")}
+    unknown_from = {r["id"] for r in rows if r.get("type") == "unknown"}
+
+    def ratio(n: int, d: int) -> float | None:
+        return round(n / d, 4) if d else None
+
+    return {
+        "recall": ratio(len(found), len(truth)),
+        "precision": ratio(len(claims & set(truth)), len(claims)),
+        "pathQuality": ratio(len(exact), len(with_path)),
+        "unknownRate": ratio(len(changed & unknown_from), len(changed)),
+        "missed": sorted(set(truth) - set(reported)),
+        "falseClaims": sorted(claims - set(truth)),
+    }
+
+
 def _held_out_table(report: JSON) -> str:
     lines = [
         "| Category | Repos | Items | Precision (95% CI) | Recall (95% CI) | Strict P / R | "

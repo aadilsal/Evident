@@ -192,6 +192,10 @@ export interface Symbol {
   status: "resolved" | "suspected" | "unresolved";
   reason?: CoverageReason;
   /**
+   * sym:<file>#<qualified name>
+   */
+  factory?: string;
+  /**
    * Deterministic, stable across runs on the same commit. Prefix is the node type.
    */
   nodeId?: string;

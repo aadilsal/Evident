@@ -225,3 +225,19 @@ def test_pr_impact_scoring() -> None:
         "missed": ["route:GET /orders"],
         "falseClaims": ["sym:x.py#innocent"],
     }
+
+
+def test_pr_scoring_v02_counts_edited_items_and_ignores_module_claims() -> None:
+    """Scorer v0.2: a labelled route the change itself edits is found; `module:` isn't scored."""
+    from evident.bench import score_pr
+
+    diff = {
+        "results": [
+            {"type": "changed", "id": "route:POST /login", "evidence": ["r.ts:4"]},
+            {"type": "affected", "id": "module:src/routes.ts", "attrs": {"confidence": "high"}},
+            {"type": "route", "id": "route:GET /me", "attrs": {"confidence": "high"}},
+        ]
+    }
+    labels = {"affected": [{"id": "route:POST /login"}, {"id": "route:GET /me"}]}
+    score = score_pr(diff, labels)
+    assert (score["recall"], score["precision"], score["falseClaims"]) == (1.0, 1.0, [])

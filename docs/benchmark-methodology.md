@@ -71,6 +71,14 @@ Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonom
 
 - No engine change is made in response to a single PR's result while that PR is still in the scored set. A miss that leads to a fix moves the PR to a regression set, and a new PR replaces it by the same rule (as with the held-out benchmark).
 - Results are reported in full: every miss, false claim and unknown, not only the averages.
+- **Scorer changes are methodology changes.** They're committed with the reason, reported next to the previous scorer's numbers for the run that exposed them, and apply from the next run.
+
+### Scorer history
+
+| Version | Change | Why |
+| --- | --- | --- |
+| v0.1 | Initial `score_pr` | — |
+| v0.2 (2026-12-09) | A route or symbol the change itself edits (`changed` row) counts as found, and as a confirmed claim when labelled; `module:` items aren't scored | Found in the first run: labelled routes whose registration line changed were counted as missed, and module-level callers (no label vocabulary) as false claims. Labels unchanged |
 
 ## 7. Limitations
 

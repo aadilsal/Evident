@@ -406,12 +406,23 @@ def score_pr(diff: JSON, labels: JSON) -> JSON:
     """
     rows = diff.get("results", [])
     reported = {r["id"]: r for r in rows if r.get("type") in ("route", "affected") and r.get("id")}
+    truth = {a["id"]: a for a in labels.get("affected", [])}
+    # Scorer v0.2 (fixed after v0.1; docs/benchmark-methodology.md §6): a route or symbol the
+    # change itself edits is reported as `changed`, so it counts as found and, when labelled,
+    # as a confirmed claim. Module-level callers (`module:`) have no label vocabulary and
+    # aren't scored either way.
+    edited = {r["id"]: r for r in rows if r.get("type") == "changed" and r.get("id")}
+    for i, r in edited.items():
+        reported.setdefault(i, r)
     claims = {
         i
         for i, r in reported.items()
-        if (r.get("attrs") or {}).get("confidence") in ("high", "medium")
+        if not i.startswith("module:")
+        and (
+            (r.get("attrs") or {}).get("confidence") in ("high", "medium")
+            or (i in edited and i in truth)
+        )
     }
-    truth = {a["id"]: a for a in labels.get("affected", [])}
     found = set(reported) & set(truth)
     with_path = [i for i in found if truth[i].get("path")]
     exact = [i for i in with_path if reported[i].get("evidence") == truth[i]["path"]]

@@ -55,7 +55,16 @@ Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<f
 
 **Order is enforced by git:** labels are committed before any `evident diff` run on their PRs, and the run's results are committed after. Any label changed after a run is recorded under "Label changes" with the reason.
 
-## 5. Metrics
+## 5. Sets
+
+| Set | PRs | Rule |
+| --- | --- | --- |
+| **Regression Set v1** | pr-001 to pr-010 | Frozen for good on 2026-12-09. Never removed, never relabelled except for documented factual mistakes. They exposed the first failure classes, so their numbers answer "did we break something we fixed?", not "does it generalise?" |
+| **Validation Set** | pr-011 to pr-030 | Labelled blind and committed before Evident runs on them, then run **exactly once** for the release that first scores them. A scorer bug found afterwards versions the scorer, never the labels |
+
+Every release reports the two sets side by side. A later validation set (pr-031 onward) follows the same rule when this one has driven fixes.
+
+## 6. Metrics
 
 Defined in [impact-taxonomy.md](impact-taxonomy.md) and computed by `evident.bench.score_pr`:
 
@@ -63,11 +72,14 @@ Defined in [impact-taxonomy.md](impact-taxonomy.md) and computed by `evident.ben
 - **Impact precision:** Evident's high and medium claims that the labels confirm (low items are possibilities)
 - **Path quality:** of correctly reported items, the share whose evidence path matches the labelled path hop for hop
 - **Unknown rate:** changed symbols with at least one unresolved relationship
+- **Risk distribution:** how many PRs were assessed LOW, MEDIUM and HIGH, next to how many the labels show have route impact, so MEDIUM can't quietly become the default
+- **LOW precision:** of the PRs assessed LOW, the share whose labels list no affected route. When Evident says LOW, is it really safe?
+- **Silent LOW:** PRs assessed LOW whose labels list an affected route (the failure that matters most)
 - **Risk calibration (collected, not yet scored):** the risk level against `outcome.yaml`; it needs many more PRs with known outcomes before it means anything
 
 Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonomy.md).
 
-## 6. Integrity rules
+## 7. Integrity rules
 
 - No engine change is made in response to a single PR's result while that PR is still in the scored set. A miss that leads to a fix moves the PR to a regression set, and a new PR replaces it by the same rule (as with the held-out benchmark).
 - Results are reported in full: every miss, false claim and unknown, not only the averages.
@@ -78,9 +90,10 @@ Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonom
 | Version | Change | Why |
 | --- | --- | --- |
 | v0.1 | Initial `score_pr` | — |
+| v0.3 (2026-12-09, before the validation run) | Adds risk distribution, LOW precision and silent LOW, per set; scores unchanged | Requested before the validation set was labelled, to measure whether MEDIUM becomes a default |
 | v0.2 (2026-12-09) | A route or symbol the change itself edits (`changed` row) counts as found, and as a confirmed claim when labelled; `module:` items aren't scored | Found in the first run: labelled routes whose registration line changed were counted as missed, and module-level callers (no label vocabulary) as false claims. Labels unchanged |
 
-## 7. Limitations
+## 8. Limitations
 
 - **The labeller isn't independent.** The first labels were written by an AI assistant that also built Evident. It knows how the engine resolves calls, even without seeing its output on a PR, and may unconsciously label in Evident's favour. Owner or third-party review of the labels is the real fix and is pending.
 - **Small sample.** Ten PRs give direction, not confidence intervals.

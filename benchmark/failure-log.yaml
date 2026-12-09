@@ -1,6 +1,7 @@
 # Failure log: one record per failure *class* the benchmarks expose, with what fixed it and what it
 # changed. Classes come from failure-taxonomy.md. Records are never deleted; a class can be
 # partly fixed. Benchmark numbers on the PRs that exposed a class are regression checks, not scores.
+# prevented_by: coverage | reference edge | risk rule | resolver | framework adapter | benchmark methodology
 failures:
   - id: F-001
     category: silent unknown (no dependents read as no impact)
@@ -9,6 +10,7 @@ failures:
     pattern: changed public code with no resolved caller, reference or route was assessed LOW
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-002, pr-005, pr-008, pr-009)
+    prevented_by: risk rule
     fixed: 2026-12-09
     fix: risk rule unknown-dependents (orphans and dead ends)
     effect: silent LOW 4/10 -> 0/10 on the exposing PRs; unknown rate 0% -> 20.8%
@@ -19,6 +21,7 @@ failures:
     pattern: 'function handed on as a value: router.get(path, handler), add_node(name, self.method), closures passed by name'
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-002, pr-005, pr-008)
+    prevented_by: reference edge
     fixed: 2026-12-09 (partly)
     fix: references relations + route bridge (registration line)
     effect: recall 39.7% -> 44.8% on the exposing PRs (with F-001)
@@ -30,6 +33,7 @@ failures:
     pattern: 'handleX = createHandler(...) registered by reference'
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-001, pr-007)
+    prevented_by: null
     fixed: null
   - id: F-004
     category: framework wiring
@@ -38,6 +42,7 @@ failures:
     pattern: 'Passport strategies and AuthGuard, Nest global pipes, Express error middleware, Mongoose virtuals, LangGraph add_node at import'
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-003, pr-004, pr-005, pr-007, pr-009)
+    prevented_by: null
     fixed: null
   - id: F-005
     category: property read and template use
@@ -46,6 +51,7 @@ failures:
     pattern: '@property read as obj.attr; Jinja templates and context processors'
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-006)
+    prevented_by: null
     fixed: null
   - id: F-006
     category: module-level binding read
@@ -54,4 +60,5 @@ failures:
     pattern: an exported config object read at import or inside functions
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-010)
+    prevented_by: null
     fixed: null

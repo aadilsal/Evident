@@ -178,6 +178,80 @@ def run(root: Path, ids: list[str] | None) -> JSON:
     return {"date": datetime.now(UTC).date().isoformat(), "results": results}
 
 
+REGRESSION_V1 = frozenset(f"pr-{i:03d}" for i in range(1, 11))  # frozen 2026-12-09
+
+
+def summarize(results: list[JSON], labels_root: Path) -> JSON:
+    """Per set (Regression v1, Validation): micro recall and precision, path quality, unknown
+    rate, risk distribution, LOW precision and silent LOW (docs/benchmark-methodology.md §6)."""
+    sets: dict[str, list[JSON]] = {"regression-v1": [], "validation": []}
+    for r in results:
+        sets["regression-v1" if r["id"] in REGRESSION_V1 else "validation"].append(r)
+    out: JSON = {}
+    for name, rows in sets.items():
+        if not rows:
+            continue
+        found = truth_n = confirmed = claims = exact = with_path = unk = changed = 0
+        dist = {"LOW": 0, "MEDIUM": 0, "HIGH": 0}
+        route_impact = low_safe = silent = 0
+        for r in rows:
+            labels = yaml.safe_load((labels_root / r["id"] / "impacted.yaml").read_text("utf-8"))
+            truth = {a["id"]: a for a in labels.get("affected") or []}
+            diff_rows = r["diff"].get("results", [])
+            reported = {
+                x["id"]: x
+                for x in diff_rows
+                if x.get("type") in ("route", "affected") and x.get("id")
+            }
+            edited = {x["id"]: x for x in diff_rows if x.get("type") == "changed" and x.get("id")}
+            for i, x in edited.items():
+                reported.setdefault(i, x)
+            claim_ids = {
+                i
+                for i, x in reported.items()
+                if not i.startswith("module:")
+                and (
+                    (x.get("attrs") or {}).get("confidence") in ("high", "medium")
+                    or (i in edited and i in truth)
+                )
+            }
+            hit = set(reported) & set(truth)
+            found += len(hit)
+            truth_n += len(truth)
+            confirmed += len(claim_ids & set(truth))
+            claims += len(claim_ids)
+            paths = [i for i in hit if truth[i].get("path")]
+            with_path += len(paths)
+            exact += sum(1 for i in paths if reported[i].get("evidence") == truth[i]["path"])
+            unknown_ids = {x["id"] for x in diff_rows if x.get("type") == "unknown"}
+            changed += len(edited)
+            unk += len(set(edited) & unknown_ids)
+            level = r.get("risk") or "LOW"
+            dist[level] = dist.get(level, 0) + 1
+            has_route = any(i.startswith("route:") for i in truth)
+            route_impact += has_route
+            if level == "LOW":
+                low_safe += not has_route
+                silent += has_route
+
+        def ratio(n: int, d: int) -> float | None:
+            return round(n / d, 4) if d else None
+
+        out[name] = {
+            "prs": len(rows),
+            "recall": ratio(found, truth_n),
+            "precision": ratio(confirmed, claims),
+            "pathQuality": ratio(exact, with_path),
+            "unknownRate": ratio(unk, changed),
+            "riskDistribution": dist,
+            "prsWithRouteImpact": route_impact,
+            "lowPrecision": ratio(low_safe, dist["LOW"]),
+            "silentLow": silent,
+            "counts": {"found": found, "truth": truth_n, "confirmed": confirmed, "claims": claims},
+        }
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evident.prbench", description=__doc__)
     ap.add_argument("command", choices=["select", "run"])
@@ -191,6 +265,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{p['id']}  {p['repo']}#{p['number']}  {p['subject'][:70]}")
         return 0
     out: Any = run(root, args.id)
+    out["summary"] = summarize(out["results"], root / "benchmark" / "prs")
+    print(json.dumps(out["summary"], indent=1))
     if args.write:
         args.write.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0

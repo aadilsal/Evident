@@ -241,3 +241,35 @@ def test_pr_scoring_v02_counts_edited_items_and_ignores_module_claims() -> None:
     labels = {"affected": [{"id": "route:POST /login"}, {"id": "route:GET /me"}]}
     score = score_pr(diff, labels)
     assert (score["recall"], score["precision"], score["falseClaims"]) == (1.0, 1.0, [])
+
+
+def test_pr_summary_reports_sets_risk_distribution_and_low_precision(tmp_path: Path) -> None:
+    from evident.prbench import summarize
+
+    def labelled(pr: str, ids: list[str]) -> None:
+        (tmp_path / pr).mkdir()
+        body = "affected:\n" + "".join(f"  - id: '{i}'\n" for i in ids) if ids else "affected: []\n"
+        (tmp_path / pr / "impacted.yaml").write_text(body, encoding="utf-8")
+
+    def result(pr: str, risk: str, ids: list[str]) -> dict[str, Any]:
+        rows = [{"type": "route", "id": i, "attrs": {"confidence": "high"}} for i in ids]
+        return {"id": pr, "risk": risk, "diff": {"results": rows}}
+
+    labelled("pr-001", ["route:GET /a"])  # regression set
+    labelled("pr-011", ["route:GET /b"])  # validation: LOW but a route is affected -> silent
+    labelled("pr-012", [])  # validation: LOW and nothing affected -> a correct LOW
+    labelled("pr-013", ["route:GET /c"])
+    out = summarize(
+        [
+            result("pr-001", "MEDIUM", ["route:GET /a"]),
+            result("pr-011", "LOW", []),
+            result("pr-012", "LOW", []),
+            result("pr-013", "HIGH", ["route:GET /c"]),
+        ],
+        tmp_path,
+    )
+    assert out["regression-v1"]["riskDistribution"] == {"LOW": 0, "MEDIUM": 1, "HIGH": 0}
+    v = out["validation"]
+    assert v["riskDistribution"] == {"LOW": 2, "MEDIUM": 0, "HIGH": 1}
+    assert (v["lowPrecision"], v["silentLow"], v["prsWithRouteImpact"]) == (0.5, 1, 2)
+    assert (v["recall"], v["precision"]) == (0.5, 1.0)

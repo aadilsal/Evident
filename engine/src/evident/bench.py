@@ -407,7 +407,7 @@ def score_pr(diff: JSON, labels: JSON) -> JSON:
     rows = diff.get("results", [])
     reported = {r["id"]: r for r in rows if r.get("type") in ("route", "affected") and r.get("id")}
     truth = {a["id"]: a for a in labels.get("affected", [])}
-    # Scorer v0.2 (fixed after v0.1; docs/benchmark-methodology.md §6): a route or symbol the
+    # Scorer v0.2 (fixed after v0.1; docs/benchmark-methodology.md §7): a route or symbol the
     # change itself edits is reported as `changed`, so it counts as found and, when labelled,
     # as a confirmed claim. Module-level callers (`module:`) have no label vocabulary and
     # aren't scored either way.

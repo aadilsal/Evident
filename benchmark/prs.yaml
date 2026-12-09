@@ -1,0 +1,10 @@
+# PR benchmark: historical changes Evident must understand (evident diff).
+# Rules: benchmark/prs/README.md. Labels are written from source BEFORE any engine run on the PR.
+# Entry format:
+#   - id: pr-001                      # folder under benchmark/prs/
+#     repo: owner/name                # a repo in repos.yaml or held-out/repos.yaml
+#     number: 123                     # PR number, or null for a commit range
+#     base: <40-char sha>             # merge base
+#     head: <40-char sha>             # last commit of the PR
+#     picked: why it was chosen (selection rule in the README)
+prs: []

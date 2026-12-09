@@ -231,6 +231,8 @@ Per category (routes, models, services, route-model edges), and per adapter:
 
 Report per repo and micro-averaged across repos. Also record analysis time and LLM cost per repo.
 
+Every miss and wrong prediction gets a class from the [failure taxonomy](../benchmark/failure-taxonomy.md) before it's fixed.
+
 ## YAML format
 
 A repo may leave a whole category unlabelled with `unlabelled: [edges]` (for example when edges need more time than one pass). The engine's predictions for that category are then left out of that repo's score, and the category doesn't count towards the totals for it. Say why in a comment.

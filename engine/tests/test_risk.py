@@ -69,7 +69,11 @@ def test_deleted_symbol_still_called_is_high(
 
 def test_unknown_dispatch_is_never_low(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _, out = _assess(tmp_path, "unknown", capsys)
-    assert _risk(out) == ("MEDIUM", {("unknown-path", "MEDIUM")})
+    # it calls something it can't see, and nothing visibly calls it: both are unknowns
+    assert _risk(out) == (
+        "MEDIUM",
+        {("unknown-path", "MEDIUM"), ("unknown-dependents", "MEDIUM")},
+    )
 
 
 def test_fail_on_high_raises_the_bar(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -113,3 +117,33 @@ def test_database_and_sensitive_services_raise_to_medium() -> None:
     ]
     plain = assess(_input(touches=[("service:sentry", "Sentry", "service")]))
     assert plain.level == "LOW" and plain.checked
+
+
+def test_a_chain_ending_at_an_unused_method_is_unknown_but_a_top_level_function_is_not() -> None:
+    from evident.gitdiff import Change
+    from evident.impact import impact
+    from evident.models import Graph, RepoInfo
+    from evident.risk import RiskInput, assess
+
+    ev = [{"file": "a.py", "startLine": 1, "endLine": 1, "sha": "0" * 40}]
+
+    def sym(name: str, kind: str) -> dict[str, Any]:
+        return {"id": f"sym:a.py#{name}", "kind": kind, "name": name, "file": "a.py",
+                "line": 1, "endLine": 1, "status": "resolved"}  # fmt: skip
+
+    def call(src: str, dst: str) -> dict[str, Any]:
+        return {"type": "calls", "from": f"sym:a.py#{src}", "to": f"sym:a.py#{dst}",
+                "status": "resolved", "evidence": ev}  # fmt: skip
+
+    def level(caller: str, kind: str) -> str:
+        graph = Graph(
+            RepoInfo("local", "x", "0" * 40, "2026-12-09T00:00:00Z"),
+            symbols=[sym("helper", "function"), sym(caller, kind)],
+            relations=[call(caller, "helper")],
+        )
+        imp = impact(graph, ["sym:a.py#helper"])
+        change = Change([], ["sym:a.py#helper"], [], [], hunks=1, mapped=1)
+        return assess(RiskInput(change, imp, graph, [])).level
+
+    assert level("Agent._chat", "method") == "MEDIUM"  # wired somewhere Evident can't see
+    assert level("monthly_report", "function") == "LOW"  # a plausible entry point

@@ -15,6 +15,10 @@ Both schemas carry a semver `schemaVersion`.
 - **Minor** (`1.0 → 1.1`): additive only (new optional fields, new enum values the reader can ignore). Old readers keep working.
 - **Major** (`1.x → 2.0`): breaking. Engine, web and skill must update in the same PR.
 
+**1.7.0** (additive): `references` relations (a symbol handed on as a value).
+
+**CLI 1.6.0** (additive): `references` as a `via` value; `diff` unknown rows for unknown dependents.
+
 **1.6.0** (additive): `factory` on a suspected binding, the first-party function whose call makes it (used to carry low-confidence impact through it).
 
 **CLI 1.5.0** (additive): the `diff` command (rows typed risk / changed / removed / route / affected / component / touches / unknown / hub; risk rows carry `attrs.rule` and `attrs.level`; `attrs.confidence`, `attrs.reason`; evidence is the path).

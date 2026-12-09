@@ -198,6 +198,41 @@ def _alias(project: Project, file: str, name: str, known: set[str]) -> str | boo
     return None
 
 
+def _reference_target(
+    project: Project, file: str, scope: str, chain: list[str], known: set[str]
+) -> str | None:
+    """The symbol a value reference names: `helper`, `auth.user`, `self._chat`, `models.User`."""
+    from evident.universal.build import call_target
+
+    if len(chain) == 1:
+        # A closure handed on inside its parent: `run(_override_target)` in `outer`.
+        scopes = project.js[file].get("scopes", {})
+        classes = project.js[file].get("classes", {})
+        cur = scope
+        # Only function scopes enclose; a class body's methods aren't in scope as bare names.
+        while cur and cur != MODULE and cur not in classes:
+            if f"{cur}.{chain[0]}" in scopes and symbol_id(file, f"{cur}.{chain[0]}") in known:
+                return symbol_id(file, f"{cur}.{chain[0]}")
+            cur = cur.rsplit(".", 1)[0] if "." in cur else ""
+        head = project.resolve(file, chain[0])
+        if not isinstance(head, Sym):
+            return None
+        sid = symbol_id(head.file, head.name)
+        if sid in known:
+            return sid
+        alias = _alias(project, head.file, head.name, known)
+        return alias if isinstance(alias, str) else None
+    key = call_target(project, file, scope, chain) if scope in project.js[file]["scopes"] else None
+    if key is not None and symbol_id(*key) in known:
+        return symbol_id(*key)
+    head = project.resolve(file, chain[0])
+    if isinstance(head, Ns) and len(chain) == 2:
+        member = project.resolve_export(head.file, chain[1])
+        if isinstance(member, Sym) and symbol_id(member.file, member.name) in known:
+            return symbol_id(member.file, member.name)
+    return None
+
+
 def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSON], JSON]:
     """contains / imports / calls between symbols, each with evidence and a status (ADR-0011,
     docs/edge-taxonomy.md). Calls into packages and built-ins aren't first-party relationships
@@ -261,6 +296,11 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
         imported = project.imports_of(file)
         for scope, info in scopes.items():
             src = _owner(file, scope, scopes, known)
+            # references: a first-party symbol handed on as a value, not called
+            for ref_chain, at in info.get("vrefs", []):
+                referred = _reference_target(project, file, scope, ref_chain, known)
+                if referred is not None and referred != src:
+                    link("references", src, referred, _ev(file, at, at, sha))
             for at in info.get("dynCalls", []):
                 calls.miss("dynamic-dispatch", file, at)
                 unknown("calls", src, "dynamic-dispatch", _ev(file, at, at, sha))

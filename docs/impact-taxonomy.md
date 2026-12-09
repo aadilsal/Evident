@@ -8,7 +8,7 @@ Built on the [edge taxonomy](edge-taxonomy.md): impact only follows relationship
 
 | Direction | Question | Follows | Shown as |
 | --- | --- | --- | --- |
-| **Affected** (blast radius) | What depends on the changed code and could break? | `calls` and `handles` **backwards**, from callee to caller to route | Routes, symbols |
+| **Affected** (blast radius) | What depends on the changed code and could break? | `calls`, `references` and `handles` **backwards**, from callee to caller to route; a call or reference on a route's registration line makes that route a dependent (registration by reference) | Routes, symbols |
 | **Touches** (context) | What does the changed code use? | `calls`, `reads`, `writes`, `uses` **forwards**, one hop | Symbols, models, services |
 
 ## Impact classes
@@ -21,6 +21,7 @@ Built on the [edge taxonomy](edge-taxonomy.md): impact only follows relationship
 | **Entry point** | A route whose handler reaches a changed symbol through resolved hops | Medium (high when the handler is a direct caller) | The full path: route → handler → … → changed symbol | Same depth and hub limits |
 | **Component** | The class or enclosing function that contains a changed symbol | High | The `contains` relation | Containment is reported, not expanded: changing one method doesn't affect every other method of its class |
 | **Possible** | Reached only through an unresolved relationship: a factory-made callable (`dynamic-definition`) whose factory changed, or an alias picked by a branch | Low | The resolved part of the path plus the unresolved hop, with its reason | Never promoted to medium or high; always names the unknown it went through |
+| **Unknown dependents** | Changed public code with no resolved caller, reference or route (an *orphan*), or a chain that stops at a method or nested function nothing visibly uses (a *dead end*). Not "nothing uses it": who uses it is unknown | — | The symbol's definition | New and `_private` changed symbols aren't orphans; top-level functions and constructors aren't dead ends (plausible entry points / reached through their class); exporting a symbol from its own module isn't use |
 | **Unknown** | A relationship of a changed symbol Evident can't follow: unresolved calls it makes (`dynamic-dispatch`, `dynamic-definition`, …) | — | The call's line and reason | Reported as unknown, never as "no impact" |
 
 ## Exclusions (deliberate, and stated in the output)

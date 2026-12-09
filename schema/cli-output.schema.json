@@ -78,7 +78,8 @@
             "writes",
             "relates",
             "uses",
-            "contains"
+            "contains",
+            "references"
           ]
         },
         "direction": {

@@ -88,6 +88,68 @@ def unknown_path(x: RiskInput) -> list[Reason]:
     return out
 
 
+def orphans(x: RiskInput) -> list[str]:
+    """Changed public symbols with no dependent Evident could find. New and `_private` symbols
+    are expected to have none; everything else is used by something Evident can't see."""
+    syms = {s["id"]: s for s in x.graph.symbols or []}
+    return [
+        sid
+        for sid in x.impact.orphans
+        if sid not in x.change.added and not syms[sid]["name"].rsplit(".", 1)[-1].startswith("_")
+    ]
+
+
+CONSTRUCTORS = ("__init__", "constructor", "__new__")
+
+
+def dead_ends(x: RiskInput) -> list[str]:
+    """Where impact stopped at a method or nested function nothing visibly uses. Those are
+    never entry points on their own, so the chain goes on somewhere Evident can't see. A
+    top-level function is a plausible entry point (a CLI command, a script, a library API), so
+    a chain ending there isn't flagged. Constructors are reached through their class."""
+    syms = {s["id"]: s for s in x.graph.symbols or []}
+    return [
+        sid
+        for sid in x.impact.dead_ends
+        if sid in syms
+        and syms[sid]["kind"] in ("method", "function")
+        and "." in syms[sid]["name"]
+        and syms[sid]["name"].rsplit(".", 1)[-1] not in CONSTRUCTORS
+    ]
+
+
+def unknown_dependents(x: RiskInput) -> list[Reason]:
+    """No caller, reference or route was found for changed public code. That isn't "nothing
+    uses it" (a missing name isn't known to be absent): who depends on it is unknown."""
+    syms = {s["id"]: s for s in x.graph.symbols or []}
+    out = []
+    lone = orphans(x)
+    if lone:
+        names = [syms[s]["name"] for s in lone]
+        out.append(
+            Reason(
+                "unknown-dependents",
+                "MEDIUM",
+                f"no dependent found for changed code: {_names(names)}. It may be registered, "
+                "exported or wired in a way Evident doesn't read, so who it affects is unknown",
+                tuple(f"{syms[s]['file']}:{syms[s]['line']}" for s in lone[:SHOWN]),
+            )
+        )
+    ends = dead_ends(x)
+    if ends:
+        names = [syms[s]["name"] for s in ends]
+        out.append(
+            Reason(
+                "unknown-dependents",
+                "MEDIUM",
+                f"impact stops at code nothing visibly uses: {_names(names)}. What depends on "
+                "it beyond that point is unknown",
+                tuple(f"{syms[s]['file']}:{syms[s]['line']}" for s in ends[:SHOWN]),
+            )
+        )
+    return out
+
+
 def public_entry_point(x: RiskInput) -> list[Reason]:
     """A route's behaviour may change: an API consumer sees this change."""
     routes = [i for i in x.impact.affected if i.kind == "route" and i.confidence != "low"]
@@ -177,6 +239,7 @@ def blast_radius(x: RiskInput) -> list[Reason]:
 RULES: tuple[Callable[[RiskInput], list[Reason]], ...] = (
     dangling_reference,
     unknown_path,
+    unknown_dependents,
     public_entry_point,
     low_coverage,
     database_impact,

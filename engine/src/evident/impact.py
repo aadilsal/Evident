@@ -46,6 +46,8 @@ class Impact:
     touches: list[Item] = field(default_factory=list)
     components: list[Item] = field(default_factory=list)
     unknown: list[JSON] = field(default_factory=list)
+    orphans: list[str] = field(default_factory=list)  # changed, but no dependent was found
+    dead_ends: list[str] = field(default_factory=list)  # affected, but nothing visibly uses them
     hubs: dict[str, int] = field(default_factory=dict)
     cut: bool = False  # the walk stopped at the depth limit somewhere
 
@@ -80,13 +82,34 @@ def impact(
         if r["status"] != "resolved":
             continue
         ev = r["evidence"][0]
-        if r["type"] == "calls":
+        own_module = (
+            r["type"] == "references"
+            and r["from"] == "module:" + ev["file"]
+            and str(r.get("to", "")).startswith(f"sym:{ev['file']}#")
+        )
+        if own_module and not _on_route_line(graph, ev):
+            continue  # `module.exports = { f }` exposes f; it doesn't use it
+        if r["type"] in ("calls", "references"):  # a handler registered by reference is used
             callers.setdefault(r["to"], []).append((r["from"], ev))
-            callees.setdefault(r["from"], []).append((r["to"], ev))
+            if r["type"] == "calls":
+                callees.setdefault(r["from"], []).append((r["to"], ev))
         elif r["type"] == "contains":
             parent[r["to"]] = (r["from"], ev)
     changed = [s for s in symbol_ids if s in syms]
     idx = GraphIndex(graph)
+    # A call or reference on a route's registration line makes that route a dependent:
+    # `router.get('/user', auth.user)` registers auth.user without calling it.
+    # Only the registration itself: its first line, or its whole span when no handler was
+    # resolved (a decorated handler's span is its body, and calls there aren't registrations).
+    route_spans: dict[str, list[tuple[int, int, str, str, str]]] = {}
+    for n in graph.nodes:
+        if n.type == "route":
+            for rev in n.evidence:
+                end = rev.end_line if not n.attrs.get("handlerRef") else rev.start_line
+                route_spans.setdefault(rev.file, []).append(
+                    (rev.start_line, end, n.id, n.label, rev.ref.split("-")[0])
+                )
+    bridged: dict[str, Item] = {}
 
     def label(sid: str) -> str:
         if sid in syms:
@@ -105,12 +128,15 @@ def impact(
         found.setdefault(sid, Item(sid, label(sid), kind, conf, path, reason))
     queue = deque(seeds)
     expanded: set[str] = set()
+    dead_end_candidates: list[str] = []
     while queue:
         sid, d, path, conf, reason = queue.popleft()
         if sid in expanded:
             continue
         expanded.add(sid)
         ups = callers.get(sid, [])
+        if not ups and sid not in changed and not sid.startswith("module:") and reason is None:
+            dead_end_candidates.append(sid)
         if len(ups) > hub:
             out.hubs[sid] = len(ups)
             continue
@@ -118,10 +144,16 @@ def impact(
             out.cut = out.cut or bool(ups)
             continue
         for caller, ev in ups:
-            if caller in changed:
-                continue
             hop_conf = conf if conf == "low" else ("high" if d == 0 else "medium")
             new_path = [_ref(ev), *path]
+            for start, end, rid, rlabel, at in route_spans.get(ev["file"], []):
+                route_path = new_path if new_path[0] == at else [at, *new_path]
+                if start <= ev["startLine"] <= end and _better(
+                    bridged.get(rid), hop_conf, route_path
+                ):
+                    bridged[rid] = Item(rid, rlabel, "route", hop_conf, route_path, reason)
+            if caller in changed:
+                continue
             if _better(found.get(caller), hop_conf, new_path):
                 kind = "module" if caller.startswith("module:") else "symbol"
                 found[caller] = Item(caller, label(caller), kind, hop_conf, new_path, reason)
@@ -140,6 +172,8 @@ def impact(
     routes: dict[str, Item] = {}
     for node, path, conf, reason, hops in starts:
         _walk_to_routes(idx, node, path, conf, reason, hops, depth, routes, out)
+    for rid, item in bridged.items():  # the map layer's path, when it found one, is richer
+        routes.setdefault(rid, item)
     out.affected = sorted(
         [*routes.values(), *found.values()],
         key=lambda i: (-RANK[i.confidence], i.kind != "route", len(i.path), i.label),
@@ -166,9 +200,38 @@ def impact(
             comps.setdefault(pid, Item(pid, label(pid), "component", "high", [_ref(ev)]))
     out.components = sorted(comps.values(), key=lambda i: i.label)
 
+    # Dead ends: the walk stopped at code nothing visibly uses and that isn't an entry point.
+    for sid in dead_end_candidates:
+        node = syms.get(sid, {}).get("nodeId")
+        attached = node and any(
+            e.type in ("handles", "guards")
+            for e in idx.incoming.get(node, []) + idx.outgoing.get(node, [])
+        )
+        if not attached:
+            out.dead_ends.append(sid)
+
+    # Orphans: changed code with no dependent Evident could find. Not "nothing uses it":
+    # who uses it is unknown (docs/impact-taxonomy.md).
+    for sid in changed:
+        node = syms[sid].get("nodeId")
+        attached = node and any(
+            e.type in ("handles", "guards")
+            for e in idx.incoming.get(node, []) + idx.outgoing.get(node, [])
+        )
+        if not callers.get(sid) and not attached:
+            out.orphans.append(sid)
+
     # Unknown: relationships of the changed code that Evident can't follow.
     out.unknown = [r for r in rels if r["status"] == "unresolved" and r["from"] in changed]
     return out
+
+
+def _on_route_line(graph: Graph, ev: JSON) -> bool:
+    return any(
+        n.type == "route" and e.file == ev["file"] and e.start_line == ev["startLine"]
+        for n in graph.nodes
+        for e in n.evidence
+    )
 
 
 def _possible_seeds(

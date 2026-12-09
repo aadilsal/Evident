@@ -44,6 +44,19 @@ def _span(node: ts.Node) -> tuple[int, int]:
     return (node.start_byte, node.end_byte)
 
 
+# Where a name used as a value is handed on: argument, object value, array, return, assignment.
+VALUE_PARENTS = frozenset(
+    {
+        "arguments",
+        "pair",
+        "object",
+        "array",
+        "return_statement",
+        "assignment_expression",
+        "variable_declarator",
+        "spread_element",
+    }
+)
 # Objects whose computed keys define module-level names.
 NAMESPACES = (["exports"], ["module", "exports"], ["globalThis"], ["global"], ["window"])
 ROUTE_VERBS = frozenset({"get", "post", "put", "patch", "delete", "head", "options", "all"})
@@ -169,6 +182,7 @@ class _Summary:
                 if c:
                     self._record_call(scope, c, node, new=True)
             elif t == "member_expression":
+                self._value_ref(node, scope)
                 obj = node.child_by_field_name("object")
                 obj_chain = chain(obj)
                 if obj_chain == ["process", "env"]:
@@ -196,6 +210,7 @@ class _Summary:
             elif t in ("identifier", "shorthand_property_identifier"):
                 refs = self.scopes[scope]["refs"]
                 refs.setdefault(text(node), line(node))
+                self._value_ref(node, scope)
             elif t == "variable_declarator":
                 self._destructured_env(node, scope)
                 if scope != MODULE:
@@ -206,6 +221,24 @@ class _Summary:
                     self.scopes[scope].setdefault("returns", []).append(text(ret))
             stack.extend((c, scope) for c in reversed(node.children))
         self._link_var_fns()
+
+    def _value_ref(self, node: ts.Node, scope: str) -> None:
+        """A name or member used as a value in a hand-off position (an argument, an object or
+        array element, a return, an assignment's right side): `router.get('/u', auth.user)`."""
+        p = node.parent
+        if p is None or p.type not in VALUE_PARENTS:
+            return
+        side = {"variable_declarator": "value", "assignment_expression": "right"}.get(p.type)
+        if side and p.child_by_field_name(side) != node:
+            return
+        if p.type == "pair" and p.child_by_field_name("value") != node:
+            return
+        c = [text(node)] if node.type == "shorthand_property_identifier" else chain(node)
+        if c and len(c) <= 3:
+            entry = [c, line(node)]
+            refs = self.scopes[scope].setdefault("vrefs", [])
+            if entry not in refs:
+                refs.append(entry)
 
     def _local(self, node: ts.Node, scope: str) -> None:
         """Function-local bindings made by a call or `new` (factories: `const r = Router()`)."""

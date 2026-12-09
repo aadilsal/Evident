@@ -170,6 +170,19 @@ def _params(fn: ts.Node) -> tuple[list[str], JSON, JSON]:
 
 
 NAMESPACE_CALLS = (["globals"], ["locals"], ["vars"])
+PY_VALUE_PARENTS = frozenset(
+    {
+        "argument_list",
+        "keyword_argument",
+        "pair",
+        "list",
+        "tuple",
+        "set",
+        "return_statement",
+        "assignment",
+        "type",
+    }
+)
 
 
 def _is_dynamic_callee(fn: ts.Node) -> bool:
@@ -475,11 +488,13 @@ class _PySummary:
                     sub = n.child_by_field_name("subscript")
                     self._env(scope, py_string(sub), n)
             elif t == "attribute":
+                self._value_ref(n, scope)
                 c = py_chain(n)
                 if c and len(c) == 2 and c[0] in REQUEST_NAMES and c[1] in BODY_ATTRS:
                     self.scopes[scope].setdefault("body", line(n))
             elif t == "identifier":
                 self.scopes[scope]["refs"].setdefault(text(n), line(n))
+                self._value_ref(n, scope)
             elif t == "assignment" and scope != MODULE:
                 self._local(n, scope)
             elif t == "for_statement":
@@ -522,6 +537,26 @@ class _PySummary:
         if kw:
             call["kw"] = kw
         self.scopes[scope]["calls"].append(call)
+
+    def _value_ref(self, node: ts.Node, scope: str) -> None:
+        """A name or attribute used as a value where it's handed on: an argument, a keyword
+        value, a dict/list/tuple element, a return, an assignment's right side, a type
+        annotation (`add_node("chat", self._chat)`, `payload: RegisterPayload`)."""
+        p = node.parent
+        if p is None or p.type not in PY_VALUE_PARENTS:
+            return
+        if p.type == "keyword_argument" and p.child_by_field_name("value") != node:
+            return
+        if p.type == "assignment" and p.child_by_field_name("right") != node:
+            return
+        if p.type == "pair" and p.child_by_field_name("value") != node:
+            return
+        c = py_chain(node)
+        if c and len(c) <= 3:
+            entry = [c, line(node)]
+            refs = self.scopes[scope].setdefault("vrefs", [])
+            if entry not in refs:
+                refs.append(entry)
 
     def _env(self, scope: str, name: str | None, node: ts.Node) -> None:
         if name and ENV_NAME.match(name):

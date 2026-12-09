@@ -33,6 +33,8 @@ from evident.repo import local_dirty, local_head
 from evident.report import render_markdown
 from evident.risk import RiskInput, assess
 from evident.risk.reasons import RANK
+from evident.risk.rules import dead_ends as risk_dead_ends
+from evident.risk.rules import orphans as risk_orphans
 
 EXIT_OK, EXIT_MATCH, EXIT_USAGE, EXIT_ERROR = 0, 1, 2, 3
 DEFAULT_LIMIT = 20
@@ -467,6 +469,27 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
         row("component", item.id, item.label, item.path, impact="component")
     for item in imp.touches:
         row("touches", item.id, f"{item.kind} {item.label}", item.path, impact="touches")
+    lone = risk_orphans(RiskInput(change, imp, graph, dangling))
+    for sid in risk_dead_ends(RiskInput(change, imp, graph, dangling)):
+        x = syms[sid]
+        row(
+            "unknown",
+            sid,
+            f"{x['name']}: impact stops here, nothing visibly uses it  [unknown-dependents]",
+            [f"{x['file']}:{x['line']}"],
+            impact="unknown",
+            reason="unknown-dependents",
+        )
+    for sid in lone:
+        x = syms[sid]
+        row(
+            "unknown",
+            sid,
+            f"{x['name']}: no dependent found, so who it affects is unknown  [unknown-dependents]",
+            [f"{x['file']}:{x['line']}"],
+            impact="unknown",
+            reason="unknown-dependents",
+        )
     for r in imp.unknown:
         subject = f" {r['subject']}" if r.get("subject") else ""
         row(
@@ -496,7 +519,7 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
             f"affects {routes} route{'s' * (routes != 1)} "
             f"and {others} other symbol{'s' * (others != 1)}",
             f"touches {len(imp.touches)}",
-            f"{len(imp.unknown)} unknown",
+            f"{len(imp.unknown) + len(lone)} unknown",
         ]
         cov = (
             f"analysis coverage: change {change.mapped}/{change.hunks} hunks mapped, "

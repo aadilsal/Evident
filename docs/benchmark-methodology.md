@@ -1,0 +1,81 @@
+# Benchmark methodology
+
+How Evident measures itself, and what the numbers don't say. A trust layer should be unusually open about how it's graded, so this page is public and changes only through a commit that says why.
+
+There are two benchmarks:
+
+| Benchmark | Question | Data |
+| --- | --- | --- |
+| **Structure** (`benchmark/repos.yaml`, `benchmark/held-out/`) | Does Evident find the routes, models, services and route→model edges a codebase really has? | Hand-labelled repos at pinned commits. Development set (19 repos, used while building) and held-out set (21 repos, scored once). See [ADR-0009](adr/0009-held-out-benchmark.md) and the [labelling guide](labelling-guide.md) |
+| **Change impact** (`benchmark/prs/`) | Given a real merged change, does `evident diff` find what the change affects, without noise, and say honestly what it can't see? | Historical merged PRs, labelled before Evident runs on them |
+
+The rest of this page is about the change-impact benchmark. Its rules were committed before any PR was chosen.
+
+## 1. Repository pool
+
+- The **development set**: repos in `benchmark/repos.yaml` with `status: labelled`.
+- **Not** the held-out set. Reading held-out history would expose those repos before their scheduled scoring.
+- Clones are full history but blob-less (`--filter=blob:none`): read-only, hooks off, no submodules, no LFS. Repo code is never installed or run.
+
+## 2. PR selection (fixed before looking at any PR)
+
+1. **Candidates**, newest first, from the first-parent history of each repo's pinned commit:
+   - a merge commit whose message is `Merge pull request #N …`: base = first parent, head = second parent, diff = merge base → head;
+   - or a squash commit whose subject ends `(#N)`: base = its parent, head = the commit.
+2. **Keep** a candidate when:
+   - it changes at least one source file Evident analyses (tests and bundles don't count);
+   - it changes at most 30 files and at most 800 lines (larger ones can't be labelled reliably, and that also excludes mass renames);
+   - its subject or author isn't a dependency bot or bump (`dependabot`, `renovate`, `bump`, `deps`, `chore(deps)`);
+   - it isn't whitespace-only (`git diff -w` is empty) and doesn't only touch lockfiles, docs, CI, config or generated files.
+3. **Order:** round-robin across repos in `repos.yaml` order, one PR per repo per round, newest first.
+4. **Target 30.** The first milestone is the first 10 in that order.
+5. **Owner repos without PRs** are skipped by this rule; a later commit-range rule may add them, decided before looking.
+
+## 3. Tiers (assigned from the diff, before Evident runs)
+
+| Tier | Meaning |
+| --- | --- |
+| easy | One or two files; direct calls; an obvious route or service change |
+| medium | Several files or services, ORM models, shared utilities, async workers |
+| hard | Framework magic, dependency injection, dynamic patterns, decorators or config doing the wiring |
+
+The target is 10 of each across the 30. Tiers come from reading the diff, not from Evident's output.
+
+## 4. Labelling
+
+For each PR, from the diff and the source at the head commit, before Evident runs on it:
+
+| File | Contents |
+| --- | --- |
+| `changed.yaml` | The changed symbols (functions, methods, classes) and route/model definitions, with file and line |
+| `impacted.yaml` | What the change can affect: callers (direct and transitive, up to four hops) and routes, each with the path the labeller traced (`file:line` per hop). Includes impact through mechanisms Evident may not read (DI, events, framework wiring): those are exactly what the benchmark must catch |
+| `outcome.yaml` | What happened after the merge, from later history: a revert, a follow-up fix to the same lines, or `unknown` |
+
+Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<file>#<Qualified.name>`): a naming convention, not Evident's output.
+
+**Order is enforced by git:** labels are committed before any `evident diff` run on their PRs, and the run's results are committed after. Any label changed after a run is recorded under "Label changes" with the reason.
+
+## 5. Metrics
+
+Defined in [impact-taxonomy.md](impact-taxonomy.md) and computed by `evident.bench.score_pr`:
+
+- **Impact recall:** labelled impact that Evident reports, at any confidence
+- **Impact precision:** Evident's high and medium claims that the labels confirm (low items are possibilities)
+- **Path quality:** of correctly reported items, the share whose evidence path matches the labelled path hop for hop
+- **Unknown rate:** changed symbols with at least one unresolved relationship
+- **Risk calibration (collected, not yet scored):** the risk level against `outcome.yaml`; it needs many more PRs with known outcomes before it means anything
+
+Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonomy.md).
+
+## 6. Integrity rules
+
+- No engine change is made in response to a single PR's result while that PR is still in the scored set. A miss that leads to a fix moves the PR to a regression set, and a new PR replaces it by the same rule (as with the held-out benchmark).
+- Results are reported in full: every miss, false claim and unknown, not only the averages.
+
+## 7. Limitations
+
+- **The labeller isn't independent.** The first labels were written by an AI assistant that also built Evident. It knows how the engine resolves calls, even without seeing its output on a PR, and may unconsciously label in Evident's favour. Owner or third-party review of the labels is the real fix and is pending.
+- **Small sample.** Ten PRs give direction, not confidence intervals.
+- **"Impact" is a judgement.** Labels say what *can* be affected, traced statically plus known runtime wiring. They don't prove behaviour changed.
+- **Outcome data is thin.** Most PRs have no revert or incident record, so risk calibration waits for more data.
+- **Pool bias.** The development repos are the ones Evident was built on, so the structure layer is at its best there. Impact numbers on unfamiliar code will be lower.

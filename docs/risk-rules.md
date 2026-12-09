@@ -1,0 +1,33 @@
+# Change risk assessment
+
+`evident diff` ends in a **change risk assessment**: LOW, MEDIUM or HIGH, and the rules that set it. It's deterministic policy over evidence. No model decides it, and there's no score or percentage ([ADR-0011](adr/0011-risk-levels-and-coverage-not-confidence.md)). A model may later *summarise* the assessment; it never changes it.
+
+Code: `engine/src/evident/risk/` (`rules.py`, one function per rule; `evaluator.py`; `reasons.py`).
+
+## How the level is set
+
+- Each rule returns reasons: a level, a message and the evidence lines.
+- The assessment is the **highest level among the reasons**. INFO reasons add context and never raise it.
+- **LOW is a finding, not a silence.** When no rule fires, the output says what was checked: no removed symbol still used, no route affected, nothing unknown, the change fully mapped, no model, migration or sensitive service.
+- Exit codes: `0` below the threshold, `1` at or above it (default MEDIUM; `--fail-on high` or `--fail-on never` to change it).
+
+## Rules
+
+| Rule | Level | Fires when | Evidence | Owns |
+| --- | --- | --- | --- | --- |
+| `dangling-reference` | HIGH | A symbol the change removed is still imported or called | Each import or call line | Breakage the change guarantees |
+| `unknown-path` | MEDIUM | The changed code has a relationship Evident can't follow (`dynamic-dispatch`, `dynamic-definition`, …), or impact was reached only through one | The unresolved lines | Everything about unresolved relationships. An unknown path can never be LOW |
+| `public-entry-point` | MEDIUM | A route is affected (high or medium confidence) or a route registration changed | The route's path down to the change | API behaviour consumers can see |
+| `low-coverage` | MEDIUM | Fewer than 90% of the change's hunks map to a symbol or node, or a changed file is in a language Evident doesn't parse (`.go`, `.java`, …) | The unmapped lines and files | What the change *mapping* can't see. Blank, comment and import lines count as understood; test files and other out-of-scope files don't count |
+| `database-impact` | MEDIUM | A model changed, a migration file changed (`migrations/`, `alembic/versions/`, `*.sql`), or the changed code reads or writes a model | The access lines and files | Data. Destructive-migration detection (HIGH) is later |
+| `sensitive-service` | MEDIUM | The changed code uses a payments or auth service (`risk/categories.json`: Stripe, Safepay; Clerk), or changed middleware checks auth | The service use or middleware line | Payment and auth code paths |
+| `blast-radius` | INFO | Routes are affected | — | The count by confidence ("affected entry points: 12 routes (3 high, 9 medium)"). No threshold: big refactors exist |
+
+**One fact, one rule.** An unresolved call is `unknown-path`'s, not also a coverage gap, so the same unknown is never counted twice.
+
+## Not yet
+
+- Destructive migrations (dropping a column or table) → HIGH
+- Changes to authorization logic beyond middleware → `sensitive-service`
+- Repo-defined critical paths (`.evident.yml`) → MEDIUM or HIGH
+- Missing tests for a changed function (needs test mapping)

@@ -49,11 +49,23 @@ def test_diff_reports_changes_impact_and_unknowns_with_paths(
     two_commits: Path, cli_validator: Draft202012Validator, capsys: pytest.CaptureFixture[str]
 ) -> None:
     code, out = _diff(two_commits, capsys, "HEAD~1", "HEAD")
-    assert code == 0 and not list(cli_validator.iter_errors(out))
-    assert out["summary"].splitlines()[:2] == [
-        "Change impact: 2 changed, 1 removed; affects 2 routes and 4 other symbols; "
+    assert code == 1 and not list(cli_validator.iter_errors(out))  # HIGH: findings
+    assert out["summary"].splitlines()[:3] == [
+        "Change risk assessment: HIGH.",
+        "  Change impact: 2 changed, 1 removed; affects 2 routes and 4 other symbols; "
         "touches 3; 1 unknown.",
         "  analysis coverage: change 2/2 hunks mapped, calls of changed code 2/3 resolved",
+    ]
+    risk = [
+        (r["attrs"]["rule"], r["attrs"]["level"]) for r in out["results"] if r["type"] == "risk"
+    ]
+    assert risk == [
+        ("dangling-reference", "HIGH"),
+        ("unknown-path", "MEDIUM"),
+        ("unknown-path", "MEDIUM"),
+        ("public-entry-point", "MEDIUM"),
+        ("database-impact", "MEDIUM"),
+        ("blast-radius", "INFO"),
     ]
     rows = {(r["type"], r.get("message"), tuple(r.get("evidence", []))) for r in out["results"]}
     assert {
@@ -100,7 +112,8 @@ def test_working_tree_changes_need_no_commit(
     )
     code, out = _diff(two_commits, capsys)
     changed = [r["message"] for r in out["results"] if r["type"] == "changed"]
-    assert code == 0 and changed == ["function validate_payment"]
+    assert changed == ["function validate_payment"]
+    assert code == 1  # behind POST /checkout: MEDIUM
 
 
 def test_diff_refuses_a_head_that_is_not_checked_out(
@@ -150,3 +163,23 @@ def test_the_walk_stops_at_the_depth_limit_and_says_so() -> None:
         ("d0", "high"), ("d1", "medium"), ("d2", "medium"), ("d3", "medium"),
     ]  # fmt: skip
     assert imp.cut is True
+
+
+def test_test_files_are_out_of_scope_not_removed(
+    two_commits: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Tests aren't analysed (labelling guide), so their functions mustn't show up as removed
+    and their edits mustn't count against the change's analysis coverage."""
+    tests = two_commits / "tests"
+    tests.mkdir()
+    (tests / "test_payment.py").write_text(
+        "def test_pay():\n    assert True\n", encoding="utf-8", newline="\n"
+    )
+    _git(two_commits, "add", "-A")
+    _git(two_commits, "commit", "-qm", "add a test")
+    (tests / "test_payment.py").write_text(
+        "def test_other():\n    assert 1\n", encoding="utf-8", newline="\n"
+    )
+    _, out = _diff(two_commits, capsys)
+    assert [r for r in out["results"] if r["type"] in ("removed", "changed")] == []
+    assert "out of scope (tests, bundles, skipped folders): 1 file(s)" in out["summary"]

@@ -31,3 +31,26 @@ def edges(graph: Graph, *types: str) -> dict[str, list[str]]:
 
 def node(graph: Graph, node_id: str) -> dict[str, object]:
     return next(n for n in graph.nodes if n.id == node_id).to_dict()
+
+
+def git_repo(dest: Path, base: Path, head: Path) -> Path:
+    """A repo with two commits: `base`, then `head` copied over it. Our fixtures, our git."""
+    import shutil
+    import subprocess
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-c", "user.email=t@example.com", "-c", "user.name=t",
+             "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", *args],
+            cwd=dest, check=True, capture_output=True,
+        )  # fmt: skip
+
+    shutil.copytree(base, dest)
+    git("init", "-q")
+    (dest / ".git" / "info" / "exclude").write_text(".evident/\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-qm", "base")
+    shutil.copytree(head, dest, dirs_exist_ok=True)
+    git("add", "-A")
+    git("commit", "-qm", "head")
+    return dest

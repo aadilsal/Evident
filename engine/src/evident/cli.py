@@ -31,6 +31,8 @@ from evident.query import (
 )
 from evident.repo import local_dirty, local_head
 from evident.report import render_markdown
+from evident.risk import RiskInput, assess
+from evident.risk.reasons import RANK
 
 EXIT_OK, EXIT_MATCH, EXIT_USAGE, EXIT_ERROR = 0, 1, 2, 3
 DEFAULT_LIMIT = 20
@@ -104,6 +106,12 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
         default=None,
         help="head revision; must be checked out (default: working tree)",
+    )
+    d.add_argument(
+        "--fail-on",
+        choices=["medium", "high", "never"],
+        default="medium",
+        help="exit 1 when the change risk assessment reaches this level (default medium)",
     )
 
     y = sub.add_parser(
@@ -420,7 +428,19 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
             f"{d['name']} (deleted; line is in the base version)",
             [f"{d['file']}:{d['line']}"],
         )
-    for r in gitdiff.dangling_callers(graph, change.removed):
+    dangling = gitdiff.dangling_callers(graph, change.removed)
+    risk = assess(RiskInput(change, imp, graph, dangling))
+    risk_rows: list[ResultItem] = [
+        ResultItem(
+            type="risk",
+            message=f"[{r.level}] {r.rule}: {r.message}",
+            evidence=list(r.evidence[:5]),
+            attrs={"rule": r.rule, "level": r.level},
+        )
+        for r in risk.reasons
+    ]
+    rows[:0] = risk_rows
+    for r in dangling:
         row(
             "affected",
             r["from"],
@@ -485,18 +505,32 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
         extra = []
         if change.not_analysed:
             extra.append(f"not analysed: {', '.join(change.not_analysed[:5])}")
+        if change.out_of_scope:
+            extra.append(
+                "out of scope (tests, bundles, skipped folders): "
+                f"{len(change.out_of_scope)} file(s)"
+            )
         if change.unmapped:
             extra.append(f"module-level changes: {', '.join(change.unmapped[:5])}")
         if imp.cut:
             extra.append(f"walk stopped at depth {args.depth or DEPTH}")
+        verdict = f"Change risk assessment: {risk.level}."
+        if risk.checked:
+            verdict += f" Checked: {risk.checked}."
         summary = (
-            "Change impact: "
+            verdict
+            + "\n  Change impact: "
             + "; ".join(parts)
             + f".\n  {cov}"
             + "".join(f"\n  {e}" for e in extra)
         )
+    query["risk"] = risk.level
     shown, total, cut = _cap(rows, args.limit)
-    return CommandResult("diff", EXIT_OK, summary, shown, total, cut, query=query)
+    threshold = {"medium": "MEDIUM", "high": "HIGH", "never": None}[args.fail_on]
+    failed = threshold is not None and RANK[risk.level] >= RANK[threshold]
+    return CommandResult(
+        "diff", EXIT_MATCH if failed else EXIT_OK, summary, shown, total, cut, query=query
+    )
 
 
 def _symbol_row(sym: JSON) -> ResultItem:

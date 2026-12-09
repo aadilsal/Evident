@@ -11,11 +11,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from evident.coverage import OTHER_SOURCE
 from evident.extract import PARSED_SUFFIXES
 from evident.models import JSON, AnalysisError, Graph, UsageError
 from evident.repo import _git
 
 _HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+# Blank, comment and import lines: understood, though they belong to no symbol.
+_TRIVIAL = re.compile(
+    r"^\s*($|#|//|/\*|\*|import\s|from\s+\S+\s+import\s|export\s.*\sfrom\s"
+    r"|(const|let|var)\s+\w+\s*=\s*require\()"
+)
 _SAFE_DIFF = ["--no-ext-diff", "--no-textconv", "--no-renames", "--no-color", "-U0"]
 NODE_TYPES = frozenset({"route", "model", "middleware"})
 
@@ -39,6 +45,8 @@ class Change:
     mapped: int = 0  # of those, hunks that landed on a symbol or node
     unmapped: list[str] = field(default_factory=list)  # file:line of module-level changes
     not_analysed: list[str] = field(default_factory=list)  # changed files Evident doesn't parse
+    unparsed_source: list[str] = field(default_factory=list)  # changed .go/.java/…: a blind spot
+    out_of_scope: list[str] = field(default_factory=list)  # tests, bundles: excluded on purpose
 
 
 def rev(root: Path, name: str) -> str:
@@ -81,6 +89,27 @@ def file_changes(root: Path, base: str, head: str | None) -> list[FileChange]:
     return [f for f in files if not f.path.startswith(".evident/")]
 
 
+def _out_of_scope(path: str) -> bool:
+    """Discovery's own exclusions (labelling guide, Scope), for files that no longer exist."""
+    from evident.analyze import MAYBE_TEST_DIRS, MINIFIED, SKIP_DIRS, TEST_DIRS, TEST_FILE
+
+    *dirs, name = path.split("/")
+    skipped = SKIP_DIRS | TEST_DIRS | MAYBE_TEST_DIRS
+    hidden = any(d.startswith(".") for d in dirs)
+    return bool(TEST_FILE.search(name) or MINIFIED.search(name) or skipped & set(dirs) or hidden)
+
+
+def _trivial(path: Path, start: int, count: int) -> bool:
+    if not count:
+        return False
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return False
+    chunk = lines[start - 1 : start - 1 + count]
+    return bool(chunk) and all(_TRIVIAL.match(line) for line in chunk)
+
+
 def _lines(start: int, count: int) -> range:
     """Changed head lines; a pure deletion touches the line it happened after."""
     return range(start, start + count) if count else range(max(start, 1), max(start, 1) + 1)
@@ -103,6 +132,8 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
             for ev in n.evidence:
                 nodes_by_file.setdefault(ev.file, []).append((n.id, ev.start_line, ev.end_line))
     change = Change(files, [], [], [])
+    analysed = {n.id.removeprefix("module:") for n in graph.nodes if n.type == "module"}
+    analysed |= {ev.file for n in graph.nodes if n.type == "model" for ev in n.evidence}
     new_lines: dict[str, set[int]] = {}
     for f in files:
         for start, count in f.added:
@@ -113,6 +144,16 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
         source = f.path.endswith(PARSED_SUFFIXES) and not f.path.endswith(".d.ts")
         if not source:
             change.not_analysed.append(f.path)
+            if f.path.lower().endswith(OTHER_SOURCE):
+                change.unparsed_source.append(f.path)
+            continue
+        excluded = (
+            _out_of_scope(f.path)
+            if f.status == "deleted" or not (root / f.path).exists()
+            else f.path not in analysed
+        )
+        if excluded:
+            change.out_of_scope.append(f.path)
             continue
         if f.status == "deleted":
             change.hunks += 1
@@ -129,7 +170,7 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
                     if first <= at <= last:
                         nodes.add(nid)
                         hit = True
-            if hit:
+            if hit or _trivial(root / f.path, start, count):
                 change.mapped += 1
             else:
                 change.unmapped.append(f"{f.path}:{start}")
@@ -142,7 +183,8 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
         <= new_lines.get(sym_by_id[sid]["file"], set())
     ]
     change.nodes = sorted(nodes)
-    change.removed = removed_symbols(root, base, files, graph)
+    scoped = [f for f in files if f.path not in change.out_of_scope]
+    change.removed = removed_symbols(root, base, scoped, graph)
     return change
 
 

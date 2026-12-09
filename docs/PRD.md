@@ -193,29 +193,26 @@ Accepted 2026-12-09 ([ADR-0010](adr/0010-pr-impact-analysis-next.md) to [ADR-001
 - **FR-37** Every function, method and class is a node with evidence, not only code reachable from a handler.
 - **FR-38** `evident diff [<base>] [<head>]` analyses both sides (head defaults to the working tree), maps diff hunks to nodes by evidence line ranges, diffs the graphs by node ID, and walks the dependents of every touched node. Output: human, `--json` (validated against `schema/diff.schema.json`) and Markdown.
 - **FR-39** Deterministic risk rules (initial set below); each finding carries evidence and, for reach-based rules, the dependency path.
-- **FR-40** An overall **risk level, LOW / MEDIUM / HIGH**: the highest level among the rules that fired. LOW requires at least 90% of changed symbols mapped; otherwise MEDIUM is the floor and the output lists what wasn't analysed. No confidence percentage.
+- **FR-40** An overall **risk level, LOW / MEDIUM / HIGH**: the highest level among the rules that fired. LOW requires at least 90% of the change's hunks to map to a symbol or node (blank, comment and import lines count; out-of-scope files such as tests don't); otherwise `low-coverage` makes MEDIUM the floor and the output lists what wasn't analysed. No confidence percentage.
 - **FR-41** Test mapping: test files are detected by convention and linked to the nodes they reach.
 - **FR-42** Reviewer suggestions from `CODEOWNERS`, then recent committers to the changed files, each with its reason.
 - **FR-43** GitHub App (MVP 0.2) with minimal permissions ([ADR-0012](adr/0012-github-app-first.md)): one check run (`success` or `neutral`, never blocking) and one sticky comment per PR, updated on every push.
 - **FR-44** Private repos ([ADR-0013](adr/0013-private-repos-on-the-single-server.md)): no source code stored, no code sent to an LLM, data scoped per installation and deleted on uninstall, analyses expire after 90 days.
 - **FR-45** Each finding has a "right / wrong?" link, and each comment a "missed something?" link. Feedback becomes benchmark cases.
 
-**Initial risk rules:**
+**Risk rules** (implemented 2026-12-09; full table in [docs/risk-rules.md](risk-rules.md)):
 
-| Rule                    | Fires when                                                            | Level  |
-| ----------------------- | --------------------------------------------------------------------- | ------ |
-| `api-breaking-change`   | A route is removed, or its method or path changes                     | HIGH   |
-| `schema-change`         | A model's fields or relations change, or a migration is added         | HIGH   |
-| `auth-code-touched`     | Touched code is guarding middleware, or reaches an auth service       | HIGH   |
-| `payment-code-touched`  | Touched code reaches a payments service                               | HIGH   |
-| `critical-path-touched` | A changed file matches the repo's `critical:` globs in `.evident.yml` | HIGH   |
-| `new-unguarded-write`   | A write route without an auth guard appears                           | HIGH   |
-| `high-dependency-count` | Touched code reaches more than 10 routes                              | MEDIUM |
-| `missing-tests`         | No test reaches a touched handler or function within 2 hops           | MEDIUM |
-| `new-env-var`           | A new env var isn't documented in `.env.example`                      | MEDIUM |
-| `new-import-cycle`      | An import cycle appears                                               | MEDIUM |
-| `incomplete-coverage`   | Fewer than 90% of changed symbols map to nodes                        | MEDIUM |
-| `new-external-service`  | A new external service is used                                        | LOW    |
+| Rule                 | Fires when                                                                               | Level  |
+| -------------------- | ---------------------------------------------------------------------------------------- | ------ |
+| `dangling-reference` | A removed symbol is still imported or called                                             | HIGH   |
+| `unknown-path`       | The changed code has an unresolved relationship, or impact passes through one            | MEDIUM |
+| `public-entry-point` | A route is affected, or a route registration changed                                     | MEDIUM |
+| `low-coverage`       | Under 90% of the change's hunks are mapped, or a changed file is in an unparsed language | MEDIUM |
+| `database-impact`    | A model or migration changed, or the changed code reads or writes a model                | MEDIUM |
+| `sensitive-service`  | The changed code uses a payments or auth service, or changed middleware checks auth      | MEDIUM |
+| `blast-radius`       | Routes are affected (count by confidence; never raises the level)                        | INFO   |
+
+Later: destructive migrations (HIGH), `.evident.yml` critical paths, missing tests, authorization changes beyond middleware.
 
 ### 11.3 Success metrics
 

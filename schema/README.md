@@ -17,7 +17,7 @@ Both schemas carry a semver `schemaVersion`.
 
 **1.6.0** (additive): `factory` on a suspected binding, the first-party function whose call makes it (used to carry low-confidence impact through it).
 
-**CLI 1.5.0** (additive): the `diff` command (rows typed changed / removed / route / affected / component / touches / unknown / hub; `attrs.confidence`, `attrs.reason`; evidence is the path).
+**CLI 1.5.0** (additive): the `diff` command (rows typed risk / changed / removed / route / affected / component / touches / unknown / hub; risk rows carry `attrs.rule` and `attrs.level`; `attrs.confidence`, `attrs.reason`; evidence is the path).
 
 **1.5.0** (additive): symbols get an `id` (`sym:<file>#<name>`); a top-level `relations` array (`contains`, `imports`, `calls` between symbols, each with `status` resolved/unresolved, a `reason` when unresolved, the call as written in `subject`, and evidence; see [docs/edge-taxonomy.md](../docs/edge-taxonomy.md)); a `calls` coverage category. `evident share` leaves relations out.
 

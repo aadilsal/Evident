@@ -1,0 +1,5 @@
+{
+  "_comment": "Service slugs (universal/services.json) whose code paths count as sensitive for risk.",
+  "payments": ["stripe", "safepay"],
+  "auth": ["clerk"]
+}

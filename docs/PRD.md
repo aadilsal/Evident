@@ -1,11 +1,11 @@
-# Evident: Product Requirements (v1)
+# Evident: Product Requirements
 
-|                 |                                                                                                                                                                                                                                                      |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Owner           | Aadil Salman Butt                                                                                                                                                                                                                                    |
-| Status          | Phases 1 (Engine, Gate A 2026-11-10), 2 (Skill), 3 (Service) (2026-11-11) and 4 (Interface, 2026-11-13) complete; Phase 5 (Launch): live and released as v0.3.0 on 2026-11-16, with the GitDiagram baseline, demo video and restore drill still open |
-| Scope reference | This PRD plus the [ADRs](adr/). Scope follows the internal feature tracker; update all three when a decision changes.                                                                                                                                |
-| Last updated    | 2026-11-10                                                                                                                                                                                                                                           |
+|                 |                                                                                                                                                                                                                                                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner           | Aadil Salman Butt                                                                                                                                                                                                                                                                                                                                              |
+| Status          | Phases 1 (Engine, Gate A 2026-11-10), 2 (Skill), 3 (Service) (2026-11-11) and 4 (Interface, 2026-11-13) complete; Phase 5 (Launch): live and released as v0.3.0 on 2026-11-16, with the GitDiagram baseline, demo video and restore drill still open. **Next: PR impact analysis** (§11, [ADR-0010](adr/0010-pr-impact-analysis-next.md)), accepted 2026-12-09 |
+| Scope reference | This PRD plus the [ADRs](adr/). Scope follows the internal feature tracker; update all three when a decision changes.                                                                                                                                                                                                                                          |
+| Last updated    | 2026-12-09                                                                                                                                                                                                                                                                                                                                                     |
 
 ## 1. Problem
 
@@ -134,12 +134,13 @@ All commands support `--json` (schema-valid envelope) and human output, `file:li
 
 ## 8. Release plan
 
-| Tier        | Contents                                                                                                                                                           | Starts when                          |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| **v1**      | Pillars, engine + v1 adapters, CLI, Claude skill, request tracer, health checks, blast radius, gallery, live progress, permalinks, v1 exports, report a wrong edge | Now                                  |
-| **v1.5**    | Ask the map, commit time machine/diff, README embed, onboarding tour, Mermaid/C4/CSV/OpenAPI/SARIF exports                                                         | v1 is live with video and case study |
-| **v2**      | PR architecture bot, MCP server, private repos / Pro tier                                                                                                          | After v1.5                           |
-| **Rolling** | Spring Boot → Laravel → Rails → ASP.NET Core → Go adapters, one every 1–2 weeks                                                                                    | After launch                         |
+| Tier                         | Contents                                                                                                                                                                   | Starts when                                           |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **v1**                       | Pillars, engine + v1 adapters, CLI, Claude skill, request tracer, health checks, blast radius, gallery, live progress, permalinks, v1 exports, report a wrong edge         | Now                                                   |
+| **Next: PR impact analysis** | MVP 0.1: coverage on every graph, full-symbol extraction, `evident diff`, risk rules, PR benchmark. MVP 0.2: GitHub App with check run and PR comment, private repos (§11) | Now ([ADR-0010](adr/0010-pr-impact-analysis-next.md)) |
+| **v1.5**                     | Ask the map, commit time machine, README embed, onboarding tour, Mermaid/C4/CSV/OpenAPI/SARIF exports                                                                      | After the first design partners                       |
+| **v2**                       | MCP server, Pro tier beyond PR analysis                                                                                                                                    | Later                                                 |
+| **Rolling**                  | Spring Boot → Laravel → Rails → ASP.NET Core → Go adapters, one every 1–2 weeks                                                                                            | After launch                                          |
 
 ### Milestones
 
@@ -168,3 +169,60 @@ All commands support `--json` (schema-valid envelope) and human output, `file:li
 - [x] Product name: **Evident**; PyPI package **`evident-map`** (`evident` is taken). Domain still open.
 - [x] First benchmark repos: owner's own repos, pinned in [`benchmark/repos.yaml`](../benchmark/repos.yaml)
 - [ ] Latency and hallucination-rate targets above: accept or change?
+
+## 11. Next: PR impact analysis
+
+Accepted 2026-12-09 ([ADR-0010](adr/0010-pr-impact-analysis-next.md) to [ADR-0013](adr/0013-private-repos-on-the-single-server.md)).
+
+**One sentence:** Evident analyses every code change and explains its engineering impact with evidence from the codebase.
+
+**Why:** AI tools let teams write code faster than they can review it. When a pull request opens, the reviewer has to decide whether it's safe to merge without seeing what the change reaches beyond the diff.
+
+**User:** engineering teams with several developers, reviewing pull requests on GitHub, on the stacks Evident supports (JS/TS and Python).
+
+### 11.1 Milestones
+
+| Milestone            | Surface                                           | Gate                                                                                    |
+| -------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **MVP 0.1**, demo    | `evident diff <base> <head>` in the CLI and skill | Diff fixtures pass; PR benchmark measured and published; demo on 3 real open-source PRs |
+| **MVP 0.2**, product | GitHub App: one check run and one comment per PR  | Running on the owner's repos for 2 weeks; first design partner installed                |
+
+### 11.2 Functional requirements
+
+- **FR-36** Every graph reports **coverage** per category (`routes`, `database`, `dependencies`, `files`) as `{resolved, total}` counts of what the engine resolved out of what it found. Users see it labelled **analysis coverage**; it is never presented as accuracy ([ADR-0011](adr/0011-risk-levels-and-coverage-not-confidence.md)).
+- **FR-37** Every function, method and class is a node with evidence, not only code reachable from a handler.
+- **FR-38** `evident diff [<base>] [<head>]` analyses both sides (head defaults to the working tree), maps diff hunks to nodes by evidence line ranges, diffs the graphs by node ID, and walks the dependents of every touched node. Output: human, `--json` (validated against `schema/diff.schema.json`) and Markdown.
+- **FR-39** Deterministic risk rules (initial set below); each finding carries evidence and, for reach-based rules, the dependency path.
+- **FR-40** An overall **risk level, LOW / MEDIUM / HIGH**: the highest level among the rules that fired. LOW requires at least 90% of changed symbols mapped; otherwise MEDIUM is the floor and the output lists what wasn't analysed. No confidence percentage.
+- **FR-41** Test mapping: test files are detected by convention and linked to the nodes they reach.
+- **FR-42** Reviewer suggestions from `CODEOWNERS`, then recent committers to the changed files, each with its reason.
+- **FR-43** GitHub App (MVP 0.2) with minimal permissions ([ADR-0012](adr/0012-github-app-first.md)): one check run (`success` or `neutral`, never blocking) and one sticky comment per PR, updated on every push.
+- **FR-44** Private repos ([ADR-0013](adr/0013-private-repos-on-the-single-server.md)): no source code stored, no code sent to an LLM, data scoped per installation and deleted on uninstall, analyses expire after 90 days.
+- **FR-45** Each finding has a "right / wrong?" link, and each comment a "missed something?" link. Feedback becomes benchmark cases.
+
+**Initial risk rules:**
+
+| Rule                    | Fires when                                                            | Level  |
+| ----------------------- | --------------------------------------------------------------------- | ------ |
+| `api-breaking-change`   | A route is removed, or its method or path changes                     | HIGH   |
+| `schema-change`         | A model's fields or relations change, or a migration is added         | HIGH   |
+| `auth-code-touched`     | Touched code is guarding middleware, or reaches an auth service       | HIGH   |
+| `payment-code-touched`  | Touched code reaches a payments service                               | HIGH   |
+| `critical-path-touched` | A changed file matches the repo's `critical:` globs in `.evident.yml` | HIGH   |
+| `new-unguarded-write`   | A write route without an auth guard appears                           | HIGH   |
+| `high-dependency-count` | Touched code reaches more than 10 routes                              | MEDIUM |
+| `missing-tests`         | No test reaches a touched handler or function within 2 hops           | MEDIUM |
+| `new-env-var`           | A new env var isn't documented in `.env.example`                      | MEDIUM |
+| `new-import-cycle`      | An import cycle appears                                               | MEDIUM |
+| `incomplete-coverage`   | Fewer than 90% of changed symbols map to nodes                        | MEDIUM |
+| `new-external-service`  | A new external service is used                                        | LOW    |
+
+### 11.3 Success metrics
+
+- PR benchmark: precision and recall of touched nodes and impacted routes on hand-labelled merged PRs, published, with the same 2-point CI gate.
+- p95 time from push to comment under 2 minutes.
+- At least 90% of findings voted "right" by design partners.
+
+### 11.4 Not building
+
+Chat, Slack bot, Jira, autonomous agents, a dashboard, enterprise controls, merge blocking, a confidence percentage.

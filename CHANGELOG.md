@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Docs
+
+- Next direction: PR impact analysis. Evident is positioned as the AI trust layer for software changes. ADR-0010 (PR impact analysis as a diff on the graph, MVP 0.1 `evident diff`, MVP 0.2 GitHub App), ADR-0011 (LOW / MEDIUM / HIGH risk levels and per-category coverage instead of a confidence percentage), ADR-0012 (GitHub App first), ADR-0013 (private repos on the existing single server). PRD §11, README pitch and roadmap updated
+- ADR-0014: the static site moves from Vercel Hobby to Cloudflare Pages before Evident charges anyone (not yet carried out)
+
+### Changed
+
+- Landing page and site metadata repositioned: "Ship AI-generated code with confidence", the AI trust layer for software changes. The copy says plainly that PR impact analysis is next, not shipped
+
 ## [0.5.0] - 2026-11-23
 
 Found by running 0.3.0 on nine well-known apps outside the benchmark: the handlers were found, but six of the nine lost their URL prefixes. Cached maps are rebuilt. 0.4.0 was an engine version used for benchmarking and was never released.

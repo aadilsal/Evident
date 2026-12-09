@@ -7,10 +7,12 @@
 
 # Evident
 
-### Architecture maps you can verify.
+### The AI trust layer for software changes.
 
-**Point it at a repo. Get an interactive map of every route, database table and external service in your web app, and how they connect.
-Every box and every arrow links to the exact line of code that proves it.**
+**AI writes code faster than teams can verify it. Evident shows what your code, and every change to it, actually reaches, and proves each claim with the exact line of code.**
+
+Today: an evidence-backed architecture map of every route, database table and external service, from the CLI, a coding-agent skill or the web.
+Next: [impact analysis on every pull request](#roadmap).
 
 [![CI](https://github.com/aadilsal/Evident/actions/workflows/ci.yml/badge.svg)](https://github.com/aadilsal/Evident/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -262,10 +264,12 @@ Working on the code instead? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
-- **v1 (launch):** engine + JS/TS and Python adapters, CLI, Claude skill, five views (system overview, route map, data model, request tracer, health findings), blast radius, live progress, featured gallery, PNG/SVG/Markdown/JSON exports, "report a wrong edge"
-- **v1.5:** _Ask the map_ (Q&A grounded in the graph, citing node IDs), commit time machine and diff, README embed, onboarding tour, Mermaid/C4/OpenAPI/SARIF exports
-- **v2:** PR architecture bot (GitHub Action), MCP server, private repos / Pro tier
-- **After launch:** Spring Boot → Laravel → Rails → ASP.NET Core → Go adapters
+- **v1 (shipped):** engine + JS/TS and Python adapters, CLI, Claude skill, five views (system overview, route map, data model, request tracer, health findings), blast radius, live progress, featured gallery, PNG/SVG/Markdown/JSON exports, "report a wrong edge"
+- **Next: PR impact analysis** ([ADR-0010](docs/adr/0010-pr-impact-analysis-next.md)). Every analysis says what a change touches, what depends on it, and which risks it raises, each with evidence:
+  - **MVP 0.1:** `evident diff <base> <head>` in the CLI and the skill; **analysis coverage** on every graph (how much of the code Evident resolved, never presented as accuracy); deterministic risk rules with a **LOW / MEDIUM / HIGH** level instead of a confidence percentage ([ADR-0011](docs/adr/0011-risk-levels-and-coverage-not-confidence.md)); a published benchmark of real merged PRs
+  - **MVP 0.2:** a GitHub App that posts one check run and one comment per pull request, including private repos; no code stored, none sent to an LLM ([ADR-0012](docs/adr/0012-github-app-first.md), [ADR-0013](docs/adr/0013-private-repos-on-the-single-server.md))
+- **Later:** _Ask the map_, commit time machine, README embed, onboarding tour, more exports, MCP server
+- **Adapters, as users need them:** Spring Boot → Laravel → Rails → ASP.NET Core → Go
 
 Full scope and rationale: [PRD](docs/PRD.md) · [Architecture](docs/architecture.md) · [Decision records](docs/adr/)
 
@@ -277,7 +281,7 @@ Full scope and rationale: [PRD](docs/PRD.md) · [Architecture](docs/architecture
 | [Architecture](docs/architecture.md) · [Essentials](docs/architecture-essentials.md) | Full system design · the one-page rules                                                |
 | [Graph schema](schema/)                                                              | The engine ↔ front-end contract                                                        |
 | [DESIGN.md](DESIGN.md)                                                               | Visual design system: tokens, components, motion rules                                 |
-| [ADRs](docs/adr/)                                                                    | Python + tree-sitter, React Flow, ID-only LLM, self-hosting, CLI-first, adapters, Groq |
+| [ADRs](docs/adr/)                                                                    | Python + tree-sitter, React Flow, ID-only LLM, self-hosting, CLI-first, adapters, Groq, held-out benchmark, PR impact analysis, risk levels, GitHub App, private repos |
 | [Labelling guide](docs/labelling-guide.md)                                           | How ground truth is counted                                                            |
 | [Threat model](docs/security.md) · [Security policy](SECURITY.md)                    | Analysing untrusted repos safely; share-data rules                                     |
 

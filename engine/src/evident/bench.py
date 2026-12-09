@@ -25,6 +25,7 @@ from typing import Any
 
 import yaml
 
+from evident import ENGINE_VERSION
 from evident.analyze import analyze
 from evident.models import AnalysisError, Graph
 from evident.query import GraphIndex, walk
@@ -251,6 +252,7 @@ def run_repo(root: Path, repo: JSON, held_out: bool = False) -> JSON | None:
         "repo": f"{repo['owner']}/{repo['name']}",
         "sha": repo["sha"],
         "seconds": round(seconds, 2),
+        **({"coverage": coverage_counts(graph.coverage)} if graph.coverage else {}),
         **({"unlabelled": sorted(skipped)} if skipped else {}),
         "categories": {c: s.to_dict() for c, s in scores.items()},
         "misses": {c: s.misses for c, s in scores.items() if s.misses},
@@ -266,6 +268,47 @@ def run_repo(root: Path, repo: JSON, held_out: bool = False) -> JSON | None:
     }
 
 
+def coverage_counts(coverage: JSON) -> JSON:
+    keys = ("discovered", "resolved")
+    return {cat: {k: c[k] for k in keys} for cat, c in coverage.items()}
+
+
+def total_coverage(repos: list[JSON]) -> JSON:
+    """Analysis coverage summed over repos (micro), so big repos weigh what they contain."""
+    out: JSON = {}
+    for r in repos:
+        for cat, c in r.get("coverage", {}).items():
+            t = out.setdefault(cat, {"discovered": 0, "resolved": 0})
+            t["discovered"] += c["discovered"]
+            t["resolved"] += c["resolved"]
+    for t in out.values():
+        t["ratio"] = round(t["resolved"] / t["discovered"], 4) if t["discovered"] else None
+    return out
+
+
+def coverage_trend(current: JSON, baseline: JSON) -> str:
+    """Coverage now vs the baseline engine. Reported, never gated: discovering more (a wider
+    engine) can lower a ratio while the engine got better."""
+    cur, base = current.get("coverage", {}), baseline.get("coverage", {})
+    lines = [
+        f"| Analysis coverage | {baseline.get('engineVersion', 'baseline')} | "
+        f"{current.get('engineVersion', 'now')} | Change |",
+        "| --- | --: | --: | --: |",
+    ]
+
+    def fmt(c: JSON | None) -> str:
+        if not c or c.get("ratio") is None:
+            return "n/a"
+        return f"{c['ratio']:.1%} ({c['resolved']}/{c['discovered']})"
+
+    for cat in sorted({*cur, *base}):
+        a, b = base.get(cat), cur.get(cat)
+        ra, rb = (a or {}).get("ratio"), (b or {}).get("ratio")
+        change = f"{(rb - ra) * 100:+.1f} pts" if ra is not None and rb is not None else "new"
+        lines.append(f"| {cat} | {fmt(a)} | {fmt(b)} | {change} |")
+    return "\n".join(lines)
+
+
 def summarise(results: list[JSON]) -> JSON:
     total = {c: Score() for c in CATEGORIES}
     pred_all: set[Item] = set()
@@ -279,10 +322,13 @@ def summarise(results: list[JSON]) -> JSON:
         pred_all |= {Item(i.category, tag + i.key, i.adapter, i.dynamic) for i in pred}
         req_all |= {Item(i.category, tag + i.key, i.adapter) for i in req}
         opt_all |= {Item(i.category, tag + i.key, i.adapter) for i in opt}
+    repos = [{k: v for k, v in r.items() if not k.startswith("_")} for r in results]
     return {
+        "engineVersion": ENGINE_VERSION,
         "categories": {c: s.to_dict() for c, s in total.items()},
+        "coverage": total_coverage(repos),
         "byAdapter": score_by_adapter(pred_all, req_all, opt_all),
-        "repos": [{k: v for k, v in r.items() if not k.startswith("_")} for r in results],
+        "repos": repos,
     }
 
 
@@ -377,7 +423,9 @@ def history_entry(summary: JSON, evident_sha: str | None, date: str) -> JSON:
     return {
         "date": date,
         "evidentSha": evident_sha,
+        "engineVersion": summary.get("engineVersion"),
         "repos": len(summary["repos"]),
+        "coverage": {k: v["ratio"] for k, v in summary.get("coverage", {}).items()},
         "categories": {
             cat: {m: s[m] for m in HISTORY_METRICS} for cat, s in summary["categories"].items()
         },
@@ -456,7 +504,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 3
     if args.baseline:
-        problems = regressions(summary, json.loads(args.baseline.read_text(encoding="utf-8")))
+        baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+        print("\n" + coverage_trend(summary, baseline))
+        problems = regressions(summary, baseline)
         for p in problems:
             print(f"REGRESSION {p}", file=sys.stderr)
         return 1 if problems else 0

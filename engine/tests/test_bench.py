@@ -135,3 +135,27 @@ def test_unlabelled_categories_are_left_out_of_a_repos_score() -> None:
     assert {i.category for i in kept} == {"routes"}
     assert skipped == {"edges"}
     assert drop_unlabelled(pred, {"routes": []}) == (pred, set())
+
+
+def test_coverage_is_summed_over_repos_and_compared_with_the_baseline() -> None:
+    from evident.bench import coverage_trend, total_coverage
+
+    repos = [
+        {"coverage": {"routes": {"discovered": 8, "resolved": 6}}},
+        {"coverage": {"routes": {"discovered": 2, "resolved": 2}}},
+        {},  # a run before coverage existed
+    ]
+    total = total_coverage(repos)
+    assert total == {"routes": {"discovered": 10, "resolved": 8, "ratio": 0.8}}
+
+    baseline = {"engineVersion": "0.6.0", "coverage": {"routes": {**total["routes"]}}}
+    current = {
+        "engineVersion": "0.7.0",
+        "coverage": {
+            "routes": {"discovered": 10, "resolved": 9, "ratio": 0.9},
+            "symbols": {"discovered": 4, "resolved": 3, "ratio": 0.75},
+        },
+    }
+    table = coverage_trend(current, baseline)
+    assert "| routes | 80.0% (8/10) | 90.0% (9/10) | +10.0 pts |" in table
+    assert "| symbols | n/a | 75.0% (3/4) | new |" in table

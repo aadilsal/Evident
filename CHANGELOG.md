@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Analysis coverage** on every graph (graph schema 1.3.0, CLI schema 1.3.0): for files, imports and routes, how many the engine found and resolved, the count per reason, and every unresolved item with its file and line (`parse-error`, `too-large`, `unsupported-language`, `not-found`, `unresolved-alias`, `unresolved-workspace`, `dynamic-import`, `dynamic-path`, `unconfirmed-path`, …), plus gaps it can't count, such as a framework with no adapter. `analyze` prints it, `--json` carries the counts, and the map's rail shows it. It's labelled analysis coverage, never accuracy, and a percentage rounds down so 100% means nothing is unresolved
 - Non-literal `import(x)`, `require(x)`, `importlib.import_module(x)` and `__import__(x)` are recorded, so they show up as unresolved imports instead of disappearing
 - The skill says what the map couldn't see when an answer depends on it
+- Coverage trend: `evident-bench` records analysis coverage per repo and in total, prints it against the baseline engine (reported, not gated: a wider engine can lower a ratio while getting better), and keeps the ratios in history entries. The baseline now carries coverage (dependencies 94.2%, files 100%, routes 99.9% on the 19 development repos; scores unchanged)
 - `benchmark/failure-taxonomy.md` (every miss gets a class before it's fixed; held-out misses classified) and the PR benchmark scaffold (`benchmark/prs.yaml`, `benchmark/prs/README.md`)
 
 ### Docs

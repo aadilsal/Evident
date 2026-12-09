@@ -1,0 +1,57 @@
+# Failure log: one record per failure *class* the benchmarks expose, with what fixed it and what it
+# changed. Classes come from failure-taxonomy.md. Records are never deleted; a class can be
+# partly fixed. Benchmark numbers on the PRs that exposed a class are regression checks, not scores.
+failures:
+  - id: F-001
+    category: silent unknown (no dependents read as no impact)
+    class: H
+    language: [TypeScript, JavaScript, Python]
+    pattern: changed public code with no resolved caller, reference or route was assessed LOW
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.1 (pr-002, pr-005, pr-008, pr-009)
+    fixed: 2026-12-09
+    fix: risk rule unknown-dependents (orphans and dead ends)
+    effect: silent LOW 4/10 -> 0/10 on the exposing PRs; unknown rate 0% -> 20.8%
+  - id: F-002
+    category: reference edge
+    class: B2
+    language: [TypeScript, JavaScript, Python]
+    pattern: 'function handed on as a value: router.get(path, handler), add_node(name, self.method), closures passed by name'
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.1 (pr-002, pr-005, pr-008)
+    fixed: 2026-12-09 (partly)
+    fix: references relations + route bridge (registration line)
+    effect: recall 39.7% -> 44.8% on the exposing PRs (with F-001)
+    remaining: singleton methods re-exported through a CommonJS object (express-mongodb pattern)
+  - id: F-003
+    category: factory-made handler
+    class: C
+    language: [TypeScript]
+    pattern: 'handleX = createHandler(...) registered by reference'
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.1 (pr-001, pr-007)
+    fixed: null
+  - id: F-004
+    category: framework wiring
+    class: D
+    language: [TypeScript, JavaScript, Python]
+    pattern: 'Passport strategies and AuthGuard, Nest global pipes, Express error middleware, Mongoose virtuals, LangGraph add_node at import'
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.1 (pr-003, pr-004, pr-005, pr-007, pr-009)
+    fixed: null
+  - id: F-005
+    category: property read and template use
+    class: B2 / B1
+    language: [Python, Jinja]
+    pattern: '@property read as obj.attr; Jinja templates and context processors'
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.1 (pr-006)
+    fixed: null
+  - id: F-006
+    category: module-level binding read
+    class: B2
+    language: [JavaScript]
+    pattern: an exported config object read at import or inside functions
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.1 (pr-010)
+    fixed: null

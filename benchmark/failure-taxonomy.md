@@ -35,6 +35,8 @@ Applies to the held-out benchmark, the PR benchmark (`benchmark/prs/`), and part
 | gap `no-routes-recognised`, `unconfirmed-path` | B2 (usually) |
 | `dynamic-import`, `dynamic-path` | C |
 | `unrecognised-registration` | H made visible; usually B2 underneath |
+| `dynamic-definition` (symbols) | C or D: a callable made by a factory, decorator or DI container |
+| `dynamic-registration` (symbols) | D: a name bound at runtime (`globals()[x]`, `exports[x]`, `exec`) |
 | `not-found`, `unresolved-alias`, `unresolved-workspace`, `absolute-path`, `target-not-analysed` | B2 if a resolver rule is missing (e.g. an alias style); L or nothing if the file really doesn't exist |
 
 ## Silent misses

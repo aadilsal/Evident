@@ -44,6 +44,8 @@ def _span(node: ts.Node) -> tuple[int, int]:
     return (node.start_byte, node.end_byte)
 
 
+# Objects whose computed keys define module-level names.
+NAMESPACES = (["exports"], ["module", "exports"], ["globalThis"], ["global"], ["window"])
 ROUTE_VERBS = frozenset({"get", "post", "put", "patch", "delete", "head", "options", "all"})
 
 
@@ -52,6 +54,7 @@ class _Summary:
         self.root = root
         self.imports: list[JSON] = []
         self.dyn_imports: list[int] = []  # import(x) / require(x) with a non-literal x
+        self.dyn_defs: list[int] = []  # exports[x] = f: a name bound at runtime
         self.reexports: list[JSON] = []
         self.exports: dict[str, str] = {}
         self.vars: dict[str, JSON] = {}
@@ -179,6 +182,15 @@ class _Summary:
                     self.scopes[scope].setdefault("body", line(node))
             elif t == "subscript_expression":
                 obj = node.child_by_field_name("object")
+                holder = node.parent
+                if (
+                    holder is not None
+                    and holder.type == "assignment_expression"
+                    and holder.child_by_field_name("left") == node
+                    and chain(obj) in NAMESPACES
+                    and string_value(node.child_by_field_name("index")) is None
+                ):
+                    self.dyn_defs.append(line(node))
                 if chain(obj) == ["process", "env"]:
                     self._env(scope, string_value(node.child_by_field_name("index")), node)
             elif t in ("identifier", "shorthand_property_identifier"):
@@ -546,6 +558,8 @@ class _Summary:
         }
         if self.dyn_imports:
             out["dynImports"] = sorted(set(self.dyn_imports))
+        if self.dyn_defs:
+            out["dynDefs"] = sorted(set(self.dyn_defs))
         if self.directive:
             out["directive"] = self.directive
         return out

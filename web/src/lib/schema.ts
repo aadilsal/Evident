@@ -77,6 +77,10 @@ export interface EvidentArchitectureGraph {
   repo: Repo;
   stack?: Stack;
   coverage?: Coverage;
+  /**
+   * Since 1.4.0. Symbol inventory: every named function, method and class (resolved), plus bindings called like functions whose definition isn't visible (suspected). Discovery only; relationships are edges. A name missing here is not known to be absent: see coverage.symbols for what couldn't be read.
+   */
+  symbols?: Symbol[];
   nodes: Node[];
   edges: Edge[];
   groups: Group[];
@@ -117,12 +121,13 @@ export interface Stack {
   message?: string;
 }
 /**
- * Since 1.3.0. Analysis coverage: what the engine resolved out of what it found, per category, with every unresolved item and why. It is not accuracy (recall needs hand labels; see the benchmark). Shown to users as ratios labelled 'analysis coverage', never merged into one score (ADR-0011). files = source files (reasons: parse-error, too-large, unsupported-language). dependencies = first-party import specifiers (relative, absolute, alias, workspace) and non-literal dynamic imports; registry packages aren't counted (reasons: not-found, absolute-path, unresolved-alias, unresolved-workspace, unsupported-language, target-not-analysed, dynamic-import). routes = route nodes, resolved when the full path was read statically (reasons: dynamic-path, unconfirmed-path, unrecognised-registration = route-shaped code such as a route decorator, app.get('/x', h) on a server framework, router.register('x', ViewSet) or path('x', view) that no route node points to; gaps: unsupported-framework, no-routes-recognised).
+ * Since 1.3.0. Analysis coverage: what the engine resolved out of what it found, per category, with every unresolved item and why. It is not accuracy (recall needs hand labels; see the benchmark). Shown to users as ratios labelled 'analysis coverage', never merged into one score (ADR-0011). files = source files (reasons: parse-error, too-large, unsupported-language). dependencies = first-party import specifiers (relative, absolute, alias, workspace) and non-literal dynamic imports; registry packages aren't counted (reasons: not-found, absolute-path, unresolved-alias, unresolved-workspace, unsupported-language, target-not-analysed, dynamic-import). symbols (since 1.4.0) = named functions, methods and classes, plus suspected bindings and runtime name bindings (reasons: dynamic-definition = a name called like a function but bound to a call result; dynamic-registration = globals()[x] = f, setattr(o, x, f), exec(...), exports[x] = f). routes = route nodes, resolved when the full path was read statically (reasons: dynamic-path, unconfirmed-path, unrecognised-registration = route-shaped code such as a route decorator, app.get('/x', h) on a server framework, router.register('x', ViewSet) or path('x', view) that no route node points to; gaps: unsupported-framework, no-routes-recognised).
  */
 export interface Coverage {
   files: CoverageCategory;
   dependencies: CoverageCategory;
   routes: CoverageCategory;
+  symbols?: CoverageCategory;
 }
 /**
  * discovered - resolved = the number of unresolved items; the list is cut at 200 (truncated: true) but the counts stay exact.
@@ -161,6 +166,25 @@ export interface CoverageItem {
    */
   subject?: string;
   nodeId?: NodeId;
+}
+/**
+ * One symbol with its definition's location. status: resolved (a definition Evident read), suspected (called like a function, but bound to a call result Evident can't see into), unresolved (reserved for references that don't resolve).
+ */
+export interface Symbol {
+  kind: "function" | "method" | "class" | "binding";
+  /**
+   * Qualified within its file: `refund`, `PaymentService.refund`, `outer.inner`.
+   */
+  name: string;
+  file: RepoPath;
+  line: number;
+  endLine: number;
+  status: "resolved" | "suspected" | "unresolved";
+  reason?: CoverageReason;
+  /**
+   * Deterministic, stable across runs on the same commit. Prefix is the node type.
+   */
+  nodeId?: string;
 }
 export interface Evidence {
   file: RepoPath;

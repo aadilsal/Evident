@@ -36,8 +36,9 @@ def api_url(flag: str | None) -> str:
 
 
 def payload(graph: Graph) -> dict[str, Any]:
-    """Exactly the graph: ids, types, labels, paths, line ranges, findings. No file contents."""
-    return graph.to_dict()
+    """The graph (ids, types, labels, paths, line ranges, findings; no file contents), minus the
+    symbol inventory, which the map doesn't use yet and can exceed the share size cap."""
+    return {k: v for k, v in graph.to_dict().items() if k != "symbols"}
 
 
 def upload(graph: Graph, api: str, ttl_days: int | None, cache_dir: Path) -> ShareResult:

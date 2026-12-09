@@ -169,6 +169,24 @@ def _params(fn: ts.Node) -> tuple[list[str], JSON, JSON]:
     return names, defaults, annos
 
 
+NAMESPACE_CALLS = (["globals"], ["locals"], ["vars"])
+
+
+def _is_namespace(node: ts.Node | None) -> bool:
+    """`globals()`, `locals()`, `vars()` or `sys.modules`: writing a key defines a name."""
+    if node is None:
+        return False
+    if node.type == "call":
+        return py_chain(node.child_by_field_name("function")) in NAMESPACE_CALLS
+    return py_chain(node) == ["sys", "modules"]
+
+
+def _is_module(arg: JSON) -> bool:
+    """`setattr(obj, k, v)` on an instance sets a field; only a module target defines a name."""
+    chain = arg.get("chain") or ([arg["name"]] if arg.get("k") == "id" else [])
+    return chain[:2] == ["sys", "modules"] or chain[:1] in (["builtins"], ["__builtins__"])
+
+
 DYNAMIC_IMPORTS = (
     ["importlib", "import_module"],
     ["import_module"],
@@ -181,6 +199,7 @@ class _PySummary:
         self.root = root
         self.imports: list[JSON] = []
         self.dyn_imports: list[int] = []  # import_module(x) / __import__(x) with a non-literal x
+        self.dyn_defs: list[int] = []  # names bound at runtime: globals()[x] = f, setattr(o, x, f)
         self.vars: dict[str, JSON] = {}
         self.classes: dict[str, JSON] = {}
         self.scopes: dict[str, JSON] = {
@@ -433,6 +452,14 @@ class _PySummary:
             if t == "call":
                 self._call(n, scope)
             elif t == "subscript":
+                parent = n.parent
+                if (
+                    parent is not None
+                    and parent.type == "assignment"
+                    and parent.child_by_field_name("left") == n
+                    and _is_namespace(n.child_by_field_name("value"))
+                ):
+                    self.dyn_defs.append(line(n))
                 if py_chain(n.child_by_field_name("value")) == ["os", "environ"]:
                     sub = n.child_by_field_name("subscript")
                     self._env(scope, py_string(sub), n)
@@ -465,6 +492,10 @@ class _PySummary:
         args, kw = _call_args(node)
         if c in DYNAMIC_IMPORTS and args and args[0]["k"] != "str":
             self.dyn_imports.append(line(node))
+        if (
+            c == ["setattr"] and len(args) >= 2 and args[1]["k"] != "str" and _is_module(args[0])
+        ) or c == ["exec"]:
+            self.dyn_defs.append(line(node))
         if c in ENV_CALLS and args and args[0]["k"] == "str":
             self._env(scope, args[0]["value"], node)
         if len(c) == 2 and c[0] in REQUEST_NAMES and c[1] in BODY_ATTRS:
@@ -540,6 +571,8 @@ class _PySummary:
         }
         if self.dyn_imports:
             out["dynImports"] = sorted(set(self.dyn_imports))
+        if self.dyn_defs:
+            out["dynDefs"] = sorted(set(self.dyn_defs))
         return out
 
 

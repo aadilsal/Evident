@@ -381,7 +381,7 @@ def summary(coverage: JSON) -> JSON:
     return out
 
 
-LABELS = {"files": "files", "dependencies": "imports", "routes": "routes"}
+LABELS = {"files": "files", "dependencies": "imports", "routes": "routes", "symbols": "symbols"}
 
 
 def lines(coverage: JSON) -> str:

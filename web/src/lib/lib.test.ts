@@ -184,6 +184,17 @@ describe("analysis coverage", () => {
     expect(files.reasons).toEqual(["3 unsupported-language", "2 parse-error", "1 too-large"]);
   });
 
+  it("adds a symbols row when the graph has one (schema 1.4.0)", () => {
+    const rows = coverageRows({
+      files: cat(1, 1),
+      dependencies: cat(0, 0),
+      routes: cat(0, 0),
+      symbols: cat(12, 8, { "dynamic-definition": 2, "dynamic-registration": 2 }),
+    });
+    expect(rows.map((r) => r.label)).toEqual(["Files", "Imports", "Routes", "Symbols"]);
+    expect(rows[3].percent).toBe(66);
+  });
+
   it("is empty for graphs made before schema 1.3.0", () => {
     expect(coverageRows(undefined)).toEqual([]);
   });

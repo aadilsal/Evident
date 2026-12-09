@@ -36,7 +36,9 @@ Fixed before looking at any engine output:
 
 | Metric | Meaning |
 | --- | --- |
+| Symbol discovery | Labelled changed symbols that are in the symbol inventory (found at all) |
 | Detected changes | Changed symbols Evident mapped / labelled changed symbols |
+| Symbol resolution | Labelled call/import relationships between changed and affected symbols that Evident has as edges (step 2B) |
 | Impact precision / recall | Reported impacted routes, models and services vs `impacted.yaml` |
 | Missed dependencies | Labelled impacts not reported, each classified with the [failure taxonomy](../failure-taxonomy.md) |
 | False positives | Reported impacts or findings the labels say are wrong (class F) |

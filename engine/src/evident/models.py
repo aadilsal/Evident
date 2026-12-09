@@ -231,6 +231,7 @@ class Graph:
     schema_version: str = GRAPH_SCHEMA_VERSION
     stack: JSON | None = None
     coverage: JSON | None = None  # since schema 1.3.0; see evident.coverage
+    symbols: list[JSON] | None = None  # since schema 1.4.0; see evident.symbols
 
     def to_dict(self) -> JSON:
         d: JSON = {
@@ -242,6 +243,8 @@ class Graph:
             d["stack"] = self.stack
         if self.coverage is not None:
             d["coverage"] = self.coverage
+        if self.symbols is not None:
+            d["symbols"] = self.symbols
         d.update(
             nodes=[n.to_dict() for n in self.nodes],
             edges=[e.to_dict() for e in self.edges],
@@ -262,6 +265,7 @@ class Graph:
             d["schemaVersion"],
             d.get("stack"),
             d.get("coverage"),
+            d.get("symbols"),
         )
 
     def check_integrity(self) -> list[str]:
@@ -280,6 +284,16 @@ class Graph:
         all_evidence += [ev for x in self.findings for ev in x.evidence]
         problems += [
             f"bad line range {ev.ref}" for ev in all_evidence if ev.end_line < ev.start_line
+        ]
+        problems += [
+            f"symbol {s['name']} -> missing {s['nodeId']}"
+            for s in self.symbols or []
+            if "nodeId" in s and s["nodeId"] not in known
+        ]
+        problems += [
+            f"bad line range in symbol {s['name']}"
+            for s in self.symbols or []
+            if s["endLine"] < s["line"]
         ]
         for name, cat in (self.coverage or {}).items():
             missed = cat["discovered"] - cat["resolved"]

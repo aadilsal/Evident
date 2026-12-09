@@ -1,0 +1,8 @@
+# Nothing calls the changed code; it builds the config object that modules read at import.
+affected:
+  - id: sym:server.js#connect
+    reason: reads config.db when connecting to MongoDB
+    path: [server.js:55]
+unknowable:
+  - what: config read at import by config/express.js, config/passport/*.js and app/mailer
+    reason: module-level reads of an exported object, not calls; app-wide in effect

@@ -1,0 +1,34 @@
+# Routes are mounted at /api (server.ts:47), /api/user and /api/admin (routes/routes.ts:7-8).
+# Every handler is `handleX = createHandler(...)` and every request now passes through the new createHandler.
+affected:
+  - id: sym:src/middlewares/auth.ts#authenticate
+    reason: builds its middleware with createHandler
+    path: [src/middlewares/auth.ts:11]
+  - id: route:GET /api/user
+    reason: authenticate() and handleGetUser are both createHandler products
+    path: [src/routes/user-routes.ts:14, src/controllers/user-controllers.ts:116]
+  - id: route:GET /api/user/verify
+    reason: handleVerifyUser now validated inside createHandler (validator middleware removed)
+    path: [src/routes/user-routes.ts:15, src/controllers/user-controllers.ts:73]
+  - id: route:POST /api/user/create
+    reason: handleAddUser validated inside createHandler
+    path: [src/routes/user-routes.ts:16, src/controllers/user-controllers.ts:43]
+  - id: route:POST /api/user/login
+    reason: handleUserLogin validated inside createHandler
+    path: [src/routes/user-routes.ts:17, src/controllers/user-controllers.ts:24]
+  - id: route:POST /api/user/remove
+    reason: handleDeleteUser validated inside createHandler
+    path: [src/routes/user-routes.ts:18, src/controllers/user-controllers.ts:98]
+  - id: route:PUT /api/user/update
+    reason: handleUpdateUser validated inside createHandler
+    path: [src/routes/user-routes.ts:19, src/controllers/user-controllers.ts:131]
+  - id: route:GET /api/admin/all-users
+    reason: handleGetAllUsers is a createHandler product; admin authenticate() too
+    path: [src/routes/admin-routes.ts:17, src/controllers/admin-controllers.ts:15]
+  - id: route:GET /api/admin/all-verfied-users
+    reason: handleGetAllVerifiedUsers is a createHandler product
+    path: [src/routes/admin-routes.ts:18, src/controllers/admin-controllers.ts:8]
+  - id: route:DELETE /api/admin/remove-unverified-users
+    reason: handleDeleteAllUnverifiedUsers is a createHandler product
+    path: [src/routes/admin-routes.ts:19, src/controllers/admin-controllers.ts:22]
+unknowable: []

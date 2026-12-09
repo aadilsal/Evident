@@ -1,0 +1,16 @@
+# pr-001 jatindotdev/express-drizzle-postgres-starter#23 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: hard # every handler is a binding made by the createHandler factory, whose contract changed
+changed:
+  - id: sym:src/utils/create.ts#createHandler
+    file: src/utils/create.ts
+    line: 10
+    note: signature changed; now validates req against an optional zod schema before calling the handler
+  - id: sym:src/middlewares/auth.ts#authenticate
+    file: src/middlewares/auth.ts
+    line: 6
+  - id: sym:src/services/user-services.ts#updateUser
+    file: src/services/user-services.ts
+    line: 104
+    note: type-only change
+removed:
+  - id: sym:src/middlewares/validator.ts#validateRequest

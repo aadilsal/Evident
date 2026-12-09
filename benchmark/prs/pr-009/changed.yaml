@@ -1,0 +1,21 @@
+# pr-009 Vivify-Ideas/nestjs-boilerplate#18 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: hard # a global pipe and a class-validator decorator: both act only through Nest's request pipeline
+changed:
+  - id: sym:src/main.ts#bootstrap
+    file: src/main.ts
+    line: 8
+  - id: sym:src/modules/auth/register.payload.ts#RegisterPayload
+    file: src/modules/auth/register.payload.ts
+    line: 7
+  - id: sym:src/modules/common/transformer/abstract-transform.pipe.ts#AbstractTransformPipe
+    file: src/modules/common/transformer/abstract-transform.pipe.ts
+    line: 3
+    note: new
+  - id: sym:src/modules/common/transformer/trim-strings.pipe.ts#TrimStringsPipe
+    file: src/modules/common/transformer/trim-strings.pipe.ts
+    line: 3
+    note: new
+  - id: sym:src/modules/common/validator/same-as.validator.ts#SameAs
+    file: src/modules/common/validator/same-as.validator.ts
+    line: 3
+    note: new

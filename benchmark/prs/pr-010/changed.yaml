@@ -1,0 +1,7 @@
+# pr-010 madhums/node-express-mongoose-demo#259 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: easy # module-level config construction; no function changed; behaviour intended to be identical
+changed: []
+module_level:
+  - file: config/index.js
+    lines: [8, 32, 33, 34]
+    note: util._extend replaced by Object.assign when building the exported config object

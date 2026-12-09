@@ -1,0 +1,38 @@
+# pr-007 jatindotdev/express-drizzle-postgres-starter#20 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: medium # error-model rewrite: a global error handler, a shared error class, and every handler's response body
+changed:
+  - id: sym:src/utils/errors.ts#BackendError
+    file: src/utils/errors.ts
+    line: 120
+  - id: sym:src/utils/errors.ts#errorHandler
+    file: src/utils/errors.ts
+    line: 140
+  - id: sym:src/utils/errors.ts#handleValidationError
+    file: src/utils/errors.ts
+    line: 97
+  - id: sym:src/utils/errors.ts#handle404Error
+    file: src/utils/errors.ts
+    line: 199
+  - id: sym:src/utils/errors.ts#getStatusFromErrorCode
+    file: src/utils/errors.ts
+    line: 28
+    note: new
+  - id: sym:src/utils/errors.ts#getMessageFromErrorCode
+    file: src/utils/errors.ts
+    line: 74
+    note: new
+  - id: sym:src/middlewares/auth.ts#authenticate
+    file: src/middlewares/auth.ts
+    line: 6
+  - id: sym:src/utils/jwt.ts#verifyToken
+    file: src/utils/jwt.ts
+    line: 14
+  - id: sym:src/services/user-services.ts#verifyUser
+    file: src/services/user-services.ts
+    line: 53
+  - id: sym:src/services/user-services.ts#deleteUser
+    file: src/services/user-services.ts
+    line: 79
+  - id: sym:src/services/user-services.ts#updateUser
+    file: src/services/user-services.ts
+    line: 135

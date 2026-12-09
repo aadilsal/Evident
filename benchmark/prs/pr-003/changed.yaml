@@ -1,0 +1,19 @@
+# pr-003 Vivify-Ideas/nestjs-boilerplate#26 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: hard # UsersService.get reaches every guarded route only through Passport's JwtStrategy (DI + AuthGuard)
+changed:
+  - id: sym:src/modules/user/user.service.ts#UsersService.get
+    file: src/modules/user/user.service.ts
+    line: 14
+  - id: sym:src/modules/user/user.service.ts#UsersService.getByEmail
+    file: src/modules/user/user.service.ts
+    line: 18
+  - id: sym:src/modules/user/user.service.ts#UsersService.create
+    file: src/modules/user/user.service.ts
+    line: 22
+  - id: sym:src/modules/auth/auth.controller.ts#AuthController.getLoggedInUser
+    file: src/modules/auth/auth.controller.ts
+    line: 46
+  - id: sym:src/modules/common/decorator/current-user.decorator.ts#CurrentUser
+    file: src/modules/common/decorator/current-user.decorator.ts
+    line: 3
+    note: new

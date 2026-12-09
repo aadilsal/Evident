@@ -1,0 +1,36 @@
+# Status codes and JSON bodies change for errors (new codes, errorHandler) and for success responses
+# (success/message fields removed). errorHandler is app-wide (server.ts:51), so every route's error path changes.
+affected:
+  - id: sym:src/middlewares/auth.ts#authenticate
+    reason: calls verifyToken; throws the new BackendError codes
+    path: [src/middlewares/auth.ts:28]
+  - id: route:GET /api/user
+    reason: authenticate(); handleGetUser body changed; errorHandler
+    path: [src/routes/user-routes.ts:21, src/controllers/user-controllers.ts:116]
+  - id: route:GET /api/user/verify
+    reason: handleVerifyUser -> verifyUser and getStatusFromErrorCode
+    path: [src/routes/user-routes.ts:22, src/controllers/user-controllers.ts:73]
+  - id: route:POST /api/user/create
+    reason: handleAddUser error codes
+    path: [src/routes/user-routes.ts:23, src/controllers/user-controllers.ts:43]
+  - id: route:POST /api/user/login
+    reason: handleUserLogin error codes and body
+    path: [src/routes/user-routes.ts:24, src/controllers/user-controllers.ts:24]
+  - id: route:POST /api/user/remove
+    reason: handleDeleteUser -> deleteUser; body changed
+    path: [src/routes/user-routes.ts:25, src/controllers/user-controllers.ts:98]
+  - id: route:PUT /api/user/update
+    reason: handleUpdateUser -> updateUser; body changed
+    path: [src/routes/user-routes.ts:31, src/controllers/user-controllers.ts:131]
+  - id: route:GET /api/admin/all-users
+    reason: body changed (success removed); admin authenticate()
+    path: [src/routes/admin-routes.ts:17, src/controllers/admin-controllers.ts:15]
+  - id: route:GET /api/admin/all-verfied-users
+    reason: body changed (success removed)
+    path: [src/routes/admin-routes.ts:18, src/controllers/admin-controllers.ts:8]
+  - id: route:DELETE /api/admin/remove-unverified-users
+    reason: errorHandler and admin authenticate()
+    path: [src/routes/admin-routes.ts:19, src/controllers/admin-controllers.ts:22]
+unknowable:
+  - what: errorHandler formatting every route's errors
+    reason: Express error middleware is registered once (server.ts:51) and invoked by next(err), not called

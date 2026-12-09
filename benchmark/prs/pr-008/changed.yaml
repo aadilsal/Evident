@@ -1,0 +1,9 @@
+# pr-008 watscho/express-mongodb-rest-api-boilerplate#13 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: easy # two validator methods merge two ifs; behaviour intended to be identical
+changed:
+  - id: sym:src/validator/userValidator.js#UserValidator.newPassword
+    file: src/validator/userValidator.js
+    line: 76
+  - id: sym:src/validator/userValidator.js#UserValidator.changePassword
+    file: src/validator/userValidator.js
+    line: 92

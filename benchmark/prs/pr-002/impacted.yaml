@@ -1,0 +1,13 @@
+# JSON body changes from `user` to `{ user }`: every client of these routes sees it.
+# Routes are registered at the root (src/index.js:27, src/route/index.js:5).
+affected:
+  - id: route:GET /user
+    reason: auth.user is AuthController.user (module/auth/index.js:4)
+    path: [src/route/auth.js:15, src/module/auth/index.js:4]
+  - id: route:POST /update-user
+    reason: auth.updateUser is AuthController.updateUser
+    path: [src/route/auth.js:24, src/module/auth/index.js:13]
+  - id: route:POST /switch-locale
+    reason: auth.switchLocale is AuthController.switchLocale
+    path: [src/route/auth.js:25, src/module/auth/index.js:14]
+unknowable: []

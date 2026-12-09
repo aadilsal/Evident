@@ -1,0 +1,6 @@
+# pr-005 wassim249/fastapi-langgraph-agent-production-ready-template#108 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: medium # one function; consumers reach it through import-time construction and LangGraph node wiring
+changed:
+  - id: sym:app/services/llm/registry.py#_build_llm
+    file: app/services/llm/registry.py
+    line: 32

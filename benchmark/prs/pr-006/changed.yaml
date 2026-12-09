@@ -1,0 +1,14 @@
+# pr-006 nyaadevs/nyaa#594 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: medium # a shared utility used by models, views, the API and Jinja templates (via a context processor)
+changed:
+  - id: sym:nyaa/torrents.py#create_magnet
+    file: nyaa/torrents.py
+    line: 99
+  - id: sym:nyaa/torrents.py#_create_magnet
+    file: nyaa/torrents.py
+    line: 80
+    note: new, lru_cache
+  - id: sym:nyaa/models.py#TorrentBase.magnet_uri
+    file: nyaa/models.py
+    line: 253
+    note: cache.memoize removed

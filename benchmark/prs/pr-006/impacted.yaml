@@ -1,0 +1,47 @@
+# Magnet links are now built by an lru_cached helper; TorrentBase.magnet_uri is no longer memoized.
+affected:
+  - id: sym:nyaa/models.py#TorrentBase.magnet_uri
+    reason: calls create_magnet
+    path: [nyaa/models.py:254]
+  - id: sym:nyaa/views/torrents.py#redirect_magnet
+    reason: calls torrents.create_magnet
+    path: [nyaa/views/torrents.py:313]
+  - id: sym:nyaa/api_handler.py#v2_api_upload
+    reason: reads torrent.magnet_uri
+    path: [nyaa/api_handler.py:109, nyaa/models.py:254]
+  - id: sym:nyaa/api_handler.py#v2_api_info
+    reason: reads torrent.magnet_uri
+    path: [nyaa/api_handler.py:175, nyaa/models.py:254]
+  - id: route:GET /view/:torrent_id/magnet
+    reason: redirect_magnet
+    path: [nyaa/views/torrents.py:306, nyaa/views/torrents.py:313]
+  - id: route:POST /api/upload
+    reason: v2_api_upload
+    path: [nyaa/api_handler.py:71, nyaa/api_handler.py:109, nyaa/models.py:254]
+  - id: route:POST /api/v2/upload
+    reason: v2_api_upload
+    path: [nyaa/api_handler.py:72, nyaa/api_handler.py:109, nyaa/models.py:254]
+  - id: route:GET /api/info/:torrent_id_or_hash
+    reason: v2_api_info
+    path: [nyaa/api_handler.py:126, nyaa/api_handler.py:175, nyaa/models.py:254]
+  - id: route:GET /view/:torrent_id
+    reason: view.html renders torrent.magnet_uri
+    path: [nyaa/views/torrents.py:18, nyaa/views/torrents.py:75]
+  - id: route:POST /view/:torrent_id
+    reason: same view, POST
+    path: [nyaa/views/torrents.py:18, nyaa/views/torrents.py:75]
+  - id: route:GET /
+    reason: home.html includes search_results.html (magnet_uri / create_magnet_from_es_torrent)
+    path: [nyaa/views/main.py:64, nyaa/views/main.py:175]
+  - id: route:GET /rss
+    reason: render_rss renders rss.xml (magnet links)
+    path: [nyaa/views/main.py:63, nyaa/views/main.py:164]
+  - id: route:GET /user/:user_name
+    reason: user.html includes search_results.html
+    path: [nyaa/views/users.py:22, nyaa/views/users.py:169]
+  - id: route:POST /user/:user_name
+    reason: same view, POST
+    path: [nyaa/views/users.py:22, nyaa/views/users.py:169]
+unknowable:
+  - what: templates calling create_magnet_from_es_torrent and reading magnet_uri
+    reason: Jinja templates and a context processor (template_utils.py:24) aren't Python call sites

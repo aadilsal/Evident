@@ -1,0 +1,30 @@
+# _build_llm now raises for an OpenAI-compatible base_url without its own api_key.
+affected:
+  - id: sym:app/services/llm/registry.py#LLMRegistry.get
+    reason: calls _build_llm
+    path: [app/services/llm/registry.py:144]
+  - id: sym:app/services/llm/service.py#LLMService.__init__
+    reason: calls LLMRegistry.get
+    path: [app/services/llm/service.py:62, app/services/llm/registry.py:144]
+  - id: sym:app/services/llm/service.py#LLMService._call_with_fallback
+    reason: its model-override target calls LLMRegistry.get
+    path: [app/services/llm/service.py:267, app/services/llm/registry.py:144]
+  - id: sym:app/services/llm/service.py#LLMService.call
+    reason: calls _call_with_fallback
+    path:
+      [
+        app/services/llm/service.py:132,
+        app/services/llm/service.py:267,
+        app/services/llm/registry.py:144,
+      ]
+  - id: route:POST /api/v1/chatbot/chat
+    reason: answers with LLMs built by _build_llm (LLMRegistry.LLMS at import; LangGraphAgent._chat via add_node)
+    path: [app/api/v1/chatbot.py:35, app/api/v1/chatbot.py:65, app/core/langgraph/graph.py:158]
+  - id: route:POST /api/v1/chatbot/chat/stream
+    reason: same LLMs through get_stream_response
+    path: [app/api/v1/chatbot.py:77, app/api/v1/chatbot.py:118, app/core/langgraph/graph.py:158]
+unknowable:
+  - what: LLMRegistry.LLMS built by a class-body list comprehension at import (registry.py:102)
+    reason: import-time construction; a misconfigured model now fails app start
+  - what: LangGraphAgent._chat reached through graph_builder.add_node("chat", self._chat)
+    reason: framework wiring

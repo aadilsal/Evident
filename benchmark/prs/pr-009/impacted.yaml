@@ -1,0 +1,23 @@
+# Every @Body() is now trimmed by a global pipe (except password fields); register also needs passwordConfirmation.
+affected:
+  - id: route:POST /api/auth/login
+    reason: LoginPayload body passes through the global TrimStringsPipe (main.ts:12)
+    path:
+      [
+        src/modules/auth/auth.controller.ts:22,
+        src/modules/auth/auth.controller.ts:26,
+        src/main.ts:12,
+      ]
+  - id: route:POST /api/auth/register
+    reason: RegisterPayload gains @SameAs('password'); body trimmed by the global pipe
+    path:
+      [
+        src/modules/auth/auth.controller.ts:31,
+        src/modules/auth/auth.controller.ts:35,
+        src/modules/auth/register.payload.ts:35,
+      ]
+unknowable:
+  - what: TrimStringsPipe applied to every body via app.useGlobalPipes
+    reason: framework pipeline, registered once at bootstrap, never called by route code
+  - what: SameAs enforced through class-validator's registerDecorator
+    reason: decorator metadata read by ValidationPipe at runtime

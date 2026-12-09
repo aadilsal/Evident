@@ -1,0 +1,9 @@
+# Behaviour-preserving refactor; impact = what depends on the changed validators (it breaks if the refactor is wrong).
+affected:
+  - id: route:POST /new-password
+    reason: newPasswordValidator is UserValidator.newPassword (validator/index.js:8)
+    path: [src/route/auth.js:22, src/validator/index.js:8]
+  - id: route:POST /change-password
+    reason: changePasswordValidator is UserValidator.changePassword (validator/index.js:9)
+    path: [src/route/auth.js:23, src/validator/index.js:9]
+unknowable: []

@@ -1,0 +1,15 @@
+# pr-004 madhums/node-express-mongoose-demo#357 · labelled 2026-12-09 from the diff and source at head, before any Evident run
+tier: medium # Mongoose schema methods and a virtual, reached through a Passport strategy and a model constructor
+changed:
+  - id: model:User
+    file: app/models/user.js
+    line: 17
+    note: salt field removed
+  - id: sym:app/models/user.js#UserSchema.methods.authenticate
+    file: app/models/user.js
+    line: 110
+  - id: sym:app/models/user.js#UserSchema.methods.encryptPassword
+    file: app/models/user.js
+    line: 122
+removed:
+  - id: sym:app/models/user.js#UserSchema.methods.makeSalt

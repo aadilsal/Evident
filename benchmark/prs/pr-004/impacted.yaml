@@ -1,0 +1,13 @@
+# Hashing moves from salted SHA-1 to bcrypt: existing hashes stop verifying; new passwords hash differently.
+affected:
+  - id: route:POST /users/session
+    reason: the local Passport strategy calls user.authenticate
+    path: [config/routes.js:37, config/passport/local.js:30]
+  - id: route:POST /users
+    reason: users.create builds new User(req.body); the password virtual's setter calls encryptPassword
+    path: [config/routes.js:35, app/controllers/users.js:31]
+unknowable:
+  - what: password virtual setter running encryptPassword when `new User(req.body)` sets password
+    reason: Mongoose virtuals run implicitly on assignment
+  - what: stored SHA-1 hashes failing bcrypt.compareSync after deploy
+    reason: data compatibility, not code structure

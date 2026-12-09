@@ -1,0 +1,34 @@
+# Query changes in UsersService (findOne by object, save without create) and a new param decorator.
+affected:
+  - id: sym:src/modules/auth/auth.service.ts#AuthService.validateUser
+    reason: calls getByEmail
+    path: [src/modules/auth/auth.service.ts:25]
+  - id: sym:src/modules/auth/auth.controller.ts#AuthController.register
+    reason: calls create
+    path: [src/modules/auth/auth.controller.ts:37]
+  - id: sym:src/modules/auth/jwt.strategy.ts#JwtStrategy.validate
+    reason: calls get
+    path: [src/modules/auth/jwt.strategy.ts:26]
+  - id: sym:src/modules/auth/auth.controller.ts#AuthController.login
+    reason: calls validateUser
+    path: [src/modules/auth/auth.controller.ts:28, src/modules/auth/auth.service.ts:25]
+  - id: route:POST /api/auth/login
+    reason: login -> validateUser -> getByEmail
+    path:
+      [
+        src/modules/auth/auth.controller.ts:23,
+        src/modules/auth/auth.controller.ts:28,
+        src/modules/auth/auth.service.ts:25,
+      ]
+  - id: route:POST /api/auth/register
+    reason: register -> create
+    path: [src/modules/auth/auth.controller.ts:32, src/modules/auth/auth.controller.ts:37]
+  - id: route:GET /api/auth/me
+    reason: handler changed (CurrentUser); AuthGuard runs JwtStrategy.validate -> get
+    path: [src/modules/auth/auth.controller.ts:43, src/modules/auth/auth.controller.ts:46]
+  - id: route:GET /
+    reason: AuthGuard() runs JwtStrategy.validate -> UsersService.get (Passport wiring)
+    path: [src/modules/main/app.controller.ts:12, src/modules/auth/jwt.strategy.ts:26]
+unknowable:
+  - what: AuthGuard() invoking JwtStrategy.validate on guarded routes
+    reason: framework wiring (Passport strategy registered by class through Nest DI)

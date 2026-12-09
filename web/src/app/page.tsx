@@ -42,15 +42,16 @@ export default function Home() {
       <section className="grid grid-cols-12 gap-x-xl gap-y-2xl pt-2xl pb-xl">
         <div className="col-span-12 lg:col-span-7">
           <p className="font-condensed text-label-sm uppercase text-on-surface-muted">
-            Architecture maps for JS/TS and Python web apps
+            The AI trust layer for software changes
           </p>
           <h1 className="mt-md text-headline-lg sm:text-display">
-            Every arrow on this map has a receipt.
+            Ship AI-generated code with confidence.
           </h1>
           <p className="mt-lg max-w-[36rem] text-body-lg text-on-surface-muted">
-            Evident reads a codebase and draws what talks to what: routes, middleware, database
-            tables and external services. Click anything and it shows the exact lines of code that
-            prove it.
+            Evident maps what your code actually reaches (routes, middleware, database tables and
+            external services) and proves every claim with the exact lines of code. Today it maps
+            JS/TS and Python web apps. Next: evidence-backed impact and risk on every pull request,
+            before code reaches production.
           </p>
           <div className="mt-xl max-w-[36rem]">
             <RepoInput autoFocus />

@@ -24,9 +24,9 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Evident: evidence-backed architecture maps", template: "%s · Evident" },
+  title: { default: "Evident: the AI trust layer for software changes", template: "%s · Evident" },
   description:
-    "Paste a GitHub URL and get a map of routes, models and services. Every box and arrow links to the line of code that proves it.",
+    "Ship AI-generated code with confidence. Evident maps what your code reaches (routes, models and services) and links every claim to the line of code that proves it.",
 };
 
 export const viewport: Viewport = {

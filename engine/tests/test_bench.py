@@ -159,3 +159,29 @@ def test_coverage_is_summed_over_repos_and_compared_with_the_baseline() -> None:
     table = coverage_trend(current, baseline)
     assert "| routes | 80.0% (8/10) | 90.0% (9/10) | +10.0 pts |" in table
     assert "| symbols | n/a | 75.0% (3/4) | new |" in table
+
+
+def test_honesty_counts_silent_misses() -> None:
+    from evident.bench import honesty
+
+    def repo(
+        name: str, tp: int, fn: int, resolved: int, discovered: int, **cov: object
+    ) -> dict[str, Any]:
+        return {
+            "repo": name,
+            "categories": {
+                "routes": {"tp": tp, "fn": fn, "recall": tp / (tp + fn) if tp + fn else 1}
+            },
+            "coverage": {"routes": {"resolved": resolved, "discovered": discovered, **cov}},
+        }
+
+    repos = [
+        repo("flagged/by-unresolved", 1, 9, 0, 4),
+        repo("flagged/by-gap", 0, 5, 0, 0, gaps=["unsupported-framework: Koa"]),
+        repo("silent/looks-complete", 2, 8, 2, 2),
+        repo("fine/full-recall", 10, 0, 10, 10),
+        repo("fine/nothing-labelled", 0, 0, 2, 5),
+    ]
+    assert honesty(repos) == {
+        "routes": {"missed": 3, "flagged": 2, "silent": ["silent/looks-complete"]}
+    }

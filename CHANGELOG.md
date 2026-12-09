@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Non-literal `import(x)`, `require(x)`, `importlib.import_module(x)` and `__import__(x)` are recorded, so they show up as unresolved imports instead of disappearing
 - The skill says what the map couldn't see when an answer depends on it
 - Coverage trend: `evident-bench` records analysis coverage per repo and in total, prints it against the baseline engine (reported, not gated: a wider engine can lower a ratio while getting better), and keeps the ratios in history entries. The baseline now carries coverage (dependencies 94.2%, files 100%, routes 99.9% on the 19 development repos; scores unchanged)
+- Honesty metric in `evident-bench`: among repos where real recall is below 90%, how many did analysis coverage flag, and which were silent misses (output looked complete). Held-out, engine 0.6.0-dev.1: route coverage 70.9% (234/330), and coverage flagged 5 of 7 low-recall repos; silent: Buuntu/fastapi-react, pinry/pinry, whose missed routes never entered the discovered set
 - `benchmark/failure-taxonomy.md` (every miss gets a class before it's fixed; held-out misses classified) and the PR benchmark scaffold (`benchmark/prs.yaml`, `benchmark/prs/README.md`)
 
 ### Docs

@@ -269,8 +269,8 @@ def run_repo(root: Path, repo: JSON, held_out: bool = False) -> JSON | None:
 
 
 def coverage_counts(coverage: JSON) -> JSON:
-    keys = ("discovered", "resolved")
-    return {cat: {k: c[k] for k in keys} for cat, c in coverage.items()}
+    keys = ("discovered", "resolved", "gaps")
+    return {cat: {k: c[k] for k in keys if k in c} for cat, c in coverage.items()}
 
 
 def total_coverage(repos: list[JSON]) -> JSON:
@@ -368,6 +368,28 @@ def held_out_report(repos: list[JSON], *, samples: int = 10_000) -> JSON:
             "f1Worst": f1s[0],
             "perfectRepos": sum(1 for f in f1s if f == 1.0),
         }
+    return out
+
+
+HONESTY_RECALL = 0.9
+COVERAGE_OF = {"routes": "routes"}  # scored category -> coverage category that should warn
+
+
+def honesty(repos: list[JSON]) -> JSON:
+    """Does Evident fail honestly? Among repos where real recall is below 90%, how many did
+    coverage flag (something unresolved, or a gap)? An unflagged one is a silent miss: the
+    dangerous kind, because the output looks complete."""
+    out: JSON = {}
+    for cat, cov_cat in COVERAGE_OF.items():
+        missed, silent = [], []
+        for r in repos:
+            s, c = r["categories"].get(cat), r.get("coverage", {}).get(cov_cat)
+            if not s or c is None or s["tp"] + s["fn"] == 0 or s["recall"] >= HONESTY_RECALL:
+                continue
+            missed.append(r["repo"])
+            if c["resolved"] == c["discovered"] and not c.get("gaps"):
+                silent.append(r["repo"])
+        out[cat] = {"missed": len(missed), "flagged": len(missed) - len(silent), "silent": silent}
     return out
 
 
@@ -485,6 +507,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         summary["heldOut"] = held_out_report(summary["repos"])
         summary["evidentSha"] = local_head(root)
         print("\n" + _held_out_table(summary["heldOut"]))
+    summary["honesty"] = honesty(summary["repos"])
+    for cat, h in summary["honesty"].items():
+        print(
+            f"\nHonesty ({cat}): coverage flagged {h['flagged']} of {h['missed']} repos with "
+            f"recall < {HONESTY_RECALL:.0%}; silent misses: {', '.join(h['silent']) or 'none'}"
+        )
     if args.verbose:
         for r in summary["repos"]:
             print(f"\n## {r['repo']}")

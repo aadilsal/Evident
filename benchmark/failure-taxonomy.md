@@ -35,6 +35,10 @@ Applies to the held-out benchmark, the PR benchmark (`benchmark/prs/`), and part
 | `dynamic-import`, `dynamic-path` | C |
 | `not-found`, `unresolved-alias`, `unresolved-workspace`, `absolute-path`, `target-not-analysed` | B2 if a resolver rule is missing (e.g. an alias style); L or nothing if the file really doesn't exist |
 
+## Silent misses
+
+A miss is **silent** when analysis coverage showed nothing unresolved and no gap, so the output looked complete. `evident-bench` reports them on every run (the honesty line). Held-out, engine 0.6.0-dev.1: coverage flagged 5 of the 7 repos with route recall below 90%; the silent ones are Buuntu/fastapi-react (`auth_router = r = APIRouter()`) and pinry/pinry (`include(views.router.urls)` through a module). Both are B2 misses that never entered the discovered set, which coverage can't see by design. Closing that gap means spotting route-shaped registrations the adapters don't recognise and reporting them as unresolved. That's the next honesty fix, and silent misses rank above ordinary misses when picking what to fix.
+
 ## Held-out misses so far, classified
 
 From [held-out/README.md](held-out/README.md) (engines 0.4.0 and 0.5.0).

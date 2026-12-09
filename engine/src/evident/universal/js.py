@@ -48,6 +48,7 @@ class _Summary:
     def __init__(self, root: ts.Node) -> None:
         self.root = root
         self.imports: list[JSON] = []
+        self.dyn_imports: list[int] = []  # import(x) / require(x) with a non-literal x
         self.reexports: list[JSON] = []
         self.exports: dict[str, str] = {}
         self.vars: dict[str, JSON] = {}
@@ -229,6 +230,8 @@ class _Summary:
                 self.imports.append(
                     {"spec": spec, "line": line(node), "names": [], "kind": "dynamic"}
                 )
+            else:
+                self.dyn_imports.append(line(node))
             return
         c = chain(fn)
         if c is None:
@@ -239,6 +242,8 @@ class _Summary:
                 self.imports.append(
                     {"spec": spec, "line": line(node), "names": [], "kind": "require"}
                 )
+            elif not spec and _has_args(node):
+                self.dyn_imports.append(line(node))
             return
         if len(c) == 2 and c[1] in ("json", "formData") and self._is_request(scope, c[0]):
             self.scopes[scope].setdefault("body", line(node))
@@ -530,6 +535,8 @@ class _Summary:
             "classes": self.classes,
             "scopes": self.scopes,
         }
+        if self.dyn_imports:
+            out["dynImports"] = sorted(set(self.dyn_imports))
         if self.directive:
             out["directive"] = self.directive
         return out
@@ -697,6 +704,11 @@ def _first_string_arg(call: ts.Node) -> str | None:
     if args is None or not args.named_children:
         return None
     return string_value(args.named_children[0])
+
+
+def _has_args(call: ts.Node) -> bool:
+    args = call.child_by_field_name("arguments")
+    return args is not None and args.named_child_count > 0
 
 
 def _require_spec(value: ts.Node) -> str | None:

@@ -103,6 +103,7 @@ Defined in [schema/graph.schema.json](../schema/graph.schema.json) (JSON Schema 
 - **Nodes:** `route`, `handler`, `function`, `middleware`, `model`, `service`, `module`, `envVar`; `container` (from `docker-compose.yml`) is planned for schema `1.1.0`, and `framework` enums grow as adapters land
 - **Edges:** `handles` (route → handler), `guards` (middleware → route), `calls`, `imports`, `reads` (fn → model | envVar), `writes` (fn → model), `relates` (model → model), `uses` (fn | module → service)
 - **Every node and edge:** `evidence[]` (≥ 1 item: `file`, `startLine`, `endLine`, `sha`), `source` (`extracted` | `inferred`), `confidence` (0–1)
+- **coverage** (since 1.3.0): analysis coverage per category (`files`, `dependencies`, `routes`): what the engine resolved out of what it found, every unresolved item with its reason, file and line, and `gaps` for blind spots such as a framework with no adapter. Computed in `coverage.py` at the points where the linker already decides; not accuracy ([ADR-0011](adr/0011-risk-levels-and-coverage-not-confidence.md))
 - **groups[]:** LLM output, always `inferred`, members are existing node IDs
 - **findings[]:** health-check results with evidence
 - **Node IDs** are deterministic: `<type>:<natural key>`, e.g. `route:POST /api/invoices`, `handler:app/api/invoices/route.ts#POST`, `model:Invoice`, `envVar:STRIPE_SECRET_KEY`

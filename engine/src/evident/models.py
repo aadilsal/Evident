@@ -230,6 +230,7 @@ class Graph:
     engine_version: str = ENGINE_VERSION
     schema_version: str = GRAPH_SCHEMA_VERSION
     stack: JSON | None = None
+    coverage: JSON | None = None  # since schema 1.3.0; see evident.coverage
 
     def to_dict(self) -> JSON:
         d: JSON = {
@@ -239,6 +240,8 @@ class Graph:
         }
         if self.stack is not None:
             d["stack"] = self.stack
+        if self.coverage is not None:
+            d["coverage"] = self.coverage
         d.update(
             nodes=[n.to_dict() for n in self.nodes],
             edges=[e.to_dict() for e in self.edges],
@@ -258,6 +261,7 @@ class Graph:
             d["engineVersion"],
             d["schemaVersion"],
             d.get("stack"),
+            d.get("coverage"),
         )
 
     def check_integrity(self) -> list[str]:
@@ -277,6 +281,16 @@ class Graph:
         problems += [
             f"bad line range {ev.ref}" for ev in all_evidence if ev.end_line < ev.start_line
         ]
+        for name, cat in (self.coverage or {}).items():
+            missed = cat["discovered"] - cat["resolved"]
+            listed = len(cat["unresolved"])
+            if missed < 0 or listed > missed or (listed < missed and not cat.get("truncated")):
+                problems.append(f"coverage.{name}: counts don't match the unresolved list")
+            problems += [
+                f"coverage.{name} -> missing {i['nodeId']}"
+                for i in cat["unresolved"]
+                if "nodeId" in i and i["nodeId"] not in known
+            ]
         return problems
 
 

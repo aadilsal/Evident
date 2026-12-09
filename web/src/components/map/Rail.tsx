@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import type { Finding } from "@/lib/schema";
 import { LAYERS, LAYER_LABEL, layerOf, type Layer, type ViewKind } from "@/lib/views";
+import { coverageRows } from "@/lib/format";
 import type { GraphIndex } from "@/lib/graph";
 import { LAYER_BG, LAYER_ICON, LAYER_TEXT, Mono, Severity, cx } from "../ui";
 
@@ -32,6 +33,7 @@ export function Rail(props: Props) {
     (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || a.id.localeCompare(b.id),
   );
   const filterable = props.view === "overview" || props.view === "routes" || props.view === "data";
+  const coverage = coverageRows(props.idx.graph.coverage);
   return (
     <nav
       aria-label="Map controls"
@@ -131,6 +133,35 @@ export function Rail(props: Props) {
             </li>
           ))}
         </ul>
+      )}
+
+      {coverage.length > 0 && (
+        <>
+          <RailHeading className="mt-xl">Analysis coverage</RailHeading>
+          <p className="mb-sm px-sm text-body-sm text-on-surface-muted">
+            What Evident resolved out of what it found. Not accuracy.
+          </p>
+          <ul className="flex flex-col gap-sm px-sm">
+            {coverage.map((row) => (
+              <li key={row.key} className="flex flex-col gap-xs">
+                <span className="flex items-baseline justify-between gap-sm text-body-sm">
+                  {row.label}
+                  <Mono className="text-code-sm">
+                    {row.resolved}/{row.discovered}
+                    {row.percent !== null && (
+                      <span className="ml-xs text-on-surface-muted">{row.percent}%</span>
+                    )}
+                  </Mono>
+                </span>
+                {[...row.reasons, ...row.gaps].map((r) => (
+                  <Mono key={r} className="text-code-sm text-on-surface-muted">
+                    {r}
+                  </Mono>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </nav>
   );

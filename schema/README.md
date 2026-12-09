@@ -15,6 +15,10 @@ Both schemas carry a semver `schemaVersion`.
 - **Minor** (`1.0 → 1.1`): additive only (new optional fields, new enum values the reader can ignore). Old readers keep working.
 - **Major** (`1.x → 2.0`): breaking. Engine, web and skill must update in the same PR.
 
+**1.3.0** (additive): a top-level `coverage` object (analysis coverage): `files`, `dependencies` and `routes`, each with `discovered`, `resolved`, `byReason`, the `unresolved` items (reason, file, line, subject, nodeId; at most 200, `truncated` beyond that) and `gaps` for blind spots that can't be counted ([ADR-0011](../docs/adr/0011-risk-levels-and-coverage-not-confidence.md)).
+
+**CLI 1.3.0** (additive): `stats.coverage` on `analyze` (counts and reasons, no item lists).
+
 **1.2.0** (additive): `fastapi`, `flask`, `django` frameworks; `django-orm`, `sqlalchemy` ORMs.
 
 **CLI 1.2.0** (additive): the `export` command.
@@ -28,4 +32,5 @@ The engine's `ENGINE_VERSION` is separate. It bumps whenever extraction output c
 The engine validator enforces these:
 - Every edge endpoint, group member and finding `nodeId` exists in `nodes`
 - `endLine >= startLine`
+- Per coverage category: `resolved <= discovered`, the unresolved list has exactly `discovered - resolved` items unless `truncated`, and every item `nodeId` exists
 - Node IDs are unique

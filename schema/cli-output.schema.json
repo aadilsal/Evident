@@ -120,6 +120,24 @@
         "stack": {
           "description": "Since 1.1.0. Same shape as the graph's stack.",
           "$ref": "graph.schema.json#/$defs/stack"
+        },
+        "coverage": {
+          "description": "Since 1.3.0. Analysis coverage counts per category (the graph holds the unresolved items).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["discovered", "resolved", "byReason"],
+            "properties": {
+              "discovered": { "type": "integer", "minimum": 0 },
+              "resolved": { "type": "integer", "minimum": 0 },
+              "byReason": {
+                "type": "object",
+                "additionalProperties": { "type": "integer", "minimum": 1 }
+              },
+              "gaps": { "type": "array", "items": { "type": "string" } }
+            }
+          }
         }
       }
     }

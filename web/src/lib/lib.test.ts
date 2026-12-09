@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import golden from "./__fixtures__/express-prisma.parity.json";
+import { coverageRows } from "./format";
 import { findRoute, GraphIndex, impact, routeReach, searchNodes, trace, type Graph } from "./graph";
 import { labelPoint, roundedPath } from "./layout";
 import { checkGraph, evidenceLink } from "./source";
@@ -149,5 +150,41 @@ describe("edge routing helpers", () => {
     ];
     expect(roundedPath(pts)).toBe("M 0 0 L 94 0 Q 100 0 100 6 L 100 20");
     expect(labelPoint(pts)).toEqual({ x: 50, y: 0 });
+  });
+});
+
+describe("analysis coverage", () => {
+  const cat = (discovered: number, resolved: number, byReason: Record<string, number> = {}) => ({
+    discovered,
+    resolved,
+    byReason,
+    unresolved: [],
+  });
+
+  it("rounds down, so 100% only when nothing is unresolved", () => {
+    const rows = coverageRows({
+      files: cat(200, 199, { "parse-error": 1 }),
+      dependencies: cat(0, 0),
+      routes: { ...cat(2, 2), gaps: [{ reason: "unsupported-framework", subject: "Koa" }] },
+    });
+    expect(rows.map((r) => [r.label, r.percent])).toEqual([
+      ["Files", 99],
+      ["Imports", null],
+      ["Routes", 100],
+    ]);
+    expect(rows[2].gaps).toEqual(["unsupported-framework: Koa"]);
+  });
+
+  it("lists the most frequent reasons first", () => {
+    const [files] = coverageRows({
+      files: cat(10, 4, { "too-large": 1, "parse-error": 2, "unsupported-language": 3 }),
+      dependencies: cat(0, 0),
+      routes: cat(0, 0),
+    });
+    expect(files.reasons).toEqual(["3 unsupported-language", "2 parse-error", "1 too-large"]);
+  });
+
+  it("is empty for graphs made before schema 1.3.0", () => {
+    expect(coverageRows(undefined)).toEqual([]);
   });
 });

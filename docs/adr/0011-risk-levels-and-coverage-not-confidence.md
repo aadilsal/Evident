@@ -19,7 +19,7 @@ The engine _can_ count what it resolved out of what it saw: routes with a static
 ## Consequences
 
 - Every headline can be explained by pointing at rules and lines.
-- Coverage is a new, additive field on the graph: `schemaVersion` 1.1.0 → 1.2.0.
+- Coverage is a new, additive field on the graph: `schemaVersion` 1.2.0 → 1.3.0.
 - Unsupported stacks and dynamic code produce MEDIUM more often. That's intended: unknown is said out loud.
 - A less catchy demo headline than a big percentage.
 

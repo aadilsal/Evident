@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "engineVersion": "0.2.0",
   "repo": {
     "host": "github.com",
@@ -8,6 +8,41 @@
     "sha": "0123456789abcdef0123456789abcdef01234567",
     "ref": "main",
     "analyzedAt": "2026-11-07T12:00:00Z"
+  },
+  "coverage": {
+    "files": {
+      "discovered": 4,
+      "resolved": 3,
+      "byReason": {
+        "unsupported-language": 1
+      },
+      "unresolved": [
+        {
+          "reason": "unsupported-language",
+          "file": "scripts/migrate.go"
+        }
+      ]
+    },
+    "dependencies": {
+      "discovered": 6,
+      "resolved": 5,
+      "byReason": {
+        "dynamic-import": 1
+      },
+      "unresolved": [
+        {
+          "reason": "dynamic-import",
+          "file": "lib/plugins.ts",
+          "line": 12
+        }
+      ]
+    },
+    "routes": {
+      "discovered": 1,
+      "resolved": 1,
+      "byReason": {},
+      "unresolved": []
+    }
   },
   "nodes": [
     {
@@ -46,7 +81,10 @@
           "sha": "0123456789abcdef0123456789abcdef01234567"
         }
       ],
-      "attrs": { "file": "app/api/invoices/route.ts", "exportName": "POST" }
+      "attrs": {
+        "file": "app/api/invoices/route.ts",
+        "exportName": "POST"
+      }
     },
     {
       "id": "model:Invoice",
@@ -65,9 +103,20 @@
       "attrs": {
         "tableName": "invoices",
         "fields": [
-          { "name": "id", "type": "String", "isId": true },
-          { "name": "amount", "type": "Int" },
-          { "name": "customer", "type": "Customer", "isRelation": true }
+          {
+            "name": "id",
+            "type": "String",
+            "isId": true
+          },
+          {
+            "name": "amount",
+            "type": "Int"
+          },
+          {
+            "name": "customer",
+            "type": "Customer",
+            "isRelation": true
+          }
         ]
       }
     },
@@ -87,7 +136,13 @@
       ],
       "attrs": {
         "tableName": "Customer",
-        "fields": [{ "name": "id", "type": "String", "isId": true }]
+        "fields": [
+          {
+            "name": "id",
+            "type": "String",
+            "isId": true
+          }
+        ]
       }
     },
     {
@@ -104,7 +159,10 @@
           "sha": "0123456789abcdef0123456789abcdef01234567"
         }
       ],
-      "attrs": { "provider": "stripe", "packages": ["stripe"] }
+      "attrs": {
+        "provider": "stripe",
+        "packages": ["stripe"]
+      }
     },
     {
       "id": "envVar:STRIPE_SECRET_KEY",
@@ -120,7 +178,10 @@
           "sha": "0123456789abcdef0123456789abcdef01234567"
         }
       ],
-      "attrs": { "name": "STRIPE_SECRET_KEY", "documented": false }
+      "attrs": {
+        "name": "STRIPE_SECRET_KEY",
+        "documented": false
+      }
     }
   ],
   "edges": [
@@ -155,7 +216,9 @@
           "sha": "0123456789abcdef0123456789abcdef01234567"
         }
       ],
-      "attrs": { "operation": "create" }
+      "attrs": {
+        "operation": "create"
+      }
     },
     {
       "id": "relates:model:Invoice->model:Customer",
@@ -172,7 +235,9 @@
           "sha": "0123456789abcdef0123456789abcdef01234567"
         }
       ],
-      "attrs": { "relationField": "customer" }
+      "attrs": {
+        "relationField": "customer"
+      }
     },
     {
       "id": "uses:handler:app/api/invoices/route.ts#POST->service:stripe",

@@ -13,6 +13,7 @@ from pathlib import Path
 from evident import __version__, viewer
 from evident import share as sharing
 from evident.analyze import analyze
+from evident.coverage import lines as coverage_lines
 from evident.models import AnalysisError, CommandResult, Graph, ResultItem, UsageError
 from evident.query import (
     TRACE_EDGES,
@@ -132,6 +133,8 @@ def _analyze_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult
         summary += "\n  stack: " + ", ".join(g.stack["adapters"])
     if g.stack and g.stack.get("message"):
         summary += "\n  note: " + str(g.stack["message"])
+    if g.coverage:
+        summary += "\n" + coverage_lines(g.coverage)
     items: list[ResultItem] = []
     per_type = max(1, min(args.limit, 10))
     for node_type in SUMMARY_TYPES:

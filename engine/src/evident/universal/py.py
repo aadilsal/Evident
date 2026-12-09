@@ -169,10 +169,18 @@ def _params(fn: ts.Node) -> tuple[list[str], JSON, JSON]:
     return names, defaults, annos
 
 
+DYNAMIC_IMPORTS = (
+    ["importlib", "import_module"],
+    ["import_module"],
+    ["__import__"],
+)
+
+
 class _PySummary:
     def __init__(self, root: ts.Node) -> None:
         self.root = root
         self.imports: list[JSON] = []
+        self.dyn_imports: list[int] = []  # import_module(x) / __import__(x) with a non-literal x
         self.vars: dict[str, JSON] = {}
         self.classes: dict[str, JSON] = {}
         self.scopes: dict[str, JSON] = {
@@ -455,6 +463,8 @@ class _PySummary:
         if c is None:
             return
         args, kw = _call_args(node)
+        if c in DYNAMIC_IMPORTS and args and args[0]["k"] != "str":
+            self.dyn_imports.append(line(node))
         if c in ENV_CALLS and args and args[0]["k"] == "str":
             self._env(scope, args[0]["value"], node)
         if len(c) == 2 and c[0] in REQUEST_NAMES and c[1] in BODY_ATTRS:
@@ -519,7 +529,7 @@ class _PySummary:
         info.setdefault("selfAttrs", {}).setdefault(c[1], attr)
 
     def to_json(self) -> JSON:
-        return {
+        out: JSON = {
             "lang": "py",
             "imports": self.imports,
             "reexports": [],
@@ -528,6 +538,9 @@ class _PySummary:
             "classes": self.classes,
             "scopes": self.scopes,
         }
+        if self.dyn_imports:
+            out["dynImports"] = sorted(set(self.dyn_imports))
+        return out
 
 
 def _idents(node: ts.Node) -> set[str]:

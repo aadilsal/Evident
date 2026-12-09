@@ -1,0 +1,4 @@
+{
+  "name": "coverage-fixture",
+  "dependencies": { "express": "^4.19.0", "koa": "^2.15.0" }
+}

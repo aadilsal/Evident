@@ -38,6 +38,7 @@ Use human output by default (it's summary-first and short). Add `--json` only wh
 - **Never invent a dependency.** If the tool didn't return it, don't claim it. If you then confirm something by reading code yourself, say it came from reading, not from the map.
 - **Flag doubt.** Results marked `~inferred` (or `"source": "inferred"` in JSON) or with low confidence: say so ("probably", plus the confidence).
 - **Respect the scope note.** If `analyze` prints `note: … isn't supported yet`, say those routes or models are missing from the map instead of reporting "none".
+- **Say what the map couldn't see.** `analyze` prints `analysis coverage` (e.g. `imports 2/9 (22%)`) and the top reasons for what's unresolved. When a "no" or a blast radius depends on a category below 100%, say so ("3 dynamic imports weren't resolved, so this may be incomplete"). Call it analysis coverage, never accuracy.
 - **Exit codes:** `0` ok, `1` no match or findings (not an error), `2` bad usage (fix the arguments), `3` analysis failed (report the message).
 - **Never run `evident share`** unless the user explicitly asks. It uploads graph metadata.
 - **Read-only.** Evident writes only inside `.evident/`, plus `export --out` when the user asked for it.

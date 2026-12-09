@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 from evident import cache
+from evident.coverage import Inventory, is_other_source
+from evident.coverage import summary as coverage_summary
 from evident.extract import FileFacts, extract_file, is_parsed
 from evident.group import GroupSource, LLMClient, assign_groups, client_from_env, has_llm_groups
 from evident.health import run_health
@@ -78,6 +80,11 @@ class AnalyzeResult:
             "llm": self.llm,
             "graphPath": graph_path.replace("\\", "/"),
             **({"stack": self.graph.stack} if self.graph.stack is not None else {}),
+            **(
+                {"coverage": coverage_summary(self.graph.coverage)}
+                if self.graph.coverage is not None
+                else {}
+            ),
         }
 
 
@@ -120,9 +127,12 @@ def _is_test_dir(path: Path, siblings: list[str]) -> bool:
     return not PACKAGE_FILES.isdisjoint(siblings) or any(TEST_FILE.search(n) for n in inside)
 
 
-def discover(root: Path) -> list[tuple[str, Path, os.stat_result]]:
+def discover(
+    root: Path, inventory: Inventory | None = None
+) -> list[tuple[str, Path, os.stat_result]]:
     """Analysable first-party files under root (docs/labelling-guide.md, Scope). Never follows
-    symlinks; skips dot-dirs, build output and tests."""
+    symlinks; skips dot-dirs, build output and tests. Source files in languages Evident doesn't
+    parse go into `inventory` so coverage can report them."""
     found = []
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         dirnames[:] = sorted(
@@ -135,7 +145,11 @@ def discover(root: Path) -> list[tuple[str, Path, os.stat_result]]:
         for name in sorted(filenames):
             path = Path(dirpath) / name
             rel = path.relative_to(root).as_posix()
-            if path.is_symlink() or not is_parsed(rel) or TEST_FILE.search(name):
+            if path.is_symlink() or TEST_FILE.search(name):
+                continue
+            if not is_parsed(rel):
+                if inventory is not None and is_other_source(rel):
+                    inventory.skipped[rel] = "unsupported-language"
                 continue
             found.append((rel, path, path.stat()))
             if len(found) > MAX_FILES:
@@ -230,7 +244,8 @@ def _analyze_dir(
     llm: LLMClient | None = None,
     report: Progress = _quiet,
 ) -> AnalyzeResult:
-    files = discover(root)
+    inventory = Inventory()
+    files = discover(root, inventory)
     report("parse", {"files": len(files)})
     if sum(st.st_size for _, _, st in files) > MAX_REPO_BYTES:
         raise AnalysisError(f"analysable files exceed {MAX_REPO_BYTES >> 20} MB")
@@ -239,7 +254,8 @@ def _analyze_dir(
     fresh: set[str] = set()
     for rel, path, st in files:
         if st.st_size > MAX_FILE_BYTES:
-            continue  # minified or generated; not worth parsing
+            inventory.skipped[rel] = "too-large"  # minified or generated; not worth parsing
+            continue
         old = (previous or {}).get(rel)
         if old and old.size == st.st_size and old.mtime_ns == st.st_mtime_ns:
             entries[rel] = old
@@ -280,7 +296,7 @@ def _analyze_dir(
         entries[rel].facts = extract_file(rel, text, sha)
 
     repo = RepoInfo(host, repo_name, sha, _now(), owner, ref, dirty, worktree_hash)
-    graph = link({rel: e.facts for rel, e in entries.items()}, repo)
+    graph = link({rel: e.facts for rel, e in entries.items()}, repo, inventory)
     routes = sum(1 for n in graph.nodes if n.type == "route")
     report("link", {"nodes": len(graph.nodes), "edges": len(graph.edges), "routes": routes})
     graph.findings = run_health(graph)

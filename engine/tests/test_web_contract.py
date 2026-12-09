@@ -70,6 +70,11 @@ def test_web_stack_list_matches_the_adapter_registry() -> None:
 def test_packaged_schema_copy_matches_the_contract() -> None:
     packaged = Path(__file__).resolve().parents[1] / "src" / "evident" / "graph.schema.json"
     source = ROOT / "schema" / "graph.schema.json"
-    assert packaged.read_bytes() == source.read_bytes(), (
+
+    # Line endings aside (git normalises them; a Windows editor may not), the bytes must match.
+    def lf(path: Path) -> bytes:
+        return path.read_bytes().replace(b"\r\n", b"\n")
+
+    assert lf(packaged) == lf(source), (
         "copy schema/graph.schema.json to engine/src/evident/graph.schema.json"
     )

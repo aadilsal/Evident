@@ -1,0 +1,79 @@
+# pr-020 watscho/express-mongodb-rest-api-boilerplate#7 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # numeric statuses swapped for http-status-codes constants (a new dependency) everywhere; global auth middleware now swallows errors
+changed:
+  - id: sym:src/middleware/authentication.js#authentication
+    file: src/middleware/authentication.js
+    line: 6
+    note: token errors now continue as a guest instead of rejecting
+  - id: sym:src/middleware/authMiddleware.js#AuthMiddleware.isAuth
+    file: src/middleware/authMiddleware.js
+    line: 4
+  - id: sym:src/middleware/authMiddleware.js#AuthMiddleware.isGuest
+    file: src/middleware/authMiddleware.js
+    line: 15
+  - id: sym:src/middleware/authMiddleware.js#AuthMiddleware.isVerified
+    file: src/middleware/authMiddleware.js
+    line: 26
+  - id: sym:src/middleware/authMiddleware.js#AuthMiddleware.isUnverfied
+    file: src/middleware/authMiddleware.js
+    line: 37
+  - id: sym:src/module/auth/authController.js#AuthController.user
+    file: src/module/auth/authController.js
+    line: 17
+  - id: sym:src/module/auth/authController.js#AuthController.signIn
+    file: src/module/auth/authController.js
+    line: 24
+  - id: sym:src/module/auth/authController.js#AuthController.signUp
+    file: src/module/auth/authController.js
+    line: 53
+  - id: sym:src/module/auth/authController.js#AuthController.logout
+    file: src/module/auth/authController.js
+    line: 88
+  - id: sym:src/module/auth/authController.js#AuthController.verifyRequest
+    file: src/module/auth/authController.js
+    line: 106
+  - id: sym:src/module/auth/authController.js#AuthController.verify
+    file: src/module/auth/authController.js
+    line: 121
+  - id: sym:src/module/auth/authController.js#AuthController.resetPassword
+    file: src/module/auth/authController.js
+    line: 160
+  - id: sym:src/module/auth/authController.js#AuthController.newPassword
+    file: src/module/auth/authController.js
+    line: 193
+  - id: sym:src/module/auth/authController.js#AuthController.changePassword
+    file: src/module/auth/authController.js
+    line: 232
+  - id: sym:src/module/auth/authController.js#AuthController.updateUser
+    file: src/module/auth/authController.js
+    line: 255
+  - id: sym:src/module/auth/authController.js#AuthController.switchLocale
+    file: src/module/auth/authController.js
+    line: 298
+  - id: sym:src/validator/userValidator.js#UserValidator.signIn
+    file: src/validator/userValidator.js
+    line: 5
+  - id: sym:src/validator/userValidator.js#UserValidator.signUp
+    file: src/validator/userValidator.js
+    line: 27
+  - id: sym:src/validator/userValidator.js#UserValidator.verify
+    file: src/validator/userValidator.js
+    line: 49
+  - id: sym:src/validator/userValidator.js#UserValidator.resetPassword
+    file: src/validator/userValidator.js
+    line: 60
+  - id: sym:src/validator/userValidator.js#UserValidator.newPassword
+    file: src/validator/userValidator.js
+    line: 76
+  - id: sym:src/validator/userValidator.js#UserValidator.changePassword
+    file: src/validator/userValidator.js
+    line: 97
+  - id: sym:src/validator/userValidator.js#UserValidator.updateUser
+    file: src/validator/userValidator.js
+    line: 118
+  - id: sym:src/validator/userValidator.js#UserValidator.switchLocale
+    file: src/validator/userValidator.js
+    line: 145
+module_level:
+  - file: src/index.js
+    note: CORS options and the 404 catch-all use the constants

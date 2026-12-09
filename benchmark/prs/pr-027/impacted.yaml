@@ -1,0 +1,23 @@
+# Login and register return a new token shape and the user; guarded routes authenticate through the changed strategy.
+affected:
+  - id: sym:src/modules/auth/auth.controller.ts#AuthController.login
+    reason: calls createToken
+    path: [src/modules/auth/auth.controller.ts:21]
+  - id: sym:src/modules/auth/auth.controller.ts#AuthController.register
+    reason: calls createToken
+    path: [src/modules/auth/auth.controller.ts:30]
+  - id: route:POST /api/auth/login
+    reason: login calls createToken
+    path: [src/modules/auth/auth.controller.ts:15, src/modules/auth/auth.controller.ts:21]
+  - id: route:POST /api/auth/register
+    reason: register calls createToken
+    path: [src/modules/auth/auth.controller.ts:24, src/modules/auth/auth.controller.ts:30]
+  - id: route:GET /api/auth/me
+    reason: AuthGuard runs JwtStrategy.validate
+    path: [src/modules/auth/auth.controller.ts:34, src/modules/auth/jwt.strategy.ts:20]
+  - id: route:GET /
+    reason: AuthGuard runs JwtStrategy.validate
+    path: [src/modules/main/app.controller.ts:12, src/modules/auth/jwt.strategy.ts:20]
+unknowable:
+  - what: JwtStrategy.validate called by AuthGuard
+    reason: Passport strategy wiring (framework)

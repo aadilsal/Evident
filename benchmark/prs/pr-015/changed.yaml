@@ -1,0 +1,20 @@
+# pr-015 Vivify-Ideas/nestjs-boilerplate#16 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: hard # class-validator decorators backed by Nest DI (useContainer), registered through a global module
+changed:
+  - id: sym:src/main.ts#bootstrap
+    file: src/main.ts
+    line: 7
+  - id: sym:src/modules/auth/register.payload.ts#RegisterPayload
+    file: src/modules/auth/register.payload.ts
+    line: 6
+  - id: sym:src/modules/main/app.module.ts#AppModule
+    file: src/modules/main/app.module.ts
+    line: 34
+  - id: sym:src/modules/common/validator/unique.validator.ts#UniqueValidator
+    file: src/modules/common/validator/unique.validator.ts
+    line: 14
+    note: new
+  - id: sym:src/modules/common/validator/exists.validator.ts#ExistsValidator
+    file: src/modules/common/validator/exists.validator.ts
+    line: 14
+    note: new

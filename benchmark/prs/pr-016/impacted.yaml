@@ -1,0 +1,11 @@
+# Social login looks the user up by a different id field; the verify callback runs on the OAuth callback.
+affected:
+  - id: route:GET /auth/github/callback
+    reason: passport.authenticate('github') runs the GithubStrategy verify callback
+    path: [config/routes.js:49, config/passport/github.js:21]
+  - id: route:GET /auth/twitter/callback
+    reason: passport.authenticate('twitter') runs the TwitterStrategy verify callback
+    path: [config/routes.js:51, config/passport/twitter.js:21]
+unknowable:
+  - what: strategy verify callbacks invoked by Passport by strategy name
+    reason: framework wiring (strategies registered in config/passport.js)

@@ -1,0 +1,6 @@
+# pr-024 nyaadevs/nyaa#589 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: easy # one condition in the database search: admins skip the page limit
+changed:
+  - id: sym:nyaa/search.py#search_db
+    file: nyaa/search.py
+    line: 369

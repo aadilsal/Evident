@@ -1,0 +1,13 @@
+# Registering with an email that already exists now fails validation (a DB check via @Unique).
+affected:
+  - id: route:POST /api/auth/register
+    reason: the RegisterPayload body is validated with @Unique([User]) by the global ValidationPipe
+    path:
+      [
+        src/modules/auth/auth.controller.ts:31,
+        src/modules/auth/auth.controller.ts:35,
+        src/modules/auth/register.payload.ts:11,
+      ]
+unknowable:
+  - what: UniqueValidator resolved from the Nest container (useContainer in bootstrap) when ValidationPipe validates the body
+    reason: decorator metadata and DI, read at runtime

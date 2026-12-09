@@ -1,0 +1,7 @@
+# pr-022 madhums/node-express-mongoose-demo#154 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: easy # the model bootstrap skips dotfiles (editor swap files) when requiring app/models
+changed: []
+module_level:
+  - file: server.js
+    line: 32
+    note: filter on the model files required at startup

@@ -1,0 +1,27 @@
+# Upload rate limiting for logged-in users now also counts torrents from their IP: the web upload page and both API upload routes.
+affected:
+  - id: sym:nyaa/backend.py#check_uploader_ratelimit
+    reason: calls filter_uploader
+    path: [nyaa/backend.py:151]
+  - id: sym:nyaa/backend.py#handle_torrent_upload
+    reason: calls check_uploader_ratelimit
+    path: [nyaa/backend.py:179, nyaa/backend.py:151]
+  - id: sym:nyaa/views/torrents.py#upload
+    reason: calls check_uploader_ratelimit and handle_torrent_upload
+    path: [nyaa/views/torrents.py:458, nyaa/backend.py:151]
+  - id: sym:nyaa/api_handler.py#v2_api_upload
+    reason: calls handle_torrent_upload
+    path: [nyaa/api_handler.py:101, nyaa/backend.py:179, nyaa/backend.py:151]
+  - id: route:GET /upload
+    reason: upload calls check_uploader_ratelimit
+    path: [nyaa/views/torrents.py:442, nyaa/views/torrents.py:458, nyaa/backend.py:151]
+  - id: route:POST /upload
+    reason: same view
+    path: [nyaa/views/torrents.py:442, nyaa/views/torrents.py:458, nyaa/backend.py:151]
+  - id: route:POST /api/upload
+    reason: v2_api_upload calls handle_torrent_upload
+    path: [nyaa/api_handler.py:71, nyaa/api_handler.py:101, nyaa/backend.py:179]
+  - id: route:POST /api/v2/upload
+    reason: same handler
+    path: [nyaa/api_handler.py:72, nyaa/api_handler.py:101, nyaa/backend.py:179]
+unknowable: []

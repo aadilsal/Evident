@@ -1,0 +1,6 @@
+# pr-030 nyaadevs/nyaa#583 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # the upload rate limit counts uploads from the user's IP too; the change sits in a nested function
+changed:
+  - id: sym:nyaa/backend.py#check_uploader_ratelimit.filter_uploader
+    file: nyaa/backend.py
+    line: 140

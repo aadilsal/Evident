@@ -1,0 +1,24 @@
+# Login checks bcrypt hashes; registration stores them (through the column transformer); every response that returns a User is serialized by toJSON.
+affected:
+  - id: sym:src/modules/auth/auth.controller.ts#AuthController.login
+    reason: calls validateUser
+    path: [src/modules/auth/auth.controller.ts:27]
+  - id: route:POST /api/auth/login
+    reason: login calls validateUser; the response includes the user
+    path: [src/modules/auth/auth.controller.ts:22, src/modules/auth/auth.controller.ts:27]
+  - id: route:POST /api/auth/register
+    reason: UsersService.create saves the user, which runs PasswordTransformer.to; the response includes the user
+    path:
+      [
+        src/modules/auth/auth.controller.ts:31,
+        src/modules/auth/auth.controller.ts:36,
+        src/modules/user/user.service.ts:35,
+      ]
+  - id: route:GET /api/auth/me
+    reason: returns the User, serialized by toJSON
+    path: [src/modules/auth/auth.controller.ts:42, src/modules/auth/auth.controller.ts:46]
+unknowable:
+  - what: PasswordTransformer.to runs on repository.save
+    reason: TypeORM column transformer (framework)
+  - what: User.toJSON runs on response serialization
+    reason: JSON.stringify protocol (framework)

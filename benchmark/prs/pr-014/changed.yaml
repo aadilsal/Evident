@@ -1,0 +1,7 @@
+# pr-014 watscho/express-mongodb-rest-api-boilerplate#12 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: hard # a Mongoose toJSON override: JSON.stringify calls it implicitly through res.json
+changed:
+  - id: model:User
+    file: src/module/auth/user.js
+    line: 40
+    note: userSchema.methods.toJSON added

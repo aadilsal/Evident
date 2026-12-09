@@ -1,0 +1,10 @@
+# pr-016 madhums/node-express-mongoose-demo#223 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: hard # anonymous Passport verify callbacks, run only through passport.authenticate('github'|'twitter')
+changed: []
+anonymous:
+  - file: config/passport/github.js
+    line: 21
+    note: verify callback now matches github.id as a number
+  - file: config/passport/twitter.js
+    line: 21
+    note: verify callback now matches twitter.id_str

@@ -1,0 +1,3 @@
+# No behaviour changes: whitespace in signatures, and req.context ends up holding the same user and token.
+affected: []
+unknowable: []

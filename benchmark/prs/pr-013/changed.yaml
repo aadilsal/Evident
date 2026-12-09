@@ -1,0 +1,19 @@
+# pr-013 jatindotdev/express-drizzle-postgres-starter#19 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # config values move from a validated, defaulted object to raw process.env reads
+changed:
+  - id: sym:src/services/user-services.ts#sendVerificationEmail
+    file: src/services/user-services.ts
+    line: 91
+  - id: sym:src/services/user-services.ts#updateUser
+    file: src/services/user-services.ts
+    line: 131
+  - id: sym:src/utils/email.ts#getEmailClient
+    file: src/utils/email.ts
+    line: 5
+module_level:
+  - file: src/utils/config.ts
+    note: values no longer exported; schema defaults (API_BASE_URL '/api', FROM_NAME 'Verify') no longer applied to the values the code reads
+  - file: src/utils/db.ts
+  - file: src/utils/jwt.ts
+  - file: src/controllers/user-controllers.ts
+    note: handleAddUser now passes process.env.API_BASE_URL

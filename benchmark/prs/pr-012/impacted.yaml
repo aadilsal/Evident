@@ -1,0 +1,17 @@
+# With USE_BAKED_SEARCH on, the home page, its RSS and user pages search through search_db_baked.
+affected:
+  - id: route:GET /
+    reason: home calls search_db_baked when USE_BAKED_SEARCH is set
+    path: [nyaa/views/main.py:64, nyaa/views/main.py:190]
+  - id: route:GET /rss
+    reason: same home view
+    path: [nyaa/views/main.py:63, nyaa/views/main.py:190]
+  - id: route:GET /user/:user_name
+    reason: view_user calls search_db_baked
+    path: [nyaa/views/users.py:22, nyaa/views/users.py:189]
+  - id: route:POST /user/:user_name
+    reason: same view, POST
+    path: [nyaa/views/users.py:22, nyaa/views/users.py:189]
+unknowable:
+  - what: whether the new path runs at all
+    reason: gated by the USE_BAKED_SEARCH config value

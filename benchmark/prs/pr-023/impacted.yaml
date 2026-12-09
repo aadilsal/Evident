@@ -1,0 +1,15 @@
+# Both chat routes schedule their memory update (and session naming) through create_background_task.
+affected:
+  - id: sym:app/api/v1/chatbot.py#chat
+    reason: calls get_response and maybe_name_session
+    path: [app/api/v1/chatbot.py:65]
+  - id: sym:app/api/v1/chatbot.py#chat_stream
+    reason: calls get_stream_response and maybe_name_session
+    path: [app/api/v1/chatbot.py:118]
+  - id: route:POST /api/v1/chatbot/chat
+    reason: handler calls get_response and maybe_name_session
+    path: [app/api/v1/chatbot.py:35, app/api/v1/chatbot.py:65]
+  - id: route:POST /api/v1/chatbot/chat/stream
+    reason: handler calls get_stream_response and maybe_name_session
+    path: [app/api/v1/chatbot.py:77, app/api/v1/chatbot.py:118]
+unknowable: []

@@ -1,0 +1,14 @@
+# Every res.json(user) now omits password, resetPassword and verification token fields.
+affected:
+  - id: route:GET /user
+    reason: AuthController.user returns res.json(user)
+    path: [src/route/auth.js:15, src/module/auth/authController.js:21]
+  - id: route:POST /update-user
+    reason: AuthController.updateUser returns res.json(user)
+    path: [src/route/auth.js:24, src/module/auth/authController.js:292]
+  - id: route:POST /switch-locale
+    reason: AuthController.switchLocale returns res.json(user)
+    path: [src/route/auth.js:25, src/module/auth/authController.js:307]
+unknowable:
+  - what: toJSON invoked by JSON.stringify inside res.json
+    reason: implicit runtime protocol, never called by name

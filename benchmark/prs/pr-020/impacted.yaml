@@ -1,0 +1,40 @@
+# Every auth route's handler, validator or guard changed (statuses through the new constants); the global authentication middleware runs on every request.
+affected:
+  - id: route:GET /user
+    reason: isAuth and AuthController.user changed
+    path: [src/route/auth.js:15]
+  - id: route:POST /sign-in
+    reason: isGuest, signInValidator and signIn changed
+    path: [src/route/auth.js:16]
+  - id: route:POST /sign-up
+    reason: isGuest, signUpValidator and signUp changed
+    path: [src/route/auth.js:17]
+  - id: route:POST /logout
+    reason: isAuth and logout changed
+    path: [src/route/auth.js:18]
+  - id: route:POST /verify-request
+    reason: isAuth, isUnverfied and verifyRequest changed
+    path: [src/route/auth.js:19]
+  - id: route:POST /verify
+    reason: verifyValidator and verify changed
+    path: [src/route/auth.js:20]
+  - id: route:POST /reset-password
+    reason: isGuest, resetPasswordValidator and resetPassword changed
+    path: [src/route/auth.js:21]
+  - id: route:POST /new-password
+    reason: isGuest, newPasswordValidator and newPassword changed
+    path: [src/route/auth.js:22]
+  - id: route:POST /change-password
+    reason: isAuth, changePasswordValidator and changePassword changed
+    path: [src/route/auth.js:23]
+  - id: route:POST /update-user
+    reason: isAuth, updateUserValidator and updateUser changed
+    path: [src/route/auth.js:24]
+  - id: route:POST /switch-locale
+    reason: isAuth, switchLocaleValidator and switchLocale changed
+    path: [src/route/auth.js:25]
+unknowable:
+  - what: authentication runs before every route
+    reason: global middleware registered with app.use in src/index.js
+  - what: handlers and validators are singleton methods re-exported through @app/module and @app/validator
+    reason: CommonJS object exports (B2)

@@ -1,0 +1,7 @@
+# pr-025 jatindotdev/express-drizzle-postgres-starter#15 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: easy # the inline GET / handler returned an invalid status code
+changed: []
+anonymous:
+  - file: src/server.ts
+    line: 31
+    note: inline handler of GET / (status 4040 removed)

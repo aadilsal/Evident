@@ -1,0 +1,19 @@
+# Adding a comment changes (mailer path, email fallback); deleting one is new; article pages render the new delete control.
+affected:
+  - id: sym:app/controllers/comments.js#create
+    reason: calls article.addComment
+    path: [app/controllers/comments.js:31]
+  - id: route:POST /articles/:id/comments
+    reason: comments.create calls addComment
+    path: [config/routes.js:106, app/controllers/comments.js:31]
+  - id: route:GET /articles/:id/comments
+    reason: same handler
+    path: [config/routes.js:107, app/controllers/comments.js:31]
+  - id: route:DELETE /articles/:id/comments/:commentId
+    reason: new route; load, hasAuthorization, destroy and removeComment all new
+    path: [config/routes.js:108]
+unknowable:
+  - what: comments.load runs for any route with :commentId
+    reason: app.param wiring
+  - what: GET /articles/:id renders comment.jade
+    reason: templates aren't parsed

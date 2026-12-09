@@ -1,0 +1,14 @@
+# pr-026 watscho/express-mongodb-rest-api-boilerplate#1 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: easy # lint formatting (a space before method parentheses) plus an equivalent rewrite of how the auth context is set
+changed:
+  - id: sym:src/middleware/authentication.js#authentication
+    file: src/middleware/authentication.js
+    line: 6
+    note: replaces req.context instead of mutating the empty object it just assigned; same result
+module_level:
+  - file: src/middleware/authMiddleware.js
+    note: method signature lines reformatted only (every method)
+  - file: src/module/auth/authController.js
+    note: same
+  - file: src/validator/userValidator.js
+    note: same

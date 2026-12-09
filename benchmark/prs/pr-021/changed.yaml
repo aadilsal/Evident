@@ -1,0 +1,24 @@
+# pr-021 Vivify-Ideas/nestjs-boilerplate#14 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: hard # password hashing moves to bcrypt inside a TypeORM column transformer; serialization moves to an entity toJSON
+changed:
+  - id: sym:src/modules/auth/auth.service.ts#AuthService.validateUser
+    file: src/modules/auth/auth.service.ts
+    line: 24
+  - id: sym:src/modules/user/password.transformer.ts#PasswordTransformer.to
+    file: src/modules/user/password.transformer.ts
+    line: 5
+  - id: sym:src/modules/user/user.entity.ts#User.toJSON
+    file: src/modules/user/user.entity.ts
+    line: 33
+    note: new; @Exclude removed from password
+  - id: sym:src/modules/user/user.entity.ts#User
+    file: src/modules/user/user.entity.ts
+    line: 13
+  - id: sym:src/modules/user/user.service.ts#UsersService.getByEmailAndPass
+    file: src/modules/user/user.service.ts
+    line: 27
+    note: removed (base line); no callers remain
+  - id: sym:src/utils/Hash.ts#Hash
+    file: src/utils/Hash.ts
+    line: 3
+    note: new

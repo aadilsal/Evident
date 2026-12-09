@@ -1,0 +1,11 @@
+# Verification emails now use raw env values: an unset API_BASE_URL or FROM_NAME no longer falls back to its default.
+affected:
+  - id: route:POST /api/user/create
+    reason: handleAddUser passes process.env.API_BASE_URL to sendVerificationEmail (FROM_NAME/FROM_EMAIL from env)
+    path: [src/routes/user-routes.ts:23, src/controllers/user-controllers.ts:54]
+  - id: route:PUT /api/user/update
+    reason: handleUpdateUser -> updateUser -> sendVerificationEmail
+    path: [src/routes/user-routes.ts:31, src/controllers/user-controllers.ts:136]
+unknowable:
+  - what: defaults applied by configSchema.parse no longer reaching the code
+    reason: environment-driven configuration

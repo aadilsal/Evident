@@ -1,0 +1,27 @@
+# pr-017 wassim249/fastapi-langgraph-agent-production-ready-template#103 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # registry builds models via init_chat_model; retry/fallback error handling widened
+changed:
+  - id: sym:app/services/llm/registry.py#LLMRegistry.get
+    file: app/services/llm/registry.py
+    line: 103
+  - id: sym:app/services/llm/registry.py#_build_llm
+    file: app/services/llm/registry.py
+    line: 32
+    note: new
+  - id: sym:app/services/llm/registry.py#_is_openai_model
+    file: app/services/llm/registry.py
+    line: 23
+    note: new
+  - id: sym:app/services/llm/service.py#LLMService._invoke_with_retry
+    file: app/services/llm/service.py
+    line: 177
+  - id: sym:app/services/llm/service.py#LLMService._fallback_loop
+    file: app/services/llm/service.py
+    line: 299
+  - id: sym:app/utils/graph.py#prepare_messages
+    file: app/utils/graph.py
+    line: 130
+    note: type cast only
+module_level:
+  - file: app/services/llm/registry.py
+    note: LLMRegistry.LLMS built with _build_llm at import

@@ -1,0 +1,19 @@
+# pr-023 wassim249/fastapi-langgraph-agent-production-ready-template#106 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # fire-and-forget tasks now go through a shared helper that keeps a reference
+changed:
+  - id: sym:app/utils/tasks.py#create_background_task
+    file: app/utils/tasks.py
+    line: 12
+    note: new
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_response
+    file: app/core/langgraph/graph.py
+    line: 269
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_stream_response
+    file: app/core/langgraph/graph.py
+    line: 340
+  - id: sym:app/services/session_naming.py#maybe_name_session
+    file: app/services/session_naming.py
+    line: 74
+module_level:
+  - file: app/services/session_naming.py
+    note: _background_tasks set removed (moved to app/utils/tasks.py)

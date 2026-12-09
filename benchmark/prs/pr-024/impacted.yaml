@@ -1,0 +1,23 @@
+# Database search (used when Elasticsearch isn't) changes the page limit for admins.
+affected:
+  - id: sym:nyaa/views/main.py#home
+    reason: calls search_db
+    path: [nyaa/views/main.py:189]
+  - id: sym:nyaa/views/users.py#view_user
+    reason: calls search_db
+    path: [nyaa/views/users.py:188]
+  - id: route:GET /
+    reason: home calls search_db
+    path: [nyaa/views/main.py:64, nyaa/views/main.py:189]
+  - id: route:GET /rss
+    reason: same home view
+    path: [nyaa/views/main.py:63, nyaa/views/main.py:189]
+  - id: route:GET /user/:user_name
+    reason: view_user calls search_db
+    path: [nyaa/views/users.py:22, nyaa/views/users.py:188]
+  - id: route:POST /user/:user_name
+    reason: same view, POST
+    path: [nyaa/views/users.py:22, nyaa/views/users.py:188]
+unknowable:
+  - what: whether the database path runs
+    reason: chosen by the USE_ELASTIC_SEARCH config and the query

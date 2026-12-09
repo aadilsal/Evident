@@ -1,0 +1,42 @@
+# pr-028 madhums/node-express-mongoose-demo#94 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # comment deletion: a new route, param loader, authorization middleware, model method and array utilities
+changed:
+  - id: sym:app/models/article.js#ArticleSchema.methods.addComment
+    file: app/models/article.js
+    line: 112
+    note: mailer require path changed; email fallback added
+  - id: sym:app/models/article.js#ArticleSchema.methods.removeComment
+    file: app/models/article.js
+    line: 138
+    note: new
+  - id: sym:app/controllers/comments.js#load
+    file: app/controllers/comments.js
+    line: 13
+    note: new
+  - id: sym:app/controllers/comments.js#destroy
+    file: app/controllers/comments.js
+    line: 42
+    note: new
+  - id: sym:config/middlewares/authorization.js#comment.hasAuthorization
+    file: config/middlewares/authorization.js
+    line: 47
+    note: new
+  - id: sym:lib/utils.js#indexof
+    file: lib/utils.js
+    line: 36
+    note: new
+  - id: sym:lib/utils.js#findByParam
+    file: lib/utils.js
+    line: 70
+    note: new
+  - id: route:DELETE /articles/:id/comments/:commentId
+    file: config/routes.js
+    line: 108
+    note: new route
+module_level:
+  - file: config/routes.js
+    note: app.param('id') moved above the article routes (same behaviour); commentAuth array added
+  - file: config/middlewares/authorization.js
+    note: user and article hasAuthorization reformatted only
+  - file: app/views/comments/comment.jade
+    note: template shows a delete control

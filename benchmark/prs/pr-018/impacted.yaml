@@ -1,0 +1,16 @@
+# The search pages read the new hits.total shape; the sync daemon and the import script send typeless bulk actions.
+affected:
+  - id: route:GET /
+    reason: home is the handler and its changed line runs on every Elasticsearch search
+    path: [nyaa/views/main.py:64, nyaa/views/main.py:170]
+  - id: route:GET /rss
+    reason: same home view
+    path: [nyaa/views/main.py:63, nyaa/views/main.py:170]
+  - id: sym:sync_es.py#BinlogReader.run_happy
+    reason: calls reindex_torrent, delet_this and reindex_stats
+    path: [sync_es.py:219]
+unknowable:
+  - what: the import script's module-level bulk call to mk_es
+    reason: script entry point, not a symbol
+  - what: search_results.html behaviour
+    reason: Jinja templates aren't parsed

@@ -1,0 +1,26 @@
+# Memory ingest now sends only the latest user turn with a custom extraction prompt.
+affected:
+  - id: sym:app/services/memory.py#MemoryService.search
+    reason: calls _get_memory (now built with the custom prompt)
+    path: [app/services/memory.py:79]
+  - id: sym:app/services/memory.py#MemoryService.initialize
+    reason: calls _get_memory
+    path: [app/services/memory.py:57]
+  - id: sym:app/main.py#lifespan
+    reason: calls memory_service.initialize at startup
+    path: [app/main.py:68, app/services/memory.py:57]
+  - id: sym:app/api/v1/chatbot.py#chat
+    reason: calls agent.get_response
+    path: [app/api/v1/chatbot.py:65]
+  - id: sym:app/api/v1/chatbot.py#chat_stream
+    reason: its event generator calls agent.get_stream_response
+    path: [app/api/v1/chatbot.py:118]
+  - id: route:POST /api/v1/chatbot/chat
+    reason: chat -> get_response -> memory_service.add
+    path: [app/api/v1/chatbot.py:35, app/api/v1/chatbot.py:65]
+  - id: route:POST /api/v1/chatbot/chat/stream
+    reason: chat_stream -> get_stream_response -> memory_service.add
+    path: [app/api/v1/chatbot.py:77, app/api/v1/chatbot.py:118]
+unknowable:
+  - what: lifespan run by FastAPI at startup
+    reason: framework lifecycle

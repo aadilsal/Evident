@@ -1,0 +1,6 @@
+# pr-029 wassim249/fastapi-langgraph-agent-production-ready-template#101 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: easy # one line in the login handler: lower-case the email
+changed:
+  - id: sym:app/api/v1/auth.py#login
+    file: app/api/v1/auth.py
+    line: 203

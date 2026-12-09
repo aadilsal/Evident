@@ -1,0 +1,32 @@
+# Every /api route's handler and middleware changed; errors now flow to the global errorHandler.
+affected:
+  - id: route:GET /api/user
+    reason: authenticate and handleGetUser changed
+    path: [src/routes/user-routes.ts:21]
+  - id: route:GET /api/user/verify
+    reason: validateRequest and handleVerifyUser changed
+    path: [src/routes/user-routes.ts:22]
+  - id: route:POST /api/user/create
+    reason: validateRequest and handleAddUser changed
+    path: [src/routes/user-routes.ts:23]
+  - id: route:POST /api/user/login
+    reason: validateRequest and handleUserLogin changed
+    path: [src/routes/user-routes.ts:24]
+  - id: route:POST /api/user/remove
+    reason: authenticate, validateRequest and handleDeleteUser changed
+    path: [src/routes/user-routes.ts:25]
+  - id: route:PUT /api/user/update
+    reason: authenticate and handleUpdateUser changed
+    path: [src/routes/user-routes.ts:31]
+  - id: route:GET /api/admin/all-users
+    reason: admin authenticate and handleGetAllUsers changed
+    path: [src/routes/admin-routes.ts:17]
+  - id: route:GET /api/admin/all-verfied-users
+    reason: admin authenticate and handleGetAllVerifiedUsers changed
+    path: [src/routes/admin-routes.ts:18]
+  - id: route:DELETE /api/admin/remove-unverified-users
+    reason: admin authenticate and handleDeleteAllUnverifiedUsers changed
+    path: [src/routes/admin-routes.ts:19]
+unknowable:
+  - what: errorHandler applies to every route
+    reason: Express error middleware wiring (app.use)

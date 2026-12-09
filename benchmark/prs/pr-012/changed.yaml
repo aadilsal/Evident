@@ -1,0 +1,25 @@
+# pr-012 nyaadevs/nyaa#592 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # a new search path behind a config flag, called from two views
+changed:
+  - id: sym:nyaa/views/main.py#home
+    file: nyaa/views/main.py
+    line: 65
+  - id: sym:nyaa/views/users.py#view_user
+    file: nyaa/views/users.py
+    line: 23
+  - id: sym:nyaa/search.py#search_db_baked
+    file: nyaa/search.py
+    line: 613
+    note: new
+  - id: sym:nyaa/search.py#baked_paginate
+    file: nyaa/search.py
+    line: 803
+    note: new
+  - id: sym:nyaa/search.py#ShoddyLRU
+    file: nyaa/search.py
+    line: 761
+    note: new
+  - id: sym:nyaa/search.py#BakedPair
+    file: nyaa/search.py
+    line: 542
+    note: new

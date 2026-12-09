@@ -1,0 +1,5 @@
+# Only which files under app/models get required at startup; every real model file still matches.
+affected: []
+unknowable:
+  - what: which model files load
+    reason: decided by directory contents at runtime (fs.readdirSync)

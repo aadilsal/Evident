@@ -1,0 +1,31 @@
+# Models are now built through init_chat_model (any provider); retries and fallback catch any provider's errors.
+affected:
+  - id: sym:app/services/llm/service.py#LLMService.__init__
+    reason: calls LLMRegistry.get
+    path: [app/services/llm/service.py:62]
+  - id: sym:app/services/llm/service.py#LLMService._call_with_fallback
+    reason: calls _fallback_loop; its override target calls LLMRegistry.get
+    path: [app/services/llm/service.py:297]
+  - id: sym:app/services/llm/service.py#LLMService.call
+    reason: calls _call_with_fallback
+    path: [app/services/llm/service.py:133, app/services/llm/service.py:297]
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent._chat
+    reason: calls llm_service.call
+    path: [app/core/langgraph/graph.py:159, app/services/llm/service.py:133]
+  - id: sym:app/services/session_naming.py#_persist_session_name
+    reason: calls llm_service.call
+    path: [app/services/session_naming.py:55, app/services/llm/service.py:133]
+  - id: sym:app/services/session_naming.py#maybe_name_session
+    reason: schedules _persist_session_name
+    path: [app/services/session_naming.py:86, app/services/session_naming.py:55]
+  - id: route:POST /api/v1/chatbot/chat
+    reason: maybe_name_session and the agent's chat node both reach llm_service.call
+    path: [app/api/v1/chatbot.py:35, app/api/v1/chatbot.py:63, app/services/session_naming.py:86]
+  - id: route:POST /api/v1/chatbot/chat/stream
+    reason: same, through the streaming handler
+    path: [app/api/v1/chatbot.py:77, app/api/v1/chatbot.py:105, app/services/session_naming.py:86]
+unknowable:
+  - what: LangGraphAgent._chat reached through graph_builder.add_node at graph build
+    reason: framework wiring
+  - what: LLMRegistry.LLMS built at import
+    reason: import-time construction

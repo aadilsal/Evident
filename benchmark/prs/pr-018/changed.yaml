@@ -1,0 +1,24 @@
+# pr-018 nyaadevs/nyaa#576 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # Elasticsearch 7 upgrade: hits.total becomes an object, _type removed from bulk actions
+changed:
+  - id: sym:nyaa/views/main.py#home
+    file: nyaa/views/main.py
+    line: 65
+    note: reads hits.total.value
+  - id: sym:import_to_es.py#mk_es
+    file: import_to_es.py
+    line: 34
+  - id: sym:sync_es.py#reindex_torrent
+    file: sync_es.py
+    line: 83
+  - id: sym:sync_es.py#reindex_stats
+    file: sync_es.py
+    line: 122
+  - id: sym:sync_es.py#delet_this
+    file: sync_es.py
+    line: 138
+module_level:
+  - file: nyaa/templates/search_results.html
+    note: Jinja template reads hits.total.value
+  - file: es_mapping.yml
+    note: index mapping, not code

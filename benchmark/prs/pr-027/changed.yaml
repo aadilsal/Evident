@@ -1,0 +1,10 @@
+# pr-027 Vivify-Ideas/nestjs-boilerplate#4 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: hard # token payload shrinks to the user id; the Passport JWT strategy looks users up by id
+changed:
+  - id: sym:src/modules/auth/auth.service.ts#AuthService.createToken
+    file: src/modules/auth/auth.service.ts
+    line: 15
+    note: response now includes the user
+  - id: sym:src/modules/auth/jwt.strategy.ts#JwtStrategy.validate
+    file: src/modules/auth/jwt.strategy.ts
+    line: 20

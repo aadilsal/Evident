@@ -1,0 +1,58 @@
+# pr-019 jatindotdev/express-drizzle-postgres-starter#18 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: hard # every handler and middleware rebuilt through a new handler factory; routers built through a router factory
+changed:
+  - id: sym:src/utils/create.ts#createHandler
+    file: src/utils/create.ts
+    line: 9
+    note: new
+  - id: sym:src/utils/create.ts#createRouter
+    file: src/utils/create.ts
+    line: 3
+    note: new
+  - id: sym:src/controllers/admin-controllers.ts#handleGetAllVerifiedUsers
+    file: src/controllers/admin-controllers.ts
+    line: 8
+  - id: sym:src/controllers/admin-controllers.ts#handleGetAllUsers
+    file: src/controllers/admin-controllers.ts
+    line: 16
+  - id: sym:src/controllers/admin-controllers.ts#handleDeleteAllUnverifiedUsers
+    file: src/controllers/admin-controllers.ts
+    line: 24
+  - id: sym:src/controllers/user-controllers.ts#handleUserLogin
+    file: src/controllers/user-controllers.ts
+    line: 25
+  - id: sym:src/controllers/user-controllers.ts#handleAddUser
+    file: src/controllers/user-controllers.ts
+    line: 44
+  - id: sym:src/controllers/user-controllers.ts#handleVerifyUser
+    file: src/controllers/user-controllers.ts
+    line: 70
+  - id: sym:src/controllers/user-controllers.ts#handleDeleteUser
+    file: src/controllers/user-controllers.ts
+    line: 98
+    note: response now includes the deleted user
+  - id: sym:src/controllers/user-controllers.ts#handleGetUser
+    file: src/controllers/user-controllers.ts
+    line: 116
+  - id: sym:src/controllers/user-controllers.ts#handleUpdateUser
+    file: src/controllers/user-controllers.ts
+    line: 132
+  - id: sym:src/middlewares/auth.ts#authenticate
+    file: src/middlewares/auth.ts
+    line: 6
+  - id: sym:src/middlewares/validator.ts#validateRequest
+    file: src/middlewares/validator.ts
+    line: 6
+    note: validation errors now go to errorHandler instead of a local 400
+  - id: sym:src/utils/errors.ts#errorHandler
+    file: src/utils/errors.ts
+    line: 30
+module_level:
+  - file: src/routes/user-routes.ts
+    note: userRoutes is now a default-exported router built by createRouter
+  - file: src/routes/admin-routes.ts
+    note: same
+  - file: src/routes/routes.ts
+    note: same
+  - file: src/server.ts
+    note: mounts the router value instead of calling routes()

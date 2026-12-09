@@ -1,0 +1,23 @@
+# pr-011 wassim249/fastapi-langgraph-agent-production-ready-template#66 · labelled 2026-12-09 blind (validation set), before any Evident run
+tier: medium # memory service change reached from the agent's response paths; a new prompt loaded at memory init
+changed:
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_response
+    file: app/core/langgraph/graph.py
+    line: 268
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_stream_response
+    file: app/core/langgraph/graph.py
+    line: 338
+  - id: sym:app/services/memory.py#MemoryService._get_memory
+    file: app/services/memory.py
+    line: 23
+  - id: sym:app/services/memory.py#MemoryService.add
+    file: app/services/memory.py
+    line: 92
+  - id: sym:app/core/prompts/__init__.py#load_memory_capture_prompt
+    file: app/core/prompts/__init__.py
+    line: 33
+    note: new
+  - id: sym:app/utils/graph.py#latest_user_text
+    file: app/utils/graph.py
+    line: 91
+    note: new

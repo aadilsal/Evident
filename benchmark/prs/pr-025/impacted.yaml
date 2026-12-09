@@ -1,0 +1,6 @@
+# The root route's own handler changed.
+affected:
+  - id: route:GET /
+    reason: its inline handler changed
+    path: [src/server.ts:31, src/server.ts:32]
+unknowable: []

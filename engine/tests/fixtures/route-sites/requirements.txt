@@ -1,0 +1,3 @@
+fastapi
+djangorestframework
+flask-assets

@@ -74,6 +74,7 @@ ASSET_EXTS = frozenset(
         ".csv",
     }
 )
+SITE_SLACK = 0  # lines a site may sit above its route's evidence (decorators); set by measurement
 ALIAS_PREFIXES = ("@/", "~/", "#", "$lib", "$app")
 
 
@@ -186,11 +187,145 @@ def _dependencies(project: Project, inventory: Inventory) -> _Category:
     return cat
 
 
-def _routes(nodes: Iterable[Node], stack: JSON | None) -> _Category:
+PY_ROUTE_DECOS = frozenset(
+    {
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete",
+        "head",
+        "options",
+        "trace",
+        "route",
+        "api_route",
+        "websocket",
+    }
+)
+PY_ROUTE_CALLS = frozenset(
+    {"add_url_rule", "add_api_route", "add_route", "add_api_websocket_route"}
+)
+DJANGO_PATHS = frozenset({"path", "re_path", "url"})
+# Server frameworks whose objects register routes; an HTTP *client* (axios, fetch wrappers)
+# makes calls of the same shape and must not count.
+SERVER_PACKAGES = frozenset(
+    {
+        "express",
+        "fastify",
+        "koa",
+        "koa-router",
+        "@koa/router",
+        "hono",
+        "restify",
+        "@hapi/hapi",
+        "polka",
+        "elysia",
+        "h3",
+        "router",
+        "express-promise-router",
+    }
+)
+VIEW_SUFFIXES = ("ViewSet", "Viewset", "View", "APIView")
+# Out of scope per docs/labelling-guide.md: routes in these folders aren't the app's.
+SITE_SKIP_DIRS = frozenset({"test", "tests", "__tests__", "e2e", "spec", "example", "examples"})
+
+
+def _route_path(path: str | None) -> bool:
+    """A URL path, not some other string (`@mock.patch('requests.get')` isn't a route)."""
+    return path is not None and (path == "" or path.startswith(("/", "<")))
+
+
+def _looks_like_view(arg: JSON | None, kw: JSON | None) -> bool:
+    if "basename" in (kw or {}):
+        return True
+    chain = (arg or {}).get("chain") or [(arg or {}).get("name", "")]
+    return bool(chain) and str(chain[-1]).endswith(VIEW_SUFFIXES)
+
+
+def _server_receiver(project: Project, file: str, name: str) -> bool:
+    return any(p.package in SERVER_PACKAGES for p in project.taint(file, name))
+
+
+def _str_arg(args: list[JSON] | None, kw: JSON | None, *names: str) -> str | None:
+    first = args[0] if args else None
+    if isinstance(first, dict) and first.get("k") == "str":
+        return str(first.get("value", ""))
+    for name in names:
+        v = (kw or {}).get(name)
+        if isinstance(v, dict) and v.get("k") == "str":
+            return str(v.get("value", ""))
+    return None
+
+
+def _is_mount(arg: JSON | None) -> bool:
+    """`include(...)`, `x.urls`, `admin.site.urls`: a mount of other patterns, not a route."""
+    if not isinstance(arg, dict):
+        return False
+    chain = arg.get("chain") or []
+    return (arg.get("k") == "call" and chain[-1:] == ["include"]) or chain[-1:] == ["urls"]
+
+
+def route_sites(project: Project) -> list[tuple[str, int, str]]:
+    """Route-shaped registrations, found syntactically and independent of any adapter:
+    route decorators, `app.get('/x', h)`-style calls, Flask/FastAPI `add_*` calls, DRF
+    `router.register('x', ViewSet)` and Django `path('x', view)`. Each one should be matched by
+    a route node; an unmatched one is a structure the adapters never detected (class H)."""
+    sites: list[tuple[str, int, str]] = []
+    for file, s in project.js.items():
+        if SITE_SKIP_DIRS & set(file.split("/")[:-1]):
+            continue
+        is_py = file.endswith(".py")
+        holders = [*s.get("scopes", {}).values(), *s.get("classes", {}).values()]
+        for info in holders:
+            for d in info.get("decorators", []) if is_py else []:
+                chain = d.get("chain") or []
+                path = _str_arg(d.get("args"), d.get("kw"), "path", "rule")
+                if len(chain) >= 2 and chain[-1] in PY_ROUTE_DECOS and _route_path(path):
+                    sites.append((file, d["line"], f"@{'.'.join(chain)}({path!r})"))
+            for c in info.get("calls", []):
+                chain = c["c"]
+                if not is_py:
+                    path = c.get("p")
+                    if (
+                        path is not None
+                        and path.startswith(("/", "*"))
+                        and c.get("n", 0) >= 2
+                        and _server_receiver(project, file, chain[0])
+                    ):
+                        sites.append((file, c["l"], f"{'.'.join(chain)}({path!r})"))
+                    continue
+                args = c.get("a") or []
+                path = _str_arg(args, c.get("kw"), "path", "rule", "prefix")
+                if path is None:
+                    continue
+                name = chain[-1]
+                if (
+                    (len(chain) >= 2 and name in PY_ROUTE_CALLS)
+                    or (
+                        len(chain) == 2
+                        and name == "register"
+                        and len(args) >= 2
+                        and _looks_like_view(args[1], c.get("kw"))
+                    )
+                    or (
+                        len(chain) == 1
+                        and name in DJANGO_PATHS
+                        and len(args) >= 2
+                        and not _is_mount(args[1])
+                    )
+                ):
+                    sites.append((file, c["l"], f"{'.'.join(chain)}({path!r})"))
+    return sorted(set(sites))
+
+
+def _routes(nodes: Iterable[Node], stack: JSON | None, project: Project | None = None) -> _Category:
     cat = _Category()
+    covered: dict[str, list[tuple[int, int]]] = {}
     for n in nodes:
         if n.type != "route":
             continue
+        for ev in n.evidence:
+            covered.setdefault(ev.file, []).append((ev.start_line, ev.end_line))
         ev = n.evidence[0]
         if n.attrs.get("dynamic"):
             cat.miss("dynamic-path", ev.file, ev.start_line, subject=n.label, nodeId=n.id)
@@ -198,6 +333,11 @@ def _routes(nodes: Iterable[Node], stack: JSON | None) -> _Category:
             cat.miss("unconfirmed-path", ev.file, ev.start_line, subject=n.label, nodeId=n.id)
         else:
             cat.hit()
+    # Route-shaped code no route points back to: found, but never understood.
+    for file, at, subject in route_sites(project) if project is not None else []:
+        spans = covered.get(file, [])
+        if not any(start - SITE_SLACK <= at <= end for start, end in spans):
+            cat.miss("unrecognised-registration", file, at, subject=subject[:300])
     from evident.adapters import ADAPTERS  # here: adapters import the linker this module uses
 
     stack = stack or {}
@@ -220,7 +360,7 @@ def compute(
     return {
         "files": _files(project.raw, inv).to_dict(),
         "dependencies": _dependencies(project, inv).to_dict(),
-        "routes": _routes(nodes, stack).to_dict(),
+        "routes": _routes(nodes, stack, project).to_dict(),
     }
 
 

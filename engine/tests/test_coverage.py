@@ -134,3 +134,30 @@ def test_analyze_json_carries_coverage_counts(
         "byReason": {"dynamic-path": 1},
         "gaps": ["unsupported-framework: Koa"],
     }
+
+
+def test_route_shaped_code_no_route_points_to_is_flagged(
+    tmp_path: Path, graph_validator: Draft202012Validator
+) -> None:
+    """Class H (undetected structure): a silent miss becomes an unresolved item. Look-alikes
+    stay quiet: an axios call, Flask-Assets `register`, `@mock.patch('requests.get')`."""
+    repo = tmp_path / "route-sites"
+    shutil.copytree(FIXTURE.parent / "route-sites", repo)
+    graph = analyse_fixture(repo, graph_validator)
+    assert graph.coverage is not None
+    assert [n.label for n in graph.nodes if n.type == "route"] == ["GET /known"]
+    assert graph.coverage["routes"]["unresolved"] == [
+        {
+            "reason": "unrecognised-registration",
+            "file": "app/aliased.py",
+            "line": 6,
+            "subject": "@r.post('/token')",
+        },
+        {
+            "reason": "unrecognised-registration",
+            "file": "app/views.py",
+            "line": 10,
+            "subject": "drf_router.register('users')",
+        },
+    ]
+    assert (graph.coverage["routes"]["discovered"], graph.coverage["routes"]["resolved"]) == (3, 1)

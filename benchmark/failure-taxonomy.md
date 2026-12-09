@@ -15,6 +15,7 @@ Applies to the held-out benchmark, the PR benchmark (`benchmark/prs/`), and part
 | **D** | Runtime dependency | The link only exists when the program runs: dependency injection containers, plugin registries, reflection, config loaded from a database or env value | Usually none statically; report it as a gap |
 | **E** | Missing business context | The code is fully resolved, but the impact is semantic ("this flag changes refund rules") and not visible in the code's structure | Out of scope for static analysis; a candidate for Phase 2 (history, owners, incidents) |
 | **F** | Incorrect graph relationship | Evident drew something wrong: an edge to the wrong model, a phantom route, a wrong prefix. Precision failures go here | Fix the rule that drew it; a wrong answer is worse than a missing one |
+| **H** | Undetected structure | A relevant structure exists in the code, but extraction never discovered it, so nothing about it looked incomplete (a silent miss) | First make it visible (coverage reason `unrecognised-registration`), then support the pattern if it's common |
 | **G** | Unknown | The cause isn't understood yet | Investigate; a G must not stay a G for more than a week |
 | **L** | Label issue | The ground truth was wrong or broke the labelling guide, not the engine | Fix the label and record it under "Label changes" |
 
@@ -33,11 +34,12 @@ Applies to the held-out benchmark, the PR benchmark (`benchmark/prs/`), and part
 | `unsupported-language`, gap `unsupported-framework` | B1 |
 | gap `no-routes-recognised`, `unconfirmed-path` | B2 (usually) |
 | `dynamic-import`, `dynamic-path` | C |
+| `unrecognised-registration` | H made visible; usually B2 underneath |
 | `not-found`, `unresolved-alias`, `unresolved-workspace`, `absolute-path`, `target-not-analysed` | B2 if a resolver rule is missing (e.g. an alias style); L or nothing if the file really doesn't exist |
 
 ## Silent misses
 
-A miss is **silent** when analysis coverage showed nothing unresolved and no gap, so the output looked complete. `evident-bench` reports them on every run (the honesty line). Held-out, engine 0.6.0-dev.1: coverage flagged 5 of the 7 repos with route recall below 90%; the silent ones are Buuntu/fastapi-react (`auth_router = r = APIRouter()`) and pinry/pinry (`include(views.router.urls)` through a module). Both are B2 misses that never entered the discovered set, which coverage can't see by design. Closing that gap means spotting route-shaped registrations the adapters don't recognise and reporting them as unresolved. That's the next honesty fix, and silent misses rank above ordinary misses when picking what to fix.
+A miss is **silent** when analysis coverage showed nothing unresolved and no gap, so the output looked complete. `evident-bench` reports them on every run (the honesty line). Held-out, engine 0.6.0-dev.1: coverage flagged 5 of the 7 repos with route recall below 90%; the silent ones are Buuntu/fastapi-react (`auth_router = r = APIRouter()`) and pinry/pinry (`include(views.router.urls)` through a module). Both are B2 misses that never entered the discovered set, which coverage can't see by design. **Fixed in engine 0.6.0-dev.4:** route-shaped code that no route points back to is now reported as `unrecognised-registration` (route decorators, server-framework `app.get('/x', h)` calls, DRF `register`, Django `path(...)` with a view, `add_url_rule`/`add_api_route`). Held-out: coverage now flags **7 of 7** low-recall repos, no silent misses; recall is unchanged at 61.8%, because the fix makes misses visible rather than finding them. 33 sites flagged on held-out and 2 on development, all real registrations the adapters don't read; none were false alarms after excluding HTTP clients, test and example folders, and non-path decorator strings. Not covered yet: NestJS method decorators and Fastify `route({...})` objects. Silent misses still rank above ordinary misses when picking what to fix.
 
 ## Held-out misses so far, classified
 

@@ -44,6 +44,9 @@ def _span(node: ts.Node) -> tuple[int, int]:
     return (node.start_byte, node.end_byte)
 
 
+ROUTE_VERBS = frozenset({"get", "post", "put", "patch", "delete", "head", "options", "all"})
+
+
 class _Summary:
     def __init__(self, root: ts.Node) -> None:
         self.root = root
@@ -218,6 +221,12 @@ class _Summary:
         call: JSON = {"c": c, "l": line(node), "e": end_line(node)}
         if new:
             call["new"] = True
+        if len(c) >= 2 and c[-1].lower() in ROUTE_VERBS:  # route-shaped: kept for coverage
+            first = _first_string_arg(node)
+            args = node.child_by_field_name("arguments")
+            call["n"] = args.named_child_count if args is not None else 0
+            if first is not None:
+                call["p"] = first[:200]
         self.scopes[scope]["calls"].append(call)
 
     def _call(self, node: ts.Node, scope: str) -> None:

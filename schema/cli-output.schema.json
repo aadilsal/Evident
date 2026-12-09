@@ -29,7 +29,9 @@
       "required": ["name", "version"],
       "properties": { "name": { "const": "evident" }, "version": { "type": "string" } }
     },
-    "command": { "enum": ["analyze", "trace", "impact", "find", "health", "show", "export"] },
+    "command": {
+      "enum": ["analyze", "trace", "impact", "find", "health", "show", "symbol", "export"]
+    },
     "exitCode": {
       "description": "0 ok, 1 findings or no match, 2 usage error, 3 analysis error.",
       "enum": [0, 1, 2, 3]
@@ -67,7 +69,17 @@
         "depth": { "description": "Hops from the query target.", "type": "integer", "minimum": 0 },
         "via": {
           "description": "Edge type that reached this row.",
-          "enum": ["handles", "guards", "calls", "imports", "reads", "writes", "relates", "uses"]
+          "enum": [
+            "handles",
+            "guards",
+            "calls",
+            "imports",
+            "reads",
+            "writes",
+            "relates",
+            "uses",
+            "contains"
+          ]
         },
         "direction": {
           "description": "show: edge direction relative to the shown node.",

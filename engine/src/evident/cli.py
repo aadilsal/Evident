@@ -14,7 +14,7 @@ from evident import __version__, viewer
 from evident import share as sharing
 from evident.analyze import analyze
 from evident.coverage import lines as coverage_lines
-from evident.models import AnalysisError, CommandResult, Graph, ResultItem, UsageError
+from evident.models import JSON, AnalysisError, CommandResult, Graph, ResultItem, UsageError
 from evident.query import (
     TRACE_EDGES,
     GraphIndex,
@@ -89,6 +89,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("show", parents=[common], help="one node with its evidence and edges")
     s.add_argument("node_id", metavar="NODE")
+
+    y = sub.add_parser(
+        "symbol",
+        parents=[common],
+        help="a function, method or class: what contains it, calls it, and what it calls",
+    )
+    y.add_argument("name", metavar="NAME", help="process_payment, PaymentService.refund, or an id")
 
     e = sub.add_parser("export", parents=[common], help="architecture report (md) or graph (json)")
     e.add_argument("--format", choices=["md", "json"], default="md", dest="fmt")
@@ -269,6 +276,105 @@ def _show_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
     return CommandResult("show", EXIT_OK, summary, shown, total, cut, query=query)
 
 
+def _match_symbols(graph: Graph, q: str) -> list[JSON]:
+    syms = graph.symbols or []
+    exact = [x for x in syms if q in (x["id"], f"{x['file']}#{x['name']}")]
+    return exact or [x for x in syms if x["name"] == q or x["name"].endswith("." + q)]
+
+
+def _symbol_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
+    """One symbol and its direct relationships, each with evidence and a status."""
+    graph = _require(graph)
+    query: JSON = {"symbol": args.name, "limit": args.limit}
+    matches = _match_symbols(graph, args.name)
+    if not matches:
+        known = "" if graph.symbols is not None else " (re-run `evident analyze`)"
+        return CommandResult(
+            "symbol", EXIT_MATCH, f"No symbol matches {args.name!r}{known}.", query=query
+        )
+    if len(matches) > 1:
+        rows = [_symbol_row(x) for x in matches]
+        shown, total, cut = _cap(rows, args.limit)
+        return CommandResult(
+            "symbol", EXIT_OK, f"{total} symbols match; pass an id.", shown, total, cut, query=query
+        )
+    sym = matches[0]
+    query["resolved"] = sym["id"]
+    labels = {x["id"]: x["name"] for x in graph.symbols or []}
+    rows = [_symbol_row(sym)]
+    counts = {"calls": 0, "called by": 0, "unresolved": 0}
+    reasons: dict[str, int] = {}
+    for rel in graph.relations or []:
+        out = rel["from"] == sym["id"]
+        if not out and rel.get("to") != sym["id"]:
+            continue
+        other = rel.get("to") if out else rel["from"]
+        ev = [f"{e['file']}:{e['startLine']}" for e in rel["evidence"]]
+        if rel["status"] == "unresolved":
+            counts["unresolved"] += 1
+            reasons[rel["reason"]] = reasons.get(rel["reason"], 0) + 1
+            subject = f" {rel['subject']}" if rel.get("subject") else ""
+            rows.append(
+                ResultItem(
+                    type=rel["type"],
+                    via=rel["type"],
+                    direction="out",
+                    message=f"unresolved ({rel['reason']}){subject}",
+                    evidence=ev,
+                )
+            )
+            continue
+        if rel["type"] == "calls":
+            counts["calls" if out else "called by"] += 1
+        rows.append(
+            ResultItem(
+                id=other,
+                type="symbol" if str(other).startswith("sym:") else "module",
+                label=labels.get(str(other), str(other).removeprefix("module:")),
+                via=rel["type"],
+                direction="out" if out else "in",
+                evidence=ev,
+            )
+        )
+    if sym.get("nodeId"):  # the map layer: reads / writes / uses / handles
+        idx = GraphIndex(graph)
+        rows += [r for r in neighbours(idx, sym["nodeId"]) if r.via not in ("calls", "imports")]
+    shown, total, cut = _cap(rows, args.limit + 1)
+    parent = next(
+        (
+            labels.get(r["from"], r["from"])
+            for r in graph.relations or []
+            if r["type"] == "contains" and r.get("to") == sym["id"]
+        ),
+        None,
+    )
+    done = counts["calls"]
+    seen = done + counts["unresolved"]
+    unknown = ", ".join(f"{n} {r}" for r, n in sorted(reasons.items())) or "none"
+    summary = (
+        f"{sym['kind']} {sym['name']} ({sym['file']}:{sym['line']}, {sym['status']})"
+        + (f", in {parent}" if parent else "")
+        + f": calls {done}, called by {counts['called by']}; "
+        + f"analysis coverage of its calls {done}/{seen}; unknown: {unknown}."
+    )
+    return CommandResult("symbol", EXIT_OK, summary, shown, total, cut, query=query)
+
+
+def _symbol_row(sym: JSON) -> ResultItem:
+    attrs: JSON = {"kind": sym["kind"], "status": sym["status"]}
+    if sym.get("reason"):
+        attrs["reason"] = sym["reason"]
+    if sym.get("nodeId"):
+        attrs["nodeId"] = sym["nodeId"]
+    return ResultItem(
+        id=sym["id"],
+        type="symbol",
+        label=sym["name"],
+        attrs=attrs,
+        evidence=[f"{sym['file']}:{sym['line']}-{sym['endLine']}"],
+    )
+
+
 def _cache_dir(args: argparse.Namespace) -> Path:
     repo = Path(args.repo)
     return (repo if repo.is_dir() else Path.cwd()) / ".evident"
@@ -329,6 +435,7 @@ COMMANDS: dict[str, Callable[[argparse.Namespace, Graph | None], CommandResult]]
     "find": _find_cmd,
     "health": _health_cmd,
     "show": _show_cmd,
+    "symbol": _symbol_cmd,
     "export": _export_cmd,
     "open": _open_cmd,
     "share": _share_cmd,

@@ -172,6 +172,17 @@ def _params(fn: ts.Node) -> tuple[list[str], JSON, JSON]:
 NAMESPACE_CALLS = (["globals"], ["locals"], ["vars"])
 
 
+def _is_dynamic_callee(fn: ts.Node) -> bool:
+    """`getattr(obj, name)()` or `handlers[key]()`: the callee is computed."""
+    if fn.type == "subscript":
+        return py_string(fn.child_by_field_name("subscript")) is None
+    if fn.type != "call" or py_chain(fn.child_by_field_name("function")) != ["getattr"]:
+        return False
+    args = fn.child_by_field_name("arguments")
+    named = args.named_children if args is not None else []
+    return len(named) >= 2 and py_string(named[1]) is None
+
+
 def _is_namespace(node: ts.Node | None) -> bool:
     """`globals()`, `locals()`, `vars()` or `sys.modules`: writing a key defines a name."""
     if node is None:
@@ -486,7 +497,10 @@ class _PySummary:
             stack.extend(reversed(n.children))
 
     def _call(self, node: ts.Node, scope: str) -> None:
-        c = py_chain(node.child_by_field_name("function"))
+        fn = node.child_by_field_name("function")
+        if fn is not None and _is_dynamic_callee(fn):
+            self.scopes[scope].setdefault("dynCalls", []).append(line(node))
+        c = py_chain(fn)
         if c is None:
             return
         args, kw = _call_args(node)

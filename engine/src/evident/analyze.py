@@ -96,6 +96,8 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# Vendored bundles (bootstrap.min.js): not first-party source (architecture.md, Parse stage).
+MINIFIED = re.compile(r"\.min\.[cm]?js$")
 TEST_FILE = re.compile(
     r"(?i)(\.(test|spec|e2e|e2e-spec|stories|cy)\.[cm]?[jt]sx?$|^test_[^/]*\.py$|_test\.py$"
     r"|^conftest\.py$|^tests\.py$)"
@@ -145,7 +147,7 @@ def discover(
         for name in sorted(filenames):
             path = Path(dirpath) / name
             rel = path.relative_to(root).as_posix()
-            if path.is_symlink() or TEST_FILE.search(name):
+            if path.is_symlink() or TEST_FILE.search(name) or MINIFIED.search(name):
                 continue
             if not is_parsed(rel):
                 if inventory is not None and is_other_source(rel):

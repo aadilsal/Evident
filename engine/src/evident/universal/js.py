@@ -245,6 +245,11 @@ class _Summary:
         fn = node.child_by_field_name("function")
         if fn is None:
             return
+        if fn.type == "subscript_expression" and (
+            string_value(fn.child_by_field_name("index")) is None
+        ):  # obj[action](): the callee is computed
+            self.scopes[scope].setdefault("dynCalls", []).append(line(node))
+            return
         if fn.type == "import":
             spec = _first_string_arg(node)
             if spec:

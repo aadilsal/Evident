@@ -8,6 +8,7 @@ from evident.extract import FileFacts
 from evident.link import LinkContext, Project
 from evident.models import Graph, RepoInfo
 from evident.symbols import inventory as symbol_inventory
+from evident.symbols import relations as symbol_relations
 from evident.universal.build import build
 
 
@@ -22,4 +23,5 @@ def link(facts: dict[str, FileFacts], repo: RepoInfo, inventory: Inventory | Non
     graph.stack = detect_stack(project, ctx.adapters)
     graph.coverage = compute(project, graph.nodes, graph.stack, inventory)
     graph.symbols, graph.coverage["symbols"] = symbol_inventory(project, graph.nodes)
+    graph.relations, graph.coverage["calls"] = symbol_relations(project, graph.symbols, repo.sha)
     return graph

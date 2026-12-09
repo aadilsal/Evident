@@ -6,7 +6,7 @@ export function plural(n: number, noun: string): string {
 }
 
 export interface CoverageRow {
-  key: "files" | "dependencies" | "routes" | "symbols";
+  key: "files" | "dependencies" | "routes" | "symbols" | "calls";
   label: string;
   discovered: number;
   resolved: number;
@@ -22,12 +22,15 @@ const COVERAGE_LABELS = {
   dependencies: "Imports",
   routes: "Routes",
   symbols: "Symbols",
+  calls: "Calls",
 } as const;
 
 /** Analysis coverage rows for the UI. Never call these numbers accuracy (ADR-0011). */
 export function coverageRows(coverage: Coverage | undefined): CoverageRow[] {
   if (!coverage) return [];
-  const keys = (["files", "dependencies", "routes", "symbols"] as const).filter((k) => coverage[k]);
+  const keys = (["files", "dependencies", "routes", "symbols", "calls"] as const).filter(
+    (k) => coverage[k],
+  );
   return keys.map((key) => {
     const c = coverage[key]!;
     const reasons = Object.entries(c.byReason)

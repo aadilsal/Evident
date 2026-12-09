@@ -13,15 +13,20 @@ see is reported (ADR-0011, failure class H):
 from __future__ import annotations
 
 import re
+import sys
 from typing import Any
 
 from evident.coverage import _Category
-from evident.link import Project, Sym
+from evident.link import Ns, Project, Sym
 from evident.models import JSON, Node
 from evident.universal.js import MODULE
 
 ANON = re.compile(r"^L\d+(@L\d+)?$")  # callbacks: no name, so not a symbol
 ROLES = ("handler", "middleware", "function")
+
+
+def symbol_id(file: str, name: str) -> str:
+    return f"sym:{file}#{name}"
 
 
 def _is_anon(scope: str) -> bool:
@@ -64,6 +69,7 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
         for name, info in sorted(classes.items()):
             symbols.append(
                 {
+                    "id": symbol_id(file, name),
                     "kind": "class",
                     "name": name,
                     "file": file,
@@ -77,6 +83,7 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
             if scope == MODULE or _is_anon(scope):
                 continue
             entry: JSON = {
+                "id": symbol_id(file, scope),
                 "kind": _kind(scope, classes),
                 "name": scope,
                 "file": file,
@@ -97,6 +104,7 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
             if f"model:{name}" in ids:  # `User = mongoose.model('User')`: the ORM adapter read it
                 symbols.append(
                     {
+                        "id": symbol_id(file, name),
                         "kind": "binding",
                         "name": name,
                         "file": file,
@@ -110,6 +118,7 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
                 continue
             symbols.append(
                 {
+                    "id": symbol_id(file, name),
                     "kind": "binding",
                     "name": name,
                     "file": file,
@@ -123,3 +132,202 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
         for at in s.get("dynDefs", []):
             cat.miss("dynamic-registration", file, at)
     return symbols, cat.to_dict()
+
+
+# --- Step 2B: relations ----------------------------------------------------------------------
+
+MAX_REL_EVIDENCE = 3
+
+
+def _ev(file: str, start: int, end: int, sha: str) -> JSON:
+    return {"file": file, "startLine": start, "endLine": max(end, start), "sha": sha}
+
+
+def _owner(file: str, scope: str, scopes: dict[str, Any], known: set[str]) -> str:
+    """The symbol a scope's calls belong to: itself, its nearest named parent, or the module."""
+    cur: str | None = scope
+    while cur is not None and cur != MODULE:
+        if symbol_id(file, cur) in known:
+            return symbol_id(file, cur)
+        parent = scopes.get(cur, {}).get("parent")
+        cur = parent if isinstance(parent, str) else (cur.rsplit(".", 1)[0] if "." in cur else None)
+    return f"module:{file}"
+
+
+def _py_external(project: Project, spec: str) -> bool:
+    """A Python absolute import of the stdlib or a declared dependency. The resolver can match
+    `import logging` to a first-party `app/core/logging.py`; that isn't a first-party relation."""
+    if spec.startswith("."):
+        return False
+    top = spec.split(".")[0]
+    declared = {
+        d.lower().replace("-", "_") for raw in project.raw.values() for d in raw.get("pyDeps", [])
+    }
+    return top in sys.stdlib_module_names or top.lower() in declared
+
+
+def _import_spec(project: Project, file: str, name: str) -> str | None:
+    hit = project.imports_of(file).get(name)
+    return hit[0]["spec"] if hit else None
+
+
+def _alias(project: Project, file: str, name: str, known: set[str]) -> str | bool | None:
+    """A module-level alias of a first-party symbol (`U = UserModel`): the symbol it names;
+    False when a branch picks it (`Torrent = NyaaTorrent` / `SukebeiTorrent`); None otherwise,
+    including aliases of package names (`Schema = mongoose.Schema`), which are out of scope."""
+    var = project.js.get(file, {}).get("vars", {}).get(name)
+    if var is None or var.get("callee") or var.get("new") or var.get("fns"):
+        return None
+    if var.get("conditional"):
+        return False
+    value = var.get("value") or {}
+    if value.get("k") != "id":
+        return None
+    target = project.resolve(file, value["name"])
+    if isinstance(target, Sym) and symbol_id(target.file, target.name) in known:
+        return symbol_id(target.file, target.name)
+    return None
+
+
+def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSON], JSON]:
+    """contains / imports / calls between symbols, each with evidence and a status (ADR-0011,
+    docs/edge-taxonomy.md). Calls into packages and built-ins aren't first-party relationships
+    and aren't counted; a first-party call Evident can't resolve is kept as unresolved."""
+    from evident.universal.build import call_target  # build imports the linker; import late
+
+    by_id = {sym["id"]: sym for sym in symbols}
+    known = set(by_id)
+    resolved: dict[tuple[str, str, str], JSON] = {}
+    unresolved: list[JSON] = []
+    calls = _Category()
+
+    def link(kind: str, src: str, dst: str, ev: JSON) -> None:
+        rel = resolved.setdefault(
+            (kind, src, dst),
+            {"type": kind, "from": src, "to": dst, "status": "resolved", "evidence": []},
+        )
+        if len(rel["evidence"]) < MAX_REL_EVIDENCE and ev not in rel["evidence"]:
+            rel["evidence"].append(ev)
+
+    def unknown(kind: str, src: str, reason: str, ev: JSON, subject: str = "") -> None:
+        rel: JSON = {"type": kind, "from": src, "status": "unresolved", "reason": reason}
+        if subject:
+            rel["subject"] = subject[:300]
+        rel["evidence"] = [ev]
+        unresolved.append(rel)
+
+    for file, s in sorted(project.js.items()):
+        scopes: dict[str, Any] = s.get("scopes", {})
+
+        # contains: class -> method, function -> nested function
+        for scope, info in scopes.items():
+            if "." not in scope or _is_anon(scope):
+                continue
+            outer = scope.rsplit(".", 1)[0]
+            src, dst = symbol_id(file, outer), symbol_id(file, scope)
+            if src in known and dst in known:
+                link("contains", src, dst, _ev(file, info["line"], info.get("end", 0), sha))
+
+        # imports: module -> the symbol each imported name lands on
+        for imp in s.get("imports", []):
+            res = project.resolve_spec(file, imp["spec"])
+            if res is None or res[0] != "file":
+                continue
+            wanted = [n for n, _ in imp.get("names", [])]
+            if imp.get("default") and not file.endswith(".py"):
+                wanted.append("default")
+            for name in wanted:
+                ev = _ev(file, imp["line"], imp["line"], sha)
+                target = project.resolve_export(res[1], name)
+                if target is None and file.endswith(".py") and _py_external(project, imp["spec"]):
+                    continue
+                if target is None:
+                    unknown(
+                        "imports", f"module:{file}", "unknown-export", ev, f"{imp['spec']}:{name}"
+                    )
+                elif isinstance(target, Sym) and symbol_id(target.file, target.name) in known:
+                    link("imports", f"module:{file}", symbol_id(target.file, target.name), ev)
+
+        # calls
+        imported = project.imports_of(file)
+        for scope, info in scopes.items():
+            src = _owner(file, scope, scopes, known)
+            for at in info.get("dynCalls", []):
+                calls.miss("dynamic-dispatch", file, at)
+                unknown("calls", src, "dynamic-dispatch", _ev(file, at, at, sha))
+            for call in info.get("calls", []):
+                chain: list[str] = call["c"]
+                ev = _ev(file, call["l"], call.get("e", call["l"]), sha)
+                key = call_target(project, file, scope, chain) if scope in scopes else None
+                if key is not None and symbol_id(*key) in known:
+                    if symbol_id(*key) != src:
+                        calls.hit()
+                        link("calls", src, symbol_id(*key), ev)
+                    continue
+                head = project.resolve(file, chain[0])
+                text = ".".join(chain)
+                if len(chain) == 1 and isinstance(head, Sym):
+                    target_id = symbol_id(head.file, head.name)
+                    sym = by_id.get(target_id)
+                    if sym is not None and sym["kind"] == "class":
+                        calls.hit()  # `Foo()` / `new Foo()`: instantiation
+                        link("calls", src, target_id, ev)
+                    elif sym is not None and sym["status"] == "suspected":
+                        calls.miss("dynamic-definition", file, call["l"], subject=text)
+                        unknown("calls", src, "dynamic-definition", ev, text)
+                    elif sym is None:
+                        alias = _alias(project, head.file, head.name, known)
+                        if isinstance(alias, str):
+                            calls.hit()
+                            link("calls", src, alias, ev)
+                        elif alias is False:
+                            calls.miss("indirect-binding", file, call["l"], subject=text)
+                            unknown("calls", src, "indirect-binding", ev, text)
+                elif len(chain) == 1 and head is None and chain[0] in imported:
+                    imp, _ = imported[chain[0]]
+                    res = project.resolve_spec(file, imp["spec"])
+                    external = file.endswith(".py") and _py_external(project, imp["spec"])
+                    if res is not None and res[0] == "file" and not external:
+                        calls.miss("unknown-export", file, call["l"], subject=text)
+                        unknown("calls", src, "unknown-export", ev, text)
+                elif (
+                    len(chain) == 2
+                    and isinstance(head, (Ns, Sym))
+                    and chain[0] != "this"
+                    and not chain[1].startswith("__")  # `__subclasses__()`: the runtime's
+                ):
+                    spec = _import_spec(project, file, chain[0])
+                    if spec and file.endswith(".py") and _py_external(project, spec):
+                        continue
+                    if isinstance(head, Ns):
+                        member = project.resolve_export(head.file, chain[1])
+                        if isinstance(member, Sym) and symbol_id(member.file, member.name) in known:
+                            calls.hit()  # `models.Ban(...)`: a class or function via its module
+                            link("calls", src, symbol_id(member.file, member.name), ev)
+                            continue
+                        alias = _alias(project, head.file, chain[1], known)
+                        if isinstance(alias, str):
+                            calls.hit()
+                            link("calls", src, alias, ev)
+                        elif alias is False:
+                            calls.miss("indirect-binding", file, call["l"], subject=text)
+                            unknown("calls", src, "indirect-binding", ev, text)
+                        elif head.file != file:
+                            calls.miss("unresolved-member", file, call["l"], subject=text)
+                            unknown("calls", src, "unresolved-member", ev, text)
+                        continue
+                    sym = by_id.get(symbol_id(head.file, head.name))
+                    info = project.js[head.file].get("classes", {}).get(head.name, {})
+                    if (
+                        sym is not None
+                        and sym["kind"] == "class"
+                        and not (info.get("bases") or info.get("extends"))
+                    ):  # a class with a base may inherit the member from a package
+                        calls.miss("unresolved-member", file, call["l"], subject=text)
+                        unknown("calls", src, "unresolved-member", ev, text)
+    rels = sorted(resolved.values(), key=lambda r: (r["type"], r["from"], r["to"]))
+    rels += sorted(
+        unresolved,
+        key=lambda r: (r["evidence"][0]["file"], r["evidence"][0]["startLine"], r["type"]),
+    )
+    return rels, calls.to_dict()

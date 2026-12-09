@@ -15,6 +15,10 @@ Both schemas carry a semver `schemaVersion`.
 - **Minor** (`1.0 → 1.1`): additive only (new optional fields, new enum values the reader can ignore). Old readers keep working.
 - **Major** (`1.x → 2.0`): breaking. Engine, web and skill must update in the same PR.
 
+**1.5.0** (additive): symbols get an `id` (`sym:<file>#<name>`); a top-level `relations` array (`contains`, `imports`, `calls` between symbols, each with `status` resolved/unresolved, a `reason` when unresolved, the call as written in `subject`, and evidence; see [docs/edge-taxonomy.md](../docs/edge-taxonomy.md)); a `calls` coverage category. `evident share` leaves relations out.
+
+**CLI 1.4.0** (additive): the `symbol` command; `contains` as a `via` value.
+
 **1.4.0** (additive): a top-level `symbols` inventory (every named function, method and class with `kind`, `name`, `file`, `line`, `endLine`, `status` resolved/suspected/unresolved, optional `reason` and `nodeId`) and a `symbols` coverage category (`dynamic-definition`, `dynamic-registration`). `evident share` leaves the inventory out of uploads.
 
 **1.3.0** (additive): a top-level `coverage` object (analysis coverage): `files`, `dependencies` and `routes`, each with `discovered`, `resolved`, `byReason`, the `unresolved` items (reason, file, line, subject, nodeId; at most 200, `truncated` beyond that) and `gaps` for blind spots that can't be counted ([ADR-0011](../docs/adr/0011-risk-levels-and-coverage-not-confidence.md)).

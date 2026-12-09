@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.4.0",
+  "schemaVersion": "1.5.0",
   "engineVersion": "0.2.0",
   "repo": {
     "host": "github.com",
@@ -57,10 +57,25 @@
           "subject": "handler"
         }
       ]
+    },
+    "calls": {
+      "discovered": 2,
+      "resolved": 1,
+      "byReason": {
+        "dynamic-dispatch": 1
+      },
+      "unresolved": [
+        {
+          "reason": "dynamic-dispatch",
+          "file": "app/api/invoices/route.ts",
+          "line": 8
+        }
+      ]
     }
   },
   "symbols": [
     {
+      "id": "sym:app/api/invoices/route.ts#POST",
       "kind": "function",
       "name": "POST",
       "file": "app/api/invoices/route.ts",
@@ -70,6 +85,7 @@
       "nodeId": "handler:app/api/invoices/route.ts#POST"
     },
     {
+      "id": "sym:lib/invoices.ts#InvoiceService",
       "kind": "class",
       "name": "InvoiceService",
       "file": "lib/invoices.ts",
@@ -78,6 +94,7 @@
       "status": "resolved"
     },
     {
+      "id": "sym:lib/payments.ts#handler",
       "kind": "binding",
       "name": "handler",
       "file": "lib/payments.ts",
@@ -85,6 +102,36 @@
       "endLine": 4,
       "status": "suspected",
       "reason": "dynamic-definition"
+    }
+  ],
+  "relations": [
+    {
+      "type": "calls",
+      "from": "sym:app/api/invoices/route.ts#POST",
+      "to": "sym:lib/invoices.ts#InvoiceService",
+      "status": "resolved",
+      "evidence": [
+        {
+          "file": "app/api/invoices/route.ts",
+          "startLine": 8,
+          "endLine": 8,
+          "sha": "0123456789abcdef0123456789abcdef01234567"
+        }
+      ]
+    },
+    {
+      "type": "calls",
+      "from": "sym:app/api/invoices/route.ts#POST",
+      "status": "unresolved",
+      "reason": "dynamic-dispatch",
+      "evidence": [
+        {
+          "file": "app/api/invoices/route.ts",
+          "startLine": 8,
+          "endLine": 8,
+          "sha": "0123456789abcdef0123456789abcdef01234567"
+        }
+      ]
     }
   ],
   "nodes": [

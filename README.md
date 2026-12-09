@@ -158,6 +158,7 @@ evident impact User.email
 evident find --writes Invoice
 evident health --severity warning
 evident show model:User
+evident symbol process_payment  # what contains it, what it calls, what calls it; unknowns with reasons
 ```
 
 `evident export --format md --out docs/architecture.md` writes a commit-stamped architecture report in which every row cites `file:line`; `--format json` prints the graph.

@@ -232,6 +232,7 @@ class Graph:
     stack: JSON | None = None
     coverage: JSON | None = None  # since schema 1.3.0; see evident.coverage
     symbols: list[JSON] | None = None  # since schema 1.4.0; see evident.symbols
+    relations: list[JSON] | None = None  # since schema 1.5.0; docs/edge-taxonomy.md
 
     def to_dict(self) -> JSON:
         d: JSON = {
@@ -245,6 +246,8 @@ class Graph:
             d["coverage"] = self.coverage
         if self.symbols is not None:
             d["symbols"] = self.symbols
+        if self.relations is not None:
+            d["relations"] = self.relations
         d.update(
             nodes=[n.to_dict() for n in self.nodes],
             edges=[e.to_dict() for e in self.edges],
@@ -266,6 +269,7 @@ class Graph:
             d.get("stack"),
             d.get("coverage"),
             d.get("symbols"),
+            d.get("relations"),
         )
 
     def check_integrity(self) -> list[str]:
@@ -294,6 +298,13 @@ class Graph:
             f"bad line range in symbol {s['name']}"
             for s in self.symbols or []
             if s["endLine"] < s["line"]
+        ]
+        ends = known | {s["id"] for s in self.symbols or [] if "id" in s}
+        problems += [
+            f"relation {r['type']} -> missing {x}"
+            for r in self.relations or []
+            for x in (r["from"], r.get("to"))
+            if x is not None and x not in ends
         ]
         for name, cat in (self.coverage or {}).items():
             missed = cat["discovered"] - cat["resolved"]

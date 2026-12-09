@@ -17,6 +17,7 @@ description: Answers questions about a JS/TS or Python web app's routes and endp
 ## Before you edit
 
 - **Model, shared module, middleware or env var:** run `evident impact <target>` first, e.g. `evident impact User`, `evident impact src/lib/db.ts`, `evident impact STRIPE_SECRET_KEY`. Tell the user which routes are affected before changing anything.
+- **Function, method or class:** run `evident symbol <name>` first (e.g. `evident symbol process_payment`). Report what calls it and what it calls, with `file:line`, and say how many of its calls are unresolved and why. Unresolved means unknown, not "no other callers".
 - **New or changed route:** after the change, run `evident health --file <path>` and report any `unguarded-write` or `unvalidated-body` finding.
 
 ## Answering questions

@@ -1,0 +1,3675 @@
+{
+  "date": "2026-12-09",
+  "candidates": [
+    {
+      "repo": "aadilsal/MdcatExpert",
+      "number": 2,
+      "base": "faadc95b2e5f640cd941c4ffbeed632cf654b3ae",
+      "head": "0387e3ca208d204c0015162c35d9b80b065854d5",
+      "subject": "Merge pull request #2 from aadilsal/feature/DiscountCode",
+      "rejected": "too large (106 files, 5411 lines)"
+    },
+    {
+      "repo": "aadilsal/MdcatExpert",
+      "number": 1,
+      "base": "bab315bd3216c9b320ab4ccb6ca8bc2ce43f6253",
+      "head": "ba1abaab8ce94775562564074a91c5a5ea7fcfd3",
+      "subject": "Merge pull request #1 from aadilsal/enhancement/new_features",
+      "rejected": "too large (178 files, 14705 lines)"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 247,
+      "base": "fa555c3d77016dbe16c9a2206a81ba0bae220e45",
+      "head": "8b91083bda5056562031643bef78b618b78b4156",
+      "subject": "Merge pull request #247 from igortrinidad/master",
+      "rejected": "whitespace only"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 214,
+      "base": "3c88cae738bb71746f234695c9fe0285aeb23b79",
+      "head": "b1960dcfc7be388f42c023e607536b2e939032c8",
+      "subject": "Merge pull request #214 from mkosir/renovate/node-16.13.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 189,
+      "base": "08a72a40bab17e647f0c503c8eef28e9556b7b92",
+      "head": "2f503845b21c7a76da921f7b483dc1c41090cd65",
+      "subject": "Merge pull request #189 from mkosir/renovate/node-16.13.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 146,
+      "base": "e49c5d4c3985c0720f9ca6d5b85af95be73c3af5",
+      "head": "109dc673e454dd0e8086cf880c2748874959ea15",
+      "subject": "Merge pull request #146 from mkosir/renovate/npm-ansi-regex-vulnerability",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 135,
+      "base": "87f44f905913b90c774a529bb6c81233eb3e4ec8",
+      "head": "a99563b17e00893ffad8fd6f12d37a8e22ade583",
+      "subject": "Merge pull request #135 from mkosir/renovate/node-14.17.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 118,
+      "base": "e930231f47137e8545c702ffd65f1aa01f38ae2c",
+      "head": "c5e4526abc7842ddd697ac85742a6422583db060",
+      "subject": "Merge pull request #118 from mkosir/renovate/node-14.17.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 110,
+      "base": "50baa4f96751f0f713cf7400b81a67b10ee54124",
+      "head": "98879fa339c3c398c4028b223de91d76420b1a8f",
+      "subject": "Merge pull request #110 from mkosir/renovate/node-14.17.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 100,
+      "base": "b50b97fdf1f726298573c3df134b0a71651404b1",
+      "head": "a60e2036bf0856e23d8cad9c6592e4424687a676",
+      "subject": "Merge pull request #100 from mkosir/renovate/node-14.17.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 99,
+      "base": "d5eb8c03a62e982c10b9fb699b72fa6b97b46fb9",
+      "head": "a42f2fe675726c10da4bee6816795d52e823b43d",
+      "subject": "Merge pull request #99 from mkosir/renovate/node-14.17.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 74,
+      "base": "ca6e35d00eb4b6d36b19de3209a642de9764df52",
+      "head": "b223b8c2abef8bc626ea507c296498166af1c1e8",
+      "subject": "Merge pull request #74 from mkosir/renovate/node-14.17.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "mkosir/typeorm-express-typescript",
+      "number": 43,
+      "base": "90f48c93fe98ff0ef87320deb512cb382487d9f8",
+      "head": "3a05100f67da531dae09212547ee98dc2c7ea9df",
+      "subject": "Merge pull request #43 from mkosir/renovate/node-14.16.x",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 26,
+      "base": "118c57982688d1654f3e79f6c96854b07a3ba650",
+      "head": "58bfd065f15b18d11f85c8988e94b94aadf8160b",
+      "subject": "build: use tsx for dev (#26)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 25,
+      "base": "1cf52fe2aa3a8c12b632e076da05f818a2e70ec5",
+      "head": "c3d22c1324b66fb91cadc59e3095cc0a445ed988",
+      "subject": "build(deps): bump tar from 6.2.0 to 6.2.1 (#25)",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 24,
+      "base": "6a89f84327f2c015f648b997540f8a3f06f78c10",
+      "head": "1cf52fe2aa3a8c12b632e076da05f818a2e70ec5",
+      "subject": "build(deps): bump express from 4.18.2 to 4.19.2 (#24)",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 23,
+      "base": "24c5939cf82db148be5d4bb4303abcb50f55b4c0",
+      "head": "846e8c0367da1945b869a03de41ecf23dcd7e9de",
+      "subject": "Update handler with new type logic (#23)",
+      "rejected": null,
+      "id": "pr-001"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 22,
+      "base": "8859e5f0bf70ca3f81d784fe9c58a6eb51205d4f",
+      "head": "52c880e4d6b6a65b189652c3708ee75518b7ce0e",
+      "subject": "Update build pipeline (#22)",
+      "rejected": "too large (17 files, 2720 lines)"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 20,
+      "base": "3d6020d1929250bf363decc4bf9a053887091676",
+      "head": "a745a65f763004732cd6220faf5a9b0ddc8342ee",
+      "subject": "feat: refactor error class and improve error handling (#20)",
+      "rejected": null,
+      "id": "pr-007"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 19,
+      "base": "8aaf11df54611b55b3ff452ea3a139fb0bd1f7e1",
+      "head": "3d6020d1929250bf363decc4bf9a053887091676",
+      "subject": "chore(server): smol improvments (#19)",
+      "rejected": null,
+      "id": "pr-013"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 18,
+      "base": "efd774f66a5c0a5d938e3418b00acdcdd4f81b6c",
+      "head": "8aaf11df54611b55b3ff452ea3a139fb0bd1f7e1",
+      "subject": "Refactor routes and middlewares to use handlers (#18)",
+      "rejected": null,
+      "id": "pr-019"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 17,
+      "base": "86c8b6fc2337e9d460be24ff904c2e5a4f817b73",
+      "head": "efd774f66a5c0a5d938e3418b00acdcdd4f81b6c",
+      "subject": "chore(.vscode): update vscode settings for code formatting (#17)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 15,
+      "base": "22122371a6cc3220ea4c42203d611c72766d60d3",
+      "head": "86c8b6fc2337e9d460be24ff904c2e5a4f817b73",
+      "subject": "fix(server): Invalid status code in `/` route (#15)",
+      "rejected": null,
+      "id": "pr-025"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 14,
+      "base": "1d2df97149024ccddce30a85ada79b33cd057556",
+      "head": "22122371a6cc3220ea4c42203d611c72766d60d3",
+      "subject": "build: replace prettier and eslint with biome (#14)",
+      "rejected": "too large (34 files, 1588 lines)"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 12,
+      "base": "fcdecc0eef843557b43ae7932fc9c6a4b1f85ebe",
+      "head": "1d2df97149024ccddce30a85ada79b33cd057556",
+      "subject": "remove unused dependencies and add check script to package.json (#12)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 11,
+      "base": "82b80cee1afef8131b98f3173fc4208b5a1273f9",
+      "head": "fcdecc0eef843557b43ae7932fc9c6a4b1f85ebe",
+      "subject": "Implement request logging middleware (#11)",
+      "rejected": null
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 10,
+      "base": "c350e1f0fd3107c8eb48990f2a8391bf530aa774",
+      "head": "82b80cee1afef8131b98f3173fc4208b5a1273f9",
+      "subject": "Update LICENSE (#10)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 9,
+      "base": "2ac11834151c5cc0989120e8f28aad1d9f1a2972",
+      "head": "c350e1f0fd3107c8eb48990f2a8391bf530aa774",
+      "subject": "Add argon2 password hashing (#9)",
+      "rejected": null
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 8,
+      "base": "560949d9ad16b97a3969b325bbe5c0105d277e2a",
+      "head": "2ac11834151c5cc0989120e8f28aad1d9f1a2972",
+      "subject": "feat: add paths to pull_request trigger in workflows (#8)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 7,
+      "base": "a9d228d4ab5a431b3a51730eecf42c45309e7705",
+      "head": "560949d9ad16b97a3969b325bbe5c0105d277e2a",
+      "subject": "chore: add CONTRIBUTING.md with code of conduct (#7)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 5,
+      "base": "3c2802167d03435ff30d18dee7750275b5e3d4f0",
+      "head": "a9d228d4ab5a431b3a51730eecf42c45309e7705",
+      "subject": "use bun install in workflows (#5)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 4,
+      "base": "602f3df353c1a83b2178d7281f23b793281f58f4",
+      "head": "3c2802167d03435ff30d18dee7750275b5e3d4f0",
+      "subject": "feat(github): add templates and workflows (#4)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 3,
+      "base": "382bfa8a005615d1b02f591c8ada2b1fac295b21",
+      "head": "602f3df353c1a83b2178d7281f23b793281f58f4",
+      "subject": "fix(buiild): fix build script and update imports (#3)",
+      "rejected": null
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 2,
+      "base": "b886e039243b494b13429f1a51b89e23e2c8837e",
+      "head": "382bfa8a005615d1b02f591c8ada2b1fac295b21",
+      "subject": "chore: fix eslint scripts (#2)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "jatindotdev/express-drizzle-postgres-starter",
+      "number": 1,
+      "base": "26178446fa09e6ae5abcd72917d5c2d75b05e827",
+      "head": "b886e039243b494b13429f1a51b89e23e2c8837e",
+      "subject": "Update README.md (#1)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "arsalasif/flask-rest-api",
+      "number": 6,
+      "base": "f1807bfc760d5e910d5607b02929655e7e8d043c",
+      "head": "00539423a5f4194337eec4fe9e9bae5cde2f8b79",
+      "subject": "Merge pull request #6 from arsalasif/dependabot/pip/services/web/werkzeug-2.2.3",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "arsalasif/flask-rest-api",
+      "number": 5,
+      "base": "f1807bfc760d5e910d5607b02929655e7e8d043c",
+      "head": "a243d72b7097c72f56b5d3ee0df112abef1661ff",
+      "subject": "Merge pull request #5 from arsalasif/dependabot/pip/services/web/flower-1.2.0",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "arsalasif/flask-rest-api",
+      "number": 4,
+      "base": "d04c7ccebf0697017051812e94d64710d29d6f37",
+      "head": "1ef83a2b1a149ff618b6e98b5bd36c6c162ee87f",
+      "subject": "Merge pull request #4 from arsalasif/dependabot/pip/services/web/pyjwt-2.4.0",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "arsalasif/flask-rest-api",
+      "number": 3,
+      "base": "7e86cf69440f53a57cd49819825e20b0e94f6624",
+      "head": "3f2d6c81227db5892e6b244a6789f027950ca975",
+      "subject": "Merge pull request #3 from arsalasif/dependabot/pip/services/web/celery-5.2.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "arsalasif/flask-rest-api",
+      "number": 2,
+      "base": "d5c5d2d6812135b91a52da7de276712d324c75ed",
+      "head": "53d665d243c595f2a203b051a36aa3e098802bd0",
+      "subject": "Merge pull request #2 from arsalasif/dependabot/pip/services/web/pydantic-1.6.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "arsalasif/flask-rest-api",
+      "number": 1,
+      "base": "e86e1ae7338c3e1498b9956ca13952e50dfacce0",
+      "head": "b87a3424921a9fabe0e4de9e7d5ce14b4ba080a8",
+      "subject": "Merge pull request #1 from arsalasif/dependabot/pip/services/web/flask-cors-3.0.9",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 40,
+      "base": "f25a03d877fc35803d4906f2b9738f08c283edc8",
+      "head": "b7109f4154e35f39fa9c8eca9cec29ccf7c38ac3",
+      "subject": "Merge pull request #40 from watscho/dependabot/github_actions/actions-2c16e7546e",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 27,
+      "base": "64604f1459832f2348be3f76d0bdcd0f1db26fa3",
+      "head": "582702be351a7e20bd0439f446253c91ec18a820",
+      "subject": "Merge pull request #27 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 25,
+      "base": "9427aac85e04dd472e07bfc455423de9f8abdacf",
+      "head": "64604f1459832f2348be3f76d0bdcd0f1db26fa3",
+      "subject": "Merge pull request #25 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 24,
+      "base": "b6e83f856b1bbefb7361c92c669f4bc14d8c65ec",
+      "head": "9427aac85e04dd472e07bfc455423de9f8abdacf",
+      "subject": "Merge pull request #24 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 23,
+      "base": "f521905bdd583ad78977b903995f54a5923fa0ad",
+      "head": "b6e83f856b1bbefb7361c92c669f4bc14d8c65ec",
+      "subject": "Merge pull request #23 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 22,
+      "base": "ee9c4e368f78eb910c271c076ace87686c1e7373",
+      "head": "f521905bdd583ad78977b903995f54a5923fa0ad",
+      "subject": "Merge pull request #22 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 21,
+      "base": "ce773e2072d00cc3bebde580c8959857d2e42c17",
+      "head": "ee9c4e368f78eb910c271c076ace87686c1e7373",
+      "subject": "Merge pull request #21 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 20,
+      "base": "97c24ba221680bbf2d44cdde9f6519472592b34f",
+      "head": "ce773e2072d00cc3bebde580c8959857d2e42c17",
+      "subject": "Merge pull request #20 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 19,
+      "base": "37586e2c57ab0e1da9e1482e314555d8de36bf44",
+      "head": "97c24ba221680bbf2d44cdde9f6519472592b34f",
+      "subject": "Merge pull request #19 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 18,
+      "base": "3bf6c1816d8c17f6815e78a632c225e339e2d08e",
+      "head": "37586e2c57ab0e1da9e1482e314555d8de36bf44",
+      "subject": "Merge pull request #18 from watscho/develop",
+      "rejected": "too large (55 files, 1397 lines)"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 15,
+      "base": "d02324fbf6342987fbf6a34e97b658afd53602ee",
+      "head": "3bf6c1816d8c17f6815e78a632c225e339e2d08e",
+      "subject": "Merge pull request #15 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 14,
+      "base": "ae8b38484a2c8a0037cab020f61d00c5d4bd1369",
+      "head": "87ae821a54b4e2244eda1beb5ade8547ccfeb0c8",
+      "subject": "Merge pull request #14 from watscho/develop",
+      "rejected": null,
+      "id": "pr-002"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 13,
+      "base": "c996741a708ee2bf57217e67cfd8164cdb02ea1a",
+      "head": "ae8b38484a2c8a0037cab020f61d00c5d4bd1369",
+      "subject": "Merge pull request #13 from watscho/develop",
+      "rejected": null,
+      "id": "pr-008"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 12,
+      "base": "6827b263b2821c2362d0c5deeae489304dcb77e8",
+      "head": "c996741a708ee2bf57217e67cfd8164cdb02ea1a",
+      "subject": "Merge pull request #12 from watscho/develop",
+      "rejected": null,
+      "id": "pr-014"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 11,
+      "base": "fe30b7c1d30504c00571d0166be6462f2526f54d",
+      "head": "6827b263b2821c2362d0c5deeae489304dcb77e8",
+      "subject": "Merge pull request #11 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 10,
+      "base": "8d8a67505e11d83aa5ead12f2fbea825365d2031",
+      "head": "fe30b7c1d30504c00571d0166be6462f2526f54d",
+      "subject": "Merge pull request #10 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 9,
+      "base": "e7a748ad642adca067fb9aabecda73dbe523af3d",
+      "head": "8d8a67505e11d83aa5ead12f2fbea825365d2031",
+      "subject": "Merge pull request #9 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 8,
+      "base": "da192cd2d72d061a80b329cb12008c8c87628e70",
+      "head": "e7a748ad642adca067fb9aabecda73dbe523af3d",
+      "subject": "Merge pull request #8 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 7,
+      "base": "13a66c85818cd6fac8134ac893a32f2f80625411",
+      "head": "da192cd2d72d061a80b329cb12008c8c87628e70",
+      "subject": "Merge pull request #7 from watscho/develop",
+      "rejected": null,
+      "id": "pr-020"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 6,
+      "base": "a9b34e1051567f6557c698c5dc9eae8ed3df689c",
+      "head": "13a66c85818cd6fac8134ac893a32f2f80625411",
+      "subject": "Merge pull request #6 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 5,
+      "base": "2c59eaa68bb6e57cd9c9b66cc434061a41b58a29",
+      "head": "a9b34e1051567f6557c698c5dc9eae8ed3df689c",
+      "subject": "Merge pull request #5 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 4,
+      "base": "a05af563b113c864ff7579fd0342559d56513324",
+      "head": "2c59eaa68bb6e57cd9c9b66cc434061a41b58a29",
+      "subject": "Merge pull request #4 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 3,
+      "base": "c972941a3fafbb94ad1c5e33b4f953c31e7661c0",
+      "head": "a05af563b113c864ff7579fd0342559d56513324",
+      "subject": "Merge pull request #3 from watscho/develop",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "number": 1,
+      "base": "a41451464009944f2181990eab32d10c94929520",
+      "head": "a15d35efa55b1827ed9911d70f5c2803cb2dc31d",
+      "subject": "Merge pull request #1 from watscho/develop",
+      "rejected": null,
+      "id": "pr-026"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 53,
+      "base": "e148f3d7bcac20c969259c33bfd73604fa7704bd",
+      "head": "1e59b185f39940e94a4a3f8f67e96804d97c11d1",
+      "subject": "Merge pull request #53 from Vivify-Ideas/updated-nextjs-version",
+      "rejected": "too large (27 files, 7321 lines)"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 37,
+      "base": "61b79552efeb32723bee4a5274b3b2d505601182",
+      "head": "ab2ab4de17cfb1ca1b5ba59d356921ae6afeeba5",
+      "subject": "Fix dockerfile for prod with yarn --prod (#37)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 39,
+      "base": "64224b9ca93c00b29a9747235339e4463761a199",
+      "head": "61b79552efeb32723bee4a5274b3b2d505601182",
+      "subject": "Bump follow-redirects from 1.14.2 to 1.14.8 (#39)",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 36,
+      "base": "643a98ff04768765f26d2a4a886a943ec48a1727",
+      "head": "64224b9ca93c00b29a9747235339e4463761a199",
+      "subject": "Bump validator from 13.6.0 to 13.7.0 (#36)",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 33,
+      "base": "582b838d0fd7677ee8746fb49736339d773bebad",
+      "head": "643a98ff04768765f26d2a4a886a943ec48a1727",
+      "subject": "Bump tmpl from 1.0.4 to 1.0.5 (#33)",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 26,
+      "base": "c4964e76d0653337cd7299afc46e1c2311bc36da",
+      "head": "15af9c7764f99029d691b1910f9e6fde1b5e4dbe",
+      "subject": "upgraded nest packages version, added current user decorator (#26)",
+      "rejected": null,
+      "id": "pr-003"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 18,
+      "base": "5bf12231d2bed4d0779fd9dff28ab381806cf96e",
+      "head": "8a7ccd004ec5eab902036b862bc44d713757f118",
+      "subject": "Merge pull request #18 from Vivify-Ideas/trim-strings",
+      "rejected": null,
+      "id": "pr-009"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 17,
+      "base": "a8e60297410325bad9a54f3630c716112f8ad113",
+      "head": "11c13b6cb4d7f7c119bb66832dc02168138589ad",
+      "subject": "Merge pull request #17 from Vivify-Ideas/typeorm-cli-command",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 16,
+      "base": "a8e60297410325bad9a54f3630c716112f8ad113",
+      "head": "6d25fff8bf9c4bdea797556b1459920dd20b2c96",
+      "subject": "Merge pull request #16 from Vivify-Ideas/custom-validators",
+      "rejected": null,
+      "id": "pr-015"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 14,
+      "base": "959c122ef04b0c1472c710acc8a4632d25f306b3",
+      "head": "dedccd31a1c16a1548b0834ac07d07a0fd65d85e",
+      "subject": "Merge pull request #14 from Vivify-Ideas/hash-password-with-bcrypt",
+      "rejected": null,
+      "id": "pr-021"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 4,
+      "base": "5d37625f9fce8427e9e4f671e39dcefde837b165",
+      "head": "f4a35443605c6be863b44c255b8fa472e04c0a82",
+      "subject": "Remove user from jwt in favor of user id, return user as separate field (#4)",
+      "rejected": null,
+      "id": "pr-027"
+    },
+    {
+      "repo": "Vivify-Ideas/nestjs-boilerplate",
+      "number": 2,
+      "base": "4ceb66e44b32e7d50f5b251688d0057eb81c1d05",
+      "head": "5765f6966d48f21fd4165c99fa09da0fe71937a6",
+      "subject": "Merge pull request #2 from Vivify-Ideas/docker",
+      "rejected": "too large (20 files, 15300 lines)"
+    },
+    {
+      "repo": "JakubPluta/gymhero",
+      "number": 8,
+      "base": "dc01b4bc6e958dba863e24fa877d22f9f1f75d24",
+      "head": "890b0db70d58a59d7589af34aff8bd58b5b876a2",
+      "subject": "Feature/exercise prescription (#8)",
+      "rejected": "too large (21 files, 1111 lines)"
+    },
+    {
+      "repo": "JakubPluta/gymhero",
+      "number": 7,
+      "base": "d11966c3ccbe355c0d7066c70bd676b7d3c61607",
+      "head": "dc01b4bc6e958dba863e24fa877d22f9f1f75d24",
+      "subject": "feat: React frontend + exercise/unit/plan search (#7)",
+      "rejected": "too large (102 files, 16017 lines)"
+    },
+    {
+      "repo": "JakubPluta/gymhero",
+      "number": 6,
+      "base": "1e57ec1c325199133d81ffb2dd840aa600903ef0",
+      "head": "d11966c3ccbe355c0d7066c70bd676b7d3c61607",
+      "subject": "Refactor v2: async data layer, service architecture, auth hardening, uv/Docker/CI (#6)",
+      "rejected": "too large (112 files, 13755 lines)"
+    },
+    {
+      "repo": "JakubPluta/gymhero",
+      "number": 1,
+      "base": "41d95222d5aadfe2696fa94a2109b2682d03e1e9",
+      "head": "c25b447cbcd9952c0b7fe9e94213b56fa1fc0e8a",
+      "subject": "Merge pull request #1 from JakubPluta/github-actions",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 419,
+      "base": "a220824d677f42cbc6bab3974b41ac47ab954828",
+      "head": "541eee859761fc593436149f8f1e7a6b1e230764",
+      "subject": "Merge pull request #419 from madhums/dependabot/npm_and_yarn/braces-3.0.3",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 418,
+      "base": "7980f1efb42df5b42cc6158aae682a0795e5482b",
+      "head": "1ca12d4d53857c5ee4071b915270cc2b67754daa",
+      "subject": "Merge pull request #418 from madhums/dependabot/npm_and_yarn/ejs-3.1.10",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 417,
+      "base": "e71b65eb6b68a345187809d14349588dd5e81921",
+      "head": "987f76044cef78a1102a49d3b4c4105065314538",
+      "subject": "Merge pull request #417 from madhums/dependabot/npm_and_yarn/tar-6.2.1",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 416,
+      "base": "92a5215284e025919e251a7294f16cc01a49c2ca",
+      "head": "25ac97c72ea79b69bc100095934180af85668a23",
+      "subject": "Merge pull request #416 from madhums/dependabot/npm_and_yarn/express-4.19.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 415,
+      "base": "076a73c70fc04f3fdac06b803ac5e5d775d0d3ce",
+      "head": "a461199de347b593162a828f79cd46d209bc9200",
+      "subject": "Merge pull request #415 from madhums/dependabot/npm_and_yarn/follow-redirects-1.15.6",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 413,
+      "base": "03d3d7ead0310c9909ae833e1deba0931efd6b69",
+      "head": "13196d67d0e841c57723547ace6c880df575a17e",
+      "subject": "Merge pull request #413 from madhums/dependabot/npm_and_yarn/ip-1.1.9",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 414,
+      "base": "03d3d7ead0310c9909ae833e1deba0931efd6b69",
+      "head": "c7b8d80124ac2c67ddb4d19c91414b9673a7e44b",
+      "subject": "Merge pull request #414 from madhums/dependabot/npm_and_yarn/axios-and-pm2--removed",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 412,
+      "base": "dcd15ff2cc07a28ebd23069eb03a13ddb10a38c0",
+      "head": "aca782689188dbbec8110aabbbd2c0e58b315530",
+      "subject": "Merge pull request #412 from madhums/dependabot/npm_and_yarn/follow-redirects-1.15.4",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 411,
+      "base": "d08cc5a9f20fb9499f0d58d3ea02f6b64a4124a9",
+      "head": "2d763e059947561d65d2d6d0397e05f34a6e2632",
+      "subject": "Merge pull request #411 from madhums/dependabot/npm_and_yarn/babel/traverse-7.23.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 410,
+      "base": "867e359d6465f029974494a3abaab58377f053dd",
+      "head": "345cf0a4387a11bf62daf3b96d79eef4458f33ae",
+      "subject": "Merge pull request #410 from madhums/dependabot/npm_and_yarn/systeminformation-5.21.8",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 409,
+      "base": "510fdd3045f40ca3f0e83d6546f1770a67c12612",
+      "head": "9ff8823f381f5be4310d91aeb0f03181c47590eb",
+      "subject": "Merge pull request #409 from madhums/dependabot/npm_and_yarn/mongodb-and-connect-mongo-4.17.1",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 408,
+      "base": "9e6988fa69c1f75a2808a4a93f1704788de1cd3b",
+      "head": "6a7b7acc25f5ac0d82cdec0d4b33fcaaad9ae40f",
+      "subject": "Merge pull request #408 from madhums/dependabot/npm_and_yarn/mongoose-5.13.20",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 407,
+      "base": "9e6988fa69c1f75a2808a4a93f1704788de1cd3b",
+      "head": "4e33d727b2ed8b6eca9d0d108d7f1cd97829b8b8",
+      "subject": "Merge pull request #407 from madhums/dependabot/npm_and_yarn/word-wrap-1.2.4",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 406,
+      "base": "19499b14e3bc88f02482973cf8082ebd9f37e4ae",
+      "head": "b78c33f71dd0b68e58900054a712ff856943dc15",
+      "subject": "Merge pull request #406 from madhums/dependabot/npm_and_yarn/semver-5.7.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 405,
+      "base": "f901475bfc7f4af237caa2c86b193f7a36cbcde2",
+      "head": "01d315d8cbcb1a7503f48f17c37a1c5026ee8f7d",
+      "subject": "Merge pull request #405 from madhums/dependabot/npm_and_yarn/vm2-3.9.18",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 404,
+      "base": "289c097598c51097fc91f84d85dd5b66882d2f99",
+      "head": "d032fea53e39fc8c0a0358ce8829500f35abf5b3",
+      "subject": "Merge pull request #404 from madhums/dependabot/npm_and_yarn/yaml-2.2.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 403,
+      "base": "33e60b48c4e04f553a2fa15540557f8a7006dd4d",
+      "head": "15e4793b5903b5a01817d5b038d2cdef2f1e0297",
+      "subject": "Merge pull request #403 from madhums/dependabot/npm_and_yarn/vm2-3.9.17",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 402,
+      "base": "7c2580617baa2f5ceccff653853520d25a961fb0",
+      "head": "aa9bf284fec059c49e88d11003d0e88c86f9a54b",
+      "subject": "Merge pull request #402 from madhums/dependabot/npm_and_yarn/vm2-3.9.16",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 400,
+      "base": "6b6464c61851e14441f28e678cd508bf6940cacf",
+      "head": "fe11966021bbf9fc695213db3ce7d9b0e9c41f83",
+      "subject": "Merge pull request #400 from madhums/dependabot/npm_and_yarn/cacheable-request-10.2.7",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 399,
+      "base": "5404b00439e5946c58e18ebdea9abcf0505d8dd0",
+      "head": "f89bbf9dc6423692c6620e9152a086e0c1ed7b30",
+      "subject": "Merge pull request #399 from madhums/dependabot/npm_and_yarn/got-and-nodemon-and-npm-check-updates-12.5.3",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 397,
+      "base": "69ae146a5e38cc324d15ce094c45fc80d9b57985",
+      "head": "9e0bbde9b13ed352d0d13d6510cf7524306124e1",
+      "subject": "Merge pull request #397 from madhums/dependabot/npm_and_yarn/constantinople-and-notifier-3.1.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 396,
+      "base": "458213231e28d254dd5387b621961a33e3cd73d2",
+      "head": "365b053a2cf5b0c96b5ea1c6d3c3b40c37d31a90",
+      "subject": "Merge pull request #396 from madhums/dependabot/npm_and_yarn/http-cache-semantics-4.1.1",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 395,
+      "base": "458213231e28d254dd5387b621961a33e3cd73d2",
+      "head": "cd88dfc52e1f624ef71ed093af4c9820ffd8af96",
+      "subject": "Merge pull request #395 from madhums/dependabot/npm_and_yarn/mongoose-5.13.15",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 394,
+      "base": "ff8086b7f0911b0c912f2632cdcd78466657c63e",
+      "head": "42a84d97b61019faef0b884fb19dd3232f1e9dfb",
+      "subject": "Merge pull request #394 from madhums/dependabot/npm_and_yarn/cookiejar-2.1.4",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 393,
+      "base": "24feda5952aba68ef975efb70b87c203525123d0",
+      "head": "419f26f23918a4df6bb70bd2fd580589340bce1d",
+      "subject": "Merge pull request #393 from madhums/dependabot/npm_and_yarn/passport-oauth2-1.6.1",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 392,
+      "base": "849f527ff675b01992669e0acb316e2aebd7c0fe",
+      "head": "66a6e0049908727285cdaa52e51d41041d4bf507",
+      "subject": "Merge pull request #392 from madhums/dependabot/npm_and_yarn/json-schema-and-jsprim-0.4.0",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 391,
+      "base": "c9c2bb908f206066073ba67d526e0e15042c5c1d",
+      "head": "2035266aa7a8313157a2f0edfa560d2e1327f432",
+      "subject": "Merge pull request #391 from madhums/dependabot/npm_and_yarn/moment-timezone-0.5.40",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 389,
+      "base": "76a18cadf413d4d6735e1205922ded6366d2bf7c",
+      "head": "21dca22ea0b759fc079d74903195b96b167faab2",
+      "subject": "Merge pull request #389 from madhums/dependabot/npm_and_yarn/axios-0.21.4",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 388,
+      "base": "76a18cadf413d4d6735e1205922ded6366d2bf7c",
+      "head": "b19fd921c43d7f4d3e195c9aa884bb1d920b4a18",
+      "subject": "Merge pull request #388 from madhums/dependabot/npm_and_yarn/json5-2.2.3",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 387,
+      "base": "76a18cadf413d4d6735e1205922ded6366d2bf7c",
+      "head": "6ee7e84db8244e9e306e0832cc20ee73fcf64074",
+      "subject": "Merge pull request #387 from madhums/dependabot/npm_and_yarn/fast-json-patch-3.1.1",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 385,
+      "base": "c9c2bb908f206066073ba67d526e0e15042c5c1d",
+      "head": "c76f47b7879f50af64631591a2f6507247836b04",
+      "subject": "Merge pull request #385 from madhums/dependabot/npm_and_yarn/degenerator-and-pm2/agent-3.0.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 386,
+      "base": "73d224c0bc7183308d0bdd6d606dcc87f9987aac",
+      "head": "a9c6f9288bd5c833c44dfce00974a7f7feda9c69",
+      "subject": "Merge pull request #386 from madhums/dependabot/npm_and_yarn/express-4.17.3",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 383,
+      "base": "73d224c0bc7183308d0bdd6d606dcc87f9987aac",
+      "head": "45d0aa8d880ec1064b9aaeec6c22612f416b0bc2",
+      "subject": "Merge pull request #383 from madhums/dependabot/npm_and_yarn/moment-2.29.4",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 382,
+      "base": "73d224c0bc7183308d0bdd6d606dcc87f9987aac",
+      "head": "4580781abac95098af2c4f8a51cc4a886f4f4020",
+      "subject": "Merge pull request #382 from madhums/dependabot/npm_and_yarn/node-fetch-2.6.7",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 381,
+      "base": "73d224c0bc7183308d0bdd6d606dcc87f9987aac",
+      "head": "a764095fd268dea03efc31cd0a8fdda948683ff0",
+      "subject": "Merge pull request #381 from madhums/dependabot/npm_and_yarn/minimist-1.2.6",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 379,
+      "base": "73d224c0bc7183308d0bdd6d606dcc87f9987aac",
+      "head": "b9214292e081e8f4d505dc6b5ede515f087ecee5",
+      "subject": "Merge pull request #379 from madhums/dependabot/npm_and_yarn/follow-redirects-1.14.8",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 378,
+      "base": "73d224c0bc7183308d0bdd6d606dcc87f9987aac",
+      "head": "bb9d28541e504a45eaccc22dfa9647165e468560",
+      "subject": "Merge pull request #378 from madhums/dependabot/npm_and_yarn/ajv-6.12.6",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 367,
+      "base": "945d72d7ba4b9b7dfee773001c2a71bafb9221d1",
+      "head": "43880b0022f2001a5325b2eefa1bd0c24ac3866d",
+      "subject": "Merge pull request #367 from madhums/dependabot/npm_and_yarn/dot-prop-4.2.1",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 366,
+      "base": "945d72d7ba4b9b7dfee773001c2a71bafb9221d1",
+      "head": "14f3054f93a93cf8b3dd937398e9cadcfc002b1a",
+      "subject": "Merge pull request #366 from madhums/dependabot/npm_and_yarn/systeminformation-4.32.0",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 365,
+      "base": "6b1c6842809323161bf6b20d625726232ac8d48e",
+      "head": "75a3bca39fa4eb8d129217557b56400e8a669b15",
+      "subject": "Merge pull request #365 from madhums/dependabot/npm_and_yarn/ini-1.3.7",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 364,
+      "base": "6b1c6842809323161bf6b20d625726232ac8d48e",
+      "head": "611ef2b8ba30bef9e6b80f87cbabedef1854344b",
+      "subject": "Merge pull request #364 from madhums/dependabot/npm_and_yarn/systeminformation-4.30.6",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 357,
+      "base": "a5e0be30d66ab6b142f8c829db7de32a15f10590",
+      "head": "9cc1eaf053f1f689110a99014c76383a879f5657",
+      "subject": "Merge pull request #357 from Raywire/hotfix/use-bcrypt",
+      "rejected": null,
+      "id": "pr-004"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 360,
+      "base": "ad54f525e362fd050c595de59148adeac1d9e17e",
+      "head": "8a8eed9caa8d1098252e4301bbe869f440c8d72d",
+      "subject": "Merge pull request #360 from madhums/dependabot/npm_and_yarn/eslint-utils-1.4.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 359,
+      "base": "ad54f525e362fd050c595de59148adeac1d9e17e",
+      "head": "1e5b91bbf3124798676a72a3378a879805837da9",
+      "subject": "Merge pull request #359 from madhums/dependabot/npm_and_yarn/lodash-4.17.15",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 358,
+      "base": "ad54f525e362fd050c595de59148adeac1d9e17e",
+      "head": "e3566000e572353e30f2264433401fd0d4954367",
+      "subject": "Merge pull request #358 from madhums/dependabot/npm_and_yarn/mixin-deep-1.3.2",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 355,
+      "base": "9d61f68b2ec8261015f85906c370880bd6b38769",
+      "head": "c2041b58165374644455d5a0b3c25dfb59ebb118",
+      "subject": "Merge pull request #355 from JSchapke/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 309,
+      "base": "2465f5ec9439cd9e87c9339042282ebf9e55bb1a",
+      "head": "4093c639e9a88da7f77fc6a82be1357b9b3e69e7",
+      "subject": "Merge pull request #309 from madhums/greenkeeper/mongoose-5.0.0-rc0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 310,
+      "base": "2465f5ec9439cd9e87c9339042282ebf9e55bb1a",
+      "head": "0d50485eedcdfc41b87767b7edb37fe144c09727",
+      "subject": "Merge pull request #310 from madhums/greenkeeper/nodemon-1.14.4",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 311,
+      "base": "2465f5ec9439cd9e87c9339042282ebf9e55bb1a",
+      "head": "6cfc9aa9895b501998a9e6ae9cd3e42dbc6322f8",
+      "subject": "Merge pull request #311 from madhums/greenkeeper/babel-eslint-8.2.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 312,
+      "base": "2465f5ec9439cd9e87c9339042282ebf9e55bb1a",
+      "head": "02715c1e773a859aee6d3e79c1c679280af6ad1e",
+      "subject": "Merge pull request #312 from madhums/greenkeeper/dotenv-5.0.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 313,
+      "base": "2465f5ec9439cd9e87c9339042282ebf9e55bb1a",
+      "head": "accc53b4ff87f756d7f3c691a540e6de5de6f4a0",
+      "subject": "Merge pull request #313 from madhums/greenkeeper/tape-4.9.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 314,
+      "base": "2465f5ec9439cd9e87c9339042282ebf9e55bb1a",
+      "head": "3a2942a504da48380e7191d3c6365807dec723ae",
+      "subject": "Merge pull request #314 from madhums/greenkeeper/winston-3.0.0-rc2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 308,
+      "base": "03d366abf5b13cd0dc32e6e0c8641affb0251287",
+      "head": "026ecb4782de8e221bd204fc5cd98c66807947a1",
+      "subject": "Merge pull request #308 from madhums/greenkeeper/babel-eslint-8.1.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 306,
+      "base": "03d366abf5b13cd0dc32e6e0c8641affb0251287",
+      "head": "0c76e0637de43deba881ec718b9c13c7e2836b3b",
+      "subject": "Merge pull request #306 from madhums/greenkeeper/nodemon-1.14.2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 305,
+      "base": "69dbd9aeaf3a8e168f476675e17069a367bec690",
+      "head": "0ef8b164628b2e8622d59c6b528e9d47e5e63eb4",
+      "subject": "Merge pull request #305 from madhums/greenkeeper/nodemon-1.12.2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 304,
+      "base": "7b0fb5d3f33be785f7014d30ee9ec73a3f4f9c9f",
+      "head": "d08aa149a35d13dc86f27588f6ca9b7fec908f22",
+      "subject": "Merge pull request #304 from madhums/greenkeeper/eslint-4.12.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 302,
+      "base": "939e6e9873932c22d9a0388ea10aa7a2cd479c96",
+      "head": "71c278647f5035a0ead7a2c96efa8de5ab94d4de",
+      "subject": "Merge pull request #302 from madhums/greenkeeper/eslint-4.11.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 289,
+      "base": "9eda9c5fcd02e884af2a6ed6e7a7ee8e373faa79",
+      "head": "77e8bdae15b26876dec44c4f8ac1af5822c4e3cd",
+      "subject": "Merge pull request #289 from madhums/greenkeeper/express-5.0.0-alpha.6",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 297,
+      "base": "effdeedeada5ffc3dd97d67557a2b1655b7eebac",
+      "head": "6b07a170d9ec42804d543c1e7158f02a5f5b63cf",
+      "subject": "Merge pull request #297 from madhums/greenkeeper/connect-mongo-2.0.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 298,
+      "base": "effdeedeada5ffc3dd97d67557a2b1655b7eebac",
+      "head": "cf1710a3d5884431288c2eedc91d76b2be0f8021",
+      "subject": "Merge pull request #298 from madhums/greenkeeper/cookie-session-2.0.0-beta.3",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 299,
+      "base": "effdeedeada5ffc3dd97d67557a2b1655b7eebac",
+      "head": "d3c5805d2de18fcf675ee4d3ef0d3e1b6348bf2a",
+      "subject": "Merge pull request #299 from madhums/greenkeeper/eslint-4.9.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 300,
+      "base": "effdeedeada5ffc3dd97d67557a2b1655b7eebac",
+      "head": "e58a5d990f9ed5dd70852da8f955dd5081c8a2f7",
+      "subject": "Merge pull request #300 from madhums/greenkeeper/cross-env-5.1.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 301,
+      "base": "effdeedeada5ffc3dd97d67557a2b1655b7eebac",
+      "head": "b55902d1633240e3aba247df3186dc77426d9303",
+      "subject": "Merge pull request #301 from madhums/greenkeeper/mongoose-4.13.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 296,
+      "base": "6637e064362e9340e163ee41cc5786f696ac12a7",
+      "head": "f13669578d9399ff91f32e5b1ffa7e0174a1138b",
+      "subject": "Merge pull request #296 from madhums/greenkeeper/eslint-4.8.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 295,
+      "base": "9eda9c5fcd02e884af2a6ed6e7a7ee8e373faa79",
+      "head": "0df630d7ebe0e363a8cc9885fae1cbc7e26e3043",
+      "subject": "Merge pull request #295 from madhums/greenkeeper/nodemon-1.12.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 294,
+      "base": "9eda9c5fcd02e884af2a6ed6e7a7ee8e373faa79",
+      "head": "0c552707047e8548dc5f5644e3dffbd7cb4c74e6",
+      "subject": "Merge pull request #294 from madhums/greenkeeper/body-parser-1.18.2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 293,
+      "base": "9eda9c5fcd02e884af2a6ed6e7a7ee8e373faa79",
+      "head": "5424ea315697042e378b9f4ee24ede79d5771158",
+      "subject": "Merge pull request #293 from madhums/greenkeeper/babel-eslint-8.0.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 290,
+      "base": "f264b8f5c5ae86e6678635a302f90ccc806d0ed4",
+      "head": "7715adaf60e7b398bd00181cd954bfbc9f99e44a",
+      "subject": "Merge pull request #290 from madhums/greenkeeper/morgan-1.9.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 291,
+      "base": "9eda9c5fcd02e884af2a6ed6e7a7ee8e373faa79",
+      "head": "9261c020c02cad574c87ba85fe927305c0cf107c",
+      "subject": "Merge pull request #291 from madhums/greenkeeper/winston-2.4.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 292,
+      "base": "9eda9c5fcd02e884af2a6ed6e7a7ee8e373faa79",
+      "head": "c2575bb0988d01afd0fe0c95f4073e0263dd39c2",
+      "subject": "Merge pull request #292 from madhums/greenkeeper/mongoose-4.12.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 284,
+      "base": "1875415282e4802c4ec314cf58558a3fa2aeda8c",
+      "head": "7bfe052b470fecdb4f462e6ddbbab20b71f93a80",
+      "subject": "Merge pull request #284 from madhums/greenkeeper/passport-0.4.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 283,
+      "base": "1875415282e4802c4ec314cf58558a3fa2aeda8c",
+      "head": "3f09aaa6c23a1a420b93ce3088e7a1b081ddd0aa",
+      "subject": "Merge pull request #283 from madhums/greenkeeper/tape-4.8.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 282,
+      "base": "1875415282e4802c4ec314cf58558a3fa2aeda8c",
+      "head": "dc979624cf2d4a4b3befad377843eaec8be3ce92",
+      "subject": "Merge pull request #282 from madhums/greenkeeper/eslint-4.3.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 281,
+      "base": "904612096057118a6d41d3978939925b524fbeb4",
+      "head": "ade35055232084bf8f9223b2c1e3039335be2b33",
+      "subject": "Merge pull request #281 from madhums/greenkeeper/compression-1.7.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 278,
+      "base": "e019a3eba67b7182b7f0380efdc7154cc02f979a",
+      "head": "24c30eb503312e0c508e29d5ba526f86a51d03e0",
+      "subject": "Merge pull request #278 from madhums/greenkeeper/eslint-4.1.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 279,
+      "base": "e019a3eba67b7182b7f0380efdc7154cc02f979a",
+      "head": "da27d41096e0e1d28f1230c4b7395af5692d4e1d",
+      "subject": "Merge pull request #279 from madhums/greenkeeper/mongoose-4.11.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 280,
+      "base": "e019a3eba67b7182b7f0380efdc7154cc02f979a",
+      "head": "3b5518f854310018c95514959e262e28d952f40c",
+      "subject": "Merge pull request #280 from madhums/greenkeeper/tape-4.7.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 274,
+      "base": "e636cc3f6fecb6491b1b9d850db0086e29ba64da",
+      "head": "c992bdab321abb6d5f2342e9bd419334c72ee98f",
+      "subject": "Merge pull request #274 from madhums/greenkeeper/initial",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 258,
+      "base": "9982134c74da0768566eabd5f209e444b8eae4ec",
+      "head": "e6f2f9d35fb3b7a921eff93e8841fcc4ae406767",
+      "subject": "Merge pull request #258 from madhums/greenkeeper-eslint-3.18.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 261,
+      "base": "16beb70f4e0bda37868d7a082cb9137b36facb0b",
+      "head": "6b95de3b8ab272fe5befe1e19ff287b95433b088",
+      "subject": "Merge pull request #261 from madhums/greenkeeper-babel-eslint-7.2.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 259,
+      "base": "dd277d5642b03542255eb788659af39c6b9569b1",
+      "head": "56269de2baf9dcdcebfcd4ff239b80797c1782bc",
+      "subject": "Merge pull request #259 from amragaey/patch-1",
+      "rejected": null,
+      "id": "pr-010"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 257,
+      "base": "80def2dd5ea8fbe8290d9d37dfbed9ce3b46eedf",
+      "head": "d65ada3914f5649280aa5ab7cb2e8d36f49dcbb1",
+      "subject": "Merge pull request #257 from madhums/greenkeeper-cross-env-3.2.4",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 254,
+      "base": "125972c4605541306ec74ab3bf768951e2820b95",
+      "head": "ac50a8a4aff77541458a62d9e7e5a1909b21e292",
+      "subject": "Merge pull request #254 from madhums/greenkeeper-eslint-3.17.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 256,
+      "base": "125972c4605541306ec74ab3bf768951e2820b95",
+      "head": "d756fc7a1ca63276e06e71427ee90a06c9a30372",
+      "subject": "Merge pull request #256 from madhums/greenkeeper-mongoose-4.9.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 252,
+      "base": "271cf8723ae3b28da31c9cddbf1ae9cd3497c04a",
+      "head": "009feb23425a7060980bfb5d07659460f3dacdf4",
+      "subject": "Merge pull request #252 from madhums/greenkeeper-body-parser-1.17.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 253,
+      "base": "271cf8723ae3b28da31c9cddbf1ae9cd3497c04a",
+      "head": "13fd3f6bae662c57c38062ceb55d1cbd6f185fa1",
+      "subject": "Merge pull request #253 from madhums/greenkeeper-express-4.15.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 251,
+      "base": "cb95ac33ec088385fba12fdff78cb4bdf4563793",
+      "head": "5c66042ac80ff0a1492eef452c4a0bc727f7c0f8",
+      "subject": "Merge pull request #251 from madhums/greenkeeper-eslint-3.16.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 239,
+      "base": "544186ab84689c52fe38066cf725395e0eb43947",
+      "head": "a5abac791206c895153a9b773f9a51094290918d",
+      "subject": "Merge pull request #239 from madhums/greenkeeper-dotenv-4.0.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 241,
+      "base": "1fd345e4576faa7ea2726c841fb5f3a2a7fca457",
+      "head": "cea5d2d6f753ccdc84cbb19c43900bfe38f3729b",
+      "subject": "Merge pull request #241 from madhums/greenkeeper-body-parser-1.16.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 242,
+      "base": "1fd345e4576faa7ea2726c841fb5f3a2a7fca457",
+      "head": "a556a9ec9b46a3f7fce39f004b01d6e510727882",
+      "subject": "Merge pull request #242 from madhums/greenkeeper-babel-preset-stage-0-6.22.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 244,
+      "base": "13a1b9650bb7991d687f8fbb0f2dd77f2dbb4c9a",
+      "head": "dfe7ccdf9ade0cf77f72fed82cc6c669c9b3e783",
+      "subject": "Merge pull request #244 from madhums/greenkeeper-express-session-1.15.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 245,
+      "base": "13a1b9650bb7991d687f8fbb0f2dd77f2dbb4c9a",
+      "head": "579fe636e4898eab44f692a29d327e1e191b7fed",
+      "subject": "Merge pull request #245 from madhums/greenkeeper-multer-1.3.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 248,
+      "base": "13a1b9650bb7991d687f8fbb0f2dd77f2dbb4c9a",
+      "head": "baaafa6b8028c58fcf50acdb6158c0fa7a16c56f",
+      "subject": "Merge pull request #248 from madhums/greenkeeper-mongoose-4.8.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 249,
+      "base": "e2fc5180eae5675309c1c3dacbc31a6b15edc4cd",
+      "head": "5c85173817c1dedad0821372d89ea7f48ed1c45f",
+      "subject": "Merge pull request #249 from madhums/greenkeeper-eslint-3.15.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 250,
+      "base": "e2fc5180eae5675309c1c3dacbc31a6b15edc4cd",
+      "head": "475e5b11ea4e4e44d601d0bc063a3eb2a7586539",
+      "subject": "Merge pull request #250 from madhums/greenkeeper-morgan-1.8.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 235,
+      "base": "984a1b4d47d420d2c38a5645b5344b6483a8b1fb",
+      "head": "1b64a14d2afac6b6bca9abeb9ec7fa6de4ef7bc5",
+      "subject": "Merge pull request #235 from madhums/greenkeeper-eslint-3.12.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 232,
+      "base": "044ff737a6feffbb5515d79c0601b88a63dc89a7",
+      "head": "ae7301e3bfed5f526e747eca5109ec59e0bcb605",
+      "subject": "Merge pull request #232 from madhums/greenkeeper-eslint-3.11.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 234,
+      "base": "044ff737a6feffbb5515d79c0601b88a63dc89a7",
+      "head": "adf799b94ec02cc41f05d90078adfc70d954b20c",
+      "subject": "Merge pull request #234 from madhums/greenkeeper-mongoose-4.7.2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 228,
+      "base": "77f019d53072c175da2e9ba5b6bc6248bc153e40",
+      "head": "9a335c1e073461e6c1f4287d27ac2bbd5757c2c0",
+      "subject": "Merge pull request #228 from madhums/greenkeeper-eslint-3.10.2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 224,
+      "base": "8608a65fd8697ef9bbaa325c310f3b035a40cea1",
+      "head": "cb1b81ff8eb382fb17913a00828a7a2f06947aae",
+      "subject": "Merge pull request #224 from madhums/greenkeeper-winston-2.3.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 220,
+      "base": "0326d865501edba6af7ff414bb13b40e4848bbbc",
+      "head": "978bdc0121aa3cd2d0b53debb95c2994322dd475",
+      "subject": "Merge pull request #220 from madhums/greenkeeper-babel-eslint-7.1.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 222,
+      "base": "0326d865501edba6af7ff414bb13b40e4848bbbc",
+      "head": "c5911c80273810599da624bcf784bebff0c33510",
+      "subject": "Merge pull request #222 from madhums/greenkeeper-eslint-3.9.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 223,
+      "base": "0326d865501edba6af7ff414bb13b40e4848bbbc",
+      "head": "ea9dcc2786cbf4ba9531ea82eb04fec8b1b03bc7",
+      "subject": "Merge pull request #223 from anthonygore/social-login-bug-fix",
+      "rejected": null,
+      "id": "pr-016"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 219,
+      "base": "aa73301474cef0b4750ee0c96709fbbee9649247",
+      "head": "e0889c0b00e13ddafc77c198f6b57d60c48b8c41",
+      "subject": "Merge pull request #219 from madhums/greenkeeper-eslint-3.8.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 217,
+      "base": "780ff3642cbf4b1a2f436a2aaf28a0fa146831e3",
+      "head": "60be6cd53a6ed59007f4ed4555819a15d31002c4",
+      "subject": "Merge pull request #217 from madhums/greenkeeper-nodemon-1.11.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 216,
+      "base": "780ff3642cbf4b1a2f436a2aaf28a0fa146831e3",
+      "head": "843d133a26f436d9a0e5f6cb6b9330e84ba92032",
+      "subject": "Merge pull request #216 from madhums/greenkeeper-cross-env-3.1.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 215,
+      "base": "a98d4f98a1c19ef0c52b485709990d9ebdcaaede",
+      "head": "bee63ce25fbc4a5fe6daca26e53d97dfe26407d6",
+      "subject": "Merge pull request #215 from madhums/greenkeeper-eslint-3.7.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 213,
+      "base": "d3b0b8e1bd78d2a6f7df051c4455582b6ed1ceab",
+      "head": "71249117b3c9b4d8b2ee49f4e75a0bdfaabae0eb",
+      "subject": "Merge pull request #213 from madhums/greenkeeper-babel-preset-stage-0-6.16.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 208,
+      "base": "d243668518244d0667738ec022474e17acb18104",
+      "head": "a40c44cfc3140c58712a541bbfbc5ed072d1150e",
+      "subject": "Merge pull request #208 from madhums/greenkeeper-mongoose-4.6.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 210,
+      "base": "d243668518244d0667738ec022474e17acb18104",
+      "head": "53c43fa9480bd27ab703dfba224bd1035a8ae318",
+      "subject": "Merge pull request #210 from madhums/greenkeeper-cross-env-3.0.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 211,
+      "base": "ba77a16e358ae1dfce33d49607323c42d9d24e47",
+      "head": "b5006f8ca9673510479d2d71e4fe4f046cf1a548",
+      "subject": "Merge pull request #211 from madhums/greenkeeper-eslint-3.6.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 212,
+      "base": "ba77a16e358ae1dfce33d49607323c42d9d24e47",
+      "head": "52abc6a5837155f0cb8eb071f3bc3a22281384d7",
+      "subject": "Merge pull request #212 from madhums/greenkeeper-babel-eslint-7.0.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 199,
+      "base": "d0a7285a79ede08058ca2c448e91b6db8b2d3e05",
+      "head": "74ec8fdf3866fab0d448d04d52bc760e103f0038",
+      "subject": "Merge pull request #199 from madhums/greenkeeper-cors-2.8.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 196,
+      "base": "dc21d1d8790a6d21cda13451be5aecc1d5c20549",
+      "head": "9d14fda51f71bce201cfe5bb6479e2468810c4ba",
+      "subject": "Merge pull request #196 from madhums/greenkeeper-nodemon-1.10.2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 194,
+      "base": "2679d86f24fe2f1f02e5e96b708b396c0ee462b2",
+      "head": "a4e6ecdd70bf1fb11ebd998aa40826e7017a3c0f",
+      "subject": "Merge pull request #194 from madhums/greenkeeper-eslint-3.3.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 193,
+      "base": "97606f5a13ed0d1907c12fdc2e5e27bc821daeb6",
+      "head": "4f1275f2252fe26d907931f2b7036df88ab95e3b",
+      "subject": "Merge pull request #193 from madhums/greenkeeper-multer-1.2.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 192,
+      "base": "aeabb46ecf3fd066e3dac3ec3e9c74ecd60f4a13",
+      "head": "eaa7c8806b6f6e1cf0c0a6301c8d92753f4e6857",
+      "subject": "Merge pull request #192 from madhums/greenkeeper-eslint-3.2.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 190,
+      "base": "c10d4d7a3e8ea31818763054df3026f031d39094",
+      "head": "bcb557a6358cd14459580c1762951e2f084d5259",
+      "subject": "Merge pull request #190 from madhums/greenkeeper-connect-mongo-1.3.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 191,
+      "base": "c10d4d7a3e8ea31818763054df3026f031d39094",
+      "head": "a84419731a08f6f44bc1f49c44b7a08f4d2df548",
+      "subject": "Merge pull request #191 from madhums/greenkeeper-nodemon-1.10.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 186,
+      "base": "8baf3a876182c7ebdc09113dc75e0d26b6a10dcc",
+      "head": "355cdf7860823cffd6851bd3de381b33e7832062",
+      "subject": "Merge pull request #186 from madhums/greenkeeper-eslint-3.1.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 185,
+      "base": "580cc9e02f02824b08c89556ff00791261ce3e57",
+      "head": "b4d63ae2f2754f49843e35fa17b9398a18ff46f8",
+      "subject": "Merge pull request #185 from madhums/greenkeeper-cross-env-2.0.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 182,
+      "base": "1f3c38ded2cea9089d28bb06f3cee0e7a26bd40b",
+      "head": "fef77c5f67d8bf94060308a5d04beda96e1cd3ed",
+      "subject": "Merge pull request #182 from madhums/greenkeeper-eslint-3.0.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 183,
+      "base": "d2aae1d6c323e221d1b1d51fbed344e98088bc53",
+      "head": "00aa6c0b577ef84c48e109dafcacb34f5441c0b3",
+      "subject": "Merge pull request #183 from madhums/greenkeeper-express-session-1.14.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 181,
+      "base": "bfd74eafd4dbb689e6dde7a4958379bc11c3710f",
+      "head": "794f5dd5f19d26e23947df0c64b323597c822b8c",
+      "subject": "Merge pull request #181 from alisanalacam/alisan/wrong-copy-code",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 179,
+      "base": "599e22a39b8d0592d0658b16788d7f70b30531cf",
+      "head": "760e8cca01484bb957a23de6d049a2706d8c9abd",
+      "subject": "Merge pull request #179 from madhums/greenkeeper-babel-eslint-6.1.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 178,
+      "base": "b0ff3d13d5c24d07f43d5e9bb9d5d6169856a711",
+      "head": "6357ea24d66d6c1128857312e47b0b8e8cfa0c5c",
+      "subject": "Merge pull request #178 from madhums/greenkeeper-tape-4.6.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 177,
+      "base": "bb4faea9c998e0de9311d4016bcdfaf9f7bfdaac",
+      "head": "da9f2531de97e8ec89e04dfec6ce858c08955427",
+      "subject": "Merge pull request #177 from madhums/greenkeeper-eslint-2.13.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 174,
+      "base": "ac771476f3b0f518ec1cf0657359cddc68973158",
+      "head": "5445dd0b091ee595b5eace14e55be20a4bb50a71",
+      "subject": "Merge pull request #174 from madhums/greenkeeper-eslint-2.12.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 175,
+      "base": "65f89b444aea11ba4539ac91fd7a0c293f562fc0",
+      "head": "7f97f83947bb73dde6343ed78cc5397ddaf67bc6",
+      "subject": "Merge pull request #175 from madhums/greenkeeper-mongoose-4.5.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 176,
+      "base": "65f89b444aea11ba4539ac91fd7a0c293f562fc0",
+      "head": "38a46b8f53f7908d70371297ac9fa71c5e8333ac",
+      "subject": "Merge pull request #176 from madhums/greenkeeper-express-4.14.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 171,
+      "base": "69c02ba9c9e74ce39ddc789f42a8b7ecdade387c",
+      "head": "379d37563df67d02010c0b14ea836b7cef766430",
+      "subject": "Merge pull request #171 from madhums/greenkeeper-csurf-1.9.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 172,
+      "base": "69c02ba9c9e74ce39ddc789f42a8b7ecdade387c",
+      "head": "67bb298a2fc77fd80bce9beb003fa905970446a0",
+      "subject": "Merge pull request #172 from madhums/greenkeeper-eslint-2.11.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 162,
+      "base": "b5066ac353f5ec6a1f6142d4a7ea9a3bf8da1ff1",
+      "head": "b566009235a1b2ea6d3b84594faba04702e1ff2a",
+      "subject": "Merge pull request #162 from madhums/greenkeeper-nodemon-1.9.2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 169,
+      "base": "63245c306396f5ebb2e19f5f9d49358265de6444",
+      "head": "eef47711999832e5ee0b70ca22348702a1c11964",
+      "subject": "Merge pull request #169 from madhums/greenkeeper-connect-mongo-1.2.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 167,
+      "base": "acf80e05c5ef6bdd75b73269e4a57cd165c6046d",
+      "head": "a371e13c5eb669ba903384818234d32716ff47cb",
+      "subject": "Merge pull request #167 from madhums/greenkeeper-compression-1.6.2",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 164,
+      "base": "6533808bbef69a1c8301a3c5ef10fa367a6899c9",
+      "head": "f68c16fef971d44bcde8e2f5c1d51ed63e3ea0da",
+      "subject": "Merge pull request #164 from madhums/greenkeeper-body-parser-1.15.1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 165,
+      "base": "6533808bbef69a1c8301a3c5ef10fa367a6899c9",
+      "head": "d0bba4506394fa1e4c62049c70788d78ea91d88c",
+      "subject": "Merge pull request #165 from madhums/greenkeeper-mongoose-4.4.15",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 163,
+      "base": "57e55ccdf64ef0d0700b02f103cd998ec21595f1",
+      "head": "81ef9198731c627bf9f55233d69e766048e887e7",
+      "subject": "Merge pull request #163 from madhums/greenkeeper-object-assign-4.1.0",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 161,
+      "base": "57e55ccdf64ef0d0700b02f103cd998ec21595f1",
+      "head": "f4eed6b5a40e31f007bf76e58e6a49ac0d5f30ad",
+      "subject": "Merge pull request #161 from madhums/greenkeeper-update-all",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 154,
+      "base": "581c6a83bb892511d5d2abf8f2f951eb6240a497",
+      "head": "8d92c6bd67421c1ef61f2e6d03183211cbc4cb47",
+      "subject": "Merge pull request #154 from eseca/swap-files-collisions",
+      "rejected": null,
+      "id": "pr-022"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 94,
+      "base": "ee8a3e1b939716d7a6bc4fbaef8685b9c2829a05",
+      "head": "9be7bc846fb7f853bc981b2c26152dd3736981d6",
+      "subject": "Merge pull request #94 from madhums/feature/remove-comments",
+      "rejected": null,
+      "id": "pr-028"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 93,
+      "base": "ed318e4350610eb79c2c59614ad190e3f5ccb9ca",
+      "head": "47d97d619f4cc594c474af0e4100b848daf80953",
+      "subject": "Merge pull request #93 from samshiles/CleanUpTestsAndValidation",
+      "rejected": null
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 91,
+      "base": "4215a90b40e95ce1647ba5bc8e9d2850d420608d",
+      "head": "74638373e6701accd5653e43e0f671ebf0d1b827",
+      "subject": "Merge pull request #91 from datermine/patch-1",
+      "rejected": null
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 92,
+      "base": "4215a90b40e95ce1647ba5bc8e9d2850d420608d",
+      "head": "ca11611c14de6bafcd69b6a5e506f05211435c51",
+      "subject": "Merge pull request #92 from chaschev/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 76,
+      "base": "63fcbbe36d9999d3b95c33a89f5dcf7e40348e19",
+      "head": "dffa50a69416a87067e6cdc44b67a264b01c5721",
+      "subject": "Merge pull request #76 from panzhangwang/master",
+      "rejected": null
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 74,
+      "base": "fadb0e52f90202d1de034d0bddaf7e4b94056584",
+      "head": "63fcbbe36d9999d3b95c33a89f5dcf7e40348e19",
+      "subject": "Merge pull request #74 from panzhangwang/master",
+      "rejected": null
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 73,
+      "base": "e6f4c8967d9c6ae894284922aa56a50d8e491244",
+      "head": "fadb0e52f90202d1de034d0bddaf7e4b94056584",
+      "subject": "Merge pull request #73 from panzhangwang/master",
+      "rejected": null
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 69,
+      "base": "ff9017d2a0fa57ac53257a4e89ac6d9050c13243",
+      "head": "772a6e1b1ebb3c2882bc5d375f26534cc0a11f7a",
+      "subject": "Merge pull request #69 from birsi/master",
+      "rejected": null
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 67,
+      "base": "ff9017d2a0fa57ac53257a4e89ac6d9050c13243",
+      "head": "8ba58fd6874afae01e068af0b6ae91f1c02fa155",
+      "subject": "Merge pull request #67 from bazh/master",
+      "rejected": null
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 71,
+      "base": "ff9017d2a0fa57ac53257a4e89ac6d9050c13243",
+      "head": "e6f4c8967d9c6ae894284922aa56a50d8e491244",
+      "subject": "Merge pull request #71 from panzhangwang/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 48,
+      "base": "2c662ddf04439bff51b4774f502269aa0112e4ee",
+      "head": "9db89330fa896a69480d982c15144550fd088d92",
+      "subject": "Merge pull request #48 from yoshuawuyts/patch-1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 42,
+      "base": "cc1d110f715d902794da43355c768d7496ed3029",
+      "head": "692f5bc06d7cd8b24212ddd26f7e0782c1984dc1",
+      "subject": "Merge pull request #42 from jonjenkins/master",
+      "rejected": null
+    },
+    {
+      "repo": "madhums/node-express-mongoose-demo",
+      "number": 26,
+      "base": "28f02a15339784220aa4bc3fe22b2d9d9a16cbc6",
+      "head": "fd9927323ee792b7539a6a0e1caeef77d40aceb7",
+      "subject": "Merge pull request #26 from bcardan/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "CatsMiaow/nestjs-project-structure",
+      "number": 16,
+      "base": "3d41fa882270084220bc1ba94984a44dd9c13f98",
+      "head": "1a75480c6ffd0dbe9ba0562ed9f2367070125c24",
+      "subject": "Migrate to NestJS v12 (#16)",
+      "rejected": "too large (46 files, 17872 lines)"
+    },
+    {
+      "repo": "CatsMiaow/nestjs-project-structure",
+      "number": 15,
+      "base": "ac84d18f630410f39fedaf4c93d978d6055a20ce",
+      "head": "c9f88b9fa9395424c9efb7ef94e818f17663ce21",
+      "subject": "Migrate eslint v9 flat config (#15)",
+      "rejected": "too large (42 files, 6558 lines)"
+    },
+    {
+      "repo": "CatsMiaow/nestjs-project-structure",
+      "number": 11,
+      "base": "d15cd3eb0362fcbd7160e4f9222a54193fef7b06",
+      "head": "838e1abc2acaf52e752dc98214e71a049e1c4fd1",
+      "subject": "Add .idea folder to .gitignore (#11)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "CatsMiaow/nestjs-project-structure",
+      "number": 2,
+      "base": "b7527cf2f7cf7a598c518235678596dc574a714e",
+      "head": "23c8d6d941df78201bc0a3be8ef528106a157073",
+      "subject": "Merge pull request #2 from CatsMiaow/dependabot/npm_and_yarn/acorn-5.7.4",
+      "rejected": "dependency bot or bump"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 108,
+      "base": "72738b125c46281521602984c169a99d3ffd6a14",
+      "head": "fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7",
+      "subject": "fix: refuse an OpenAI-compatible base_url without its own api_key (#108)",
+      "rejected": null,
+      "id": "pr-005"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 66,
+      "base": "a98d73c45908763895dcd4201bab61120c8048fd",
+      "head": "72738b125c46281521602984c169a99d3ffd6a14",
+      "subject": "feat: narrow long-term memory ingest to latest turn with custom prompt (#66)",
+      "rejected": null,
+      "id": "pr-011"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 103,
+      "base": "3cae6e532e72d7f53da20eb406dc182c3a1407af",
+      "head": "a98d73c45908763895dcd4201bab61120c8048fd",
+      "subject": "feat: multi-LLM provider support via init_chat_model (#103)",
+      "rejected": null,
+      "id": "pr-017"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 106,
+      "base": "f7faab38fa5332669627139b27c4f2dc4178649e",
+      "head": "3cae6e532e72d7f53da20eb406dc182c3a1407af",
+      "subject": "fix: keep references to fire-and-forget memory update tasks (#106)",
+      "rejected": null,
+      "id": "pr-023"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 104,
+      "base": "bd169d126ed482811704cb3de21ae1a8aac72d1f",
+      "head": "f7faab38fa5332669627139b27c4f2dc4178649e",
+      "subject": "docs: add multi-agent / supervisor FAQ entry (#104)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 101,
+      "base": "b5c8bd83b130379259976a380e0109195821a726",
+      "head": "bd169d126ed482811704cb3de21ae1a8aac72d1f",
+      "subject": "fix: normalise email case at login so registered accounts can log in (#101)",
+      "rejected": null,
+      "id": "pr-029"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 100,
+      "base": "47678108473f7f0a64096aeb350af2e1f715df08",
+      "head": "b5c8bd83b130379259976a380e0109195821a726",
+      "subject": "fix: URL-encode Postgres credentials in sync database URL builder (#100)",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 90,
+      "base": "36c7e2b87bc2e60ee230348e857e6c9d9570a46e",
+      "head": "47678108473f7f0a64096aeb350af2e1f715df08",
+      "subject": "fix: fail closed on missing or placeholder environment secrets (#90)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 98,
+      "base": "3aa4112934311379d7c59d3fae610f18d38a942c",
+      "head": "36c7e2b87bc2e60ee230348e857e6c9d9570a46e",
+      "subject": "fix: startup and config bugs, and move the model registry to gpt-5.6-luna (#98)",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 95,
+      "base": "8acf495ad9c64a7cc8af95e06c0494e486ab91d2",
+      "head": "3aa4112934311379d7c59d3fae610f18d38a942c",
+      "subject": "fix: require strong JWT secret configuration (#95)",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 96,
+      "base": "36e9c33682a597220bb73617dd376ca5ea1a70af",
+      "head": "8acf495ad9c64a7cc8af95e06c0494e486ab91d2",
+      "subject": "fix: compare login passwords verbatim (#96)",
+      "rejected": "whitespace only"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 87,
+      "base": "22a96311f71e7a912bf2741599493c3fbb32de57",
+      "head": "36e9c33682a597220bb73617dd376ca5ea1a70af",
+      "subject": "fix: make Atlas Cloud logo visible in dark mode and center it (#87)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 86,
+      "base": "9908d066c37336bd673dd423d8c9f1b58436a782",
+      "head": "db26373460a0f22b170051f5de7fc7dd0ec4f9d2",
+      "subject": "Merge pull request #86 from lucaszhu-hue/atlas-cloud-integration",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 85,
+      "base": "cd9dfa50a0115f1fcb00a7d0fecf48b58cb25699",
+      "head": "31e2af5bd15c8cd9ef9d23be1f634294bc956d65",
+      "subject": "Merge pull request #85 from wassim249/fix/deploy-workflow-secrets-context",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 83,
+      "base": "d97f375a07f140a640838b3bd52d9c3a6ba7b462",
+      "head": "ec5eb9b11929ae754ccd1f15db718d639f466057",
+      "subject": "Merge pull request #83 from JFer11/fix/langfuse-init-startup-crash",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 81,
+      "base": "d97f375a07f140a640838b3bd52d9c3a6ba7b462",
+      "head": "10836a1a69b28912fcdf503269792be62f5d8707",
+      "subject": "Merge pull request #81 from JFer11/fix/docker-migration-flow",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 79,
+      "base": "d97f375a07f140a640838b3bd52d9c3a6ba7b462",
+      "head": "b60e8877c7f63741c2758969d45bc5c664742466",
+      "subject": "Merge pull request #79 from JFer11/fix/docker-honor-uv-lock",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 76,
+      "base": "d97f375a07f140a640838b3bd52d9c3a6ba7b462",
+      "head": "928c8dfc62390f9e3d494d49991567ac2f9594e0",
+      "subject": "Merge pull request #76 from JFer11/chore/cleanup-dead-scripts-fix-ci",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 72,
+      "base": "216a02786e41f491eed72c5b41ee423e191d1859",
+      "head": "19ab2aa3abca13787350caeb066c9ae0f4bc913c",
+      "subject": "Merge pull request #72 from wassim249/feat/tool-call-retry-policy",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 68,
+      "base": "e76e9ce2c23ba1ede09fbfcce01df8d3a0f56106",
+      "head": "63d3ed146ed0724921445747f33b1cc434896bd1",
+      "subject": "Merge pull request #68 from JFer11/feat/add-pyright-typecheck",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 71,
+      "base": "e76e9ce2c23ba1ede09fbfcce01df8d3a0f56106",
+      "head": "f86815f109bd9001a262be5ddc1f2f36e52d598c",
+      "subject": "Merge pull request #71 from wassim249/docs/add-faq-section",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 64,
+      "base": "a65964d49bcc14ac9ca993a05d4e436024e5188f",
+      "head": "ac516812bb022bde0fd158581f9ff75776a6e580",
+      "subject": "Merge pull request #64 from wassim249/refactor/extract-text-content-streaming",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 63,
+      "base": "c87de857e49a1bc80e9041484ab968aa2675a8c6",
+      "head": "82d05cd0084284d5d13ddbf1c461a131af54a0b8",
+      "subject": "Merge pull request #63 from wassim249/feat/auto-generate-session-name",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 62,
+      "base": "9a5304ecef62b8bb7e93773518711ecbbf72a597",
+      "head": "e6c05d961319605f5e1a7ffcb3ddae7c391c8a99",
+      "subject": "Merge pull request #62 from wassim249/refactor/add-pydantic-structured-output",
+      "rejected": "too large (4 files, 844 lines)"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 59,
+      "base": "27813476e55164f900adee931e05d8ee6f9cb0fc",
+      "head": "7450e99e1820243f93e48214bd8bfaf8730ffaa6",
+      "subject": "Merge pull request #59 from wassim249/docs/overhaul",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 58,
+      "base": "8da2057f09e0373f2b5e09f3ce210ea413e64c23",
+      "head": "0c45f19645f6c716987e872012f600eb01af6b3d",
+      "subject": "Merge pull request #58 from wassim249/feat/alembic-migrations",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 57,
+      "base": "36939ef941a676faa9edc0ca7b951b9b16d015de",
+      "head": "8da2057f09e0373f2b5e09f3ce210ea413e64c23",
+      "subject": "Merge pull request #57 from wassim249/feat/alembic-migrations",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 56,
+      "base": "f8a71db4ff1ad566f69b0be1682310e0fa3fb08a",
+      "head": "7931a948fe1b277c6974f2bd70c3c60237025195",
+      "subject": "Merge pull request #56 from wassim249/feat/add-username-personalization",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 55,
+      "base": "67d7322ce140228d027901230fcb10486d7a9419",
+      "head": "5dadddb598e9f3bfe3ddb089c50a17b4e4df497a",
+      "subject": "Merge pull request #55 from wassim249/chore/pre-commit-setup",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 54,
+      "base": "8764bea4361a6a1be4b14845e5d8286af37ac811",
+      "head": "f7106364073d6c1d0b3b5d83b82c2b17936b4073",
+      "subject": "Merge pull request #54 from wassim249/perf/optimize-agent-performance",
+      "rejected": "too large (24 files, 873 lines)"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 53,
+      "base": "f3e0f8f59f1f88871bed9d61f87e5405ee8311b9",
+      "head": "b08af0e080dd733266e89584b30e980c728cfef8",
+      "subject": "Merge pull request #53 from wassim249/chore/structured-logging-events",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 52,
+      "base": "fe6164b4ee53637fa43e4d9cc016950c51550fa3",
+      "head": "16f6aec0263eec70a97397859cdb94c02488d8f4",
+      "subject": "Merge pull request #52 from wassim249/feat/langgraph-interrupts",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 39,
+      "base": "c877684710d8e2009d2638bd0beacb0fc03ed2d2",
+      "head": "84f189c99446f47cbdee41ccf2bff8aca5d4ddf6",
+      "subject": "Merge pull request #39 from apssouza22/fix-stream-chat",
+      "rejected": "too large (4 files, 1868 lines)"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 36,
+      "base": "29855744f51831e41733ca8c8ad0d4e0cf6c5228",
+      "head": "d875bcbf7c44f3352c7e8ee9a1b4d57a09f557f4",
+      "subject": "Merge pull request #36 from apssouza22/fix-eval",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 37,
+      "base": "29855744f51831e41733ca8c8ad0d4e0cf6c5228",
+      "head": "2aff30b68f287212661512c16cd757b9702416e8",
+      "subject": "Merge pull request #37 from apssouza22/feat-agents",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 30,
+      "base": "e91d59aa1abf86913bd2fc0bc8d391c17965c4f7",
+      "head": "89e6d1621993d327b2284bfc9b160b3b3ddd41a5",
+      "subject": "Merge pull request #30 from wassim249/graph/add-long-term-memory",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 29,
+      "base": "235c53fbbe395a13e5e4d75cca0b8eacdeb41d23",
+      "head": "a8388450830a6e3e056a7a57432ba1ff1a510852",
+      "subject": "Merge pull request #29 from wassim249/logger/add-user-and-session-id-to-the-logging-context",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 27,
+      "base": "f2589085335f89c0d0e3e18f013aae5ca1ff73b1",
+      "head": "578581319316aeb996720020c0f12a33953a3a1a",
+      "subject": "Merge pull request #27 from bigwill69/patch-1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 28,
+      "base": "5780912bea09fa0c87e17a8ac869fd662d50df11",
+      "head": "783c2344a6a610b25de76a38644654a302a0a40f",
+      "subject": "Merge pull request #28 from wassim249/feat(llm)/add-llm-service",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 25,
+      "base": "fc2295d4d900330ce0e43c72e8d3c7805c50f6a1",
+      "head": "e13782c9e40b00427137393851ec2107fa1bd594",
+      "subject": "Merge pull request #25 from luiscruz/patch-1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 21,
+      "base": "70f388bc9c06416982a0a2d16b33e30317e67648",
+      "head": "714f2dc300288eb0f45adbeea2963cd8510d21f8",
+      "subject": "Merge pull request #21 from wassim249/fix/docker-docker-build-fails",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 14,
+      "base": "4facd0e1d364bf97f14d6711fbd12b72c1177549",
+      "head": "88064e5c0f71cb22c73639409c1f3d0bf6bad01e",
+      "subject": "Merge pull request #14 from wassim249/fix/upgrade-to-langfuse-v3",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 7,
+      "base": "54599c5417f880ffd8708b4d25090a5e0b897680",
+      "head": "69d0ac4c36596a861e50056ad478f70e049dfc57",
+      "subject": "Merge pull request #7 from Adesoji1/master",
+      "rejected": null
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 9,
+      "base": "54599c5417f880ffd8708b4d25090a5e0b897680",
+      "head": "0262f08e825f103c9599e753d605b21b14b758e9",
+      "subject": "Merge pull request #9 from pavelsavva/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "wassim249/fastapi-langgraph-agent-production-ready-template",
+      "number": 6,
+      "base": "c4a77b1557d3b940687827b8f0b6a878308f704a",
+      "head": "6751eb9035a98b6d5aa12057bdd8bcb5accc12b9",
+      "subject": "Merge pull request #6 from sinatayebati/fix/get-user-sessions-endpoint",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 594,
+      "base": "e545f8ae193b3e124d0a20335f2711abd5d57449",
+      "head": "4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676",
+      "subject": "Optimize magnet generation (#594)",
+      "rejected": null,
+      "id": "pr-006"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 592,
+      "base": "4fcef92b9450b0c184fd52da760fbac92b61ff6b",
+      "head": "e545f8ae193b3e124d0a20335f2711abd5d57449",
+      "subject": "Introduce baked queries (#592)",
+      "rejected": null,
+      "id": "pr-012"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 576,
+      "base": "72087ddaaffdaff5cab0670f17e9b2d4302f099a",
+      "head": "4fcef92b9450b0c184fd52da760fbac92b61ff6b",
+      "subject": "elasticsearch 7.x compatability (#576)",
+      "rejected": null,
+      "id": "pr-018"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 589,
+      "base": "5da76351640909cf3a992150e88a4a314212f077",
+      "head": "611f0c5706f7b40ec4a6e0ef71f837c8a79619cb",
+      "subject": "search: allow admins to ignore the max page limit (#589)",
+      "rejected": null,
+      "id": "pr-024"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 583,
+      "base": "532439356fe2407c6b0f0d5d29e69a5404a55c93",
+      "head": "97c32a483f2e5c553b8a01e147d441b06b48a195",
+      "subject": "backend: count IP uploads in the user ratelimit (#583)",
+      "rejected": null,
+      "id": "pr-030"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 577,
+      "base": "80c9d580eb6c10ae50ba49882168c220e00b0390",
+      "head": "532439356fe2407c6b0f0d5d29e69a5404a55c93",
+      "subject": "nuke comments (#577)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 564,
+      "base": "d8e796f3e05545621a175a8ffd237b90b16ac1b3",
+      "head": "80c9d580eb6c10ae50ba49882168c220e00b0390",
+      "subject": "Improve cache configuration (#564)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 551,
+      "base": "16814d6eb76e1d18cee950b2c64be9f791aad56e",
+      "head": "d8e796f3e05545621a175a8ffd237b90b16ac1b3",
+      "subject": "Move to Python 3.7 and update dependencies (#551)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 533,
+      "base": "ff44d7a51cea47fe71a6116e4b140dadc61a2220",
+      "head": "16814d6eb76e1d18cee950b2c64be9f791aad56e",
+      "subject": "Add trusted application functionality (#533)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 526,
+      "base": "7de71477433e68d26c1642922bded66ce6f1755b",
+      "head": "38f88809668a97717aeb01167d32e405ea7f794c",
+      "subject": "Make blue info bubble dismissible, configurable (#526)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 555,
+      "base": "885cccca406409634dde5a71831f04fcfd4b1830",
+      "head": "7de71477433e68d26c1642922bded66ce6f1755b",
+      "subject": "Query limit fixes (#555)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 542,
+      "base": "585e1aeae752407792f45fe2f029c133dd71bc4f",
+      "head": "6a63ee241afc032ce332d9832b775f601905db08",
+      "subject": "templates: cache torrent view filelist (#542)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 547,
+      "base": "51192342a63a7a6e67679e7e831c09e37ecf00ad",
+      "head": "1374375a163404078cee816cb87f6dbc8179d735",
+      "subject": "Fix category icon display issue. (#547)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 549,
+      "base": "2e2e741d0fdc65d4836325d32ae16a78348c08df",
+      "head": "51192342a63a7a6e67679e7e831c09e37ecf00ad",
+      "subject": "view: fix template throwing exception on edge case (#549)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 544,
+      "base": "a6d800b4ca66393f859b4681791e1fc880b7618b",
+      "head": "18ebf134d599b4b52165f3a66b435cd16090f4d6",
+      "subject": "feature: docker development environment (#544)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 537,
+      "base": "e4780aa47d1f12ed0d419aa07582f10b3b534a10",
+      "head": "8365894268fc5f8d983cd6fc06d75a1a239c5567",
+      "subject": "config: add anonymous upload/registration limiting (#537)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 536,
+      "base": "4fea839f51457bd38cb230cec7d071e0982549d8",
+      "head": "e4780aa47d1f12ed0d419aa07582f10b3b534a10",
+      "subject": "Replace leechers-paradise with desync (#536)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 532,
+      "base": "e04bbdfbf9419f79ce79c54d8dd5bcffeda2289e",
+      "head": "4fea839f51457bd38cb230cec7d071e0982549d8",
+      "subject": "fix user preferences from #515 (#532)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 528,
+      "base": "c967b831c624f480636abc6d246ca8be5afde015",
+      "head": "eabe13e20af1d30c6231e8ed735e9ba686809687",
+      "subject": "Add amount of comments to RSS (#528)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 527,
+      "base": "b2ddba994ca5e78fa5dcbc0e00d6171a44b0b338",
+      "head": "c967b831c624f480636abc6d246ca8be5afde015",
+      "subject": "backend: blacklist Windows reserved filenames (#527)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 519,
+      "base": "8c892f09ccdf168b210a0ec861598bec43cdc549",
+      "head": "b2ddba994ca5e78fa5dcbc0e00d6171a44b0b338",
+      "subject": "Fix open redirect (#519)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 518,
+      "base": "86b7eb7ccdd2e5e8c1fe0af049289cd22b73bd67",
+      "head": "8c892f09ccdf168b210a0ec861598bec43cdc549",
+      "subject": "config/forms: allow blacklisting email servers by IP (#518)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 508,
+      "base": "bf090c0fab81384d2a95c60cd2be98c9a5f3f8b4",
+      "head": "62ec8a523601a43be6ffae48889e6ef0ee4eccdf",
+      "subject": "Make blue info bubble dismissible, configurable (#508)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 513,
+      "base": "2bf96196cb860526f0c90462eca77db7f3c68ba1",
+      "head": "ef7ff1b9ce95dad5489c5e9655e26bb12d40dbf8",
+      "subject": "Add torrent counter on profile page (#409) (#513)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 503,
+      "base": "5c8b119611da12773f2bc025e42ec4be05c84291",
+      "head": "bd419c5d3965b0118042b4f26071014b850fbc81",
+      "subject": "Add 1 hour cache to magnet URIs (#503)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 492,
+      "base": "56a670977e0a815cef44bf54524b6977515a3fe6",
+      "head": "5c8b119611da12773f2bc025e42ec4be05c84291",
+      "subject": "config: Add Elasticsearch hosts (#492)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 467,
+      "base": "e892f358e8d84177fee7d6ea53c2fde6d97b6925",
+      "head": "56a670977e0a815cef44bf54524b6977515a3fe6",
+      "subject": "[Config Change] Various Gravatar-related changes (#467)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 506,
+      "base": "86444725338f86abfed9fa7d7cc6e2c1b2bb7d6e",
+      "head": "e892f358e8d84177fee7d6ea53c2fde6d97b6925",
+      "subject": "users: activation button improvements (#506)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 507,
+      "base": "a38e5d5b53805ecb1d94853d849826f948f07aad",
+      "head": "86444725338f86abfed9fa7d7cc6e2c1b2bb7d6e",
+      "subject": "Add registration IP (#507)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 478,
+      "base": "f04e0fd2ae9e520987efb843fe8ff982dedaef60",
+      "head": "a38e5d5b53805ecb1d94853d849826f948f07aad",
+      "subject": "Implement range bans (#478)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 502,
+      "base": "bc1901baa5a2b7d08de470a4a80413862fefadf1",
+      "head": "f04e0fd2ae9e520987efb843fe8ff982dedaef60",
+      "subject": "comments: fix editing for users with a CAPTCHA (#502)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 500,
+      "base": "d407f09cabf9b0e502af08286905590a2bca253a",
+      "head": "bc1901baa5a2b7d08de470a4a80413862fefadf1",
+      "subject": "ES: implement real substring matching (#500)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 495,
+      "base": "b999f8d39f851b789fa4b69250eddc1b6ab21e5a",
+      "head": "d407f09cabf9b0e502af08286905590a2bca253a",
+      "subject": "Correct spelling mistakes. (#495)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 491,
+      "base": "bb9a62f71b266b3ecb77abc5a93d854108b790d1",
+      "head": "b999f8d39f851b789fa4b69250eddc1b6ab21e5a",
+      "subject": "Fix availiable \u2192 available (#491)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 472,
+      "base": "59db95897796e153b4a44b8d7c689c45b4824939",
+      "head": "bb9a62f71b266b3ecb77abc5a93d854108b790d1",
+      "subject": "user page: add manual activation button for mods (#472)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 487,
+      "base": "8f4202c098e190a91505311c9260e2d8b4a738e4",
+      "head": "59db95897796e153b4a44b8d7c689c45b4824939",
+      "subject": "ES: delimit words before ngram, optimize tokens (#487)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 484,
+      "base": "7a494f26dee63a1ccffd02338305d391fd344a3c",
+      "head": "8498ff8e62629cb18c2dddb8de37683ef307af6b",
+      "subject": "Fix torrent index on narrow viewports. (#484)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 476,
+      "base": "0cc25c3569d22b2734730682aa14ad872aa3a6e7",
+      "head": "7a494f26dee63a1ccffd02338305d391fd344a3c",
+      "subject": "Small changes to README.MD and .gitignore (#476)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 477,
+      "base": "0b78428abc66f248cfcc1161f2e4b714912966a2",
+      "head": "0cc25c3569d22b2734730682aa14ad872aa3a6e7",
+      "subject": "[ES] Improve search term preprocessing to include literal groups (#477)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 473,
+      "base": "8f9400bb5f89beddceaa33ce58cef757223dd2f3",
+      "head": "0b78428abc66f248cfcc1161f2e4b714912966a2",
+      "subject": "[ES Change] Improve Elasticsearch term quoting (#473)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 471,
+      "base": "c786bd20f85fd01115de235f08f431d225160998",
+      "head": "41a2a32f66dcca6e34c0effb78fbb00cc4ecff9c",
+      "subject": "[Schema change] Torrents flags bitflag column to indexed columns (#471)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 469,
+      "base": "291f859a4f2bae986c2ade65fc2ec3f6a261f73f",
+      "head": "c786bd20f85fd01115de235f08f431d225160998",
+      "subject": "Fix nuke button prompt (#469)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 468,
+      "base": "03094b6d36c39687b324bb1726250efbc0ba110b",
+      "head": "291f859a4f2bae986c2ade65fc2ec3f6a261f73f",
+      "subject": "Use Flask-Assets to minify self-hosted JS files (#468)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 439,
+      "base": "2b5f9922e913719b2ab0d3ea3f51afbd963155e7",
+      "head": "60ce4ec3f1073fee0515d867b591c3d3d6c59c28",
+      "subject": "Implement comment locking (#439)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 462,
+      "base": "ad5ea6d91e3f9de65adebd56c1f62882517ec102",
+      "head": "2b5f9922e913719b2ab0d3ea3f51afbd963155e7",
+      "subject": "Add rel=\"prev\"/\"next\" attribs on pagination (#462)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 463,
+      "base": "e9b1f6a6c48fde28cdffe50a45bb9569d67926a9",
+      "head": "ad5ea6d91e3f9de65adebd56c1f62882517ec102",
+      "subject": "Use rel attributes on links in the info field (#463)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 461,
+      "base": "dd4510f3717982f4bb488e52f486507c25d42987",
+      "head": "e9b1f6a6c48fde28cdffe50a45bb9569d67926a9",
+      "subject": "Add some rel attributes to links inside markdown (#461)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 460,
+      "base": "c405f49eb6e762b9b677cd9f74ddb746482c5db5",
+      "head": "dd4510f3717982f4bb488e52f486507c25d42987",
+      "subject": "Fix user page ban list styling for multiple bans (#460)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 459,
+      "base": "81806d7bc93fac87abeb27a3ee45eca4f3caa8f2",
+      "head": "c405f49eb6e762b9b677cd9f74ddb746482c5db5",
+      "subject": "Redo nuke functionality (#459)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 453,
+      "base": "7bef642f4e6ddf5c12c29848c47396daab2ee5ee",
+      "head": "d7b413e4d70d93293a4496e9bbb2771ee0a6943c",
+      "subject": "site-specific changes for new tracker (#453)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 448,
+      "base": "658eefe42afb5fb1842cd5e50f2b89c65f39dace",
+      "head": "7bef642f4e6ddf5c12c29848c47396daab2ee5ee",
+      "subject": "Don't submit reports for already banned torrents (#448)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 446,
+      "base": "f38d7e07074e258d8ebf329ea1b41b3f483cb187",
+      "head": "e5fe63156dc15f112ee2aa4b81454e9d8a6df406",
+      "subject": "Fix flat PR (#446)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 349,
+      "base": "418856a4bfd0d1ea8b03415e722de29a05abfa5a",
+      "head": "f2411db485db8001c656a3b86e648dd36e776973",
+      "subject": "Merge pull request #349 from nyaadevs/remove_info_mysql",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 444,
+      "base": "0fac1c820d614388bf160c5ed300e43d9d5af4fb",
+      "head": "418856a4bfd0d1ea8b03415e722de29a05abfa5a",
+      "subject": "Undo responsive table for reports (#444)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 441,
+      "base": "0285c122644528fbcd8fbdb5cc678583fd00bdbf",
+      "head": "0fac1c820d614388bf160c5ed300e43d9d5af4fb",
+      "subject": "Update dark theme (#441)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 443,
+      "base": "f8a287caa0a953bba3bdab875582586b8bb7b6ce",
+      "head": "0285c122644528fbcd8fbdb5cc678583fd00bdbf",
+      "subject": "commenting: show CAPTCHA to new accounts (#443)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 438,
+      "base": "f0bd96fe8dcc8669a9179915d79046fe9ee0d2d1",
+      "head": "f8a287caa0a953bba3bdab875582586b8bb7b6ce",
+      "subject": "Improve and tidy up email blacklist regexes (Hotmail) (#438)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 432,
+      "base": "d4fcd36b1b90f3ca6beb2e4e8b0fa2ceef295883",
+      "head": "f0bd96fe8dcc8669a9179915d79046fe9ee0d2d1",
+      "subject": "static: losslessly optimise PNG images even more (#432)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 400,
+      "base": "d00f3686f7d1f5e8386306cbda37c0af890560b4",
+      "head": "362b3e3dfabf56465ebc8fcfb8e930e430c0ad10",
+      "subject": "user: clean up admin_form HTML (#400)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 427,
+      "base": "3941a0b9b3cf63fc726a5861c5a28ae2941cc979",
+      "head": "d00f3686f7d1f5e8386306cbda37c0af890560b4",
+      "subject": "static: losslessly optimise PNG images (#427)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 421,
+      "base": "052a0387634136709b510e3ffe28614cd8ccfd38",
+      "head": "3941a0b9b3cf63fc726a5861c5a28ae2941cc979",
+      "subject": "Quick and dirty comment list for moderators to look at (#421)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 420,
+      "base": "7f9dc622b1f7f5666b1bc9bf4fe8e442ecd20051",
+      "head": "052a0387634136709b510e3ffe28614cd8ccfd38",
+      "subject": "Add tabindexes to login elements (#420)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 419,
+      "base": "1f31427e5ee20d9a3b4b4bf115a4cb896a748513",
+      "head": "7f9dc622b1f7f5666b1bc9bf4fe8e442ecd20051",
+      "subject": "Email blacklist (#419)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 418,
+      "base": "5990cf2f50405fe90ea3fde0026cdce88e7148a5",
+      "head": "1f31427e5ee20d9a3b4b4bf115a4cb896a748513",
+      "subject": "Alert hotmail users of the void on register page (#418)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 417,
+      "base": "4cdf7f4ab30ad5a7b45e6990a915e14ca1c1f63f",
+      "head": "5990cf2f50405fe90ea3fde0026cdce88e7148a5",
+      "subject": "Remove tracker limit and always add our trackers (#417)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 407,
+      "base": "c0be2571e1c65e1fab1fce338ca3de713d3bd38d",
+      "head": "f6735219f0e8559c3ab263279feea054988792d8",
+      "subject": "Fix keyError from pop (#407)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 406,
+      "base": "72c997173c4e6bda613e9e759de580ad8c45bf3f",
+      "head": "c0be2571e1c65e1fab1fce338ca3de713d3bd38d",
+      "subject": "Reset page offset when updating search parameters (#406)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 396,
+      "base": "b4c0ad9e843ec0af72dbb5e720801694e78952a1",
+      "head": "72c997173c4e6bda613e9e759de580ad8c45bf3f",
+      "subject": "[Schema+config change] Comment editing (#396)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 399,
+      "base": "7095567b29dde9d6e62c5fa33707db96838937b5",
+      "head": "96468a5a118b51a58f569e85e00b2861a34a70ed",
+      "subject": "torrents: don't allow download of deleted torrents (#399)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 395,
+      "base": "ca7dc276e22ca41e917b697bd7e2ed57d3098130",
+      "head": "7095567b29dde9d6e62c5fa33707db96838937b5",
+      "subject": "Comment deletion: fix small lack of validation (#395)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 389,
+      "base": "4019343d5046b8c77be5e1ff91802ef027242e6f",
+      "head": "b4c9d7cd1bc9adae40fccb0120c736eeab9caab3",
+      "subject": "Fix filter dropdowns if JS is disabled (#389)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 377,
+      "base": "de1fd2f1bc2c265d266cf4d36c7bb968099222dd",
+      "head": "4019343d5046b8c77be5e1ff91802ef027242e6f",
+      "subject": "Implement torrent nuking ability for mods (#377)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 384,
+      "base": "37546354a762418bc360462c585016973aea22b4",
+      "head": "de1fd2f1bc2c265d266cf4d36c7bb968099222dd",
+      "subject": "[Config change] Upload ratelimit for non-trusted uploaders (#384)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 379,
+      "base": "9e87e810afebf185224b51d55239f597c2932393",
+      "head": "37546354a762418bc360462c585016973aea22b4",
+      "subject": "Explicitly tell users they were banned (#379)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 381,
+      "base": "6d09920abd582a55a1d42a3396fa21f2fff7972f",
+      "head": "9e87e810afebf185224b51d55239f597c2932393",
+      "subject": "[Config change] Password reset by email (#381)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 380,
+      "base": "19eaa2c532d027a683dd046e4fb518469f2a8340",
+      "head": "6d09920abd582a55a1d42a3396fa21f2fff7972f",
+      "subject": "Update email verification, add Mailgun backend (#380)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 378,
+      "base": "1e5f61ddf740a53942a063a87a83ce24a77a417d",
+      "head": "19eaa2c532d027a683dd046e4fb518469f2a8340",
+      "subject": "Fix timezone awareness for account creation time (#378)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 376,
+      "base": "214952e7b6ff3edf9a7e66786f475d61dd65fa0f",
+      "head": "1e5f61ddf740a53942a063a87a83ce24a77a417d",
+      "subject": "[Config change] Require recaptcha of new uploaders (#376)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 374,
+      "base": "0eea181020372643fc3c85f5c78bc9af256cd460",
+      "head": "214952e7b6ff3edf9a7e66786f475d61dd65fa0f",
+      "subject": "Disable report button on empty reason (#374)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 356,
+      "base": "5e93d7ec6dd0e5edb1b54adbae4d4d9da9db261a",
+      "head": "c5d705210d4571f12314a4e986e50c06792f9877",
+      "subject": "Read-only maintenance mode setting for config.py (#356)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 358,
+      "base": "4995f95ebd4d06c3db42769fcdec1c5fe5be51b9",
+      "head": "45e1a650fb56af9e90c4b7206a8cc81b28ffc2a3",
+      "subject": "Improve dark theme (2) (#358)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 357,
+      "base": "6b49af4fb7fe73ce8c2cd634ba2b3196360ad37e",
+      "head": "4995f95ebd4d06c3db42769fcdec1c5fe5be51b9",
+      "subject": "Improve dark theme (#357)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 354,
+      "base": "04a8ff95d26e892c4c18051fc8045a76cbbdc836",
+      "head": "36d3f8aed0511f9d8b2d09d3a345603f5f99cffd",
+      "subject": "Early filename validation (#354)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 355,
+      "base": "07b45622f4e60fe8bd79799555f70a9930caa8be",
+      "head": "04a8ff95d26e892c4c18051fc8045a76cbbdc836",
+      "subject": "Words (#355)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 353,
+      "base": "294a12700c8be3534f40352ce7304a851d2e1f06",
+      "head": "df288bfadda403815d757a43c9d396492e1c19fa",
+      "subject": "Add Firefox search provider. (#353)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 341,
+      "base": "6aab5557d6575f3475393ecb31ef3d72f43e9ff1",
+      "head": "f8a314df4f6c2b467c4fb9b761beabb09f925589",
+      "subject": "Better bans (#341)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 342,
+      "base": "48d4217f0213a11ec0c993f790058f052886767f",
+      "head": "39fcfc0058bdec2d00eb1a2262a8bc52ea6c066b",
+      "subject": "Add (optional) validation for minimum anonymous torrent size (#342)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 340,
+      "base": "a758f5f078336032728a4bf266669cb217064a42",
+      "head": "48d4217f0213a11ec0c993f790058f052886767f",
+      "subject": "help page: Add help for deletion (#340)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 324,
+      "base": "9f508dc8aa0dbdded27148c5345bd6f7723ba447",
+      "head": "024c90022a8a125f24bf595ee68706f515c77f9a",
+      "subject": "Nyaa development helper (tool) (#324)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 331,
+      "base": "81d8b0f86b155dcb370b67b976e5edf69833f9e1",
+      "head": "e728ca18182cef8f677e7f06d39f4a60043afd35",
+      "subject": "Expose soft delete to users and allow reuploading of deleted torrents. (#331)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 322,
+      "base": "0181d6cb3361838226985fc92aa7391f23642ebb",
+      "head": "87dd95f1e023416481a9c597b424830df6fe2614",
+      "subject": "Refactor into an app factory [2 of 2] (#322)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 315,
+      "base": "1dae331156577cbc3cdbb610fb24014b1932026a",
+      "head": "0181d6cb3361838226985fc92aa7391f23642ebb",
+      "subject": "Prepare for app factory [1 of 2] (#315)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 317,
+      "base": "8a4793ffb0a5c0f4a8eccfa8b34f4d916db56698",
+      "head": "1bc36c5a17241bdcb26d2906bc4072340c64cc11",
+      "subject": "[Schema change] Add webseed support (BEP-19) (#317)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 316,
+      "base": "b992467dad49200ee2187ff5de9d79de6e8271b3",
+      "head": "8a4793ffb0a5c0f4a8eccfa8b34f4d916db56698",
+      "subject": "Update Travis (#316)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 312,
+      "base": "99c052c85f73c254dd6825d7db5b2428ee98dfa9",
+      "head": "b992467dad49200ee2187ff5de9d79de6e8271b3",
+      "subject": "Apply isort & flake8 (#312)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 313,
+      "base": "2424639bf98951ab659e6109cf1af59eabea856e",
+      "head": "ab6193d01daab69f244f980ef63bdc0bd5c91925",
+      "subject": "Update Gravatar (#313)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 301,
+      "base": "50529920bd73157ec8967de938a6901855aeafc7",
+      "head": "f3b923ccca17038266d90a1c8edcf151d3148202",
+      "subject": "Move template filters and globals into blueprint (#301)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 292,
+      "base": "911fbc317fb3f16724ce90634e49fe85abaf4a6c",
+      "head": "f3163531761b5d35de4a819c38280e43b33f3efb",
+      "subject": "Move account routes into blueprint (#292)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 310,
+      "base": "dc627bf398a7ccb8e97312ac0fd87c272d6c1dde",
+      "head": "1fa3e6ae467050d78e1571842092263f8ea94100",
+      "subject": "Add .gitattributes (#310)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 308,
+      "base": "c5ce99c3f30b14c0291ac275035b1909e5b8df0e",
+      "head": "b1d187613a14be01cf6f6abb79cb632ab8a05f63",
+      "subject": "Merge pull request #308 from nyaadevs/bencode-problems",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 304,
+      "base": "6988daf80380820a28edbf3e02f669e8050e9f44",
+      "head": "c5ce99c3f30b14c0291ac275035b1909e5b8df0e",
+      "subject": "upload page: use alerts, add alert about rules (#304)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 298,
+      "base": "2e8e5480676976af861e9e0e5a352a25355dd858",
+      "head": "fe4ac73ca294d6f4a49f01f4b9b7da7953fce939",
+      "subject": "Update torrent download route headers (#298)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 259,
+      "base": "c466e76471e9d1bdef777d24734f2e6ac1c28b15",
+      "head": "1ae577acdbfc7680216a36f9cee09a3ee88e633a",
+      "subject": "Add links to torrent clients' download pages (#259)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 257,
+      "base": "45e3834f2ab4697c823c7dea4eab5901a81eabe9",
+      "head": "c466e76471e9d1bdef777d24734f2e6ac1c28b15",
+      "subject": "Fix RFC822 filters + More tests (#257)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 284,
+      "base": "dd8cb4757ea313c0b2e5f0fd4db2d7300c2fa3c8",
+      "head": "3b55af85f0dcdf11767778f34e40ffaa83decc95",
+      "subject": "Merge pull request #284 from sharkykh/fix-torrent-deletion-log",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 285,
+      "base": "dd8cb4757ea313c0b2e5f0fd4db2d7300c2fa3c8",
+      "head": "9849a2bc141fe6a897eae4edba53205f85baa4bc",
+      "subject": "Fix Travis (#285)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 283,
+      "base": "1cee6cb64758100c4a7f83e80ff5b888e7310630",
+      "head": "dd8cb4757ea313c0b2e5f0fd4db2d7300c2fa3c8",
+      "subject": "Admin Log 2.0 (#283)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 276,
+      "base": "081eb16246165ae97245ecd52f7476271e59b462",
+      "head": "fdb041c23b4956dc9857ce299574b00a2161d230",
+      "subject": "Merge pull request #276 from CounterPillow/report-improvements",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 275,
+      "base": "081eb16246165ae97245ecd52f7476271e59b462",
+      "head": "5358b2bd2be755700a80e9a50ebfb4e057c6e3b9",
+      "subject": "Add proper shebang line to run.py (#275)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 265,
+      "base": "ffb2cdec5f43947fefc17604ba178fb908a3e69f",
+      "head": "94574d16822b3837852985c2da04a95e4c8b7020",
+      "subject": "Hide \"Report\" button for site guests (#265)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 251,
+      "base": "80fecd5496e580b84c017f4094c2c8a56b737149",
+      "head": "16e72a2a9c886287300240b183013a1a953057ed",
+      "subject": "Merge pull request #251 from sharkykh/tests",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 253,
+      "base": "80fecd5496e580b84c017f4094c2c8a56b737149",
+      "head": "9fbaf3c12a2c1e7e20a72a1c985f5a2e5fb27529",
+      "subject": "Setting height for comment textarea (#253)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 123,
+      "base": "06735a6536d76d8d0697c75aa3751b1bd64d53ab",
+      "head": "bd0f9edce3cfcc2606fbf530ddd66b00d32be0a6",
+      "subject": "Merge pull request #123 from UnKnoWn-Consortium/patch-3",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 243,
+      "base": "ae71b6ed59e76f914f37ccbb64c8468d84730592",
+      "head": "2d0cf7cbb42442de02022c2a453f3c5ceee52a8e",
+      "subject": "Merge pull request #243 from nyaadevs/elasticsearch-fullword",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 246,
+      "base": "ae71b6ed59e76f914f37ccbb64c8468d84730592",
+      "head": "c70a60b719e6ee9482a123733fe991df7868a178",
+      "subject": "UI Fixes (#246)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 240,
+      "base": "476afafa097e5762c9e5fcc3f443b233fd2669ac",
+      "head": "467270837c1091e435d9f9cb9625fcb3fb9e1e1a",
+      "subject": "Merge pull request #240 from sharkykh/md-linkify",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 237,
+      "base": "570a06bd9e0a08f3265b7ac5f44853f2e6b76a6f",
+      "head": "6592bec67cae2502ca6f77e4d63d10dfb0fb74ae",
+      "subject": "Merge pull request #237 from nyaadevs/clean-info-api",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 157,
+      "base": "abfb5c178e200144240fc2f899880b494fc9e603",
+      "head": "570a06bd9e0a08f3265b7ac5f44853f2e6b76a6f",
+      "subject": "API Info (#157)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 224,
+      "base": "3e2437bba1faabaed089b00388aad22c7386f2ee",
+      "head": "3165389d52c4d357a6e6eca56d061f3751592948",
+      "subject": "Fix lint check + update lint script (#224)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 221,
+      "base": "e564b3ee19ad7e894387c85868243451fec710fc",
+      "head": "b5e70ba0b029894bbbbeecaa98cddbff0a6caeab",
+      "subject": "Merge pull request #221 from CounterPillow/focus-report-field",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 214,
+      "base": "2b331c307e07629a7759fc4d9e7e584ff0f1caf3",
+      "head": "5525337931fe02e5af494d1dfcb5e46e2e0b4a5e",
+      "subject": "Merge pull request #214 from nyaazi/patch-1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 208,
+      "base": "847b7d4b5e990127a18f1b23dfc8385261944017",
+      "head": "eceb8824dc73a7300138073c8fa4792b6f688b76",
+      "subject": "Merge pull request #208 from nyaadevs/die-sync-es",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 204,
+      "base": "8fecc08d19527df45cfb82a8812bd81fc08e795f",
+      "head": "7acfa97a472050ae64ffa47ba99c7e5b33c0410a",
+      "subject": "Merge pull request #204 from zaclimon/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 194,
+      "base": "b6ecad898d57213c53034d399cd8e75423d9dd02",
+      "head": "3edc73a518c5267251c17b08b853da06177a5618",
+      "subject": "Merge pull request #194 from shm0o/url-stuff",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 169,
+      "base": "b6ecad898d57213c53034d399cd8e75423d9dd02",
+      "head": "fa946844d1fe41edd84af1b4b8f0f1c4a493eaba",
+      "subject": "Merge pull request #169 from sharkykh/num-comments",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 192,
+      "base": "ca382bff9c0c58aa91ba8e5a621f203eb7228f26",
+      "head": "d7181cf6a1d99b1c88b918e43882604d80f6d392",
+      "subject": "Merge pull request #192 from sharkykh/fix-file-list-inverted-icons",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 191,
+      "base": "bb30f6e3d2d223b61e408b2c9cd49f5a101520a7",
+      "head": "0394639954aed1bbb9cbb669ab880a1202c3ea32",
+      "subject": "Calculate comment age clientside, show timestamp in mouseover title (#191)",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 187,
+      "base": "cfa41bf3886395e157692e05ff6e226419bd0076",
+      "head": "e91fdb70da603aa717d6189db34c4ccb873b4b0b",
+      "subject": "Merge pull request #187 from sharkykh/file-list-panel",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 186,
+      "base": "b09c61980c9a5d9c7a707b5864dbbb7281eb9559",
+      "head": "ae4d75ecde063f8902bdb99cf18dfc5d55dff221",
+      "subject": "Merge pull request #186 from sharkykh/collapsible-file-tree",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 183,
+      "base": "142dd5359c82d8fd1e891597b5064972fff5cf12",
+      "head": "80a5cb65a441396c33336eb86870d94e9dc48b95",
+      "subject": "Merge pull request #183 from sharkykh/user-page-gravatar",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 182,
+      "base": "02c04ce893ad58f3067e87aaae25785703b85179",
+      "head": "ebcf1dc836335b6fb78131b34901b67c6586597d",
+      "subject": "Merge pull request #182 from sharkykh/fix-lint",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 178,
+      "base": "aeef80edaaa90e1bfdad24f88aa65f07557e5f7d",
+      "head": "4f1576e086a26fd0d0b7686f3b983e91759f5d4c",
+      "subject": "Merge pull request #178 from nyaadevs/infohash-search",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 140,
+      "base": "358c75036bcd80a475bd39460a143a2c23da7d30",
+      "head": "cc957ccc96ab9f7d1c26485064f8e40068623998",
+      "subject": "Merge pull request #140 from FallenWarrior2k/master",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 165,
+      "base": "1e230584ab951142be968f20ea4256e8a4adf7ed",
+      "head": "3fc347d049f9d7839a440fa040c9a67395c45026",
+      "subject": "Merge pull request #165 from nyaadevs/comments",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 160,
+      "base": "7066fb258e6ad5ade296ecc75bb7b5763c5d4301",
+      "head": "159d5a5d9e7339e54b7306f832fdb8c687da8606",
+      "subject": "Merge pull request #160 from nyaadevs/pep8-fixes",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 95,
+      "base": "291789445cec7d18213a5a20daf81db787535a8d",
+      "head": "2c5a577f7edee4eda867be3b6867611611958bd6",
+      "subject": "Merge pull request #95 from sharkykh/travis",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 158,
+      "base": "29e878a1ec6e8290e4865da50b80ad702d7fe842",
+      "head": "1016d5be0207cb3d830d3bebb544ecf53c4812be",
+      "subject": "Merge pull request #158 from katnyaa/katnyaa-patch-1",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 120,
+      "base": "9af778217bfb9a48828cc9ba69114078717671f1",
+      "head": "a4c7dd7912c2ee63eaaee3819d2651bdf3d1d644",
+      "subject": "Merge pull request #120 from nyaadevs/anon_upload_captcha",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 149,
+      "base": "0475e2948dc65b6951ece6159bcb1c8ac3bf6ee2",
+      "head": "31d8d9ec5b17577ca50f0c2aa3f19985b1b7af9b",
+      "subject": "Issue #145: Added CSS change for visited links (#149)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 148,
+      "base": "95d2bff614d02219164a2209d118ac34a3a54785",
+      "head": "f31efcdaa1c6ad7e8898f2e93690f2c2f6573e66",
+      "subject": "Merge pull request #148 from nyaadevs/restructure-upload-edit",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 151,
+      "base": "752a5a1f9546e74225818d19efb2040fd5e63ce7",
+      "head": "ea2160a49d87fd64ce7097607667167eb104aa2a",
+      "subject": "Merge pull request #151 from nyaadevs/syncfaster",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 134,
+      "base": "64068257907499c5916d7e950725dd6d6381e524",
+      "head": "c31f3d251b08da924fa8b75033ec57fe307537d4",
+      "subject": "Merge pull request #134 from CounterPillow/cdnfix",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 112,
+      "base": "42ed463cc7282334c431a78028d834b288de6acd",
+      "head": "153185d24a365146d8f7cd326c028880115145c4",
+      "subject": "Merge pull request #112 from mc10/patch-1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 107,
+      "base": "40d754005877b53bce0d0134e72dee7d91ce5d38",
+      "head": "63d01e430f5715e7cc90c4f9de0a7b855e64e611",
+      "subject": "Merge pull request #107 from UnKnoWn-Consortium/patch-2",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 132,
+      "base": "52f0050085238d67e4c1ff62b9b3575b067d0b27",
+      "head": "e582c74efaa73b52b1fdcddc8ebeadd5e0f7c37d",
+      "subject": "Merge pull request #132 from kyamiko/master",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 119,
+      "base": "6b4d487314162c8afefad4db770c8c6df48a0dc2",
+      "head": "e5fce168a09ee5706a0478c5bb39dc3ab32ec107",
+      "subject": "Merge pull request #119 from nyaadevs/upload_api_v2",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 59,
+      "base": "ea77b98a35f1955bf8c33b4adf40d4b86f364468",
+      "head": "6765929c7dd0ac6b65035c912f1b446a5b8866a0",
+      "subject": "Merge pull request #59 from jprandomdev/deprecated_forms",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 115,
+      "base": "42ed463cc7282334c431a78028d834b288de6acd",
+      "head": "746ea8b63deaa6a4ac5a0296970d9480eee13c51",
+      "subject": "Merge pull request #115 from kyamiko/master",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 104,
+      "base": "40d754005877b53bce0d0134e72dee7d91ce5d38",
+      "head": "0c3198da7a2cd670eeee5722487a7c7152ca59e2",
+      "subject": "Merge pull request #104 from sharkykh/upload-d&d",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 94,
+      "base": "f27cf17478023b3fc0e9bad0842d833b865af51f",
+      "head": "5d0162fe54f7aad35727ec58dac12d40cd884d6a",
+      "subject": "Merge pull request #94 from Ricardo1991/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 101,
+      "base": "40c311f80a2fd38b49faef514ca0d02a15e7333b",
+      "head": "04047a571280e06ff59916e8c95763c7885c6a97",
+      "subject": "Merge pull request #101 from nyaadevs/show_edit_user_info",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 80,
+      "base": "00c768c722117ac1edf99b44263785230f5b0e17",
+      "head": "2faeb5155076cee461d4e9f81eb4e24a45400812",
+      "subject": "Merge pull request #80 from nathancyam/mobile_search",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 58,
+      "base": "c1df153e98a48b65181e13c712fc6754850f36b6",
+      "head": "7fd7d30722b0a0cd4bcdd1694b9fa16d310fd694",
+      "subject": "Merge pull request #58 from JSFernandes/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 14,
+      "base": "799e9dea87dd162e8a8becb0fb33b9c238003bc8",
+      "head": "33d025c8c2c6633563088b78f316db08cb6e5ec5",
+      "subject": "Merge pull request #14 from wranai/patch-1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 53,
+      "base": "00c768c722117ac1edf99b44263785230f5b0e17",
+      "head": "dbd3229956e8952974251202e18beb99217d9c8c",
+      "subject": "Merge pull request #53 from sharkykh/pep8",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 91,
+      "base": "de5a15b9a0ea4119e0eaec534c7175b36bc91faf",
+      "head": "90c1314b59a383d9e864a7cbcbf14fd1224c245c",
+      "subject": "Merge pull request #91 from Open-Anime-Database-Consortium/master",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 76,
+      "base": "00c768c722117ac1edf99b44263785230f5b0e17",
+      "head": "261490daa75a49c1c976751f269234e3c7c5577d",
+      "subject": "Merge pull request #76 from sharkykh/fix-file-list",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 93,
+      "base": "40c34e7df08745823ab87b66f7a794eaa7aa7ec7",
+      "head": "d27dd7eb513e7241694e4283f2bf806f3fa8e1e4",
+      "subject": "Merge pull request #93 from sharkykh/tracker-link-style",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 88,
+      "base": "6cda661554ab64523e4f5f20e3220c7be290c856",
+      "head": "252320175706cfc5394dbbc209062ec8eeabcc67",
+      "subject": "Merge pull request #88 from nyaadevs/commonmark",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 77,
+      "base": "00c768c722117ac1edf99b44263785230f5b0e17",
+      "head": "a87c192435d97122c29d6b59cbd544a540dcc05e",
+      "subject": "Merge pull request #77 from nyaadevs/pinned-tab",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 79,
+      "base": "00c768c722117ac1edf99b44263785230f5b0e17",
+      "head": "472b78bac1c0138f104d63fe18bbeb47edcc6e02",
+      "subject": "Merge pull request #79 from nyaadevs/legacy-args",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 81,
+      "base": "dcad0572c551f63615738bb6136b44d4b4932e46",
+      "head": "d8ef29755ebcc3123c7a0acaf4ed56b8ab270ace",
+      "subject": "Merge pull request #81 from Ricardo1991/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 68,
+      "base": "7f767072cf0b650b514695ef688e6ab433d0a1dd",
+      "head": "5c754242433b8008bf503f215b872c7e12d2accf",
+      "subject": "Merge pull request #68 from sharkykh/fix-link-column-width",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 66,
+      "base": "c5d77f996bda3e2ae6c0c20a6e7146641a9b76b3",
+      "head": "6be5326f45c42f6ca906ecf6ef08fecac4ea9506",
+      "subject": "Merge pull request #66 from sharkykh/improve-file-list",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 54,
+      "base": "a7d3c5a4de33ad8f53acfb0cc53da4366c813f46",
+      "head": "2a71fd8158af1f878a85f0c0fa1a022d46be8f08",
+      "subject": "Merge pull request #54 from sharkykh/footer-commit-hash",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 52,
+      "base": "b147cfeb81baa5e06d3995f9611bcacec9aafeb0",
+      "head": "60f11b54ff8d4bce530e9db02d203963828e6225",
+      "subject": "Merge pull request #52 from bittebitte/patch-1",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 46,
+      "base": "bc430d06b717acf73b84e7b77f6988e91de3228f",
+      "head": "d45c9dca43303219c0c0dc438a5d47b03acdc295",
+      "subject": "Merge pull request #46 from nathancyam/markdown_preview",
+      "rejected": null
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 29,
+      "base": "787569ab2b452d885fd0e3b3dd906c5ef5f14151",
+      "head": "03bac92088a043e2e6ce5a99882cfa079e04bd47",
+      "subject": "Revert c14649b because it \"breaks\" nightmode (#29)",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 33,
+      "base": "064c33ecf4dd3bbb0984988d159e4f74fe06d8ef",
+      "head": "8d244675a0ec6cb60bf70dfc0cd5d15260520a51",
+      "subject": "Merge pull request #33 from adsko/test-26",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 17,
+      "base": "799e9dea87dd162e8a8becb0fb33b9c238003bc8",
+      "head": "c14649bfb46f9e67a61cd880cc83f318da428e6c",
+      "subject": "Merge pull request #17 from Ricardo1991/master",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 4,
+      "base": "6990effaf7e1a32db51b7a713f42a556cdde1398",
+      "head": "1e66fe0f77d9dc27f8c3967e9c2adb0883bbfcd2",
+      "subject": "Merge pull request #4 from erengy/rss-links",
+      "rejected": "no in-scope source file"
+    },
+    {
+      "repo": "nyaadevs/nyaa",
+      "number": 1,
+      "base": "131bdaa11c32c4867eb503982d159f4a2e37a6a9",
+      "head": "5e75a6a594cfe47aa1d164d68730a40147328aca",
+      "subject": "Merge pull request #1 from Nalapl3/patch-1",
+      "rejected": "no in-scope source file"
+    }
+  ]
+}

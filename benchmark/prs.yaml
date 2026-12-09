@@ -7,4 +7,216 @@
 #     base: <40-char sha>             # merge base
 #     head: <40-char sha>             # last commit of the PR
 #     picked: why it was chosen (selection rule in the README)
-prs: []
+# Selected 2026-12-09 by `python -m evident.prbench select` (all candidates and rejection reasons:
+# benchmark/prs/selection.json). First milestone: pr-001 to pr-010. Tiers are set in each changed.yaml.
+prs:
+  - id: pr-001
+    repo: jatindotdev/express-drizzle-postgres-starter
+    number: 23
+    base: 24c5939cf82db148be5d4bb4303abcb50f55b4c0
+    head: 846e8c0367da1945b869a03de41ecf23dcd7e9de
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Update handler with new type logic (#23)
+  - id: pr-002
+    repo: watscho/express-mongodb-rest-api-boilerplate
+    number: 14
+    base: ae8b38484a2c8a0037cab020f61d00c5d4bd1369
+    head: 87ae821a54b4e2244eda1beb5ade8547ccfeb0c8
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #14 from watscho/develop'
+  - id: pr-003
+    repo: Vivify-Ideas/nestjs-boilerplate
+    number: 26
+    base: c4964e76d0653337cd7299afc46e1c2311bc36da
+    head: 15af9c7764f99029d691b1910f9e6fde1b5e4dbe
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: upgraded nest packages version, added current user decorator (#26)
+  - id: pr-004
+    repo: madhums/node-express-mongoose-demo
+    number: 357
+    base: a5e0be30d66ab6b142f8c829db7de32a15f10590
+    head: 9cc1eaf053f1f689110a99014c76383a879f5657
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #357 from Raywire/hotfix/use-bcrypt'
+  - id: pr-005
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 108
+    base: 72738b125c46281521602984c169a99d3ffd6a14
+    head: fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'fix: refuse an OpenAI-compatible base_url without its own api_key (#108)'
+  - id: pr-006
+    repo: nyaadevs/nyaa
+    number: 594
+    base: e545f8ae193b3e124d0a20335f2711abd5d57449
+    head: 4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Optimize magnet generation (#594)
+  - id: pr-007
+    repo: jatindotdev/express-drizzle-postgres-starter
+    number: 20
+    base: 3d6020d1929250bf363decc4bf9a053887091676
+    head: a745a65f763004732cd6220faf5a9b0ddc8342ee
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'feat: refactor error class and improve error handling (#20)'
+  - id: pr-008
+    repo: watscho/express-mongodb-rest-api-boilerplate
+    number: 13
+    base: c996741a708ee2bf57217e67cfd8164cdb02ea1a
+    head: ae8b38484a2c8a0037cab020f61d00c5d4bd1369
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #13 from watscho/develop'
+  - id: pr-009
+    repo: Vivify-Ideas/nestjs-boilerplate
+    number: 18
+    base: 5bf12231d2bed4d0779fd9dff28ab381806cf96e
+    head: 8a7ccd004ec5eab902036b862bc44d713757f118
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #18 from Vivify-Ideas/trim-strings'
+  - id: pr-010
+    repo: madhums/node-express-mongoose-demo
+    number: 259
+    base: dd277d5642b03542255eb788659af39c6b9569b1
+    head: 56269de2baf9dcdcebfcd4ff239b80797c1782bc
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #259 from amragaey/patch-1'
+  - id: pr-011
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 66
+    base: a98d73c45908763895dcd4201bab61120c8048fd
+    head: 72738b125c46281521602984c169a99d3ffd6a14
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'feat: narrow long-term memory ingest to latest turn with custom prompt (#66)'
+  - id: pr-012
+    repo: nyaadevs/nyaa
+    number: 592
+    base: 4fcef92b9450b0c184fd52da760fbac92b61ff6b
+    head: e545f8ae193b3e124d0a20335f2711abd5d57449
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Introduce baked queries (#592)
+  - id: pr-013
+    repo: jatindotdev/express-drizzle-postgres-starter
+    number: 19
+    base: 8aaf11df54611b55b3ff452ea3a139fb0bd1f7e1
+    head: 3d6020d1929250bf363decc4bf9a053887091676
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'chore(server): smol improvments (#19)'
+  - id: pr-014
+    repo: watscho/express-mongodb-rest-api-boilerplate
+    number: 12
+    base: 6827b263b2821c2362d0c5deeae489304dcb77e8
+    head: c996741a708ee2bf57217e67cfd8164cdb02ea1a
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #12 from watscho/develop'
+  - id: pr-015
+    repo: Vivify-Ideas/nestjs-boilerplate
+    number: 16
+    base: a8e60297410325bad9a54f3630c716112f8ad113
+    head: 6d25fff8bf9c4bdea797556b1459920dd20b2c96
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #16 from Vivify-Ideas/custom-validators'
+  - id: pr-016
+    repo: madhums/node-express-mongoose-demo
+    number: 223
+    base: 0326d865501edba6af7ff414bb13b40e4848bbbc
+    head: ea9dcc2786cbf4ba9531ea82eb04fec8b1b03bc7
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #223 from anthonygore/social-login-bug-fix'
+  - id: pr-017
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 103
+    base: 3cae6e532e72d7f53da20eb406dc182c3a1407af
+    head: a98d73c45908763895dcd4201bab61120c8048fd
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'feat: multi-LLM provider support via init_chat_model (#103)'
+  - id: pr-018
+    repo: nyaadevs/nyaa
+    number: 576
+    base: 72087ddaaffdaff5cab0670f17e9b2d4302f099a
+    head: 4fcef92b9450b0c184fd52da760fbac92b61ff6b
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: elasticsearch 7.x compatability (#576)
+  - id: pr-019
+    repo: jatindotdev/express-drizzle-postgres-starter
+    number: 18
+    base: efd774f66a5c0a5d938e3418b00acdcdd4f81b6c
+    head: 8aaf11df54611b55b3ff452ea3a139fb0bd1f7e1
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Refactor routes and middlewares to use handlers (#18)
+  - id: pr-020
+    repo: watscho/express-mongodb-rest-api-boilerplate
+    number: 7
+    base: 13a66c85818cd6fac8134ac893a32f2f80625411
+    head: da192cd2d72d061a80b329cb12008c8c87628e70
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #7 from watscho/develop'
+  - id: pr-021
+    repo: Vivify-Ideas/nestjs-boilerplate
+    number: 14
+    base: 959c122ef04b0c1472c710acc8a4632d25f306b3
+    head: dedccd31a1c16a1548b0834ac07d07a0fd65d85e
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #14 from Vivify-Ideas/hash-password-with-bcrypt'
+  - id: pr-022
+    repo: madhums/node-express-mongoose-demo
+    number: 154
+    base: 581c6a83bb892511d5d2abf8f2f951eb6240a497
+    head: 8d92c6bd67421c1ef61f2e6d03183211cbc4cb47
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #154 from eseca/swap-files-collisions'
+  - id: pr-023
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 106
+    base: f7faab38fa5332669627139b27c4f2dc4178649e
+    head: 3cae6e532e72d7f53da20eb406dc182c3a1407af
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'fix: keep references to fire-and-forget memory update tasks (#106)'
+  - id: pr-024
+    repo: nyaadevs/nyaa
+    number: 589
+    base: 5da76351640909cf3a992150e88a4a314212f077
+    head: 611f0c5706f7b40ec4a6e0ef71f837c8a79619cb
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'search: allow admins to ignore the max page limit (#589)'
+  - id: pr-025
+    repo: jatindotdev/express-drizzle-postgres-starter
+    number: 15
+    base: 22122371a6cc3220ea4c42203d611c72766d60d3
+    head: 86c8b6fc2337e9d460be24ff904c2e5a4f817b73
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'fix(server): Invalid status code in `/` route (#15)'
+  - id: pr-026
+    repo: watscho/express-mongodb-rest-api-boilerplate
+    number: 1
+    base: a41451464009944f2181990eab32d10c94929520
+    head: a15d35efa55b1827ed9911d70f5c2803cb2dc31d
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #1 from watscho/develop'
+  - id: pr-027
+    repo: Vivify-Ideas/nestjs-boilerplate
+    number: 4
+    base: 5d37625f9fce8427e9e4f671e39dcefde837b165
+    head: f4a35443605c6be863b44c255b8fa472e04c0a82
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Remove user from jwt in favor of user id, return user as separate field (#4)
+  - id: pr-028
+    repo: madhums/node-express-mongoose-demo
+    number: 94
+    base: ee8a3e1b939716d7a6bc4fbaef8685b9c2829a05
+    head: 9be7bc846fb7f853bc981b2c26152dd3736981d6
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #94 from madhums/feature/remove-comments'
+  - id: pr-029
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 101
+    base: b5c8bd83b130379259976a380e0109195821a726
+    head: bd169d126ed482811704cb3de21ae1a8aac72d1f
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'fix: normalise email case at login so registered accounts can log in (#101)'
+  - id: pr-030
+    repo: nyaadevs/nyaa
+    number: 583
+    base: 532439356fe2407c6b0f0d5d29e69a5404a55c93
+    head: 97c32a483f2e5c553b8a01e147d441b06b48a195
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'backend: count IP uploads in the user ratelimit (#583)'

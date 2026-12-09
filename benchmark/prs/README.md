@@ -28,9 +28,36 @@ Fixed before looking at any engine output:
 
 ## Labelling
 
-- Label from the diff and the source at `head`, before running `evident diff` on it. Follow [docs/labelling-guide.md](../../docs/labelling-guide.md) for what counts as a route, model or service.
-- `impacted.yaml` lists only what a careful engineer can trace in the code, with the path (file:line hops). No guesses about runtime behaviour; if impact depends on runtime wiring, add it under `unknowable:` with the reason.
-- `outcome.yaml` comes from the repo's history after the merge (reverts, "fix" commits touching the same lines, linked issues). Leave it `unknown` when there's no signal.
+Rules in [docs/benchmark-methodology.md](../../docs/benchmark-methodology.md) §4: labels are written from the diff and the source at the head commit, committed **before** `evident diff` runs on the PR. Ids follow Evident's naming convention (`route:METHOD /path` with `:param`; `sym:<file>#<Qualified.name>`).
+
+```yaml
+# changed.yaml
+tier: easy | medium | hard        # from the diff, before any run
+changed:
+  - id: sym:shop/payment.py#PaymentService.process_payment
+    file: shop/payment.py
+    line: 17
+removed:
+  - id: sym:shop/plugins.py#legacy_fee
+
+# impacted.yaml (scored)
+affected:
+  - id: sym:shop/checkout.py#checkout
+    reason: calls the changed method
+    path: [shop/checkout.py:7]                       # hop evidence, outermost first
+  - id: route:POST /checkout
+    reason: handler checkout_route calls checkout
+    path: [shop/api.py:9, shop/api.py:11, shop/checkout.py:7]
+unknowable:                                          # impact the labeller can't trace statically
+  - what: plugins registered by name at startup
+    reason: dynamic registration
+
+# outcome.yaml
+outcome: unknown | revert | follow-up-fix
+evidence: <commit sha or note>
+```
+
+`affected` lists what can observe a behaviour change: callers up to four hops and the routes above them, plus anything reached through runtime wiring (DI, events, framework conventions) the labeller can trace by reading. Those are what the benchmark exists to catch. Code that only *uses* what the change uses (its callees, models) isn't impact.
 
 ## Metrics
 

@@ -26,6 +26,7 @@ failures:
     fix: references relations + route bridge (registration line)
     effect: recall 39.7% -> 44.8% on the exposing PRs (with F-001)
     remaining: singleton methods re-exported through a CommonJS object (express-mongodb pattern)
+    seen_again: validation v0.2 (pr-020, 11 misses; pr-026, 27 changed symbols unknown)
   - id: F-003
     category: factory-made handler
     class: C
@@ -33,6 +34,7 @@ failures:
     pattern: 'handleX = createHandler(...) registered by reference'
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-001, pr-007)
+    seen_again: validation v0.2 (pr-019)
     prevented_by: null
     fixed: null
   - id: F-004
@@ -42,6 +44,7 @@ failures:
     pattern: 'Passport strategies and AuthGuard, Nest global pipes, Express error middleware, Mongoose virtuals, LangGraph add_node at import'
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-003, pr-004, pr-005, pr-007, pr-009)
+    seen_again: validation v0.2 (pr-014, pr-015, pr-016, pr-021, pr-027, pr-028; 12 misses), plus Mongoose toJSON transforms and schema methods on request-loaded documents
     prevented_by: null
     fixed: null
   - id: F-005
@@ -62,3 +65,53 @@ failures:
     found_by: change-impact benchmark v0.1 (pr-010)
     prevented_by: null
     fixed: null
+  - id: F-007
+    category: nested function called by its parent
+    class: B2
+    language: [Python, TypeScript, JavaScript]
+    pattern: "def outer(): def inner(): ...; inner() -- the parent's call to its own nested function isn't resolved, so impact stops at inner"
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.2, validation (pr-011, pr-030; also the event_generator claims in pr-023)
+    prevented_by: null
+    fixed: null
+    note: 10 misses; pr-030 stayed MEDIUM only through unknown-dependents
+  - id: F-008
+    category: reference propagates to the registrar
+    class: F
+    language: [Python, TypeScript]
+    pattern: 'create_graph passes self._chat to add_node; @InjectRepository(User) -- the function holding the reference, and its callers, are reported as affected'
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.2, validation (pr-017, pr-021)
+    prevented_by: null
+    fixed: null
+    note: 5 false claims; registering a function doesn't run it
+  - id: F-009
+    category: typing.overload stubs
+    class: B2
+    language: [Python]
+    pattern: '@overload stubs and the implementation become separate symbols; callers bind to a stub, impact walks from the implementation (LLMService.call@L103)'
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.2, validation (pr-017); explains the pr-005 "naming" note in Regression Set v1
+    prevented_by: null
+    fixed: null
+    note: 5 misses
+  - id: F-010
+    category: formatting-only change treated as a change
+    class: F
+    language: [TypeScript, JavaScript, Python]
+    pattern: whitespace-only hunks (lint formatting) map to the symbols they touch, so a no-op PR gets unknown-dependents
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.2, validation (pr-026)
+    prevented_by: null
+    fixed: null
+    note: the one avoidable MEDIUM in the set (honest pessimism)
+  - id: F-011
+    category: impact reads one call line per relation
+    class: G (cause found; engine defect)
+    language: [TypeScript, JavaScript, Python]
+    pattern: impact.py takes only evidence[0] of a relation, so the route bridge sees the first registration line that calls a changed function and misses the rest
+    discovered: 2026-12-09
+    found_by: change-impact benchmark v0.2, validation (pr-019)
+    prevented_by: null
+    fixed: null
+    note: 4 misses

@@ -220,3 +220,143 @@ prs:
     head: 97c32a483f2e5c553b8a01e147d441b06b48a195
     picked: round-robin rule, docs/benchmark-methodology.md §2
     subject: 'backend: count IP uploads in the user ratelimit (#583)'
+  - id: pr-031
+    repo: jatindotdev/express-drizzle-postgres-starter
+    number: 11
+    base: 82b80cee1afef8131b98f3173fc4208b5a1273f9
+    head: fcdecc0eef843557b43ae7932fc9c6a4b1f85ebe
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Implement request logging middleware (#11)
+  - id: pr-032
+    repo: madhums/node-express-mongoose-demo
+    number: 93
+    base: ed318e4350610eb79c2c59614ad190e3f5ccb9ca
+    head: 47d97d619f4cc594c474af0e4100b848daf80953
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #93 from samshiles/CleanUpTestsAndValidation'
+  - id: pr-033
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 100
+    base: 47678108473f7f0a64096aeb350af2e1f715df08
+    head: b5c8bd83b130379259976a380e0109195821a726
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'fix: URL-encode Postgres credentials in sync database URL builder (#100)'
+  - id: pr-034
+    repo: nyaadevs/nyaa
+    number: 577
+    base: 80c9d580eb6c10ae50ba49882168c220e00b0390
+    head: 532439356fe2407c6b0f0d5d29e69a5404a55c93
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: nuke comments (#577)
+  - id: pr-035
+    repo: jatindotdev/express-drizzle-postgres-starter
+    number: 9
+    base: 2ac11834151c5cc0989120e8f28aad1d9f1a2972
+    head: c350e1f0fd3107c8eb48990f2a8391bf530aa774
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Add argon2 password hashing (#9)
+  - id: pr-036
+    repo: madhums/node-express-mongoose-demo
+    number: 91
+    base: 4215a90b40e95ce1647ba5bc8e9d2850d420608d
+    head: 74638373e6701accd5653e43e0f671ebf0d1b827
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #91 from datermine/patch-1'
+  - id: pr-037
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 98
+    base: 3aa4112934311379d7c59d3fae610f18d38a942c
+    head: 36c7e2b87bc2e60ee230348e857e6c9d9570a46e
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'fix: startup and config bugs, and move the model registry to gpt-5.6-luna (#98)'
+  - id: pr-038
+    repo: nyaadevs/nyaa
+    number: 564
+    base: d8e796f3e05545621a175a8ffd237b90b16ac1b3
+    head: 80c9d580eb6c10ae50ba49882168c220e00b0390
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Improve cache configuration (#564)
+  - id: pr-039
+    repo: jatindotdev/express-drizzle-postgres-starter
+    number: 3
+    base: 382bfa8a005615d1b02f591c8ada2b1fac295b21
+    head: 602f3df353c1a83b2178d7281f23b793281f58f4
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'fix(buiild): fix build script and update imports (#3)'
+  - id: pr-040
+    repo: madhums/node-express-mongoose-demo
+    number: 76
+    base: 63fcbbe36d9999d3b95c33a89f5dcf7e40348e19
+    head: dffa50a69416a87067e6cdc44b67a264b01c5721
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #76 from panzhangwang/master'
+  - id: pr-041
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 95
+    base: 8acf495ad9c64a7cc8af95e06c0494e486ab91d2
+    head: 3aa4112934311379d7c59d3fae610f18d38a942c
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'fix: require strong JWT secret configuration (#95)'
+  - id: pr-042
+    repo: nyaadevs/nyaa
+    number: 551
+    base: 16814d6eb76e1d18cee950b2c64be9f791aad56e
+    head: d8e796f3e05545621a175a8ffd237b90b16ac1b3
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Move to Python 3.7 and update dependencies (#551)
+  - id: pr-043
+    repo: madhums/node-express-mongoose-demo
+    number: 74
+    base: fadb0e52f90202d1de034d0bddaf7e4b94056584
+    head: 63fcbbe36d9999d3b95c33a89f5dcf7e40348e19
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #74 from panzhangwang/master'
+  - id: pr-044
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 83
+    base: d97f375a07f140a640838b3bd52d9c3a6ba7b462
+    head: ec5eb9b11929ae754ccd1f15db718d639f466057
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #83 from JFer11/fix/langfuse-init-startup-crash'
+  - id: pr-045
+    repo: nyaadevs/nyaa
+    number: 533
+    base: ff44d7a51cea47fe71a6116e4b140dadc61a2220
+    head: 16814d6eb76e1d18cee950b2c64be9f791aad56e
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Add trusted application functionality (#533)
+  - id: pr-046
+    repo: madhums/node-express-mongoose-demo
+    number: 73
+    base: e6f4c8967d9c6ae894284922aa56a50d8e491244
+    head: fadb0e52f90202d1de034d0bddaf7e4b94056584
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #73 from panzhangwang/master'
+  - id: pr-047
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 81
+    base: d97f375a07f140a640838b3bd52d9c3a6ba7b462
+    head: 10836a1a69b28912fcdf503269792be62f5d8707
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #81 from JFer11/fix/docker-migration-flow'
+  - id: pr-048
+    repo: nyaadevs/nyaa
+    number: 526
+    base: 7de71477433e68d26c1642922bded66ce6f1755b
+    head: 38f88809668a97717aeb01167d32e405ea7f794c
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: Make blue info bubble dismissible, configurable (#526)
+  - id: pr-049
+    repo: madhums/node-express-mongoose-demo
+    number: 69
+    base: ff9017d2a0fa57ac53257a4e89ac6d9050c13243
+    head: 772a6e1b1ebb3c2882bc5d375f26534cc0a11f7a
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #69 from birsi/master'
+  - id: pr-050
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    number: 72
+    base: 216a02786e41f491eed72c5b41ee423e191d1859
+    head: 19ab2aa3abca13787350caeb066c9ae0f4bc913c
+    picked: round-robin rule, docs/benchmark-methodology.md §2
+    subject: 'Merge pull request #72 from wassim249/feat/tool-call-retry-policy'

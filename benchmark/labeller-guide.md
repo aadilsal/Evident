@@ -56,6 +56,6 @@ An experienced backend or full-stack engineer who reads TypeScript and Python, r
 
 The benchmark run and the GitHub App don't wait. Then:
 
-- Evident is scored on the first labels alone, and every report says: *"Labels were written by an AI assistant that also works on the engine. A random subset will be labelled independently before any result is published."*
+- Evident is scored on the first labels alone, and every report says: *"The labels aren't independent yet. An AI assistant that also works on the engine wrote them by reading each change and its source, under the project author's direction. An external engineer will label a random subset before any result is published."*
 - The independent labelling happens later, by the same steps, with a labeller who hasn't seen any result. Agreement and the score against their labels are added next to the first score, which doesn't change.
 - **No cohort 2 number is published before that.**

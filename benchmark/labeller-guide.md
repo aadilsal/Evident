@@ -47,3 +47,15 @@ Decided before anyone labels:
 3. **Agreement is calculated first:** twice the items both listed, divided by all items listed by either. It's reported whatever it is.
 4. The two labellers then go through the differences with the [labelling rules](../docs/benchmark-methodology.md#4-labelling). The result goes in `prs/<id>/agreed.yaml`, with the reason for each decision.
 5. Only then does Evident run, once. These 15 PRs are scored against the agreed labels, and also against yours alone. The other PRs have one labeller, and the report says so.
+
+## Who can do it
+
+An experienced backend or full-stack engineer who reads TypeScript and Python, reviews pull requests regularly, and has had no part in Evident or its benchmark. The owner doesn't qualify: they know which patterns the engine was built to find. If the work is paid, the fee is fixed before it starts and doesn't depend on the result.
+
+## If nobody is found in time
+
+The benchmark run and the GitHub App don't wait. Then:
+
+- Evident is scored on the first labels alone, and every report says: *"Labels were written by an AI assistant that also works on the engine. A random subset will be labelled independently before any result is published."*
+- The independent labelling happens later, by the same steps, with a labeller who hasn't seen any result. Agreement and the score against their labels are added next to the first score, which doesn't change.
+- **No cohort 2 number is published before that.**

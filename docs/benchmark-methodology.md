@@ -76,6 +76,10 @@ Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<f
 
 Every release reports the sets side by side. Only a blind cohort's first run is a score; the others are checks. Reading a cohort's failures turns its repositories into regression data. Past blind scores, silent LOWs included, are never replaced.
 
+### Independent labels
+
+From cohort 2, a second person who doesn't work on the engine labels 15 PRs drawn at random. Agreement is calculated before the differences are discussed and before Evident runs, and it's always reported. Rules: [labeller guide](../benchmark/labeller-guide.md).
+
 ### Corrected labels
 
 Labels have errors too. After a cohort has been scored and read, its disputed items are audited against the rules in §4. `impacted.yaml` never changes. What the audit adds goes into `corrections.yaml` next to it, with the reason and who found it, and is scored separately. **Every report gives both scores, the original first.** An audit that starts from Evident's own claims can only find what Evident found, so corrected precision of the engine that raised the claims isn't evidence. Log: [label audit 1](../benchmark/label-audit-1.md).

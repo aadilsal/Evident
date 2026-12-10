@@ -1,0 +1,49 @@
+# Guide for the independent labeller
+
+Thank you for helping. You'll read 15 pull requests and write down what each one can affect. Your list is compared with another labeller's, and both are used to score Evident, a tool that tries to do the same thing.
+
+**Your value is that you haven't seen the tool's answer.** Please don't run Evident on these PRs, don't look at the other labels, and don't use an AI assistant to decide what is affected.
+
+## For each PR
+
+1. Open the PR and read the diff.
+2. Check out or browse the code at the PR's last commit. You only need to read it. Don't install or run it.
+3. For each function, class or component that changed, search for its name. Write down everything that uses it.
+4. Do the same for those, up to **four steps** from the change.
+5. When you reach an API route or page, write it down too.
+
+**Affected means "depends on the change".** It doesn't have to break. Formatting, comments and unused imports affect nothing. Skip test files.
+
+If you can see that something is affected but can't follow how, list it under `unknowable` and say why. If the rules don't cover a case, note it: unclear rules are a result too.
+
+## What to write
+
+One file per PR. The id is the file and the name, or the route's method and path.
+
+```yaml
+affected:
+  - id: sym:src/billing.py#send_invoice
+    reason: calls the changed total()
+    path: [src/billing.py:42]
+  - id: route:POST /checkout
+    reason: its handler calls send_invoice
+    path: [src/api.py:18, src/billing.py:42]
+unknowable:
+  - what: plugins loaded by name
+    reason: chosen at runtime
+minutes: 25
+```
+
+- `path` lists the lines you followed, starting furthest from the change.
+- Write route parameters as `:id`.
+- `minutes` is how long it took. A rough number is fine.
+
+## What happens with it
+
+Decided before anyone labels:
+
+1. **The 15 PRs are drawn at random** from the cohort's seed by [`blind/independent.py`](blind/independent.py). Nobody picks them.
+2. Both labellers finish and commit their files before either sees the other's. Yours is `prs/<id>/independent.yaml`, and it's never edited afterwards.
+3. **Agreement is calculated first:** twice the items both listed, divided by all items listed by either. It's reported whatever it is.
+4. The two labellers then go through the differences with the [labelling rules](../docs/benchmark-methodology.md#4-labelling). The result goes in `prs/<id>/agreed.yaml`, with the reason for each decision.
+5. Only then does Evident run, once. These 15 PRs are scored against the agreed labels, and also against yours alone. The other PRs have one labeller, and the report says so.

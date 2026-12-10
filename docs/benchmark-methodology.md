@@ -13,6 +13,8 @@ The rest of this page is about the change-impact benchmark. Its rules were commi
 
 ## 1. Repository pool
 
+**From pr-051 on, whole repositories are held out** ([ADR-0015](adr/0015-repository-level-holdout.md)). The rule is [repository-selection-v1.md](../benchmark/repository-selection-v1.md): seven repositories Evident was never developed on, three PRs each, in an order seeded by the commit that added the rule. The rest of this section is how pr-001 to pr-050 were chosen.
+
 - The **development set**: repos in `benchmark/repos.yaml` with `status: labelled`.
 - **Not** the held-out set. Reading held-out history would expose those repos before their scheduled scoring.
 - Clones are full history but blob-less (`--filter=blob:none`): read-only, hooks off, no submodules, no LFS. Repo code is never installed or run.
@@ -68,9 +70,10 @@ Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<f
 | --- | --- | --- |
 | **Regression Set v1** | pr-001 to pr-010 | Frozen for good on 2026-12-09. Never removed, never relabelled except for documented factual mistakes. They exposed the first failure classes, so their numbers answer "did we break something we fixed?", not "does it generalise?" |
 | **Regression Set v2** | pr-011 to pr-030 | The first validation set. Scored blind once (v0.2, 2026-12-09), then frozen here on 2026-12-10: its misses were read and drove fixes, so it can't measure generalisation again. All 20 moved, not only the PRs that led to a fix, because all 20 had been read |
-| **Validation Set** | pr-031 onward | Labelled blind and committed before Evident runs on them, then run **exactly once** for the release that first scores them, with the engine committed before the PRs are picked. A scorer bug found afterwards versions the scorer, never the labels |
+| **Regression Set v3** | pr-031 to pr-050 | The second validation set. Scored blind once (v0.3, 2026-12-10) with two silent LOWs, then frozen here |
+| **Blind cohorts** | pr-051 onward | From repositories never used for development. The engine is frozen, then the PRs are labelled, then Evident runs **exactly once**. A scorer bug found afterwards versions the scorer, never the labels |
 
-Every release reports the sets side by side. Only the validation set is a score; the others are checks. When a validation set has driven fixes, all of it becomes the next regression set and a new one is picked by the same rule.
+Every release reports the sets side by side. Only a blind cohort's first run is a score; the others are checks. Reading a cohort's failures turns its repositories into regression data. Past blind scores, silent LOWs included, are never replaced.
 
 ## 6. Metrics
 

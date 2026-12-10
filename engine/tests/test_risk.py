@@ -147,3 +147,23 @@ def test_a_chain_ending_at_an_unused_method_is_unknown_but_a_top_level_function_
 
     assert level("Agent._chat", "method") == "MEDIUM"  # wired somewhere Evident can't see
     assert level("monthly_report", "function") == "LOW"  # a plausible entry point
+
+
+def test_impact_that_was_cut_short_is_never_low() -> None:
+    """F-013: with callers left unfollowed, "no route is affected" would be a guess."""
+    from evident.gitdiff import Change
+    from evident.impact import impact
+    from evident.risk import RiskInput, assess
+
+    from .test_diff import _graph
+
+    def rules(graph: Any) -> tuple[str, list[str]]:
+        change = Change([], ["sym:a.py#target"], [], [], hunks=1, mapped=1)
+        result = assess(RiskInput(change, impact(graph, change.symbols), graph, []))
+        return result.level, [r.rule for r in result.reasons]
+
+    assert rules(_graph(callers_of_target=30)) == ("MEDIUM", ["truncated-impact"])
+    assert rules(_graph(callers_of_target=0, chain=6)) == ("MEDIUM", ["truncated-impact"])
+    # exactly at the limit: everything was followed, so LOW is earned
+    assert rules(_graph(callers_of_target=0, chain=4)) == ("LOW", [])
+    assert rules(_graph(callers_of_target=25)) == ("LOW", [])

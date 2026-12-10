@@ -60,9 +60,10 @@ Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<f
 | Set | PRs | Rule |
 | --- | --- | --- |
 | **Regression Set v1** | pr-001 to pr-010 | Frozen for good on 2026-12-09. Never removed, never relabelled except for documented factual mistakes. They exposed the first failure classes, so their numbers answer "did we break something we fixed?", not "does it generalise?" |
-| **Validation Set** | pr-011 to pr-030 | Labelled blind and committed before Evident runs on them, then run **exactly once** for the release that first scores them. A scorer bug found afterwards versions the scorer, never the labels |
+| **Regression Set v2** | pr-011 to pr-030 | The first validation set. Scored blind once (v0.2, 2026-12-09), then frozen here on 2026-12-10: its misses were read and drove fixes, so it can't measure generalisation again. All 20 moved, not only the PRs that led to a fix, because all 20 had been read |
+| **Validation Set** | pr-031 onward | Labelled blind and committed before Evident runs on them, then run **exactly once** for the release that first scores them, with the engine committed before the PRs are picked. A scorer bug found afterwards versions the scorer, never the labels |
 
-Every release reports the two sets side by side. A later validation set (pr-031 onward) follows the same rule when this one has driven fixes.
+Every release reports the sets side by side. Only the validation set is a score; the others are checks. When a validation set has driven fixes, all of it becomes the next regression set and a new one is picked by the same rule.
 
 ## 6. Metrics
 

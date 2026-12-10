@@ -72,8 +72,10 @@ failures:
     pattern: "def outer(): def inner(): ...; inner() -- the parent's call to its own nested function isn't resolved, so impact stops at inner"
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.2, validation (pr-011, pr-030; also the event_generator claims in pr-023)
-    prevented_by: null
-    fixed: null
+    prevented_by: resolver
+    fixed: 2026-12-10
+    fix: 'Project.nested_scope: a bare call looks in the enclosing functions first (a parameter of that name hides it)'
+    effect: '10 misses -> 0 on the exposing PRs'
     note: 10 misses; pr-030 stayed MEDIUM only through unknown-dependents
   - id: F-008
     category: reference propagates to the registrar
@@ -92,8 +94,10 @@ failures:
     pattern: '@overload stubs and the implementation become separate symbols; callers bind to a stub, impact walks from the implementation (LLMService.call@L103)'
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.2, validation (pr-017); explains the pr-005 "naming" note in Regression Set v1
-    prevented_by: null
-    fixed: null
+    prevented_by: resolver
+    fixed: 2026-12-10
+    fix: 'overload stubs and the implementation that follows are one symbol'
+    effect: '3 of 5 misses closed on pr-017; the 2 routes left are past the depth limit. Exposed F-013, which this bug had been hiding'
     note: 5 misses
   - id: F-010
     category: formatting-only change treated as a change
@@ -102,8 +106,10 @@ failures:
     pattern: whitespace-only hunks (lint formatting) map to the symbols they touch, so a no-op PR gets unknown-dependents
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.2, validation (pr-026)
-    prevented_by: null
-    fixed: null
+    prevented_by: risk rule
+    fixed: 2026-12-10
+    fix: 'formatting.py: compares syntax tokens and their nesting on both sides, not whitespace'
+    effect: 'pr-026: 27 changed symbols -> 1. It stays MEDIUM for the one real rewrite in it (authentication)'
     note: the one avoidable MEDIUM in the set (honest pessimism)
   - id: F-011
     category: impact reads one call line per relation
@@ -112,6 +118,41 @@ failures:
     pattern: impact.py takes only evidence[0] of a relation, so the route bridge sees the first registration line that calls a changed function and misses the rest
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.2, validation (pr-019)
-    prevented_by: null
-    fixed: null
+    prevented_by: reference edge
+    fixed: 2026-12-10
+    fix: 'relations keep every evidence line (graph schema 1.8.0) and the route bridge reads them all'
+    effect: '4 of 4 misses closed on pr-019 (the last needed multi-line registrations read up to their handler)'
     note: 4 misses
+  - id: F-012
+    category: edited one-liner taken for a new symbol
+    class: H
+    language: [TypeScript, JavaScript, Python]
+    pattern: 'every line of a definition changed, so it was marked (new), and new symbols are exempt from unknown-dependents: a silent LOW'
+    discovered: 2026-12-10
+    found_by: a test written for F-010, not a benchmark PR
+    prevented_by: risk rule
+    fixed: 2026-12-10
+    fix: new means the base version has no symbol of that name
+    effect: no benchmark PR was exposed to it
+  - id: F-013
+    category: truncated walk read as no impact
+    class: H
+    language: [TypeScript, JavaScript, Python]
+    pattern: impact stops at a hub (more than 25 callers) or the depth limit, and the change is still LOW with "no route is affected"
+    discovered: 2026-12-10
+    found_by: Regression Set v1 (pr-005), when fixing F-009 removed the accidental MEDIUM that hid it
+    prevented_by: risk rule
+    fixed: 2026-12-10
+    fix: risk rule truncated-impact
+    effect: silent LOW 1/30 -> 0/30 on the rerun
+  - id: F-014
+    category: evidence path cut at a hyphen
+    class: F
+    language: [TypeScript, JavaScript, Python]
+    pattern: 'a route path hop in src/routes/user-routes.ts:21 was printed as src/routes/user'
+    discovered: 2026-12-10
+    found_by: reading the pr-019 rerun
+    prevented_by: null
+    fixed: 2026-12-10
+    fix: hops are built from the file and line, not by splitting the printed reference
+    effect: path quality only; no route, symbol or risk level changes

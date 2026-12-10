@@ -32,7 +32,8 @@ Built on the [edge taxonomy](edge-taxonomy.md): impact only follows relationship
 | **Imports alone** | Importing a module doesn't run the changed code | Nothing: imports aren't followed for impact |
 | **Package and built-in code** | Not first-party ([edge taxonomy](edge-taxonomy.md)) | Nothing |
 | **Test code** | Out of scope by the labelling guide | Nothing |
-| **Beyond depth 4** | Paths that long are mostly coincidence in practice | "Stopped at depth 4" when the walk was cut |
+| **Beyond depth 4** | Paths that long are mostly coincidence in practice | "Stopped at depth 4" when the walk was cut. Like hubs, it raises `truncated-impact`: not followed is never reported as not affected |
+| **Formatting** | A hunk whose tokens and their place in the syntax tree are the same on both sides changes nothing | "Formatting or comments only: N of M hunks" |
 | **Sibling methods** | Containment isn't dependency | The component is named once |
 
 ## Confidence rules

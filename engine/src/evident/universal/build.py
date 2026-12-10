@@ -110,6 +110,9 @@ def _bare_type(anno: str) -> str:
 def call_target(project: Project, file: str, scope: str, c: list[str]) -> FnKey | None:
     """The first-party function a call chain lands in, if it can be proven."""
     if len(c) == 1:
+        nested = project.nested_scope(file, scope, c[0])
+        if nested is not None:
+            return nested if nested[1] else None
         return project.scope_of(project.resolve(file, c[0]))
     if c[0] == "this":
         cls = project.class_of_scope(file, scope)

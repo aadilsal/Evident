@@ -341,13 +341,19 @@ class _PySummary:
             self._class(node, decos)
 
     def _function(self, fn: ts.Node, key: str, decos: list[JSON], parent: str) -> str:
-        if key in self.scopes:
+        # `@overload` stubs declare the implementation that follows: one function, one symbol.
+        stub = self.scopes.get(key, {}) if self.scopes.get(key, {}).get("overload") else None
+        if key in self.scopes and stub is None:
             key = f"{key}@L{line(fn)}"
         params, defaults, annos = _params(fn)
         scope: JSON = {"line": line(fn), "end": end_line(fn), "calls": [], "refs": {}}
         if decos:
             scope["decorators"] = decos
             scope["line"] = min(d["line"] for d in decos)
+            if any((d["chain"] or [])[-1:] == ["overload"] for d in decos):
+                scope["overload"] = True
+        if stub is not None:
+            scope["line"] = stub["line"]
         if params:
             scope["params"] = ["this" if p in ("self", "cls") else p for p in params]
         if defaults:

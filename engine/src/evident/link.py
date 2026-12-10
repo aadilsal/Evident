@@ -402,6 +402,24 @@ class Project:
             cur = scopes.get(cur, {}).get("parent")
         return None
 
+    def nested_scope(self, file: str, scope: str, name: str) -> FnKey | None:
+        """What a bare name means inside a function, before the module is asked: a function
+        nested in this one or an enclosing one. (file, "") when a parameter hides it;
+        None when no enclosing function defines it. Class bodies don't enclose: a sibling
+        method is never in scope as a bare name."""
+        scopes, classes = self.js[file]["scopes"], self.js[file]["classes"]
+        if not file.endswith(".py"):
+            return None  # JS/TS nested functions belong to their parent's scope already
+        cur = scope
+        while cur and cur != MODULE_SCOPE and cur not in classes:
+            info = scopes.get(cur, {})
+            if f"{cur}.{name}" in scopes:
+                return (file, f"{cur}.{name}")
+            if name in info.get("params", []):
+                return (file, "")
+            cur = cur.rsplit(".", 1)[0] if "." in cur else ""
+        return None
+
     def class_of_scope(self, file: str, scope: str) -> str | None:
         cls = scope.split(".", 1)[0] if "." in scope else None
         return cls if cls and cls in self.js[file]["classes"] else None

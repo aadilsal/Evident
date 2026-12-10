@@ -162,7 +162,7 @@ def test_the_walk_stops_at_the_depth_limit_and_says_so() -> None:
     assert [(i.label, i.confidence) for i in imp.affected] == [
         ("d0", "high"), ("d1", "medium"), ("d2", "medium"), ("d3", "medium"),
     ]  # fmt: skip
-    assert imp.cut is True
+    assert imp.cut == ["sym:a.py#d3"]
 
 
 def test_test_files_are_out_of_scope_not_removed(

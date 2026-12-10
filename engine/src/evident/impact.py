@@ -49,7 +49,7 @@ class Impact:
     orphans: list[str] = field(default_factory=list)  # changed, but no dependent was found
     dead_ends: list[str] = field(default_factory=list)  # affected, but nothing visibly uses them
     hubs: dict[str, int] = field(default_factory=dict)
-    cut: bool = False  # the walk stopped at the depth limit somewhere
+    cut: list[str] = field(default_factory=list)  # ids with callers past the depth limit
 
 
 def _ref(ev: JSON) -> str:
@@ -57,7 +57,7 @@ def _ref(ev: JSON) -> str:
 
 
 def _edge_ref(e: Edge) -> str:
-    return e.evidence[0].ref.split("-")[0] if e.evidence else ""
+    return f"{e.evidence[0].file}:{e.evidence[0].start_line}" if e.evidence else ""
 
 
 def _better(a: Item | None, conf: str, path: list[str]) -> bool:
@@ -75,22 +75,25 @@ def impact(
     out = Impact()
     syms = {s["id"]: s for s in graph.symbols or []}
     rels = graph.relations or []
-    callers: dict[str, list[tuple[str, JSON]]] = {}
+    callers: dict[str, list[tuple[str, list[JSON]]]] = {}  # with every line it happens on
     callees: dict[str, list[tuple[str, JSON]]] = {}
     parent: dict[str, tuple[str, JSON]] = {}
     for r in rels:
         if r["status"] != "resolved":
             continue
         ev = r["evidence"][0]
+        sites = r["evidence"]
         own_module = (
             r["type"] == "references"
             and r["from"] == "module:" + ev["file"]
             and str(r.get("to", "")).startswith(f"sym:{ev['file']}#")
         )
-        if own_module and not _on_route_line(graph, ev):
-            continue  # `module.exports = { f }` exposes f; it doesn't use it
+        if own_module:  # `module.exports = { f }` exposes f; it doesn't use it
+            sites = [e for e in sites if _on_route_line(graph, e)]
+            if not sites:
+                continue
         if r["type"] in ("calls", "references"):  # a handler registered by reference is used
-            callers.setdefault(r["to"], []).append((r["from"], ev))
+            callers.setdefault(r["to"], []).append((r["from"], sites))
             if r["type"] == "calls":
                 callees.setdefault(r["from"], []).append((r["to"], ev))
         elif r["type"] == "contains":
@@ -99,15 +102,19 @@ def impact(
     idx = GraphIndex(graph)
     # A call or reference on a route's registration line makes that route a dependent:
     # `router.get('/user', auth.user)` registers auth.user without calling it.
-    # Only the registration itself: its first line, or its whole span when no handler was
-    # resolved (a decorated handler's span is its body, and calls there aren't registrations).
+    # Only the registration itself, up to where its handler starts when the handler is written
+    # inside it (decorated or inline): calls in the handler's body aren't registrations.
     route_spans: dict[str, list[tuple[int, int, str, str, str]]] = {}
     for n in graph.nodes:
         if n.type == "route":
             for rev in n.evidence:
-                end = rev.end_line if not n.attrs.get("handlerRef") else rev.start_line
+                end = rev.end_line
+                handler = idx.nodes.get(str(n.attrs.get("handlerRef")))
+                for h in handler.evidence if handler else []:
+                    if h.file == rev.file and rev.start_line <= h.start_line <= end:
+                        end = h.start_line
                 route_spans.setdefault(rev.file, []).append(
-                    (rev.start_line, end, n.id, n.label, rev.ref.split("-")[0])
+                    (rev.start_line, end, n.id, n.label, f"{rev.file}:{rev.start_line}")
                 )
     bridged: dict[str, Item] = {}
 
@@ -129,6 +136,7 @@ def impact(
     queue = deque(seeds)
     expanded: set[str] = set()
     dead_end_candidates: list[str] = []
+    at_limit: list[str] = []
     while queue:
         sid, d, path, conf, reason = queue.popleft()
         if sid in expanded:
@@ -141,23 +149,29 @@ def impact(
             out.hubs[sid] = len(ups)
             continue
         if d >= depth:
-            out.cut = out.cut or bool(ups)
+            at_limit.append(sid)
             continue
-        for caller, ev in ups:
+        for caller, sites in ups:
             hop_conf = conf if conf == "low" else ("high" if d == 0 else "medium")
-            new_path = [_ref(ev), *path]
-            for start, end, rid, rlabel, at in route_spans.get(ev["file"], []):
-                route_path = new_path if new_path[0] == at else [at, *new_path]
-                if start <= ev["startLine"] <= end and _better(
-                    bridged.get(rid), hop_conf, route_path
-                ):
-                    bridged[rid] = Item(rid, rlabel, "route", hop_conf, route_path, reason)
+            new_path = [_ref(sites[0]), *path]
+            for ev in sites:
+                for start, end, rid, rlabel, at in route_spans.get(ev["file"], []):
+                    if not start <= ev["startLine"] <= end:
+                        continue
+                    here = [_ref(ev), *path]
+                    route_path = here if here[0] == at else [at, *here]
+                    if _better(bridged.get(rid), hop_conf, route_path):
+                        bridged[rid] = Item(rid, rlabel, "route", hop_conf, route_path, reason)
             if caller in changed:
                 continue
             if _better(found.get(caller), hop_conf, new_path):
                 kind = "module" if caller.startswith("module:") else "symbol"
                 found[caller] = Item(caller, label(caller), kind, hop_conf, new_path, reason)
             queue.append((caller, d + 1, new_path, hop_conf, reason))
+
+    # Cut short: somebody past the limit depends on this, and nothing else reached them.
+    reached = {*found, *changed}
+    out.cut = [s for s in at_limit if any(c not in reached for c, _ in callers.get(s, []))]
 
     # Affected, map layer: from every affected or changed function/model node up to routes.
     starts: list[tuple[str, list[str], str, str | None, int]] = []
@@ -170,10 +184,15 @@ def impact(
             starts.append((node, item.path, item.confidence, item.reason, len(item.path)))
     starts += [(n, [], "high", None, 0) for n in node_ids or [] if n in idx.nodes]
     routes: dict[str, Item] = {}
+    past: list[tuple[str, str]] = []  # (node, its dependent beyond the limit)
     for node, path, conf, reason, hops in starts:
-        _walk_to_routes(idx, node, path, conf, reason, hops, depth, routes, out)
+        _walk_to_routes(idx, node, path, conf, reason, hops, depth, routes, past)
     for rid, item in bridged.items():  # the map layer's path, when it found one, is richer
         routes.setdefault(rid, item)
+    for node, dependent in past:
+        sid, up = (f"sym:{i.partition(':')[2]}" for i in (node, dependent))
+        if dependent not in routes and up not in reached and sid not in out.cut:
+            out.cut.append(sid)
     out.affected = sorted(
         [*routes.values(), *found.values()],
         key=lambda i: (-RANK[i.confidence], i.kind != "route", len(i.path), i.label),
@@ -263,20 +282,20 @@ def _walk_to_routes(
     hops: int,
     depth: int,
     routes: dict[str, Item],
-    out: Impact,
+    past: list[tuple[str, str]],
 ) -> None:
     queue = deque([(start, path, hops)])
     seen = {start}
     while queue:
         node, p, h = queue.popleft()
-        if h >= depth + 1:
-            out.cut = True
-            continue
         for e in idx.incoming.get(node, []) + idx.outgoing.get(node, []):
             if e.type not in ROUTE_EDGES:
                 continue
             dependent, dependency = dependent_and_dependency(e)
             if dependency != node or dependent in seen or dependent not in idx.nodes:
+                continue
+            if h >= depth + 1:
+                past.append((node, dependent))
                 continue
             seen.add(dependent)
             new_path = [_edge_ref(e), *p]

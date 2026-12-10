@@ -15,6 +15,8 @@ Both schemas carry a semver `schemaVersion`.
 - **Minor** (`1.0 → 1.1`): additive only (new optional fields, new enum values the reader can ignore). Old readers keep working.
 - **Major** (`1.x → 2.0`): breaking. Engine, web and skill must update in the same PR.
 
+**1.8.0** (additive): a relation's `evidence` lists every line it happens on (it was cut at 3), since each line may register a different route.
+
 **1.7.0** (additive): `references` relations (a symbol handed on as a value).
 
 **CLI 1.6.0** (additive): `references` as a `via` value; `diff` unknown rows for unknown dependents.

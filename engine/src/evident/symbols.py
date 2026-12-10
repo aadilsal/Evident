@@ -145,8 +145,6 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
 
 # --- Step 2B: relations ----------------------------------------------------------------------
 
-MAX_REL_EVIDENCE = 3
-
 
 def _ev(file: str, start: int, end: int, sha: str) -> JSON:
     return {"file": file, "startLine": start, "endLine": max(end, start), "sha": sha}
@@ -206,14 +204,9 @@ def _reference_target(
 
     if len(chain) == 1:
         # A closure handed on inside its parent: `run(_override_target)` in `outer`.
-        scopes = project.js[file].get("scopes", {})
-        classes = project.js[file].get("classes", {})
-        cur = scope
-        # Only function scopes enclose; a class body's methods aren't in scope as bare names.
-        while cur and cur != MODULE and cur not in classes:
-            if f"{cur}.{chain[0]}" in scopes and symbol_id(file, f"{cur}.{chain[0]}") in known:
-                return symbol_id(file, f"{cur}.{chain[0]}")
-            cur = cur.rsplit(".", 1)[0] if "." in cur else ""
+        nested = project.nested_scope(file, scope, chain[0])
+        if nested is not None:
+            return symbol_id(*nested) if nested[1] and symbol_id(*nested) in known else None
         head = project.resolve(file, chain[0])
         if not isinstance(head, Sym):
             return None
@@ -250,7 +243,7 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
             (kind, src, dst),
             {"type": kind, "from": src, "to": dst, "status": "resolved", "evidence": []},
         )
-        if len(rel["evidence"]) < MAX_REL_EVIDENCE and ev not in rel["evidence"]:
+        if ev not in rel["evidence"]:  # every line: each may register a different route
             rel["evidence"].append(ev)
 
     def unknown(kind: str, src: str, reason: str, ev: JSON, subject: str = "") -> None:

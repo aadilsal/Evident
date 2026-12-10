@@ -217,10 +217,11 @@ export interface Relation {
    */
   subject?: string;
   /**
+   * Every line the relationship happens on (up to 3 before 1.8.0).
+   *
    * @minItems 1
-   * @maxItems 3
    */
-  evidence: [Evidence] | [Evidence, Evidence] | [Evidence, Evidence, Evidence];
+  evidence: [Evidence, ...Evidence[]];
 }
 export interface Evidence {
   file: RepoPath;

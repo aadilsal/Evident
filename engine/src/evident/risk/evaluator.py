@@ -10,8 +10,9 @@ from evident.risk.rules import RULES, RiskInput
 
 CHECKED = (
     "no removed symbol is still used; no route is affected; every changed public symbol has a "
-    "known dependent; nothing unknown in the changed code's relationships; analysis coverage "
-    "of the change is complete; no model, migration or sensitive service is involved"
+    "known dependent, followed to the end; nothing unknown in the changed code's relationships; "
+    "analysis coverage of the change is complete; no model, migration or sensitive service is "
+    "involved"
 )
 
 

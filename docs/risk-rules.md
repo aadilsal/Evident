@@ -18,13 +18,18 @@ Code: `engine/src/evident/risk/` (`rules.py`, one function per rule; `evaluator.
 | `dangling-reference` | HIGH | A symbol the change removed is still imported or called | Each import or call line | Breakage the change guarantees |
 | `unknown-path` | MEDIUM | The changed code has a relationship Evident can't follow (`dynamic-dispatch`, `dynamic-definition`, …), or impact was reached only through one | The unresolved lines | Everything about unresolved relationships. An unknown path can never be LOW |
 | `unknown-dependents` | MEDIUM | A changed public symbol has no resolved caller, reference or route (orphan), or impact stops at a method or nested function nothing visibly uses (dead end) | The symbol's definition | "No dependents found" read as "no impact": the silent-LOW failure the first benchmark found |
+| `truncated-impact` | MEDIUM | Evident stopped following callers on purpose: a hub (more than 25 callers) or the depth limit, with callers left that nothing else reached | Where it stopped | "Not followed" read as "not affected" |
 | `public-entry-point` | MEDIUM | A route is affected (high or medium confidence) or a route registration changed | The route's path down to the change | API behaviour consumers can see |
-| `low-coverage` | MEDIUM | Fewer than 90% of the change's hunks map to a symbol or node, or a changed file is in a language Evident doesn't parse (`.go`, `.java`, …) | The unmapped lines and files | What the change *mapping* can't see. Blank, comment and import lines count as understood; test files and other out-of-scope files don't count |
+| `low-coverage` | MEDIUM | Fewer than 90% of the change's hunks map to a symbol or node, or a changed file is in a language Evident doesn't parse (`.go`, `.java`, …) | The unmapped lines and files | What the change *mapping* can't see. Import lines and hunks that only change formatting or comments count as understood; test files and other out-of-scope files don't count |
 | `database-impact` | MEDIUM | A model changed, a migration file changed (`migrations/`, `alembic/versions/`, `*.sql`), or the changed code reads or writes a model | The access lines and files | Data. Destructive-migration detection (HIGH) is later |
 | `sensitive-service` | MEDIUM | The changed code uses a payments or auth service (`risk/categories.json`: Stripe, Safepay; Clerk), or changed middleware checks auth | The service use or middleware line | Payment and auth code paths |
 | `blast-radius` | INFO | Routes are affected | — | The count by confidence ("affected entry points: 12 routes (3 high, 9 medium)"). No threshold: big refactors exist |
 
 **One fact, one rule.** An unresolved call is `unknown-path`'s, not also a coverage gap, so the same unknown is never counted twice.
+
+## Formatting is not a change
+
+A hunk that leaves the code as it was doesn't mark anything as changed, and the output says how many there were. The test is syntax, not whitespace: both versions are parsed, and the tokens a hunk touches must be the same, in the same order and at the same place in the syntax tree. `git diff -w` isn't enough: moving a Python line into an `if` is whitespace only, and it changes what runs. Comments, quote style, optional trailing commas and JS semicolons are ignored. A file that doesn't parse cleanly, or an edit inside a string, is always a change.
 
 ## Not yet
 

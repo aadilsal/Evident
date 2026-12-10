@@ -74,9 +74,9 @@
           "maxLength": 300
         },
         "evidence": {
+          "description": "Every line the relationship happens on (up to 3 before 1.8.0).",
           "type": "array",
           "minItems": 1,
-          "maxItems": 3,
           "items": { "$ref": "#/$defs/evidence" }
         }
       }

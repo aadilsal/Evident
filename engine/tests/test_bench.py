@@ -256,15 +256,15 @@ def test_pr_summary_reports_sets_risk_distribution_and_low_precision(tmp_path: P
         return {"id": pr, "risk": risk, "diff": {"results": rows}}
 
     labelled("pr-001", ["route:GET /a"])  # regression set
-    labelled("pr-011", ["route:GET /b"])  # validation: LOW but a route is affected -> silent
-    labelled("pr-012", [])  # validation: LOW and nothing affected -> a correct LOW
-    labelled("pr-013", ["route:GET /c"])
+    labelled("pr-031", ["route:GET /b"])  # validation: LOW but a route is affected -> silent
+    labelled("pr-032", [])  # validation: LOW and nothing affected -> a correct LOW
+    labelled("pr-033", ["route:GET /c"])
     out = summarize(
         [
             result("pr-001", "MEDIUM", ["route:GET /a"]),
-            result("pr-011", "LOW", []),
-            result("pr-012", "LOW", []),
-            result("pr-013", "HIGH", ["route:GET /c"]),
+            result("pr-031", "LOW", []),
+            result("pr-032", "LOW", []),
+            result("pr-033", "HIGH", ["route:GET /c"]),
         ],
         tmp_path,
     )
@@ -273,3 +273,18 @@ def test_pr_summary_reports_sets_risk_distribution_and_low_precision(tmp_path: P
     assert v["riskDistribution"] == {"LOW": 2, "MEDIUM": 0, "HIGH": 1}
     assert (v["lowPrecision"], v["silentLow"], v["prsWithRouteImpact"]) == (0.5, 1, 2)
     assert (v["recall"], v["precision"]) == (0.5, 1.0)
+
+
+def test_more_prs_continue_the_round_robin_without_repeats() -> None:
+    from evident.prbench import continue_round_robin
+
+    def c(repo: str, n: int, rejected: str | None = None) -> dict[str, Any]:
+        return {"repo": repo, "number": n, "rejected": rejected, "subject": ""}
+
+    found = [c("a", 3), c("a", 2), c("a", 1, "too large"), c("b", 9), c("b", 8), c("b", 7)]
+    have = [{"repo": "a", "number": 3}]
+    picked = continue_round_robin(["a", "b"], found, have, 4)
+    # b's turn is next; a runs out, then b goes on alone
+    assert [(p["id"], p["repo"], p["number"]) for p in picked] == [
+        ("pr-002", "b", 9), ("pr-003", "a", 2), ("pr-004", "b", 8), ("pr-005", "b", 7),
+    ]  # fmt: skip

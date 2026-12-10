@@ -150,6 +150,41 @@ def unknown_dependents(x: RiskInput) -> list[Reason]:
     return out
 
 
+def truncated_impact(x: RiskInput) -> list[Reason]:
+    """Evident stopped following callers on purpose (a hub, or the depth limit). It didn't see
+    what is past that point, so it can't say nothing there is affected."""
+    syms = {s["id"]: s for s in x.graph.symbols or []}
+
+    def at(ids: list[str]) -> tuple[str, ...]:
+        return tuple(f"{syms[i]['file']}:{syms[i]['line']}" for i in ids[:SHOWN] if i in syms)
+
+    def name(i: str) -> str:
+        return str(syms[i]["name"]) if i in syms else i.split("#")[-1]
+
+    out = []
+    if x.impact.hubs:
+        hubs = [f"{name(i)} ({n} callers)" for i, n in x.impact.hubs.items()]
+        out.append(
+            Reason(
+                "truncated-impact",
+                "MEDIUM",
+                f"too widely used to follow every caller: {_names(hubs)}",
+                at(list(x.impact.hubs)),
+            )
+        )
+    if x.impact.cut:
+        out.append(
+            Reason(
+                "truncated-impact",
+                "MEDIUM",
+                "impact goes further than Evident followed it, past "
+                f"{_names([name(i) for i in x.impact.cut])}",
+                at(x.impact.cut),
+            )
+        )
+    return out
+
+
 def public_entry_point(x: RiskInput) -> list[Reason]:
     """A route's behaviour may change: an API consumer sees this change."""
     routes = [i for i in x.impact.affected if i.kind == "route" and i.confidence != "low"]
@@ -191,7 +226,7 @@ def low_coverage(x: RiskInput) -> list[Reason]:
 def database_impact(x: RiskInput) -> list[Reason]:
     """Models, migrations or queries changed. Destructive-migration detection (HIGH) is later."""
     models = sorted(n.removeprefix("model:") for n in x.change.nodes if n.startswith("model:"))
-    migrations = [f.path for f in x.change.files if MIGRATION.search(f.path)]
+    migrations = [f.path for f in x.change.files if MIGRATION.search(f.path) and not f.formatting]
     touched = [i for i in x.impact.touches if i.kind == "model"]
     parts = []
     if models:
@@ -240,6 +275,7 @@ RULES: tuple[Callable[[RiskInput], list[Reason]], ...] = (
     dangling_reference,
     unknown_path,
     unknown_dependents,
+    truncated_impact,
     public_entry_point,
     low_coverage,
     database_impact,

@@ -1,6 +1,7 @@
 """Change-impact benchmark over historical PRs (docs/benchmark-methodology.md).
 
     python -m evident.prbench select   # apply the locked selection rule -> benchmark/prs.yaml
+    python -m evident.prbench select --more 20   # go on with the same rule, appending
     python -m evident.prbench run      # evident diff on each labelled PR, scored against labels
 
 Repos are cloned with full history but no blobs (fetched on demand), read-only: hooks off, no
@@ -144,6 +145,50 @@ def select(root: Path) -> list[JSON]:
     return picked
 
 
+def select_more(root: Path, count: int) -> list[JSON]:
+    """The next PRs by the same locked rule, from the recorded candidates: the round-robin goes
+    on where it stopped. Appends to prs.yaml; nothing already there changes."""
+    record = json.loads((root / "benchmark" / "prs" / "selection.json").read_text("utf-8"))
+    path = root / "benchmark" / "prs.yaml"
+    text = path.read_text(encoding="utf-8")
+    have = yaml.safe_load(text)["prs"]
+    picked = continue_round_robin(
+        [f"{r['owner']}/{r['name']}" for r in _pool(root)], record["candidates"], have, count
+    )
+    rows = [
+        {k: p[k] for k in ("id", "repo", "number", "base", "head")}
+        | {"picked": "round-robin rule, docs/benchmark-methodology.md §2", "subject": p["subject"]}
+        for p in picked
+    ]
+    if rows:
+        block = yaml.safe_dump(rows, sort_keys=False, allow_unicode=True, width=1000)
+        text = text.rstrip("\n") + "\n" + "".join(f"  {x}\n" for x in block.splitlines())
+        path.write_text(text, encoding="utf-8", newline="\n")
+    return picked
+
+
+def continue_round_robin(
+    order: list[str], candidates: list[JSON], have: list[JSON], count: int
+) -> list[JSON]:
+    used = {(p["repo"], p["number"]) for p in have}
+    queues = {
+        repo: [
+            c
+            for c in candidates
+            if c["repo"] == repo and c["rejected"] is None and (repo, c["number"]) not in used
+        ]
+        for repo in order
+    }
+    at = order.index(have[-1]["repo"]) + 1 if have else 0
+    picked: list[JSON] = []
+    while len(picked) < count and any(queues.values()):
+        queue = queues[order[at % len(order)]]
+        at += 1
+        if queue:
+            picked.append({**queue.pop(0), "id": f"pr-{len(have) + len(picked) + 1:03d}"})
+    return picked
+
+
 def run(root: Path, ids: list[str] | None) -> JSON:
     """evident diff on each PR that has labels, scored with score_pr."""
     from evident.cli import main as cli_main
@@ -179,14 +224,22 @@ def run(root: Path, ids: list[str] | None) -> JSON:
 
 
 REGRESSION_V1 = frozenset(f"pr-{i:03d}" for i in range(1, 11))  # frozen 2026-12-09
+# The first validation set: scored blind once (v0.2), then seen while fixing what it found.
+REGRESSION_V2 = frozenset(f"pr-{i:03d}" for i in range(11, 31))  # frozen 2026-12-10
+
+
+def set_of(pr_id: str) -> str:
+    if pr_id in REGRESSION_V1:
+        return "regression-v1"
+    return "regression-v2" if pr_id in REGRESSION_V2 else "validation"
 
 
 def summarize(results: list[JSON], labels_root: Path) -> JSON:
-    """Per set (Regression v1, Validation): micro recall and precision, path quality, unknown
+    """Per set (Regression v1 and v2, Validation): micro recall and precision, path quality, unknown
     rate, risk distribution, LOW precision and silent LOW (docs/benchmark-methodology.md §6)."""
-    sets: dict[str, list[JSON]] = {"regression-v1": [], "validation": []}
+    sets: dict[str, list[JSON]] = {"regression-v1": [], "regression-v2": [], "validation": []}
     for r in results:
-        sets["regression-v1" if r["id"] in REGRESSION_V1 else "validation"].append(r)
+        sets[set_of(r["id"])].append(r)
     out: JSON = {}
     for name, rows in sets.items():
         if not rows:
@@ -255,12 +308,13 @@ def summarize(results: list[JSON], labels_root: Path) -> JSON:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evident.prbench", description=__doc__)
     ap.add_argument("command", choices=["select", "run"])
+    ap.add_argument("--more", type=int, help="select: append the next N PRs by the same rule")
     ap.add_argument("--id", action="append", help="only this PR id (run)")
     ap.add_argument("--write", type=Path, help="write the run's results JSON here")
     args = ap.parse_args(argv)
     root = repo_root()
     if args.command == "select":
-        picked = select(root)
+        picked = select_more(root, args.more) if args.more else select(root)
         for p in picked:
             print(f"{p['id']}  {p['repo']}#{p['number']}  {p['subject'][:70]}")
         return 0

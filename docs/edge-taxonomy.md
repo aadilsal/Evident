@@ -9,7 +9,7 @@ Two layers share the same evidence rules:
 
 ## Rules for every edge
 
-1. **Evidence:** file, line range and commit SHA of the line that creates the relationship (the call, the import, the definition). No evidence, no edge.
+1. **Evidence:** (every line it happens on, since graph schema 1.8.0) file, line range and commit SHA of the line that creates the relationship (the call, the import, the definition). No evidence, no edge.
 2. **Status:** `resolved` (Evident read both ends) or `unresolved` (Evident read the source end and knows a relationship exists, but can't name the target). Never drop an unresolved relationship, and never invent a target for one.
 3. **Reason:** every `unresolved` relation says why, with a kebab-case reason listed below.
 4. **A missing edge is unknown, not absent.** Coverage (`coverage.calls`) says how many relationships were found and how many couldn't be resolved.

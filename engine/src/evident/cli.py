@@ -526,6 +526,11 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
             f"calls of changed code {resolved}/{len(out_calls)} resolved"
         )
         extra = []
+        if change.formatting:
+            extra.append(
+                f"formatting or comments only: {change.formatting} of {change.hunks} hunks "
+                "(the code is the same)"
+            )
         if change.not_analysed:
             extra.append(f"not analysed: {', '.join(change.not_analysed[:5])}")
         if change.out_of_scope:

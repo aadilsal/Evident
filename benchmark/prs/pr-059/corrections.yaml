@@ -1,0 +1,22 @@
+# Label audit 1, 2026-12-11 (benchmark/label-audit-1.md). impacted.yaml stays as committed
+# before the blind run; these are scored separately, as corrected labels.
+add:
+  - id: sym:api/src/modules/integrations/connectors/abacatepay/abacatepay.module.ts#AbacatePayConnectorModule
+    reason: "imports IntegrationsModule, already labelled: it can't start either"
+    found_by: label audit, after the cohort became regression data
+    path:
+      - api/src/modules/integrations/connectors/abacatepay/abacatepay.module.ts:9
+      - api/src/modules/integrations/integrations.module.ts:39
+  - id: sym:api/src/modules/integrations/connectors/woovi/woovi.module.ts#WooviConnectorModule
+    reason: "imports IntegrationsModule, already labelled: it can't start either"
+    found_by: label audit, after the cohort became regression data
+    path:
+      - api/src/modules/integrations/connectors/woovi/woovi.module.ts:9
+      - api/src/modules/integrations/integrations.module.ts:39
+  - id: sym:api/src/main.dev.ts#bootstrapDevelopment
+    reason: calls bootstrap, already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - api/src/main.dev.ts:14
+      - api/src/main.ts:16
+      - api/src/app.module.ts:55

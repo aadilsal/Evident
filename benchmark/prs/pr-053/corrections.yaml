@@ -1,0 +1,18 @@
+# Label audit 1, 2026-12-11 (benchmark/label-audit-1.md). impacted.yaml stays as committed
+# before the blind run; these are scored separately, as corrected labels.
+add:
+  - id: sym:examples/basic/pages/more-examples/dynamic-namespace.js#ExampleWithDynamicNamespace
+    reason: renders DynamicNamespaces, which changed
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/basic/pages/more-examples/dynamic-namespace.js:7
+  - id: sym:examples/complex/src/pages/more-examples/dynamic-namespace.tsx#ExampleWithDynamicNamespace
+    reason: renders DynamicNamespaces, which changed
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/complex/src/pages/more-examples/dynamic-namespace.tsx:7
+  - id: sym:examples/without-loader/pages/more-examples/dynamic-namespace.js#ExampleWithDynamicNamespace
+    reason: renders DynamicNamespaces, which changed
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/without-loader/pages/more-examples/dynamic-namespace.js:8

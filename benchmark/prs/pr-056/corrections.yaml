@@ -1,0 +1,149 @@
+# Label audit 1, 2026-12-11 (benchmark/label-audit-1.md). impacted.yaml stays as committed
+# before the blind run; these are scored separately, as corrected labels.
+add:
+  - id: sym:ui/app.js#_makeDropZone
+    reason: the drop handler calls _moveNodeTo, which reloads the list and clears the editor
+    found_by: blind cohort 1 report
+    path:
+      - ui/app.js:843
+      - ui/app.js:872
+      - ui/app.js:688
+  - id: sym:ui/app.js#openMoveDialog
+    reason: the OK button calls _moveNodeTo, which reloads the list and clears the editor
+    found_by: blind cohort 1 report
+    path:
+      - ui/app.js:7801
+      - ui/app.js:872
+      - ui/app.js:688
+  - id: sym:ui/app.js#renderLifecycleActions
+    reason: its buttons call applyStatusTransition, which reloads the list
+    found_by: blind cohort 1 report
+    path:
+      - ui/app.js:146
+      - ui/app.js:170
+      - ui/app.js:688
+  - id: sym:ui/app.js#_searchNavigate
+    reason: loads a section; the dashboard opens templates through loadTemplate
+    found_by: blind cohort 1 report
+    path:
+      - ui/app.js:328
+      - ui/app.js:1008
+      - ui/app.js:2115
+      - ui/app.js:3469
+  - id: sym:ui/app.js#populateSectionNav
+    reason: its buttons load a section; the dashboard opens templates through loadTemplate
+    found_by: blind cohort 1 report
+    path:
+      - ui/app.js:993
+      - ui/app.js:1008
+      - ui/app.js:2115
+      - ui/app.js:3469
+  - id: route:GET /admin/ack-settings
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/routes/acknowledgements.js:67
+      - server/routes/acknowledgements.js:68
+      - server/routes/acknowledgements.js:17
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /admin/email/status
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/routes/admin.js:307
+      - server/routes/admin.js:308
+      - server/mailer.js:36
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:POST /distributions
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/routes/acknowledgements.js:98
+      - server/routes/acknowledgements.js:102
+      - server/routes/acknowledgements.js:17
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/webdav.js#getConfig
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/webdav.js:67
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/routes/acknowledgements.js#getMode
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/routes/acknowledgements.js:17
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/mailer.js#getSmtpConfig
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/mailer.js:36
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/art23Watcher.js#recipients
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/art23Watcher.js:30
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/art23Watcher.js#runCheck
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/art23Watcher.js:86
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/notifier.js#runDailyChecks
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/notifier.js:277
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/routes/templates.js#_autoPublishWebdav
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/routes/templates.js:136
+      - server/webdav.js:67
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/mailer.js#isConfigured
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/mailer.js:108
+      - server/mailer.js:36
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/webdav.js#publishDocument
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/webdav.js:187
+      - server/webdav.js:67
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/mailer.js#sendMail
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/mailer.js:73
+      - server/mailer.js:36
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/mailer.js#sendTestMail
+    reason: reaches orgSettingsStore.get, already labelled, within four hops
+    found_by: label audit, after the cohort became regression data
+    path:
+      - server/mailer.js:92
+      - server/mailer.js:36
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182

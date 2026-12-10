@@ -1,0 +1,51 @@
+# Label audit 1, 2026-12-11 (benchmark/label-audit-1.md). impacted.yaml stays as committed
+# before the blind run; these are scored separately, as corrected labels.
+add:
+  - id: sym:examples/basic/pages/more-examples/dynamic-namespace.js#ExampleWithDynamicNamespace
+    reason: renders Trans, like the two routes already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/basic/pages/more-examples/dynamic-namespace.js:10
+      - src/Trans.tsx:39
+  - id: sym:examples/complex/src/pages/more-examples/dynamic-namespace.tsx#ExampleWithDynamicNamespace
+    reason: renders Trans, like the two routes already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/complex/src/pages/more-examples/dynamic-namespace.tsx:10
+      - src/Trans.tsx:39
+  - id: sym:examples/without-loader/pages/more-examples/dynamic-namespace.js#ExampleWithDynamicNamespace
+    reason: renders Trans, like the two routes already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/without-loader/pages/more-examples/dynamic-namespace.js:11
+      - src/Trans.tsx:39
+  - id: sym:examples/basic/pages/more-examples/index.js#MoreExamples
+    reason: renders Trans, like the two routes already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/basic/pages/more-examples/index.js:22
+      - src/Trans.tsx:39
+  - id: sym:examples/complex/src/pages/more-examples/index.tsx#MoreExamples
+    reason: renders Trans, like the two routes already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/complex/src/pages/more-examples/index.tsx:23
+      - src/Trans.tsx:39
+  - id: sym:examples/without-loader/pages/more-examples/index.js#MoreExamples
+    reason: renders Trans, like the two routes already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/without-loader/pages/more-examples/index.js:23
+      - src/Trans.tsx:39
+  - id: sym:examples/with-app-directory/src/app/[lang]/second-page/page.tsx#Page
+    reason: renders Trans, like the two routes already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/with-app-directory/src/app/[lang]/second-page/page.tsx:19
+      - src/Trans.tsx:39
+  - id: sym:examples/with-app-directory/src/app/[lang]/remote-loading/page.tsx#RemoteLoadingPage
+    reason: renders Trans, like the two routes already labelled
+    found_by: label audit, after the cohort became regression data
+    path:
+      - examples/with-app-directory/src/app/[lang]/remote-loading/page.tsx:16
+      - src/Trans.tsx:39

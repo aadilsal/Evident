@@ -1,0 +1,394 @@
+# Every labelled impact the engine doesn't report, engine 0.6.0-dev.26, pr-001 to pr-071: 96 misses.
+# gap: what kind of work would close it.
+#   framework     the framework makes the connection; it needs an adapter rule
+#   relationship  plain code Evident could follow and doesn't
+#   boundary      outside what Evident reads or follows on purpose (templates, other languages,
+#                 the depth and hub limits, objects picked at runtime)
+# class: the record in failure-log.yaml, or the limit that applied.
+# evidence: the last hop of the labelled path. Generated from the run, classified by reading.
+# Totals: framework 44, boundary 37, relationship 15.
+misses:
+  - pr: pr-003
+    repo: Vivify-Ideas/nestjs-boilerplate
+    class: F-004
+    gap: framework
+    why: Passport runs the strategy's callback; the route only names the strategy
+    missed:
+      - id: route:GET /
+        evidence: src/modules/auth/jwt.strategy.ts:26
+  - pr: pr-004
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Mongoose runs validators, virtuals and schema methods on documents
+    missed:
+      - id: route:POST /users
+        evidence: app/controllers/users.js:31
+  - pr: pr-004
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Passport runs the strategy's callback; the route only names the strategy
+    missed:
+      - id: route:POST /users/session
+        evidence: config/passport/local.js:30
+  - pr: pr-005
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    class: F-033
+    gap: relationship
+    why: state or a method of a class changed, and the code uses the class as a whole
+    missed:
+      - id: route:POST /api/v1/chatbot/chat
+        evidence: app/core/langgraph/graph.py:158
+      - id: route:POST /api/v1/chatbot/chat/stream
+        evidence: app/core/langgraph/graph.py:158
+  - pr: pr-006
+    repo: nyaadevs/nyaa
+    class: F-005
+    gap: boundary
+    why: the value is read in a Jinja template, which Evident doesn't parse
+    missed:
+      - id: route:GET /
+        evidence: nyaa/views/main.py:175
+      - id: route:GET /rss
+        evidence: nyaa/views/main.py:164
+      - id: route:GET /user/:user_name
+        evidence: nyaa/views/users.py:169
+      - id: route:GET /view/:torrent_id
+        evidence: nyaa/views/torrents.py:75
+      - id: route:POST /user/:user_name
+        evidence: nyaa/views/users.py:169
+      - id: route:POST /view/:torrent_id
+        evidence: nyaa/views/torrents.py:75
+  - pr: pr-006
+    repo: nyaadevs/nyaa
+    class: F-005
+    gap: relationship
+    why: read as an attribute (obj.magnet_uri, config.db), not called
+    missed:
+      - id: route:GET /api/info/:torrent_id_or_hash
+        evidence: nyaa/models.py:254
+      - id: route:POST /api/upload
+        evidence: nyaa/models.py:254
+      - id: route:POST /api/v2/upload
+        evidence: nyaa/models.py:254
+      - id: sym:nyaa/api_handler.py#v2_api_info
+        evidence: nyaa/models.py:254
+      - id: sym:nyaa/api_handler.py#v2_api_upload
+        evidence: nyaa/models.py:254
+  - pr: pr-009
+    repo: Vivify-Ideas/nestjs-boilerplate
+    class: F-004
+    gap: framework
+    why: a global pipe or a serializer NestJS applies to every request
+    missed:
+      - id: route:POST /api/auth/login
+        evidence: src/main.ts:12
+      - id: route:POST /api/auth/register
+        evidence: src/modules/auth/register.payload.ts:35
+  - pr: pr-010
+    repo: madhums/node-express-mongoose-demo
+    class: F-005
+    gap: relationship
+    why: read as an attribute (obj.magnet_uri, config.db), not called
+    missed:
+      - id: sym:server.js#connect
+        evidence: server.js:55
+  - pr: pr-014
+    repo: watscho/express-mongodb-rest-api-boilerplate
+    class: F-004
+    gap: framework
+    why: Mongoose applies the schema's toJSON when the document is sent
+    missed:
+      - id: route:GET /user
+        evidence: src/module/auth/authController.js:21
+      - id: route:POST /switch-locale
+        evidence: src/module/auth/authController.js:307
+      - id: route:POST /update-user
+        evidence: src/module/auth/authController.js:292
+  - pr: pr-015
+    repo: Vivify-Ideas/nestjs-boilerplate
+    class: F-004
+    gap: framework
+    why: a global pipe or a serializer NestJS applies to every request
+    missed:
+      - id: route:POST /api/auth/register
+        evidence: src/modules/auth/register.payload.ts:11
+  - pr: pr-016
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Passport runs the strategy's callback; the route only names the strategy
+    missed:
+      - id: route:GET /auth/github/callback
+        evidence: config/passport/github.js:21
+      - id: route:GET /auth/twitter/callback
+        evidence: config/passport/twitter.js:21
+  - pr: pr-017
+    repo: wassim249/fastapi-langgraph-agent-production-ready-template
+    class: depth-limit
+    gap: boundary
+    why: past the depth limit; reported as truncated-impact
+    missed:
+      - id: route:POST /api/v1/chatbot/chat
+        evidence: app/services/session_naming.py:86
+      - id: route:POST /api/v1/chatbot/chat/stream
+        evidence: app/services/session_naming.py:86
+  - pr: pr-021
+    repo: Vivify-Ideas/nestjs-boilerplate
+    class: F-004
+    gap: framework
+    why: a global pipe or a serializer NestJS applies to every request
+    missed:
+      - id: route:GET /api/auth/me
+        evidence: src/modules/auth/auth.controller.ts:46
+  - pr: pr-027
+    repo: Vivify-Ideas/nestjs-boilerplate
+    class: F-004
+    gap: framework
+    why: Passport runs the strategy's callback; the route only names the strategy
+    missed:
+      - id: route:GET /
+        evidence: src/modules/auth/jwt.strategy.ts:20
+      - id: route:GET /api/auth/me
+        evidence: src/modules/auth/jwt.strategy.ts:20
+  - pr: pr-028
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Mongoose runs validators, virtuals and schema methods on documents
+    missed:
+      - id: route:GET /articles/:id/comments
+        evidence: app/controllers/comments.js:31
+      - id: route:POST /articles/:id/comments
+        evidence: app/controllers/comments.js:31
+      - id: sym:app/controllers/comments.js#create
+        evidence: app/controllers/comments.js:31
+  - pr: pr-032
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Passport runs the strategy's callback; the route only names the strategy
+    missed:
+      - id: route:GET /auth/facebook/callback
+        evidence: config/passport.js:89
+      - id: route:GET /auth/github/callback
+        evidence: config/passport.js:117
+      - id: route:GET /auth/google/callback
+        evidence: config/passport.js:144
+      - id: route:GET /auth/linkedin/callback
+        evidence: config/passport.js:171
+      - id: route:GET /auth/twitter/callback
+        evidence: config/passport.js:60
+  - pr: pr-032
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Mongoose runs validators, virtuals and schema methods on documents
+    missed:
+      - id: route:PUT /articles/:id
+        evidence: app/controllers/articles.js:103
+      - id: sym:app/controllers/articles.js#update
+        evidence: app/models/article.js:88
+  - pr: pr-036
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Passport runs the strategy's callback; the route only names the strategy
+    missed:
+      - id: route:GET /auth/twitter/callback
+        evidence: config/passport.js:51
+  - pr: pr-038
+    repo: nyaadevs/nyaa
+    class: F-005
+    gap: boundary
+    why: the value is read in a Jinja template, which Evident doesn't parse
+    missed:
+      - id: route:GET /
+        evidence: nyaa/models.py:247
+      - id: route:GET /rss
+        evidence: nyaa/models.py:247
+      - id: route:GET /user/:user_name
+        evidence: nyaa/models.py:247
+      - id: route:GET /view/:torrent_id
+        evidence: nyaa/models.py:247
+      - id: route:POST /user/:user_name
+        evidence: nyaa/models.py:247
+      - id: route:POST /view/:torrent_id
+        evidence: nyaa/models.py:247
+  - pr: pr-038
+    repo: nyaadevs/nyaa
+    class: F-005
+    gap: relationship
+    why: read as an attribute (obj.magnet_uri, config.db), not called
+    missed:
+      - id: route:GET /api/info/:torrent_id_or_hash
+        evidence: nyaa/models.py:247
+      - id: route:POST /api/upload
+        evidence: nyaa/models.py:247
+      - id: route:POST /api/v2/upload
+        evidence: nyaa/models.py:247
+      - id: sym:nyaa/api_handler.py#v2_api_info
+        evidence: nyaa/models.py:247
+      - id: sym:nyaa/api_handler.py#v2_api_upload
+        evidence: nyaa/models.py:247
+      - id: sym:nyaa/models.py#TorrentBase.magnet_uri
+        evidence: nyaa/models.py:247
+  - pr: pr-042
+    repo: nyaadevs/nyaa
+    class: F-004
+    gap: framework
+    why: WTForms calls validate_<field> by name
+    missed:
+      - id: sym:nyaa/api_handler.py#v2_api_upload
+        evidence: nyaa/bencode.py:167
+      - id: sym:nyaa/views/torrents.py#upload
+        evidence: nyaa/bencode.py:167
+  - pr: pr-048
+    repo: nyaadevs/nyaa
+    class: F-005
+    gap: boundary
+    why: the value is read in a Jinja template, which Evident doesn't parse
+    missed:
+      - id: route:GET /
+        evidence: nyaa/views/main.py:175
+  - pr: pr-049
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Passport runs the strategy's callback; the route only names the strategy
+    missed:
+      - id: route:GET /auth/facebook/callback
+        evidence: config/passport.js:89
+      - id: route:GET /auth/github/callback
+        evidence: config/passport.js:117
+      - id: route:GET /auth/google/callback
+        evidence: config/passport.js:144
+      - id: route:GET /auth/twitter/callback
+        evidence: config/passport.js:60
+  - pr: pr-049
+    repo: madhums/node-express-mongoose-demo
+    class: F-004
+    gap: framework
+    why: Mongoose runs validators, virtuals and schema methods on documents
+    missed:
+      - id: route:POST /users
+        evidence: app/controllers/users.js:71
+      - id: sym:app/controllers/users.js#create
+        evidence: app/controllers/users.js:71
+  - pr: pr-051
+    repo: aralroca/next-translate
+    class: hub-limit
+    gap: boundary
+    why: useTranslation has 32 callers; above 25 they're counted, not listed
+    missed:
+      - id: sym:src/DynamicNamespaces.tsx#DynamicNamespaces
+        evidence: src/useTranslation.tsx:20
+      - id: sym:src/I18nProvider.tsx#I18nProvider
+        evidence: src/useTranslation.tsx:20
+      - id: sym:src/Trans.tsx#Trans
+        evidence: src/useTranslation.tsx:20
+      - id: sym:src/appWithI18n.tsx#appWithI18n
+        evidence: src/useTranslation.tsx:20
+      - id: sym:src/withTranslation.tsx#withTranslation
+        evidence: src/useTranslation.tsx:20
+  - pr: pr-060
+    repo: TeKrop/overfast-api
+    class: not-read
+    gap: boundary
+    why: the change is in a Lua template for nginx; reported as not read
+    missed:
+      - id: route:GET /gamemodes
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /heroes
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /heroes/:hero_key
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /heroes/stats
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /maps
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /players
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /players/:player_id
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /players/:player_id/stats
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /players/:player_id/stats/career
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /players/:player_id/stats/summary
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /players/:player_id/summary
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+      - id: route:GET /roles
+        evidence: build/nginx/lua/valkey_handler.lua.template:75
+  - pr: pr-062
+    repo: TeKrop/overfast-api
+    class: F-032
+    gap: boundary
+    why: a controller runs whichever parser classes its list names
+    missed:
+      - id: route:GET /heroes/:hero_key
+        evidence: app/heroes/parsers/hero_parser.py:51
+      - id: sym:app/heroes/router.py#get_hero
+        evidence: app/heroes/parsers/hero_parser.py:51
+  - pr: pr-066
+    repo: modoboa/modoboa
+    class: F-004
+    gap: framework
+    why: "Django REST Framework: @action.mapping adds methods to an action's URL"
+    missed:
+      - id: route:DELETE /api/v2/account/filtersets/:pk/filters/:filter
+        evidence: modoboa/sievefilters/api/v2/viewsets.py:49
+      - id: route:POST /api/v2/account/filtersets/:pk/filters
+        evidence: modoboa/sievefilters/api/v2/viewsets.py:49
+  - pr: pr-067
+    repo: modoboa/modoboa
+    class: F-032
+    gap: boundary
+    why: the serializer is found by name in a registry filled at start-up
+    missed:
+      - id: route:GET /api/v2/parameters/global/:pk
+        evidence: modoboa/core/apps.py:23
+      - id: route:GET /api/v2/parameters/global/structure
+        evidence: modoboa/core/apps.py:22
+      - id: route:PUT /api/v2/parameters/global/:pk
+        evidence: modoboa/core/apps.py:23
+  - pr: pr-067
+    repo: modoboa/modoboa
+    class: F-029
+    gap: framework
+    why: removed, but served by a Django view Evident doesn't list as a route
+    missed:
+      - id: route:GET /jsi18n
+        evidence: modoboa/urls.py:14
+  - pr: pr-068
+    repo: modoboa/modoboa
+    class: F-004
+    gap: framework
+    why: Django reverse relations, serializer_class and preference hooks
+    missed:
+      - id: route:GET /api/v2/address-books/sync_to_cdav
+        evidence: modoboa/contacts/viewsets.py:32
+      - id: route:POST /api/v2/contacts
+        evidence: modoboa/contacts/serializers.py:115
+      - id: route:PUT /api/v2/parameters/user/:pk
+        evidence: modoboa/contacts/serializers.py:236
+      - id: sym:modoboa/contacts/handlers.py#create_addressbook
+        evidence: modoboa/contacts/handlers.py:16
+      - id: sym:modoboa/contacts/management/commands/import_contacts.py#Command.handle
+        evidence: modoboa/contacts/management/commands/import_contacts.py:42
+      - id: sym:modoboa/contacts/viewsets.py#AddressBookViewSet
+        evidence: modoboa/contacts/viewsets.py:18
+      - id: sym:modoboa/contacts/viewsets.py#AddressBookViewSet.sync_to_cdav
+        evidence: modoboa/contacts/viewsets.py:32
+      - id: sym:modoboa/webmail/lib/imapemail.py#ImapEmail.fetch_headers
+        evidence: modoboa/webmail/lib/imapemail.py:69
+  - pr: pr-068
+    repo: modoboa/modoboa
+    class: F-033
+    gap: relationship
+    why: state or a method of a class changed, and the code uses the class as a whole
+    missed:
+      - id: sym:modoboa/contacts/app_settings.py#load_settings
+        evidence: modoboa/contacts/app_settings.py:53

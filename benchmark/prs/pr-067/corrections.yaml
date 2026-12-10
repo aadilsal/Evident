@@ -1,0 +1,56 @@
+# Label audit 1, 2026-12-11 (benchmark/label-audit-1.md). impacted.yaml stays as committed
+# before the blind run; these are scored separately, as corrected labels.
+add:
+  - id: sym:modoboa/core/models.py#User._crypt_password
+    reason: calls load_core_settings, already labelled
+    found_by: blind cohort 1 report
+    path:
+      - modoboa/core/models.py:127
+      - modoboa/core/apps.py:23
+  - id: sym:modoboa/core/models.py#User.set_password
+    reason: calls _crypt_password
+    found_by: blind cohort 1 report
+    path:
+      - modoboa/core/models.py:146
+      - modoboa/core/models.py:127
+      - modoboa/core/apps.py:23
+  - id: sym:modoboa/core/management/commands/load_initial_data.py#Command.handle
+    reason: calls set_password
+    found_by: blind cohort 1 report
+    path:
+      - modoboa/core/management/commands/load_initial_data.py:67
+      - modoboa/core/models.py:146
+      - modoboa/core/models.py:127
+      - modoboa/core/apps.py:23
+  - id: sym:modoboa/admin/api/v2/serializers.py#DomainSerializer.create
+    reason: calls set_password
+    found_by: blind cohort 1 report
+    path:
+      - modoboa/admin/api/v2/serializers.py:141
+      - modoboa/core/models.py:146
+      - modoboa/core/models.py:127
+      - modoboa/core/apps.py:23
+  - id: sym:modoboa/core/models.py#User.from_csv
+    reason: calls set_password
+    found_by: blind cohort 1 report
+    path:
+      - modoboa/core/models.py:390
+      - modoboa/core/models.py:146
+      - modoboa/core/models.py:127
+      - modoboa/core/apps.py:23
+  - id: sym:modoboa/admin/api/v1/serializers.py#WritableAccountSerializer.create
+    reason: calls set_password
+    found_by: blind cohort 1 report
+    path:
+      - modoboa/admin/api/v1/serializers.py:453
+      - modoboa/core/models.py:146
+      - modoboa/core/models.py:127
+      - modoboa/core/apps.py:23
+  - id: sym:modoboa/admin/api/v2/serializers.py#WritableAccountSerializer.create
+    reason: calls set_password
+    found_by: blind cohort 1 report
+    path:
+      - modoboa/admin/api/v2/serializers.py:613
+      - modoboa/core/models.py:146
+      - modoboa/core/models.py:127
+      - modoboa/core/apps.py:23

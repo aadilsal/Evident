@@ -1,0 +1,9 @@
+# Label audit 1, 2026-12-11 (benchmark/label-audit-1.md). impacted.yaml stays as committed
+# before the blind run; these are scored separately, as corrected labels.
+add:
+  - id: sym:dynaconf/loaders/py_loader.py#write
+    reason: reads the existing file through load, as labelled for load's other callers
+    found_by: blind cohort 1 report
+    path:
+      - dynaconf/loaders/py_loader.py:183
+      - dynaconf/loaders/py_loader.py:47

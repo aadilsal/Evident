@@ -25,7 +25,7 @@ failures:
     fixed: 2026-12-09 (partly)
     fix: references relations + route bridge (registration line)
     effect: recall 39.7% -> 44.8% on the exposing PRs (with F-001)
-    remaining: singleton methods re-exported through a CommonJS object (express-mongodb pattern)
+    remaining: none known. Functions held by CommonJS objects, getInstance() singletons and conditional module.exports were added on 2026-12-11 (all 16 of cohort 1's misses)
     seen_again: validation v0.2 (pr-020, 11 misses; pr-026, 27 changed symbols unknown)
   - id: F-003
     category: factory-made handler
@@ -262,8 +262,10 @@ failures:
     pattern: "const useT = cond ? createA : createB; return useT(x). Neither branch is seen as used, and the call isn't reported as unknown"
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-051)
-    prevented_by: null
-    fixed: null
+    prevented_by: reference edge
+    fixed: 2026-12-11
+    fix: "both arms of a ternary, || and ??, and Python's conditional and boolean operators, are references"
+    effect: "pr-034 and pr-051 reach their callers; useTranslation's own callers are over the hub limit"
     note: 9 misses
   - id: F-024
     category: a component used as JSX
@@ -272,8 +274,10 @@ failures:
     pattern: '<Panel /> runs Panel, and no relation is drawn, so a React component has no visible users'
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-053, pr-058, pr-070)
-    prevented_by: null
-    fixed: null
+    prevented_by: reference edge
+    fixed: 2026-12-11
+    fix: 'renders relations, followed by impact; memo, forwardRef, lazy, dynamic and default wrappers are seen through'
+    effect: 'all 7 misses closed'
     note: 7 misses
   - id: F-025
     category: exported symbols whose users are outside the repository
@@ -282,8 +286,10 @@ failures:
     pattern: "a library's public component changes; its users install the package (or reach it through link:../../). Impact ends at a top-level function, which counts as a plausible entry point: a silent LOW"
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-052)
-    prevented_by: null
-    fixed: null
+    prevented_by: risk rule
+    fixed: 2026-12-11
+    fix: 'published packages are read from manifests (entryPoints) and their exports marked public; rule external-users'
+    effect: 'pr-052 LOW -> MEDIUM, naming the package'
     note: 2 misses and a silent LOW that the previous engine called MEDIUM (a side effect of mapping module-level constants)
   - id: F-026
     category: a command that starts the app
@@ -292,8 +298,10 @@ failures:
     pattern: 'a bin script or __main__ calls the change. The start-up rule only covers modules that reach routes: a silent LOW'
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-069)
-    prevented_by: null
-    fixed: null
+    prevented_by: risk rule
+    fixed: 2026-12-11
+    fix: 'declared commands and scripts are ends of a chain; rule command-impact'
+    effect: "pr-069 LOW -> MEDIUM, naming the Dockerfile's command"
     note: the second silent LOW; the previous engine has it too
   - id: F-027
     category: method called on an object built in the same expression
@@ -302,8 +310,10 @@ failures:
     pattern: 'return await Controller(request).process(x): neither resolved nor reported as unknown'
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-061, pr-062)
-    prevented_by: null
-    fixed: null
+    prevented_by: resolver
+    fixed: 2026-12-11
+    fix: "Report(x).build() resolves to the class's method"
+    effect: '12 of 14 misses closed; the other 2 are F-032'
     note: 14 misses, the largest generic class of the cohort
   - id: F-028
     category: decorated with a first-party decorator
@@ -312,8 +322,10 @@ failures:
     pattern: "@evaluate_lazy_format on a method: a change to the decorator doesn't reach what it wraps"
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-065)
-    prevented_by: null
-    fixed: null
+    prevented_by: reference edge
+    fixed: 2026-12-11
+    fix: 'a decorated function or class references the decorator and the names in its arguments'
+    effect: 'all 3 misses closed'
     note: 3 misses; the PR was LOW, right by the scorer (no route) and misleading to a reader
   - id: F-029
     category: removed route
@@ -322,8 +334,10 @@ failures:
     pattern: 'a route registration is deleted: nothing says a public URL is gone'
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-067)
-    prevented_by: null
-    fixed: null
+    prevented_by: risk rule
+    fixed: 2026-12-11
+    fix: 'the base graph is rebuilt from git show text and its routes compared; rule removed-route (HIGH)'
+    effect: "covered by fixtures; pr-067's route is served by a Django view Evident doesn't list as a route, so it stays missed"
     note: 1 miss, and the kind of change a reviewer most wants to hear about
   - id: F-030
     category: docstring edit read as a change
@@ -332,8 +346,10 @@ failures:
     pattern: 'only a docstring changes, and the function and everything above it are reported as affected'
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-060)
-    prevented_by: null
-    fixed: null
+    prevented_by: resolver
+    fixed: 2026-12-11
+    fix: 'docstrings and type declarations are left out of the syntax comparison'
+    effect: "12 false claims gone. The 12 routes found for the wrong reason are missed now: the real change is in a file Evident doesn't read, and it says so"
     note: 12 false claims, and 12 routes found for the wrong reason (the real change was in an nginx template)
   - id: F-031
     category: a deletion marks the function before it
@@ -342,6 +358,41 @@ failures:
     pattern: "a function is deleted, and the one above it, whose code didn't change, is reported as changed"
     discovered: 2026-12-10
     found_by: blind cohort 1 (pr-058)
+    prevented_by: resolver
+    fixed: 2026-12-11
+    fix: 'a pure deletion belongs to the definitions the deleted lines were in, read from the base version'
+    effect: '3 of 4 false claims gone'
+    note: 3 false claims
+  - id: F-032
+    category: which class runs is decided at runtime
+    class: D
+    language: [Python, TypeScript]
+    pattern: 'a base class calls a method its subclasses replace, a controller runs the classes in a list, a registry finds one by name'
+    discovered: 2026-12-11
+    found_by: reading pr-062 and pr-067 (blind cohort 1) after the score
+    prevented_by: reference edge
+    fixed: 2026-12-11 (partly)
+    fix: calls to a method that a subclass replaces are kept with candidates (overridden), as possible impact
+    effect: pr-062's parser methods are reached, low
+    remaining: classes held in a list or registry (5 misses)
+  - id: F-033
+    category: a class used as a whole
+    class: B2
+    language: [Python]
+    pattern: "a class attribute is built from the change (LLMRegistry.LLMS), or a method changes and the class is passed on: code that uses the class isn't reached"
+    discovered: 2026-12-11
+    found_by: classifying the remaining misses (pr-005, pr-068)
     prevented_by: null
     fixed: null
-    note: 3 false claims
+    note: 3 misses. Following every use of a class when any method changes would cost precision
+  - id: F-034
+    category: first-party path alias declared in package.json
+    class: B2
+    language: [TypeScript, JavaScript]
+    pattern: "require('@app/module') with _moduleAliases, or '#db' with Node's imports, was read as a package, so the dependency vanished without a word"
+    discovered: 2026-12-11
+    found_by: regression sets (pr-002, pr-008, pr-020), misfiled under F-002 until now
+    prevented_by: resolver
+    fixed: 2026-12-11
+    fix: both are read like tsconfig paths
+    effect: 16 misses closed

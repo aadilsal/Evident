@@ -1,5 +1,7 @@
 # Repository selection v1
 
+> Used for cohort 1. Later cohorts follow [version 2](repository-selection-v2.md).
+
 How repositories enter the blind cohorts of the [change-impact benchmark](../docs/benchmark-methodology.md). Decided in [ADR-0015](../docs/adr/0015-repository-level-holdout.md) and committed before any candidate was looked at. Carried out by [`blind/select_repos.py`](blind/select_repos.py); where this page and the script differ, that is a bug to report, not a choice.
 
 ## The unit is the repository

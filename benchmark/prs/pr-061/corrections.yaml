@@ -1,0 +1,14 @@
+# Label audit 1, 2026-12-11 (benchmark/label-audit-1.md). impacted.yaml stays as committed
+# before the blind run; these are scored separately, as corrected labels.
+add:
+  - id: sym:app/decorators.py#rate_limited.decorator
+    reason: builds and returns the changed wrapper
+    found_by: blind cohort 1 report
+    path:
+      - app/decorators.py:65
+  - id: sym:app/decorators.py#rate_limited
+    reason: returns decorator; the original labels list it as changed, not as affected
+    found_by: blind cohort 1 report
+    path:
+      - app/decorators.py:67
+      - app/decorators.py:65

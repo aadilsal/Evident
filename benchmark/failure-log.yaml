@@ -156,3 +156,73 @@ failures:
     fixed: 2026-12-10
     fix: hops are built from the file and line, not by splitting the printed reference
     effect: path quality only; no route, symbol or risk level changes
+  - id: F-015
+    category: changed constructor assessed LOW
+    class: H
+    language: [Python, TypeScript]
+    pattern: '__init__ changed, and the only instance is built at import (service = Service()). Constructors and underscore names are exempt from unknown-dependents, so nothing fired: a silent LOW'
+    discovered: 2026-12-10
+    found_by: change-impact benchmark v0.3, validation (pr-033)
+    prevented_by: null
+    fixed: null
+    note: 11 misses and one of two silent LOWs
+  - id: F-016
+    category: code that runs at import
+    class: H
+    language: [Python, TypeScript, JavaScript]
+    pattern: 'a changed function is called at module level (langfuse_init() in main.py). Impact ends at the module, which nothing reports as an entry point: a silent LOW for a change to whether the app starts'
+    discovered: 2026-12-10
+    found_by: change-impact benchmark v0.3, validation (pr-044)
+    prevented_by: null
+    fixed: null
+    note: no misses by recall; the second silent LOW
+  - id: F-017
+    category: method called on a value of unknown type
+    class: B2
+    language: [Python, TypeScript, JavaScript]
+    pattern: 'torrent = Torrent.by_id(x); torrent.update_comment_count(), or self.llm = imported_instance; self.llm.call(). The call is neither resolved nor reported as unresolved'
+    discovered: 2026-12-10
+    found_by: change-impact benchmark v0.3, validation (pr-034, pr-037)
+    prevented_by: null
+    fixed: null
+    note: 6 misses; pr-034 stayed MEDIUM through unknown-dependents
+  - id: F-018
+    category: require inside a function
+    class: B2
+    language: [JavaScript]
+    pattern: "module.exports = function (app) { var tags = require('./tags'); app.get('/tags', tags.index) }"
+    discovered: 2026-12-10
+    found_by: change-impact benchmark v0.3, validation (pr-043, pr-046)
+    prevented_by: null
+    fixed: null
+    note: 2 misses, each the whole PR
+  - id: F-019
+    category: reference from a class body
+    class: B2
+    language: [Python]
+    pattern: "class Form: email = Field(validators=[check_email]); a change to check_email doesn't reach the class or who builds it"
+    discovered: 2026-12-10
+    found_by: change-impact benchmark v0.3, validation (pr-042)
+    prevented_by: null
+    fixed: null
+    note: 4 misses
+  - id: F-020
+    category: impact through a route's middleware
+    class: B2
+    language: [TypeScript, JavaScript]
+    pattern: "a model read only by a route's middleware doesn't make that route affected when the model changes"
+    discovered: 2026-12-10
+    found_by: change-impact benchmark v0.3, validation (pr-035)
+    prevented_by: null
+    fixed: null
+    note: 1 miss
+  - id: F-021
+    category: a new member of a model read as a change to the model
+    class: F
+    language: [Python]
+    pattern: 'adding a property to User marks the whole model changed, so every route that reads User is reported as affected'
+    discovered: 2026-12-10
+    found_by: change-impact benchmark v0.3, validation (pr-045)
+    prevented_by: null
+    fixed: null
+    note: 17 of the 24 false claims in v0.3

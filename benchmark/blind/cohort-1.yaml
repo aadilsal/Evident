@@ -98,3 +98,19 @@ repos:
       - number: 3837
         base: 5d8a224b74d00f6495afb438f7e1e973b797c71a
         head: 7016768f2ecdd5cf3a76c188a79faae2ba1cfbe0
+  - owner: kunwar-shah
+    name: claudex
+    sha: 8458466693b073b5717818b4c551345ca1311aaa
+    framework: fastify
+    size: small
+    license: MIT
+    prs:
+      - number: 24
+        base: 63fa8d224e16809cf152429d8038eda03b0e2507
+        head: efc4669260335a12176005364d88e9d6a91287b4
+      - number: 27
+        base: 2cfb205cba820126b8b7b97525791fa864e95d6b
+        head: 1b8f569c556ba45b52ff01b3442e9c2a4e634b8d
+      - number: 30
+        base: 62ccdf5e5620fba6b0ab45c1593e4432c4f5f8a8
+        head: 478c638856908056dc1f4c7144172c71d45bc07f

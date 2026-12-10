@@ -481,6 +481,96 @@
       "routes": 109,
       "prsLookedAt": 8,
       "reason": null
+    },
+    {
+      "framework": "fastify",
+      "repo": "FastifyResty/fastify-resty",
+      "stars": 95,
+      "sha": "a6f5e4965d643e2eb2acc5582d01621df3f8803c",
+      "files": 43,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-type-provider-json-schema-to-ts",
+      "stars": 56,
+      "reason": "repository or owner already used"
+    },
+    {
+      "framework": "fastify",
+      "repo": "felipebarcelospro/igniter-js",
+      "stars": 240,
+      "sha": "e5d42e833983408ffd2e922cad9fd32fa462362d",
+      "files": 746,
+      "mergedPrs": 8,
+      "reason": "8 merged PRs in 24 months"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-cli",
+      "stars": 740,
+      "reason": "repository or owner already used"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-request-context",
+      "stars": 206,
+      "reason": "repository or owner already used"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/example",
+      "stars": 153,
+      "reason": "repository or owner already used"
+    },
+    {
+      "framework": "fastify",
+      "repo": "linbei0/EcomGen",
+      "stars": 275,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "fastify",
+      "repo": "arugaz/whatsapp-bot",
+      "stars": 720,
+      "sha": "764385dc0cb0dce6e34b445313c9fe88d7fb86d1",
+      "files": 68,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-plugin",
+      "stars": 241,
+      "reason": "repository or owner already used"
+    },
+    {
+      "framework": "fastify",
+      "repo": "eevan7a9/real-estate-management",
+      "stars": 305,
+      "sha": "0abd3f520bfc288c91c509efb9094112a11fb7ae",
+      "files": 242,
+      "mergedPrs": 5,
+      "reason": "5 merged PRs in 24 months"
+    },
+    {
+      "framework": "fastify",
+      "repo": "fastify/fastify-routes",
+      "stars": 125,
+      "reason": "repository or owner already used"
+    },
+    {
+      "framework": "fastify",
+      "repo": "kunwar-shah/claudex",
+      "stars": 97,
+      "sha": "8458466693b073b5717818b4c551345ca1311aaa",
+      "files": 83,
+      "mergedPrs": 44,
+      "apps": 1,
+      "routes": 33,
+      "prsLookedAt": 3,
+      "reason": null
     }
   ]
 }

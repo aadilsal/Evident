@@ -47,8 +47,9 @@ def lost(before: JSON, after: JSON) -> list[str]:
             continue
         gone = set(r["score"]["missed"]) - set(was["score"]["missed"])
         out += [f"{r['id']} no longer finds {i}" for i in sorted(gone)]
-        if r["risk"] == "LOW" and was["risk"] != "LOW":
-            out.append(f"{r['id']} dropped from {was['risk']} to LOW")
+        worse = r["risk"] == "LOW" and was["risk"] not in (None, "LOW")
+        if worse and next(iter(summarize([r], LABELS).values()))["silentLow"]:
+            out.append(f"{r['id']} dropped from {was['risk']} to a silent LOW")
     return out
 
 
@@ -104,11 +105,11 @@ def line_chart(points: list[JSON]) -> str:
     )
 
 
-def bars(classes: list[tuple[str, int, str, bool]]) -> str:
+def bars(classes: list[tuple[str, int, str, str]]) -> str:
     most = max(n for _, n, _, _ in classes)
     return "".join(
         f'<div class="bar" tabindex="0" data-tip="{escape(f"{i}: {name}. {n} misses")}">'
-        f'<span class="name"><b>{i}</b> {escape(name)}{" (fixed since)" if fixed else ""}</span>'
+        f'<span class="name"><b>{i}</b> {escape(name)}{escape(fixed)}</span>'
         f'<span class="track"><span class="fill" style="width:{n / most * 100:.1f}%"></span>'
         f"<span class='value'>{n}</span></span></div>"
         for i, n, name, fixed in classes
@@ -123,6 +124,31 @@ def table(head: list[str], rows: list[list[str]]) -> str:
         + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
         + "</tbody></table></div>"
     )
+
+
+def state(f: JSON) -> str:
+    if not f.get("fixed"):
+        return ""
+    return " (partly fixed)" if f.get("remaining") else " (fixed since)"
+
+
+def span(v: list[float] | None) -> str:
+    return "" if v is None else f"{v[0] * 100:.0f} to {v[1] * 100:.0f}%"
+
+
+def silent_history(runs: list[JSON]) -> list[list[str]]:
+    """Every silent LOW a blind run ever had. Kept for good, fixed or not."""
+    last = {r["id"]: r["risk"] for run in runs if not run.get("comparison") for r in run["results"]}
+    rows = []
+    for run in runs:
+        for r in run["results"] if run.get("blind") else []:
+            if set_of(r["id"]) != run["blind"] or r["risk"] not in (None, "LOW"):
+                continue
+            one = summarize([r], LABELS)[run["blind"]]
+            if one["silentLow"]:
+                now = last[r["id"]] or "LOW"
+                rows.append([escape(run["release"]), r["id"], escape(r["repo"]), now])
+    return rows
 
 
 def render(runs: list[JSON]) -> str:
@@ -147,11 +173,11 @@ def render(runs: list[JSON]) -> str:
         (
             "Benchmark size",
             f"{len(list(LABELS.glob('pr-*/impacted.yaml')))} PRs",
-            f"{sum(1 for f in log.values() if not f.get('fixed'))} failure classes open",
+            f"{sum(1 for f in log.values() if state(f) != ' (fixed since)')} failure classes open",
         ),
     ]
     classes = sorted(
-        ((i, n, log[i]["category"], bool(log[i].get("fixed"))) for i, n in last["misses"].items()),
+        ((i, n, log[i]["category"], state(log[i])) for i, n in last["misses"].items()),
         key=lambda c: -c[1],
     )
     rows = []
@@ -181,6 +207,20 @@ def render(runs: list[JSON]) -> str:
         f"{name}: {sum(1 for p in LABELS.glob('pr-*') if set_of(p.name) == name)}"
         for name in ("regression-v1", "regression-v2", "regression-v3", "blind-1")
     )
+    per_repo = [
+        [escape(name), str(s["prs"]), pct(s["recall"]), pct(s["firmRecall"]), pct(s["precision"]),
+         pct(s["unknownRate"]), str(s["silentLow"])]
+        for name, s in sorted(now["repos"].items(), key=lambda x: -(x[1]["recall"] or 0))
+    ]  # fmt: skip
+    macro, ci = now["macro"], now["interval95"]
+    per_repo.append(
+        ["<b>Average over repositories</b>", "", pct(macro["recall"]), pct(macro["firmRecall"]),
+         pct(macro["precision"]), pct(macro["unknownRate"]), ""]
+    )  # fmt: skip
+    per_repo.append(
+        ["<b>95% interval, all PRs</b>", str(now["prs"]), span(ci["recall"]),
+         span(ci["firmRecall"]), span(ci["precision"]), "", f"rate {span(ci['silentLowRate'])}"]
+    )  # fmt: skip
     body = [
         "<h1>Evident impact benchmark</h1>",
         f"<p class='sub'>Internal. Latest: {escape(last['release'])}, engine "
@@ -194,10 +234,22 @@ def render(runs: list[JSON]) -> str:
         + "</div>",
         "<h2>Blind scores by release</h2>",
         "<p class='sub'>Each release is scored on PRs it had never seen, so every point is a "
-        "different set of PRs. A change of a few points can be the PRs, not the engine.</p>",
+        "different set of PRs, and the line mixes the engine with the PRs. "
+        + escape(last.get("same_prs", ""))
+        + "</p>",
         "<div class='legend'><span><i class='s1'></i>Recall</span>"
         "<span><i class='s2'></i>Precision</span></div>",
         line_chart(blind),
+        f"<h2>{escape(last['release'])} by repository</h2>",
+        f"<p class='sub'>{now['reposWithoutSilentLow']} of {len(now['repos'])} repositories had no "
+        "silent LOW. Firm recall leaves out low-confidence claims.</p>",
+        table(
+            ["Repository", "PRs", "Recall", "Firm recall", "Precision", "Unknown", "Silent LOW"],
+            per_repo,
+        ),
+        "<h2>Every silent LOW in a blind run</h2>",
+        "<p class='sub'>Never removed. The last column is what the latest run says.</p>",
+        table(["Release", "PR", "Repository", "Now"], silent_history(runs)),
         f"<h2>Why {escape(last['release'])} missed what it missed</h2>",
         f"<p class='sub'>{sum(last['misses'].values())} misses by failure class.</p>",
         bars(classes),

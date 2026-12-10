@@ -255,3 +255,93 @@ failures:
     fixed: 2026-12-10
     fix: functions that use the name count as changed when its module changed
     effect: no benchmark PR was exposed to it. With it, import-only hunks of any length are understood, and pr-039 is the first correct LOW
+  - id: F-023
+    category: a function chosen through a local variable
+    class: B2
+    language: [TypeScript, JavaScript, Python]
+    pattern: "const useT = cond ? createA : createB; return useT(x). Neither branch is seen as used, and the call isn't reported as unknown"
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-051)
+    prevented_by: null
+    fixed: null
+    note: 9 misses
+  - id: F-024
+    category: a component used as JSX
+    class: B2
+    language: [TypeScript, JavaScript]
+    pattern: '<Panel /> runs Panel, and no relation is drawn, so a React component has no visible users'
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-053, pr-058, pr-070)
+    prevented_by: null
+    fixed: null
+    note: 7 misses
+  - id: F-025
+    category: exported symbols whose users are outside the repository
+    class: D
+    language: [TypeScript, JavaScript, Python]
+    pattern: "a library's public component changes; its users install the package (or reach it through link:../../). Impact ends at a top-level function, which counts as a plausible entry point: a silent LOW"
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-052)
+    prevented_by: null
+    fixed: null
+    note: 2 misses and a silent LOW that the previous engine called MEDIUM (a side effect of mapping module-level constants)
+  - id: F-026
+    category: a command that starts the app
+    class: H
+    language: [JavaScript, Python]
+    pattern: 'a bin script or __main__ calls the change. The start-up rule only covers modules that reach routes: a silent LOW'
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-069)
+    prevented_by: null
+    fixed: null
+    note: the second silent LOW; the previous engine has it too
+  - id: F-027
+    category: method called on an object built in the same expression
+    class: B2
+    language: [Python, TypeScript, JavaScript]
+    pattern: 'return await Controller(request).process(x): neither resolved nor reported as unknown'
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-061, pr-062)
+    prevented_by: null
+    fixed: null
+    note: 14 misses, the largest generic class of the cohort
+  - id: F-028
+    category: decorated with a first-party decorator
+    class: B2
+    language: [Python, TypeScript]
+    pattern: "@evaluate_lazy_format on a method: a change to the decorator doesn't reach what it wraps"
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-065)
+    prevented_by: null
+    fixed: null
+    note: 3 misses; the PR was LOW, right by the scorer (no route) and misleading to a reader
+  - id: F-029
+    category: removed route
+    class: H
+    language: [TypeScript, JavaScript, Python]
+    pattern: 'a route registration is deleted: nothing says a public URL is gone'
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-067)
+    prevented_by: null
+    fixed: null
+    note: 1 miss, and the kind of change a reviewer most wants to hear about
+  - id: F-030
+    category: docstring edit read as a change
+    class: F
+    language: [Python]
+    pattern: 'only a docstring changes, and the function and everything above it are reported as affected'
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-060)
+    prevented_by: null
+    fixed: null
+    note: 12 false claims, and 12 routes found for the wrong reason (the real change was in an nginx template)
+  - id: F-031
+    category: a deletion marks the function before it
+    class: F
+    language: [TypeScript, JavaScript, Python]
+    pattern: "a function is deleted, and the one above it, whose code didn't change, is reported as changed"
+    discovered: 2026-12-10
+    found_by: blind cohort 1 (pr-058)
+    prevented_by: null
+    fixed: null
+    note: 3 false claims

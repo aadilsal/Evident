@@ -2,6 +2,7 @@
 
 Text search and git metadata only: Evident's analysis never runs, and repo code never does.
 Usage (from engine/): uv run python ../benchmark/blind/select_repos.py <cohort-number>
+      uv run python ../benchmark/blind/select_repos.py <cohort-number> --fill <framework>
       uv run python ../benchmark/blind/select_repos.py --check <framework> <owner/name>
 Prints names and counts, never PR titles. Writes cohort-N.yaml (what was taken) and
 cohort-N-selection.json (every candidate walked and why it was rejected).
@@ -89,7 +90,11 @@ def search(topic: str, languages: tuple[str, ...]) -> list[dict[str, Any]]:
         for attempt in range(5):
             try:
                 with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 (fixed https URL)
-                    got = json.load(r)["items"]
+                    body = json.load(r)
+                got = body["items"]
+                expected = min(100, max(0, body["total_count"] - 100 * (page - 1)))
+                if body.get("incomplete_results") or len(got) < expected:
+                    raise OSError("short answer from the search API")
                 break
             except OSError:
                 time.sleep(30 * (attempt + 1))
@@ -209,15 +214,26 @@ def main() -> int:
         print(reason, facts, len(prs))
         return 0
     cohort = int(sys.argv[1])
+    fill = sys.argv[3] if sys.argv[2:3] == ["--fill"] else None
     out = HERE / f"cohort-{cohort}.yaml"
-    if out.exists():
+    if out.exists() and fill is None:
         raise SystemExit(f"{out.name} exists: a cohort is chosen once")
     key = seed()
     names, owners = known()
     sizes = {"small": 0, "medium": 0, "large": 0}
     taken: list[dict[str, Any]] = []
     walked: list[dict[str, Any]] = []
+    if fill is not None:  # a framework whose search failed; same seed, same rule
+        earlier = yaml.safe_load(out.read_text(encoding="utf-8"))
+        log = json.loads((HERE / f"cohort-{cohort}-selection.json").read_text("utf-8"))
+        taken, walked, key = earlier["repos"], log["walked"], earlier["seed"]
+        if any(t["framework"] == fill for t in taken):
+            raise SystemExit(f"{fill} already has a repository")
+        for t in taken:
+            sizes[t["size"]] += 1
     for framework, (topic, languages, *_) in held_out.FRAMEWORKS.items():
+        if fill not in (None, framework):
+            continue
         items = search(topic, languages)
         print(f"{framework}: {len(items)} candidates", flush=True)
         looked = 0

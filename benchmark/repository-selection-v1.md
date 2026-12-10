@@ -51,6 +51,11 @@ Three per repository and not more, because PRs from one codebase fail together: 
 4. The PRs are labelled from the diff and the source, and the labels are committed. Labelling comes after the freeze because the labeller also works on the engine.
 5. Evident runs once. The full result is recorded, whatever it is, and is never replaced by a later one.
 
+## Amendments
+
+- **2026-12-10, cohort 1, before any PR was read:** the search API answered the Fastify query with an empty page, although 144 repositories match, so the script recorded no Fastify repository. A short answer is now an error that is retried, and `--fill fastify` ran the same rule with the same seed for that framework only. The other six picks stand.
+- **Noted, not changed:** two picks (`next-translate`, `dynaconf`) are libraries whose examples and tests register routes, so they passed the application check. Replacing them after seeing their names would defeat the rule. A later version should check for this.
+
 ## Known weaknesses
 
 - The labeller works on the engine and isn't independent.

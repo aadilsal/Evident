@@ -1,0 +1,100 @@
+# Blind cohort 1, chosen by select_repos.py on 2026-12-10. Rule: ../repository-selection-v1.md
+# Don't read these repositories or their PRs until the engine is frozen.
+seed: dd91a43b09648c01c25e9eec73d4faf15cd35fcb
+repos:
+  - owner: aralroca
+    name: next-translate
+    sha: 8dcfa2ee862442040b4491611fe1ecb948092b3b
+    framework: nextjs
+    size: small
+    license: MIT
+    prs:
+      - number: 1249
+        base: c47f226ffd0c0f2600595ae7620f8708d6f70a05
+        head: 8ab890e2a0608dd38fe2f0d4321ea61ad3886ee9
+      - number: 1254
+        base: 91aad7e1cc90ec78839faeb7c3a8ff9e034c4f8b
+        head: 7a35738e04782d86a2894a74444685fa0edd0f77
+      - number: 1259
+        base: f1fbf473b42cf795ae8eb996003222625bfc58ac
+        head: f135f4dff419b607ea9b609599e47ad37045f7b6
+  - owner: coolstartnow
+    name: isms-builder
+    sha: 801d5456f2694271bed597bddb45c529e018a827
+    framework: express
+    size: medium
+    license: AGPL-3.0
+    prs:
+      - number: 70
+        base: 9d8111526dd6d651ccc5993308ec6c1da1eb95f3
+        head: e7016ea1efeb4807165fd4ab2fdec368c298a751
+      - number: 91
+        base: 8951fc078753b8b2076f1e8e93119769e5c67c26
+        head: dcf9fa9676fc54758c36b2a273c7b01774b9a251
+      - number: 87
+        base: 5cb39fcf011d92f1c251f8c1918bff1b1a667c50
+        head: 2c14916ec39b93ced0f5be3eaf6cdd8684b7ebcc
+  - owner: corvo-technology
+    name: corvo-nfse
+    sha: 11d3782543d04597c68258e8f34e3e6423b20418
+    framework: nestjs
+    size: large
+    license: AGPL-3.0
+    prs:
+      - number: 12
+        base: f6455e339da4f8e249b2aecd1785f085b444d9c9
+        head: b8c270adf004319c5f39c0d16760a48e6ff13069
+      - number: 340
+        base: 4f73a301208bf3277d1bd88ac0269e1ac4dd1b8c
+        head: 5e477d0dac880f91fd9cace0f6e07331c1e39f45
+      - number: 228
+        base: d1cde914cd7271cde3eb030b8fdc78f4f6334c9f
+        head: a4611e4d8d5e681dbcc216dde3fcfe732d35d66c
+  - owner: TeKrop
+    name: overfast-api
+    sha: e8693601d2420b8178937001f99ec4ff8c056ce1
+    framework: fastapi
+    size: small
+    license: MIT
+    prs:
+      - number: 498
+        base: 86ba447bb44660a5e3e8057c1ef324ac8bf5ea0b
+        head: 05d820a9be104e577eef48cae03ff0a6eb54aada
+      - number: 351
+        base: 8c2d0645d4d1ae4bfe141c4bf364cb9ff593eac4
+        head: 5b319aa20e24facd2d0a696ccc0cd95011ba0578
+      - number: 237
+        base: af920f679ec3d704a492b2f133dbafdcf3c49166
+        head: af79d10af0722726e40c4c3d60415b11b3b59234
+  - owner: dynaconf
+    name: dynaconf
+    sha: db44f4ad21d36f25add485f1d1665edf9ba7b2ba
+    framework: flask
+    size: medium
+    license: MIT
+    prs:
+      - number: 1256
+        base: 69fd1fcc45d43980e6289e9f5380bfc0bb5b1ac8
+        head: f9f540d6954c356238caf6419589b5fae78f958e
+      - number: 1292
+        base: e1854240a684a121528f0e17b1e2a8155841d0cc
+        head: 934a8f833bd2a9648d7bbb0174a00c83f8577675
+      - number: 1287
+        base: 69ba37df4b8fb104ec02db31cc06c096b2902a82
+        head: 5494d3ab74692c579e7fef067b9c749caec0c7c4
+  - owner: modoboa
+    name: modoboa
+    sha: 335d7f6bb43dbf9ef153011b6946420a50cd24f7
+    framework: django
+    size: medium
+    license: ISC
+    prs:
+      - number: 4001
+        base: 145c8d0b2d8783046e45e7c1cbb752e86c73ae74
+        head: efd730bc8b2dfc21ad3af1cfc9b91e88be5754dc
+      - number: 3617
+        base: 81e38772f9c6b81fd7b1704b267453da4a1c3af3
+        head: e64e6bb5742d5b67f0f02aa710b9bac5b98bc838
+      - number: 3837
+        base: 5d8a224b74d00f6495afb438f7e1e973b797c71a
+        head: 7016768f2ecdd5cf3a76c188a79faae2ba1cfbe0

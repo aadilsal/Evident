@@ -1,0 +1,486 @@
+{
+  "seed": "dd91a43b09648c01c25e9eec73d4faf15cd35fcb",
+  "walked": [
+    {
+      "framework": "nextjs",
+      "repo": "ory/polis",
+      "stars": 2273,
+      "sha": "e13ed6541ec026dc37243f975b6d88be9488b687",
+      "files": 382,
+      "mergedPrs": 445,
+      "apps": 1,
+      "routes": 128,
+      "prsLookedAt": 40,
+      "reason": "only 2 PRs pass the PR rules"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "e2b-dev/fragments",
+      "stars": 6421,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "nextjs",
+      "repo": "aralroca/next-translate",
+      "stars": 2727,
+      "sha": "8dcfa2ee862442040b4491611fe1ecb948092b3b",
+      "files": 74,
+      "mergedPrs": 15,
+      "apps": 1,
+      "routes": 29,
+      "prsLookedAt": 5,
+      "reason": null
+    },
+    {
+      "framework": "express",
+      "repo": "expressjs/morgan",
+      "stars": 8200,
+      "sha": "b1272e70812dbc504321eeb5a43d14b0822c150d",
+      "files": 1,
+      "reason": "1 source files"
+    },
+    {
+      "framework": "express",
+      "repo": "chord-ts/rpc",
+      "stars": 59,
+      "sha": "135e36559be13b6d231253796e5ace29c2611615",
+      "files": 85,
+      "mergedPrs": 2,
+      "reason": "2 merged PRs in 24 months"
+    },
+    {
+      "framework": "express",
+      "repo": "vyancharuk/nodejs-api-boilerplate",
+      "stars": 164,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "express",
+      "repo": "roccomuso/memorystore",
+      "stars": 122,
+      "sha": "eb7a9d918c7c0dcaa54f704c4546ce689846fc8a",
+      "files": 2,
+      "reason": "2 source files"
+    },
+    {
+      "framework": "express",
+      "repo": "ojoven/odiometro",
+      "stars": 72,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "express",
+      "repo": "ahyiru/huxy-admin",
+      "stars": 144,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "express",
+      "repo": "damiansire/genai-fullstack-blueprint",
+      "stars": 92,
+      "sha": "1ed2d79247f76ae922cdd64dce141eb52b87344f",
+      "files": 117,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "express",
+      "repo": "daccotta-org/daccotta",
+      "stars": 84,
+      "sha": "ef5033bd2d6cdb9b4e7c41e5d972aba34fc426d9",
+      "files": 148,
+      "mergedPrs": 12,
+      "reason": "12 merged PRs in 24 months"
+    },
+    {
+      "framework": "express",
+      "repo": "felipebarcelospro/igniter-js",
+      "stars": 240,
+      "sha": "e5d42e833983408ffd2e922cad9fd32fa462362d",
+      "files": 746,
+      "mergedPrs": 8,
+      "reason": "8 merged PRs in 24 months"
+    },
+    {
+      "framework": "express",
+      "repo": "jsynowiec/node-typescript-boilerplate",
+      "stars": 2963,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "express",
+      "repo": "gadfaria/express-sequelize-boilerplate",
+      "stars": 92,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "express",
+      "repo": "openapistack/openapi-backend",
+      "stars": 688,
+      "sha": "7ef898922821770cc12e0250d19978ff061e73aa",
+      "files": 12,
+      "reason": "12 source files"
+    },
+    {
+      "framework": "express",
+      "repo": "dinushchathurya/nodejs-ecommerce-api",
+      "stars": 85,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "express",
+      "repo": "dimartarmizi/OmniCloud",
+      "stars": 677,
+      "sha": "51b949a638817e54434338a737de9055628cedac",
+      "files": 69,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "express",
+      "repo": "pararell/eshop_mean",
+      "stars": 114,
+      "sha": "b2ca7db75ff1dca57e0310e02da1070528a35f8c",
+      "files": 214,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "express",
+      "repo": "wajik45/wajik-anime-api",
+      "stars": 105,
+      "sha": "0c2cb09b6d2baab7d15f1d03f3777f1b52d18e02",
+      "files": 41,
+      "mergedPrs": 3,
+      "reason": "3 merged PRs in 24 months"
+    },
+    {
+      "framework": "express",
+      "repo": "RobinTail/express-zod-api",
+      "stars": 839,
+      "sha": "4409d0bc38ebc2cbf9f348e80ddd6ee3c7948bd7",
+      "files": 113,
+      "mergedPrs": 1162,
+      "apps": 1,
+      "routes": 1,
+      "reason": "1 route registrations"
+    },
+    {
+      "framework": "express",
+      "repo": "Mshandev/Food-Delivery",
+      "stars": 225,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "express",
+      "repo": "amanjaiman1/Product_3D",
+      "stars": 92,
+      "sha": "49d024171487d4b54b93295af2010fc72efd59e0",
+      "files": 152,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "express",
+      "repo": "apollographql/apollo-server",
+      "stars": 13957,
+      "sha": "3104b4c56325efbd3384fbdd47be8d6f56160ddf",
+      "files": 83,
+      "mergedPrs": 194,
+      "apps": 1,
+      "routes": 0,
+      "reason": "0 route registrations"
+    },
+    {
+      "framework": "express",
+      "repo": "ruslanzharkov/nodejs-shopping-cart",
+      "stars": 66,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "express",
+      "repo": "mongodb-developer/mean-stack-example",
+      "stars": 68,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "express",
+      "repo": "coolstartnow/isms-builder",
+      "stars": 273,
+      "sha": "801d5456f2694271bed597bddb45c529e018a827",
+      "files": 180,
+      "mergedPrs": 33,
+      "apps": 1,
+      "routes": 440,
+      "prsLookedAt": 8,
+      "reason": null
+    },
+    {
+      "framework": "nestjs",
+      "repo": "nestjs/azure-database",
+      "stars": 103,
+      "sha": "13875109b29e4e393b1ea10ebdbb3f21ea33e128",
+      "files": 39,
+      "mergedPrs": 327,
+      "apps": 2,
+      "routes": 10,
+      "prsLookedAt": 40,
+      "reason": "only 0 PRs pass the PR rules"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "brocoders/nestjs-boilerplate",
+      "stars": 4435,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "Soumyadip01Das/palisade-game-enhancement",
+      "stars": 58,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "BrahimAbdelli/nestier",
+      "stars": 80,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "nestjs/javascript-starter",
+      "stars": 134,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "NestCrafts/nestjs-easyconfig",
+      "stars": 187,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "jasonraimondi/url-to-png",
+      "stars": 259,
+      "sha": "75d3bdc5271ba9b9ad012bf7628a86c37b4abb6b",
+      "files": 19,
+      "reason": "19 source files"
+    },
+    {
+      "framework": "nestjs",
+      "repo": "corvo-technology/corvo-nfse",
+      "stars": 533,
+      "sha": "11d3782543d04597c68258e8f34e3e6423b20418",
+      "files": 1490,
+      "mergedPrs": 320,
+      "apps": 2,
+      "routes": 196,
+      "prsLookedAt": 4,
+      "reason": null
+    },
+    {
+      "framework": "fastapi",
+      "repo": "seapagan/fastapi-template",
+      "stars": 255,
+      "reason": "teaching material or template"
+    },
+    {
+      "framework": "fastapi",
+      "repo": "TeKrop/overfast-api",
+      "stars": 200,
+      "sha": "e8693601d2420b8178937001f99ec4ff8c056ce1",
+      "files": 88,
+      "mergedPrs": 229,
+      "apps": 1,
+      "routes": 15,
+      "prsLookedAt": 10,
+      "reason": null
+    },
+    {
+      "framework": "flask",
+      "repo": "bugsnag/bugsnag-python",
+      "stars": 88,
+      "sha": "005ad44ff503593d798ccdf1265c2bc5140da3e7",
+      "files": 80,
+      "mergedPrs": 6,
+      "reason": "6 merged PRs in 24 months"
+    },
+    {
+      "framework": "flask",
+      "repo": "dynaconf/dynaconf",
+      "stars": 4342,
+      "sha": "db44f4ad21d36f25add485f1d1665edf9ba7b2ba",
+      "files": 360,
+      "mergedPrs": 57,
+      "apps": 14,
+      "routes": 17,
+      "prsLookedAt": 5,
+      "reason": null
+    },
+    {
+      "framework": "django",
+      "repo": "tetra-framework/tetra",
+      "stars": 614,
+      "sha": "41f9a7b3bcdd88fe131c209666d6f546996528a0",
+      "files": 53,
+      "mergedPrs": 6,
+      "reason": "6 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "tolomea/django-data-browser",
+      "stars": 379,
+      "sha": "74635807766f990886d0093ae2bf7cbf78649063",
+      "files": 41,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "dynaconf/dynaconf",
+      "stars": 4342,
+      "reason": "repository or owner already used"
+    },
+    {
+      "framework": "django",
+      "repo": "wooey/Wooey",
+      "stars": 2251,
+      "sha": "738b2f12ea4f6b28889640466cafdf6bb2455aed",
+      "files": 59,
+      "mergedPrs": 11,
+      "reason": "11 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "makinacorpus/django-safedelete",
+      "stars": 707,
+      "sha": "ea642edd5a2543f5aa6c07e41f956293427dcdc6",
+      "files": 13,
+      "reason": "13 source files"
+    },
+    {
+      "framework": "django",
+      "repo": "photonixapp/photonix",
+      "stars": 1952,
+      "sha": "7947ff62c6afd3e0c9174b185411b0da9920dae5",
+      "files": 247,
+      "mergedPrs": 2,
+      "reason": "2 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "RamezIssac/django-slick-reporting",
+      "stars": 603,
+      "sha": "dd00256fd0fa94c40c99bd771152059f4e21ff69",
+      "files": 56,
+      "mergedPrs": 19,
+      "apps": 1,
+      "routes": 9,
+      "reason": "9 route registrations"
+    },
+    {
+      "framework": "django",
+      "repo": "ErdemOzgen/Python-developer-roadmap",
+      "stars": 418,
+      "sha": "d8fccae7e3ce8819f53ba22d91a8375efa3d2850",
+      "files": 4,
+      "reason": "4 source files"
+    },
+    {
+      "framework": "django",
+      "repo": "jieter/django-tables2",
+      "stars": 2005,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "django",
+      "repo": "suitenumerique/meet",
+      "stars": 2531,
+      "sha": "6d11542cf7b93ddad62d94a10e4529edc8231690",
+      "files": 720,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "pennersr/django-allauth",
+      "stars": 10389,
+      "sha": "54d5188919e74b70ddff62433a6db384ee51d19a",
+      "files": 919,
+      "mergedPrs": 3,
+      "reason": "3 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "mozilla/treeherder",
+      "stars": 276,
+      "reason": "no recognised licence"
+    },
+    {
+      "framework": "django",
+      "repo": "typeddjango/django-stubs",
+      "stars": 1985,
+      "sha": "dcee218593454702ce0c13df34aeacf89abcf3ea",
+      "files": 41,
+      "mergedPrs": 1161,
+      "apps": 0,
+      "routes": 0,
+      "reason": "builds no app"
+    },
+    {
+      "framework": "django",
+      "repo": "djblets/djblets",
+      "stars": 326,
+      "sha": "0dbf973427467dae2866cb255f28cabc4b6fc195",
+      "files": 377,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "joerick/pyinstrument",
+      "stars": 8042,
+      "sha": "ec365d31d6f583bc5686b7a814b17a8c10e651a2",
+      "files": 85,
+      "mergedPrs": 57,
+      "reason": "framework not in a manifest"
+    },
+    {
+      "framework": "django",
+      "repo": "awesto/django-shop",
+      "stars": 3320,
+      "sha": "951d1e75b1f44aeb17f136cd9641b97bfeb12d14",
+      "files": 147,
+      "mergedPrs": 1,
+      "reason": "1 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "revsys/django-friendship",
+      "stars": 762,
+      "sha": "671301a3a9fa998853d65a9286bc3f546233f566",
+      "files": 17,
+      "reason": "17 source files"
+    },
+    {
+      "framework": "django",
+      "repo": "mkalioby/django-passkeys",
+      "stars": 254,
+      "sha": "44a488591c87057387685b388cba11f16b1fa33c",
+      "files": 34,
+      "mergedPrs": 2,
+      "reason": "2 merged PRs in 24 months"
+    },
+    {
+      "framework": "django",
+      "repo": "modoboa/modoboa",
+      "stars": 3545,
+      "sha": "335d7f6bb43dbf9ef153011b6946420a50cd24f7",
+      "files": 462,
+      "mergedPrs": 754,
+      "apps": 1,
+      "routes": 109,
+      "prsLookedAt": 8,
+      "reason": null
+    }
+  ]
+}

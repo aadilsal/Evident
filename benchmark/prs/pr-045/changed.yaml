@@ -1,0 +1,55 @@
+# pr-045 nyaadevs/nyaa#533 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# a new feature: models, a migration, forms and five views, next to existing code
+tier: medium
+changed:
+  - id: sym:nyaa/views/account.py#request_trusted
+    file: nyaa/views/account.py
+    line: 237
+    note: new
+  - id: sym:nyaa/views/admin.py#view_trusted
+    file: nyaa/views/admin.py
+    line: 123
+    note: new
+  - id: sym:nyaa/views/admin.py#view_trusted_application
+    file: nyaa/views/admin.py
+    line: 148
+    note: new
+  - id: sym:nyaa/views/admin.py#_send_trusted_decision_email
+    file: nyaa/views/admin.py
+    line: 190
+    note: new
+  - id: sym:nyaa/views/site.py#trusted
+    file: nyaa/views/site.py
+    line: 27
+    note: new
+  - id: sym:nyaa/models.py#User.satisfies_trusted_reqs
+    file: nyaa/models.py
+    line: 647
+    note: new
+  - id: model:TrustedApplication
+    file: nyaa/models.py
+    line: 875
+    note: new
+  - id: model:TrustedReview
+    file: nyaa/models.py
+    line: 923
+    note: new
+  - id: sym:nyaa/forms.py#TrustedForm
+    file: nyaa/forms.py
+    line: 488
+    note: new
+  - id: sym:nyaa/forms.py#TrustedReviewForm
+    file: nyaa/forms.py
+    line: 503
+    note: new
+  - id: sym:nyaa/forms.py#TrustedDecisionForm
+    file: nyaa/forms.py
+    line: 510
+    note: new
+module_level:
+  - file: migrations/versions/5cbcee17bece_add_trusted_applications.py
+    note: creates two tables
+  - file: nyaa/static/js/main.js
+    note: browser code
+  - file: nyaa/templates/layout.html
+    note: links to the new pages

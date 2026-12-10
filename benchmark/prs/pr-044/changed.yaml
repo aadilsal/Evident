@@ -1,0 +1,7 @@
+# pr-044 wassim249/fastapi-langgraph-agent-production-ready-template#83 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# tracing setup no longer crashes the app at import
+tier: easy
+changed:
+  - id: sym:app/core/observability.py#langfuse_init
+    file: app/core/observability.py
+    line: 10

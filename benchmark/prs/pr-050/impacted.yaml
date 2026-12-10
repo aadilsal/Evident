@@ -1,0 +1,71 @@
+# Every caller gets its graph from create_graph.
+affected:
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent._get_graph
+    reason: calls create_graph
+    path:
+      - app/core/langgraph/graph.py:273
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_response
+    reason: calls _get_graph
+    path:
+      - app/core/langgraph/graph.py:296
+      - app/core/langgraph/graph.py:273
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_stream_response
+    reason: calls _get_graph
+    path:
+      - app/core/langgraph/graph.py:379
+      - app/core/langgraph/graph.py:273
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_chat_history
+    reason: calls _get_graph
+    path:
+      - app/core/langgraph/graph.py:434
+      - app/core/langgraph/graph.py:273
+  - id: sym:app/main.py#lifespan
+    reason: calls create_graph at startup
+    path:
+      - app/main.py:60
+  - id: sym:app/api/v1/chatbot.py#chat
+    reason: calls get_response
+    path:
+      - app/api/v1/chatbot.py:65
+      - app/core/langgraph/graph.py:296
+      - app/core/langgraph/graph.py:273
+  - id: sym:app/api/v1/chatbot.py#chat_stream.event_generator
+    reason: calls get_stream_response
+    path:
+      - app/api/v1/chatbot.py:118
+      - app/core/langgraph/graph.py:379
+      - app/core/langgraph/graph.py:273
+  - id: sym:app/api/v1/chatbot.py#chat_stream
+    reason: streams event_generator
+    path:
+      - app/api/v1/chatbot.py:118
+      - app/core/langgraph/graph.py:379
+      - app/core/langgraph/graph.py:273
+  - id: sym:app/api/v1/chatbot.py#get_session_messages
+    reason: calls get_chat_history
+    path:
+      - app/api/v1/chatbot.py:167
+      - app/core/langgraph/graph.py:434
+      - app/core/langgraph/graph.py:273
+  - id: route:POST /api/v1/chatbot/chat
+    reason: chat runs the graph
+    path:
+      - app/api/v1/chatbot.py:35
+      - app/api/v1/chatbot.py:65
+      - app/core/langgraph/graph.py:296
+      - app/core/langgraph/graph.py:273
+  - id: route:POST /api/v1/chatbot/chat/stream
+    reason: chat_stream runs the graph
+    path:
+      - app/api/v1/chatbot.py:77
+      - app/api/v1/chatbot.py:118
+      - app/core/langgraph/graph.py:379
+      - app/core/langgraph/graph.py:273
+  - id: route:GET /api/v1/chatbot/messages
+    reason: get_session_messages reads the graph's state
+    path:
+      - app/api/v1/chatbot.py:148
+      - app/api/v1/chatbot.py:167
+      - app/core/langgraph/graph.py:434
+      - app/core/langgraph/graph.py:273
+unknowable: []

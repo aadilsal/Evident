@@ -1,0 +1,30 @@
+# pr-032 madhums/node-express-mongoose-demo#93 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# Mongoose validators rewritten (they run on save) and the shared error formatter reads another field
+tier: hard
+changed:
+  - id: sym:lib/utils.js#errors
+    file: lib/utils.js
+    line: 10
+    note: reads .message instead of .type
+  - id: sym:app/models/user.js#UserSchema.methods.doesNotRequireValidation
+    file: app/models/user.js
+    line: 152
+    note: new
+  - id: model:User
+    file: app/models/user.js
+    line: 12
+  - id: model:Article
+    file: app/models/article.js
+    line: 33
+anonymous:
+  - file: app/models/user.js
+    line: 53
+    note: four path validators
+  - file: app/models/user.js
+    line: 90
+    note: pre-save hook
+module_level:
+  - file: app/models/article.js
+    note: title and body use required() instead of validate()
+  - file: app/controllers/articles.js
+    note: whitespace only

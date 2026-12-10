@@ -1,0 +1,11 @@
+# pr-049 madhums/node-express-mongoose-demo#69 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# a Mongoose validator that runs on save
+tier: hard
+changed:
+  - id: model:User
+    file: app/models/user.js
+    line: 15
+anonymous:
+  - file: app/models/user.js
+    line: 64
+    note: email validator skips OAuth users

@@ -1,0 +1,3 @@
+# From history after the merge (revert, or a fix commit to the same files within 30 days). Collected, not scored yet.
+outcome: follow-up-fix
+evidence: '63fcbbe 2013-08-24T17:30:03+08:00 Fix paging'

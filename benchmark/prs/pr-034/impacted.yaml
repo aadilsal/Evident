@@ -1,0 +1,53 @@
+# Comment counting and the nuke form are shared with existing pages.
+affected:
+  - id: sym:nyaa/views/torrents.py#view_torrent
+    reason: calls update_comment_count after a comment
+    path:
+      - nyaa/views/torrents.py:54
+  - id: sym:nyaa/views/torrents.py#delete_comment
+    reason: calls update_comment_count
+    path:
+      - nyaa/views/torrents.py:398
+  - id: sym:nyaa/views/users.py#view_user
+    reason: builds NukeForm
+    path:
+      - nyaa/views/users.py:41
+  - id: sym:nyaa/views/users.py#nuke_user_torrents
+    reason: validates NukeForm
+    path:
+      - nyaa/views/users.py:270
+  - id: route:GET /view/:torrent_id
+    reason: view_torrent (the same handler as POST)
+    path:
+      - nyaa/views/torrents.py:18
+      - nyaa/views/torrents.py:54
+  - id: route:POST /view/:torrent_id
+    reason: view_torrent
+    path:
+      - nyaa/views/torrents.py:18
+      - nyaa/views/torrents.py:54
+  - id: route:POST /view/:torrent_id/comment/:comment_id/delete
+    reason: delete_comment
+    path:
+      - nyaa/views/torrents.py:372
+      - nyaa/views/torrents.py:398
+  - id: route:GET /user/:user_name
+    reason: view_user
+    path:
+      - nyaa/views/users.py:22
+      - nyaa/views/users.py:41
+  - id: route:POST /user/:user_name
+    reason: view_user
+    path:
+      - nyaa/views/users.py:22
+      - nyaa/views/users.py:41
+  - id: route:POST /user/:user_name/nuke/torrents
+    reason: nuke_user_torrents
+    path:
+      - nyaa/views/users.py:263
+      - nyaa/views/users.py:270
+  - id: route:POST /user/:user_name/nuke/comments
+    reason: new route
+    path:
+      - nyaa/views/users.py:304
+unknowable: []

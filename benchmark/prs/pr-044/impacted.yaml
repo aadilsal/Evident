@@ -1,0 +1,6 @@
+# Runs once at start-up; no route uses its result.
+affected: []
+unknowable:
+  - what: langfuse_init() at import
+    reason: app/main.py:38, module level
+startup: called while app/main.py is imported; it used to raise and stop the app

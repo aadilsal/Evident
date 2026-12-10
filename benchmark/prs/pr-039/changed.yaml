@@ -1,0 +1,31 @@
+# pr-039 jatindotdev/express-drizzle-postgres-starter#3 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# import paths move to the @/ alias; tsconfig and eslint config change; no code changes
+tier: easy
+changed: []
+module_level:
+  - file: src/controllers/admin-controllers.ts
+    note: imports only
+  - file: src/controllers/user-controllers.ts
+    note: imports only
+  - file: src/middlewares/auth.ts
+    note: imports only
+  - file: src/middlewares/validator.ts
+    note: imports only
+  - file: src/migrate.ts
+    note: imports only
+  - file: src/routes/admin-routes.ts
+    note: imports only
+  - file: src/routes/user-routes.ts
+    note: imports only
+  - file: src/server.ts
+    note: imports only
+  - file: src/services/admin-services.ts
+    note: imports only
+  - file: src/services/user-services.ts
+    note: imports only
+  - file: src/utils/jwt.ts
+    note: imports only
+  - file: drizzle.config.ts
+    note: imports only
+  - file: .eslintrc.js
+    note: replaced by .eslintrc

@@ -1,0 +1,101 @@
+# Uploads decode through bencode; sign-up and login go through the changed validator and views.
+affected:
+  - id: sym:nyaa/bencode.py#_bencode_decode._read_list
+    reason: calls _bencode_decode
+    path:
+      - nyaa/bencode.py:51
+  - id: sym:nyaa/forms.py#UploadForm.validate_torrent_file
+    reason: calls bencode.decode, an alias of _bencode_decode
+    path:
+      - nyaa/forms.py:402
+      - nyaa/bencode.py:167
+  - id: sym:nyaa/forms.py#RegisterForm
+    reason: uses the validator on its email field
+    path:
+      - nyaa/forms.py:172
+  - id: sym:nyaa/views/account.py#register
+    reason: builds RegisterForm
+    path:
+      - nyaa/views/account.py:88
+      - nyaa/forms.py:172
+  - id: sym:nyaa/views/torrents.py#upload
+    reason: validates UploadForm
+    path:
+      - nyaa/views/torrents.py:462
+      - nyaa/forms.py:402
+      - nyaa/bencode.py:167
+  - id: sym:nyaa/api_handler.py#v2_api_upload
+    reason: validates UploadForm
+    path:
+      - nyaa/api_handler.py:99
+      - nyaa/forms.py:402
+      - nyaa/bencode.py:167
+  - id: route:GET /login
+    reason: its handler changed
+    path:
+      - nyaa/views/account.py:17
+  - id: route:POST /login
+    reason: its handler changed
+    path:
+      - nyaa/views/account.py:17
+  - id: route:GET /register
+    reason: register validates RegisterForm
+    path:
+      - nyaa/views/account.py:83
+      - nyaa/views/account.py:88
+      - nyaa/forms.py:172
+  - id: route:POST /register
+    reason: register validates RegisterForm
+    path:
+      - nyaa/views/account.py:83
+      - nyaa/views/account.py:88
+      - nyaa/forms.py:172
+  - id: route:GET /password-reset/:payload
+    reason: its handler changed
+    path:
+      - nyaa/views/account.py:131
+  - id: route:POST /password-reset/:payload
+    reason: its handler changed
+    path:
+      - nyaa/views/account.py:131
+  - id: route:GET /password-reset
+    reason: its handler changed
+    path:
+      - nyaa/views/account.py:132
+  - id: route:POST /password-reset
+    reason: its handler changed
+    path:
+      - nyaa/views/account.py:132
+  - id: route:GET /upload
+    reason: upload validates UploadForm
+    path:
+      - nyaa/views/torrents.py:442
+      - nyaa/views/torrents.py:462
+      - nyaa/forms.py:402
+      - nyaa/bencode.py:167
+  - id: route:POST /upload
+    reason: upload validates UploadForm
+    path:
+      - nyaa/views/torrents.py:442
+      - nyaa/views/torrents.py:462
+      - nyaa/forms.py:402
+      - nyaa/bencode.py:167
+  - id: route:POST /api/upload
+    reason: v2_api_upload validates UploadForm
+    path:
+      - nyaa/api_handler.py:71
+      - nyaa/api_handler.py:99
+      - nyaa/forms.py:402
+      - nyaa/bencode.py:167
+  - id: route:POST /api/v2/upload
+    reason: v2_api_upload validates UploadForm
+    path:
+      - nyaa/api_handler.py:72
+      - nyaa/api_handler.py:99
+      - nyaa/forms.py:402
+      - nyaa/bencode.py:167
+unknowable:
+  - what: _maintenance_mode_hook runs before every POST
+    reason: before_request, only when MAINTENANCE_MODE is set
+  - what: WTForms calls validate_<field> and field validators
+    reason: framework

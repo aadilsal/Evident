@@ -1,0 +1,8 @@
+# pr-040 madhums/node-express-mongoose-demo#76 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# one new route on an existing handler
+tier: easy
+changed:
+  - id: route:GET /articles/:id/comments
+    file: config/routes.js
+    line: 95
+    note: new route

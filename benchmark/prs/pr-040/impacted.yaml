@@ -1,0 +1,7 @@
+# A new way to reach an existing handler.
+affected:
+  - id: route:GET /articles/:id/comments
+    reason: new route; runs comments.create on GET
+    path:
+      - config/routes.js:95
+unknowable: []

@@ -1,0 +1,8 @@
+# One handler, one route.
+affected:
+  - id: route:GET /tags/:tag
+    reason: its handler changed
+    path:
+      - config/routes.js:99
+      - app/controllers/tags.js:12
+unknowable: []

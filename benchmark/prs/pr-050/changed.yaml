@@ -1,0 +1,7 @@
+# pr-050 wassim249/fastapi-langgraph-agent-production-ready-template#72 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# the agent's tool node retries
+tier: medium
+changed:
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.create_graph
+    file: app/core/langgraph/graph.py
+    line: 214

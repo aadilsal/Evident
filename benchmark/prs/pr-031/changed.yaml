@@ -1,0 +1,21 @@
+# pr-031 jatindotdev/express-drizzle-postgres-starter#11 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# app-wide middleware: request-ip and a new logger before every route, and the error handler after them
+tier: hard
+changed:
+  - id: sym:src/utils/logger.ts#logger
+    file: src/utils/logger.ts
+    line: 4
+    note: new
+  - id: sym:src/utils/errors.ts#errorHandler
+    file: src/utils/errors.ts
+    line: 30
+anonymous:
+  - file: src/server.ts
+    line: 31
+    note: 'inline GET / handler: status 4040'
+  - file: src/server.ts
+    line: 20
+    note: rate-limit handler logs through consola
+module_level:
+  - file: src/server.ts
+    note: requestIp and logger registered with app.use

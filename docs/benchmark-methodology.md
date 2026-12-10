@@ -51,6 +51,13 @@ For each PR, from the diff and the source at the head commit, before Evident run
 | `impacted.yaml` | What the change can affect: callers (direct and transitive, up to four hops) and routes, each with the path the labeller traced (`file:line` per hop). Includes impact through mechanisms Evident may not read (DI, events, framework wiring): those are exactly what the benchmark must catch |
 | `outcome.yaml` | What happened after the merge, from later history: a revert, a follow-up fix to the same lines, or `unknown` |
 
+Rules settled before the second validation set (pr-031 onward), so labels stay comparable:
+
+- A middleware registered with `app.use` affects every route behind it.
+- Affected means "depends on", up to four hops, not "will break": a route whose handler changed is affected even if the change looks harmless. A formatting or import-only change affects nothing.
+- A nested function that makes the call is listed as well as the function around it. Both depend on the change.
+- Code that runs once when the app starts goes in `startup:`. Its routes are listed only when they use the changed value while serving a request.
+
 Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<file>#<Qualified.name>`): a naming convention, not Evident's output.
 
 **Order is enforced by git:** labels are committed before any `evident diff` run on their PRs, and the run's results are committed after. Any label changed after a run is recorded under "Label changes" with the reason.
@@ -91,6 +98,7 @@ Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonom
 | Version | Change | Why |
 | --- | --- | --- |
 | v0.1 | Initial `score_pr` | — |
+| v0.4 (2026-12-10, before the second validation run) | `impacted.yaml` may carry `startup:`, for a change to whether the app starts. A LOW on such a PR is silent, even with no route listed | Some changes (a config check that raises at import) alter no route's logic, and calling them LOW would still be wrong. Stricter than v0.3; recall and precision unchanged |
 | v0.3 (2026-12-09, before the validation run) | Adds risk distribution, LOW precision and silent LOW, per set; scores unchanged | Requested before the validation set was labelled, to measure whether MEDIUM becomes a default |
 | v0.2 (2026-12-09) | A route or symbol the change itself edits (`changed` row) counts as found, and as a confirmed claim when labelled; `module:` items aren't scored | Found in the first run: labelled routes whose registration line changed were counted as missed, and module-level callers (no label vocabulary) as false claims. Labels unchanged |
 

@@ -1,0 +1,9 @@
+# pr-048 nyaadevs/nyaa#526 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# a dismissible message on the home page, in templates and browser code
+tier: medium
+changed: []
+module_level:
+  - file: nyaa/static/js/main.js
+    note: browser code
+  - file: nyaa/templates/home.html
+    note: includes infobubble.html

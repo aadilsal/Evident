@@ -1,0 +1,6 @@
+# Route behaviour is the same; what the database looks like on a new install isn't.
+affected: []
+unknowable:
+  - what: migrations run by alembic
+    reason: command-line tool, from the container's entrypoint
+startup: scripts/docker-entrypoint.sh runs migrations before the app starts

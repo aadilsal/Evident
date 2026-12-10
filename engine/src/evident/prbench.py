@@ -246,7 +246,7 @@ def summarize(results: list[JSON], labels_root: Path) -> JSON:
             continue
         found = truth_n = confirmed = claims = exact = with_path = unk = changed = 0
         dist = {"LOW": 0, "MEDIUM": 0, "HIGH": 0}
-        route_impact = low_safe = silent = 0
+        route_impact = startup = low_safe = silent = 0
         for r in rows:
             labels = yaml.safe_load((labels_root / r["id"] / "impacted.yaml").read_text("utf-8"))
             truth = {a["id"]: a for a in labels.get("affected") or []}
@@ -283,9 +283,12 @@ def summarize(results: list[JSON], labels_root: Path) -> JSON:
             dist[level] = dist.get(level, 0) + 1
             has_route = any(i.startswith("route:") for i in truth)
             route_impact += has_route
+            # A change to whether the app starts matters even when no route's logic changes.
+            matters = has_route or bool(labels.get("startup"))
+            startup += bool(labels.get("startup"))
             if level == "LOW":
-                low_safe += not has_route
-                silent += has_route
+                low_safe += not matters
+                silent += matters
 
         def ratio(n: int, d: int) -> float | None:
             return round(n / d, 4) if d else None
@@ -298,6 +301,7 @@ def summarize(results: list[JSON], labels_root: Path) -> JSON:
             "unknownRate": ratio(unk, changed),
             "riskDistribution": dist,
             "prsWithRouteImpact": route_impact,
+            "prsWithStartupImpact": startup,
             "lowPrecision": ratio(low_safe, dist["LOW"]),
             "silentLow": silent,
             "counts": {"found": found, "truth": truth_n, "confirmed": confirmed, "claims": claims},

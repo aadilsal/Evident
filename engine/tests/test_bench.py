@@ -275,6 +275,18 @@ def test_pr_summary_reports_sets_risk_distribution_and_low_precision(tmp_path: P
     assert (v["recall"], v["precision"]) == (0.5, 1.0)
 
 
+def test_low_on_a_startup_change_is_silent(tmp_path: Path) -> None:
+    from evident.prbench import summarize
+
+    (tmp_path / "pr-031").mkdir()
+    (tmp_path / "pr-031" / "impacted.yaml").write_text(
+        '{"affected": [], "startup": "refuses a weak secret"}', encoding="utf-8"
+    )
+    row = {"id": "pr-031", "risk": "LOW", "diff": {"results": []}, "score": {}}
+    out = summarize([row], tmp_path)["validation"]
+    assert (out["silentLow"], out["lowPrecision"], out["prsWithStartupImpact"]) == (1, 0.0, 1)
+
+
 def test_more_prs_continue_the_round_robin_without_repeats() -> None:
     from evident.prbench import continue_round_robin
 

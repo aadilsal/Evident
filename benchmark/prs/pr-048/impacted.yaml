@@ -1,0 +1,10 @@
+# Only the home page shows it.
+affected:
+  - id: route:GET /
+    reason: home renders home.html
+    path:
+      - nyaa/views/main.py:64
+      - nyaa/views/main.py:175
+unknowable:
+  - what: browser code
+    reason: runs on every page that loads main.js

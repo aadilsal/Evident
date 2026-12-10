@@ -1,0 +1,12 @@
+# pr-038 nyaadevs/nyaa#564 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# cache configuration moves from code to the app's config
+tier: hard
+changed:
+  - id: sym:nyaa/__init__.py#create_app
+    file: nyaa/__init__.py
+    line: 21
+module_level:
+  - file: nyaa/extensions.py
+    note: cache = Cache() without a config
+  - file: config.example.py
+    note: example values

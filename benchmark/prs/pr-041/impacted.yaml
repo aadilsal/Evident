@@ -1,0 +1,6 @@
+# No route behaves differently once the app runs; whether it runs changes.
+affected: []
+unknowable:
+  - what: settings = Settings() at import
+    reason: import-time construction
+startup: raises at import when JWT_SECRET_KEY is short or a placeholder

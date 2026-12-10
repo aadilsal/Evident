@@ -1,0 +1,10 @@
+# pr-043 madhums/node-express-mongoose-demo#74 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# pagination in one handler
+tier: easy
+changed:
+  - id: sym:app/controllers/tags.js#index
+    file: app/controllers/tags.js
+    line: 12
+module_level:
+  - file: app/views/includes/header.jade
+    note: navigation

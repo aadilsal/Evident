@@ -1,0 +1,5 @@
+# The same modules are imported by another path.
+affected: []
+unknowable:
+  - what: whether the built output resolves @/
+    reason: typescript-transform-paths at build time

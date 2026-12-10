@@ -1,0 +1,10 @@
+# Only the Twitter login callback runs this.
+affected:
+  - id: route:GET /auth/twitter/callback
+    reason: passport.authenticate('twitter') runs the callback
+    path:
+      - config/routes.js:59
+      - config/passport.js:51
+unknowable:
+  - what: which callback a strategy name runs
+    reason: Passport wiring (framework)

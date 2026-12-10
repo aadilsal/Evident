@@ -1,0 +1,7 @@
+# pr-046 madhums/node-express-mongoose-demo#73 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# rounding in one handler
+tier: easy
+changed:
+  - id: sym:app/controllers/tags.js#index
+    file: app/controllers/tags.js
+    line: 12

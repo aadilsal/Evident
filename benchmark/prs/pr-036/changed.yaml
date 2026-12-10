@@ -1,0 +1,8 @@
+# pr-036 madhums/node-express-mongoose-demo#91 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# an anonymous Passport verify callback
+tier: hard
+changed: []
+anonymous:
+  - file: config/passport.js
+    line: 50
+    note: 'Twitter verify callback: looks users up by id_str'

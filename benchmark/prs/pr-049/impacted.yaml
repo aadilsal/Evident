@@ -1,0 +1,34 @@
+# Sign-up and first OAuth logins save users.
+affected:
+  - id: sym:app/controllers/users.js#create
+    reason: user.save runs the validator
+    path:
+      - app/controllers/users.js:71
+  - id: route:POST /users
+    reason: users.create saves a User
+    path:
+      - config/routes.js:32
+      - app/controllers/users.js:71
+  - id: route:GET /auth/facebook/callback
+    reason: the strategy saves a new User
+    path:
+      - config/routes.js:44
+      - config/passport.js:89
+  - id: route:GET /auth/github/callback
+    reason: the strategy saves a new User
+    path:
+      - config/routes.js:52
+      - config/passport.js:117
+  - id: route:GET /auth/twitter/callback
+    reason: the strategy saves a new User
+    path:
+      - config/routes.js:60
+      - config/passport.js:60
+  - id: route:GET /auth/google/callback
+    reason: the strategy saves a new User
+    path:
+      - config/routes.js:72
+      - config/passport.js:144
+unknowable:
+  - what: validators run on save()
+    reason: Mongoose (framework)

@@ -1,0 +1,14 @@
+# pr-035 jatindotdev/express-drizzle-postgres-starter#9 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# passwords are hashed with a per-user salt: a new required column that every users query reads
+tier: medium
+changed:
+  - id: sym:src/controllers/user-controllers.ts#handleUserLogin
+    file: src/controllers/user-controllers.ts
+    line: 25
+  - id: sym:src/services/user-services.ts#addUser
+    file: src/services/user-services.ts
+    line: 24
+  - id: model:users
+    file: src/schema/user.ts
+    line: 6
+    note: new column salt

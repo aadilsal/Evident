@@ -1,0 +1,72 @@
+# Every route that touches the database uses the engine this builds.
+affected:
+  - id: route:POST /api/v1/auth/register
+    reason: queries through the shared DatabaseService
+    path:
+      - app/api/v1/auth.py:158
+      - app/api/v1/auth.py:179
+      - app/services/database.py:256
+  - id: route:POST /api/v1/auth/login
+    reason: queries through the shared DatabaseService
+    path:
+      - app/api/v1/auth.py:201
+      - app/api/v1/auth.py:232
+      - app/services/database.py:256
+  - id: route:POST /api/v1/auth/session
+    reason: queries through the shared DatabaseService
+    path:
+      - app/api/v1/auth.py:247
+      - app/api/v1/auth.py:262
+      - app/services/database.py:256
+  - id: route:PATCH /api/v1/auth/session/:session_id/name
+    reason: queries through the shared DatabaseService
+    path:
+      - app/api/v1/auth.py:281
+      - app/api/v1/auth.py:306
+      - app/services/database.py:256
+  - id: route:DELETE /api/v1/auth/session/:session_id
+    reason: queries through the shared DatabaseService
+    path:
+      - app/api/v1/auth.py:317
+      - app/api/v1/auth.py:338
+      - app/services/database.py:256
+  - id: route:GET /api/v1/auth/sessions
+    reason: queries through the shared DatabaseService
+    path:
+      - app/api/v1/auth.py:346
+      - app/api/v1/auth.py:357
+      - app/services/database.py:256
+  - id: route:POST /api/v1/chatbot/chat
+    reason: get_current_session queries through the shared DatabaseService
+    path:
+      - app/api/v1/chatbot.py:35
+      - app/api/v1/auth.py:136
+      - app/services/database.py:256
+  - id: route:POST /api/v1/chatbot/chat/stream
+    reason: get_current_session queries through the shared DatabaseService
+    path:
+      - app/api/v1/chatbot.py:77
+      - app/api/v1/auth.py:136
+      - app/services/database.py:256
+  - id: route:GET /api/v1/chatbot/messages
+    reason: get_current_session queries through the shared DatabaseService
+    path:
+      - app/api/v1/chatbot.py:148
+      - app/api/v1/auth.py:136
+      - app/services/database.py:256
+  - id: route:DELETE /api/v1/chatbot/messages
+    reason: get_current_session queries through the shared DatabaseService
+    path:
+      - app/api/v1/chatbot.py:174
+      - app/api/v1/auth.py:136
+      - app/services/database.py:256
+  - id: route:GET /health
+    reason: checks the shared DatabaseService
+    path:
+      - app/main.py:171
+      - app/main.py:183
+      - app/services/database.py:256
+unknowable:
+  - what: database_service = DatabaseService() at import
+    reason: import-time construction of a shared instance
+startup: the engine is created at import; a wrong URL stops the app from starting

@@ -1,0 +1,7 @@
+# pr-033 wassim249/fastapi-langgraph-agent-production-ready-template#100 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# the connection URL of the one shared database engine, built when the module is imported
+tier: medium
+changed:
+  - id: sym:app/services/database.py#DatabaseService.__init__
+    file: app/services/database.py
+    line: 35

@@ -1,0 +1,24 @@
+# pr-042 nyaadevs/nyaa#551 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# Python 3.7 compatibility in shared helpers, a form validator and two account views
+tier: medium
+changed:
+  - id: sym:nyaa/bencode.py#_bencode_decode
+    file: nyaa/bencode.py
+    line: 34
+    note: unused exception names dropped
+  - id: sym:nyaa/forms.py#register_email_blacklist_validator
+    file: nyaa/forms.py
+    line: 76
+    note: re.Pattern
+  - id: sym:nyaa/views/__init__.py#_maintenance_mode_hook
+    file: nyaa/views/__init__.py
+    line: 13
+    note: bare except narrowed
+  - id: sym:nyaa/views/account.py#login
+    file: nyaa/views/account.py
+    line: 18
+    note: rejects non-ASCII usernames
+  - id: sym:nyaa/views/account.py#password_reset
+    file: nyaa/views/account.py
+    line: 133
+    note: bare except narrowed

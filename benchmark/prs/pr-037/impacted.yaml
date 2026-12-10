@@ -1,0 +1,164 @@
+# The graph, the models, the limiter and the database instance are all shared by the routes.
+affected:
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_response
+    reason: calls _get_graph
+    path:
+      - app/core/langgraph/graph.py:286
+      - app/core/langgraph/graph.py:265
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_stream_response
+    reason: calls _get_graph
+    path:
+      - app/core/langgraph/graph.py:369
+      - app/core/langgraph/graph.py:265
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.get_chat_history
+    reason: calls _get_graph
+    path:
+      - app/core/langgraph/graph.py:424
+      - app/core/langgraph/graph.py:265
+  - id: sym:app/main.py#lifespan
+    reason: calls create_graph at startup
+    path:
+      - app/main.py:60
+  - id: sym:app/api/v1/chatbot.py#chat
+    reason: calls get_response
+    path:
+      - app/api/v1/chatbot.py:65
+      - app/core/langgraph/graph.py:286
+      - app/core/langgraph/graph.py:265
+  - id: sym:app/api/v1/chatbot.py#chat_stream.event_generator
+    reason: calls get_stream_response
+    path:
+      - app/api/v1/chatbot.py:118
+      - app/core/langgraph/graph.py:369
+      - app/core/langgraph/graph.py:265
+  - id: sym:app/api/v1/chatbot.py#chat_stream
+    reason: streams event_generator
+    path:
+      - app/api/v1/chatbot.py:118
+      - app/core/langgraph/graph.py:369
+      - app/core/langgraph/graph.py:265
+  - id: sym:app/api/v1/chatbot.py#get_session_messages
+    reason: calls get_chat_history
+    path:
+      - app/api/v1/chatbot.py:167
+      - app/core/langgraph/graph.py:424
+      - app/core/langgraph/graph.py:265
+  - id: route:POST /api/v1/chatbot/chat
+    reason: chat runs the graph
+    path:
+      - app/api/v1/chatbot.py:35
+      - app/api/v1/chatbot.py:65
+      - app/core/langgraph/graph.py:286
+      - app/core/langgraph/graph.py:265
+  - id: route:POST /api/v1/chatbot/chat/stream
+    reason: chat_stream runs the graph
+    path:
+      - app/api/v1/chatbot.py:77
+      - app/api/v1/chatbot.py:118
+      - app/core/langgraph/graph.py:369
+      - app/core/langgraph/graph.py:265
+  - id: route:GET /api/v1/chatbot/messages
+    reason: get_session_messages reads the graph's state
+    path:
+      - app/api/v1/chatbot.py:148
+      - app/api/v1/chatbot.py:167
+      - app/core/langgraph/graph.py:424
+      - app/core/langgraph/graph.py:265
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.clear_chat_history
+    reason: calls _get_connection_pool
+    path:
+      - app/core/langgraph/graph.py:450
+  - id: sym:app/api/v1/chatbot.py#clear_chat_history
+    reason: calls the agent's clear_chat_history
+    path:
+      - app/api/v1/chatbot.py:190
+      - app/core/langgraph/graph.py:450
+  - id: route:DELETE /api/v1/chatbot/messages
+    reason: clear_chat_history
+    path:
+      - app/api/v1/chatbot.py:174
+      - app/api/v1/chatbot.py:190
+      - app/core/langgraph/graph.py:450
+  - id: sym:app/services/llm/service.py#LLMService.__init__
+    reason: calls LLMRegistry.get
+    path:
+      - app/services/llm/service.py:63
+  - id: sym:app/services/llm/service.py#LLMService._call_with_fallback._override_target
+    reason: calls LLMRegistry.get
+    path:
+      - app/services/llm/service.py:258
+  - id: sym:app/services/llm/service.py#LLMService._call_with_fallback
+    reason: uses _override_target
+    path:
+      - app/services/llm/service.py:277
+      - app/services/llm/service.py:258
+  - id: sym:app/services/llm/service.py#LLMService.call
+    reason: calls _call_with_fallback
+    path:
+      - app/services/llm/service.py:134
+      - app/services/llm/service.py:277
+      - app/services/llm/service.py:258
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent._chat
+    reason: calls llm_service.call
+    path:
+      - app/core/langgraph/graph.py:158
+      - app/services/llm/service.py:134
+      - app/services/llm/service.py:277
+      - app/services/llm/service.py:258
+  - id: sym:app/services/session_naming.py#_persist_session_name
+    reason: calls llm_service.call
+    path:
+      - app/services/session_naming.py:58
+      - app/services/llm/service.py:134
+      - app/services/llm/service.py:277
+      - app/services/llm/service.py:258
+  - id: route:POST /api/v1/auth/register
+    reason: queries through the shared instance db_service now names
+    path:
+      - app/api/v1/auth.py:158
+      - app/api/v1/auth.py:179
+      - app/api/v1/auth.py:51
+  - id: route:POST /api/v1/auth/login
+    reason: queries through the shared instance db_service now names
+    path:
+      - app/api/v1/auth.py:201
+      - app/api/v1/auth.py:232
+      - app/api/v1/auth.py:51
+  - id: route:POST /api/v1/auth/session
+    reason: queries through the shared instance db_service now names
+    path:
+      - app/api/v1/auth.py:247
+      - app/api/v1/auth.py:262
+      - app/api/v1/auth.py:51
+  - id: route:PATCH /api/v1/auth/session/:session_id/name
+    reason: queries through the shared instance db_service now names
+    path:
+      - app/api/v1/auth.py:281
+      - app/api/v1/auth.py:306
+      - app/api/v1/auth.py:51
+  - id: route:DELETE /api/v1/auth/session/:session_id
+    reason: queries through the shared instance db_service now names
+    path:
+      - app/api/v1/auth.py:317
+      - app/api/v1/auth.py:338
+      - app/api/v1/auth.py:51
+  - id: route:GET /api/v1/auth/sessions
+    reason: queries through the shared instance db_service now names
+    path:
+      - app/api/v1/auth.py:346
+      - app/api/v1/auth.py:357
+      - app/api/v1/auth.py:51
+  - id: route:GET /
+    reason: rate limited by the changed limiter
+    path:
+      - app/main.py:156
+      - app/main.py:157
+  - id: route:GET /health
+    reason: rate limited by the changed limiter
+    path:
+      - app/main.py:171
+      - app/main.py:172
+unknowable:
+  - what: the default model and the registry's models
+    reason: settings and class body, read at import
+startup: lifespan now fails when the database is down, instead of serving without a graph

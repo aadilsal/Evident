@@ -1,0 +1,14 @@
+# pr-041 wassim249/fastapi-langgraph-agent-production-ready-template#95 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# the app refuses to start with a weak JWT secret
+tier: medium
+changed:
+  - id: sym:app/core/config.py#Settings.__init__
+    file: app/core/config.py
+    line: 125
+  - id: sym:app/core/config.py#Settings.validate_jwt_secret_key
+    file: app/core/config.py
+    line: 272
+    note: new
+module_level:
+  - file: app/core/config.py
+    note: WEAK_JWT_SECRET_KEYS

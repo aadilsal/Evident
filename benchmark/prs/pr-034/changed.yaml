@@ -1,0 +1,28 @@
+# pr-034 nyaadevs/nyaa#577 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# a new admin route, a shared form and a model method that counts comments
+tier: medium
+changed:
+  - id: sym:nyaa/models.py#TorrentBase.update_comment_count
+    file: nyaa/models.py
+    line: 201
+  - id: sym:nyaa/models.py#TorrentBase.update_comment_count_db
+    file: nyaa/models.py
+    line: 207
+    note: new
+  - id: sym:nyaa/forms.py#NukeForm
+    file: nyaa/forms.py
+    line: 347
+    note: new field
+  - id: sym:nyaa/views/users.py#nuke_user_comments
+    file: nyaa/views/users.py
+    line: 306
+    note: new
+  - id: route:POST /user/:user_name/nuke/comments
+    file: nyaa/views/users.py
+    line: 304
+    note: new route
+module_level:
+  - file: nyaa/template_utils.py
+    note: 'spaces around * in a decorator: formatting only'
+  - file: nyaa/templates/user.html
+    note: shows the new button

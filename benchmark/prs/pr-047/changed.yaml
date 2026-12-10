@@ -1,0 +1,13 @@
+# pr-047 wassim249/fastapi-langgraph-agent-production-ready-template#81 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# the first migration now creates the whole schema; API docs tags are renamed
+tier: medium
+changed:
+  - id: sym:alembic/versions/b25d38b0cd7c_initial_schema.py#upgrade
+    file: alembic/versions/b25d38b0cd7c_initial_schema.py
+    line: 23
+  - id: sym:alembic/versions/b25d38b0cd7c_initial_schema.py#downgrade
+    file: alembic/versions/b25d38b0cd7c_initial_schema.py
+    line: 52
+module_level:
+  - file: app/api/v1/api.py
+    note: tag names in the API docs only

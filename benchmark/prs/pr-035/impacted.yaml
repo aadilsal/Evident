@@ -1,0 +1,61 @@
+# select() reads every column, so each users query needs the new one to exist.
+affected:
+  - id: sym:src/controllers/user-controllers.ts#handleAddUser
+    reason: calls addUser
+    path:
+      - src/controllers/user-controllers.ts:58
+  - id: route:POST /api/user/create
+    reason: handleAddUser calls addUser
+    path:
+      - src/routes/user-routes.ts:19
+      - src/controllers/user-controllers.ts:58
+  - id: route:POST /api/user/login
+    reason: its handler changed
+    path:
+      - src/routes/user-routes.ts:20
+      - src/controllers/user-controllers.ts:25
+  - id: route:GET /api/user/verify
+    reason: verifyUser selects from users
+    path:
+      - src/routes/user-routes.ts:18
+      - src/services/user-services.ts:55
+  - id: route:GET /api/user
+    reason: authenticate selects from users
+    path:
+      - src/routes/user-routes.ts:17
+      - src/middlewares/auth.ts:27
+      - src/services/user-services.ts:15
+  - id: route:POST /api/user/remove
+    reason: authenticate and deleteUser select from users
+    path:
+      - src/routes/user-routes.ts:21
+      - src/middlewares/auth.ts:27
+      - src/services/user-services.ts:15
+  - id: route:PUT /api/user/update
+    reason: updateUser selects from users; it still stores the password unhashed
+    path:
+      - src/routes/user-routes.ts:22
+      - src/middlewares/auth.ts:27
+      - src/services/user-services.ts:15
+  - id: route:GET /api/admin/all-users
+    reason: router.use(authenticate) selects from users
+    path:
+      - src/routes/admin-routes.ts:18
+      - src/routes/admin-routes.ts:13
+      - src/middlewares/auth.ts:27
+      - src/services/user-services.ts:15
+  - id: route:GET /api/admin/all-verfied-users
+    reason: router.use(authenticate) selects from users
+    path:
+      - src/routes/admin-routes.ts:19
+      - src/routes/admin-routes.ts:13
+      - src/middlewares/auth.ts:27
+      - src/services/user-services.ts:15
+  - id: route:DELETE /api/admin/remove-unverified-users
+    reason: router.use(authenticate) selects from users
+    path:
+      - src/routes/admin-routes.ts:20
+      - src/routes/admin-routes.ts:13
+      - src/middlewares/auth.ts:27
+      - src/services/user-services.ts:15
+unknowable: []

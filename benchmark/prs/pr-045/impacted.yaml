@@ -1,0 +1,33 @@
+# Everything it adds is new; nothing existing calls it.
+affected:
+  - id: route:GET /trusted/request
+    reason: new route
+    path:
+      - nyaa/views/account.py:236
+  - id: route:POST /trusted/request
+    reason: new route
+    path:
+      - nyaa/views/account.py:236
+  - id: route:GET /admin/trusted/:list_filter
+    reason: new route
+    path:
+      - nyaa/views/admin.py:121
+  - id: route:GET /admin/trusted
+    reason: new route
+    path:
+      - nyaa/views/admin.py:122
+  - id: route:GET /admin/trusted/application/:app_id
+    reason: new route
+    path:
+      - nyaa/views/admin.py:146
+  - id: route:POST /admin/trusted/application/:app_id
+    reason: new route
+    path:
+      - nyaa/views/admin.py:146
+  - id: route:GET /trusted
+    reason: new route
+    path:
+      - nyaa/views/site.py:26
+unknowable:
+  - what: layout.html is on every page
+    reason: templates

@@ -1,0 +1,29 @@
+# pr-037 wassim249/fastapi-langgraph-agent-production-ready-template#98 · labelled 2026-12-10 blind (validation set 2), before any Evident run
+# agent start-up stops degrading silently; model registry, rate limiter storage and the shared database instance change too
+tier: hard
+changed:
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent._get_connection_pool
+    file: app/core/langgraph/graph.py
+    line: 87
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent.create_graph
+    file: app/core/langgraph/graph.py
+    line: 214
+  - id: sym:app/core/langgraph/graph.py#LangGraphAgent._get_graph
+    file: app/core/langgraph/graph.py
+    line: 257
+  - id: sym:app/services/llm/registry.py#LLMRegistry
+    file: app/services/llm/registry.py
+    line: 24
+    note: LLMS entries
+  - id: sym:app/services/llm/registry.py#LLMRegistry.get
+    file: app/services/llm/registry.py
+    line: 73
+  - id: sym:app/core/config.py#Settings.__init__
+    file: app/core/config.py
+    line: 125
+    note: default model
+module_level:
+  - file: app/api/v1/auth.py
+    note: db_service is now the shared instance
+  - file: app/core/limiter.py
+    note: falls back to memory when redis is missing

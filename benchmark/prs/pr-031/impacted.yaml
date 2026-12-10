@@ -1,0 +1,63 @@
+# app.use(logger) puts new code in front of every route.
+affected:
+  - id: route:GET /
+    reason: its handler changed; also behind the new logger
+    path:
+      - src/server.ts:31
+      - src/server.ts:32
+  - id: route:GET /healthcheck
+    reason: the new logger runs before it
+    path:
+      - src/server.ts:37
+      - src/server.ts:29
+  - id: route:ALL /*
+    reason: the new logger runs before it
+    path:
+      - src/server.ts:47
+      - src/server.ts:29
+  - id: route:GET /api/user
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/user-routes.ts:17
+      - src/server.ts:29
+  - id: route:GET /api/user/verify
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/user-routes.ts:18
+      - src/server.ts:29
+  - id: route:POST /api/user/create
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/user-routes.ts:19
+      - src/server.ts:29
+  - id: route:POST /api/user/login
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/user-routes.ts:20
+      - src/server.ts:29
+  - id: route:POST /api/user/remove
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/user-routes.ts:21
+      - src/server.ts:29
+  - id: route:PUT /api/user/update
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/user-routes.ts:22
+      - src/server.ts:29
+  - id: route:GET /api/admin/all-users
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/admin-routes.ts:18
+      - src/server.ts:29
+  - id: route:GET /api/admin/all-verfied-users
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/admin-routes.ts:19
+      - src/server.ts:29
+  - id: route:DELETE /api/admin/remove-unverified-users
+    reason: the new logger runs before it and errorHandler after it
+    path:
+      - src/routes/admin-routes.ts:20
+      - src/server.ts:29
+unknowable: []

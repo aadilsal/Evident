@@ -1,0 +1,58 @@
+# Sign-up, OAuth first login and article writes all validate through the changed code.
+affected:
+  - id: sym:app/controllers/users.js#create
+    reason: formats errors with utils.errors; saves a User
+    path:
+      - app/controllers/users.js:74
+  - id: sym:app/controllers/articles.js#create
+    reason: formats errors with utils.errors; saves an Article
+    path:
+      - app/controllers/articles.js:79
+  - id: sym:app/controllers/articles.js#update
+    reason: uploadAndSave runs the Article validators
+    path:
+      - app/controllers/articles.js:103
+      - app/models/article.js:88
+  - id: route:POST /users
+    reason: users.create
+    path:
+      - config/routes.js:31
+      - app/controllers/users.js:74
+  - id: route:POST /articles
+    reason: articles.create
+    path:
+      - config/routes.js:92
+      - app/controllers/articles.js:79
+  - id: route:PUT /articles/:id
+    reason: articles.update saves the article
+    path:
+      - config/routes.js:95
+      - app/controllers/articles.js:103
+  - id: route:GET /auth/facebook/callback
+    reason: the strategy saves a new User, which runs the validators
+    path:
+      - config/routes.js:43
+      - config/passport.js:89
+  - id: route:GET /auth/github/callback
+    reason: the strategy saves a new User, which runs the validators
+    path:
+      - config/routes.js:51
+      - config/passport.js:117
+  - id: route:GET /auth/twitter/callback
+    reason: the strategy saves a new User, which runs the validators
+    path:
+      - config/routes.js:59
+      - config/passport.js:60
+  - id: route:GET /auth/google/callback
+    reason: the strategy saves a new User, which runs the validators
+    path:
+      - config/routes.js:71
+      - config/passport.js:144
+  - id: route:GET /auth/linkedin/callback
+    reason: the strategy saves a new User, which runs the validators
+    path:
+      - config/routes.js:82
+      - config/passport.js:171
+unknowable:
+  - what: validators and the pre-save hook run on save()
+    reason: Mongoose (framework)

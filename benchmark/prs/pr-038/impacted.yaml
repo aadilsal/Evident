@@ -1,0 +1,74 @@
+# magnet_uri is the only cached function, and most torrent pages read it.
+affected:
+  - id: sym:nyaa/models.py#TorrentBase.magnet_uri
+    reason: memoized in the cache
+    path:
+      - nyaa/models.py:247
+  - id: sym:nyaa/api_handler.py#v2_api_upload
+    reason: reads magnet_uri
+    path:
+      - nyaa/api_handler.py:109
+      - nyaa/models.py:247
+  - id: sym:nyaa/api_handler.py#v2_api_info
+    reason: reads magnet_uri
+    path:
+      - nyaa/api_handler.py:175
+      - nyaa/models.py:247
+  - id: route:POST /api/upload
+    reason: v2_api_upload
+    path:
+      - nyaa/api_handler.py:71
+      - nyaa/api_handler.py:109
+      - nyaa/models.py:247
+  - id: route:POST /api/v2/upload
+    reason: v2_api_upload
+    path:
+      - nyaa/api_handler.py:72
+      - nyaa/api_handler.py:109
+      - nyaa/models.py:247
+  - id: route:GET /api/info/:torrent_id_or_hash
+    reason: v2_api_info
+    path:
+      - nyaa/api_handler.py:126
+      - nyaa/api_handler.py:175
+      - nyaa/models.py:247
+  - id: route:GET /
+    reason: search_results.html reads magnet_uri
+    path:
+      - nyaa/views/main.py:64
+      - nyaa/templates/search_results.html:93
+      - nyaa/models.py:247
+  - id: route:GET /rss
+    reason: rss.xml reads magnet_uri
+    path:
+      - nyaa/views/main.py:63
+      - nyaa/templates/rss.xml:29
+      - nyaa/models.py:247
+  - id: route:GET /user/:user_name
+    reason: search_results.html reads magnet_uri
+    path:
+      - nyaa/views/users.py:22
+      - nyaa/templates/search_results.html:93
+      - nyaa/models.py:247
+  - id: route:POST /user/:user_name
+    reason: same view
+    path:
+      - nyaa/views/users.py:22
+      - nyaa/templates/search_results.html:93
+      - nyaa/models.py:247
+  - id: route:GET /view/:torrent_id
+    reason: view.html reads magnet_uri
+    path:
+      - nyaa/views/torrents.py:18
+      - nyaa/templates/view.html:76
+      - nyaa/models.py:247
+  - id: route:POST /view/:torrent_id
+    reason: same view
+    path:
+      - nyaa/views/torrents.py:18
+      - nyaa/templates/view.html:76
+      - nyaa/models.py:247
+unknowable:
+  - what: which cache backend runs
+    reason: CACHE_TYPE in the deployment's config
+startup: create_app configures the cache from the deployment's config

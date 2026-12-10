@@ -51,7 +51,7 @@ def test_diff_reports_changes_impact_and_unknowns_with_paths(
     code, out = _diff(two_commits, capsys, "HEAD~1", "HEAD")
     assert code == 1 and not list(cli_validator.iter_errors(out))  # HIGH: findings
     assert out["summary"].splitlines()[:3] == [
-        "Change risk assessment: HIGH.",
+        "Change risk assessment: HIGH. Based on impact Evident found.",
         "  Change impact: 2 changed, 1 removed; affects 2 routes and 4 other symbols; "
         "touches 3; 1 unknown.",
         "  analysis coverage: change 2/2 hunks mapped, calls of changed code 2/3 resolved",

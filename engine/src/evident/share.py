@@ -38,7 +38,8 @@ def api_url(flag: str | None) -> str:
 def payload(graph: Graph) -> dict[str, Any]:
     """The graph (ids, types, labels, paths, line ranges, findings; no file contents), minus the
     symbol inventory and relations, which the map doesn't use yet and can exceed the size cap."""
-    return {k: v for k, v in graph.to_dict().items() if k not in ("symbols", "relations")}
+    left_out = ("symbols", "relations", "entryPoints")
+    return {k: v for k, v in graph.to_dict().items() if k not in left_out}
 
 
 def upload(graph: Graph, api: str, ttl_days: int | None, cache_dir: Path) -> ShareResult:

@@ -12,12 +12,14 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from evident.models import JSON, Edge, Graph
+from evident.models import JSON, Edge, Graph, Node
 from evident.query import GraphIndex, dependent_and_dependency
 
 DEPTH = 4
 HUB = 25  # callers above this: report the count, don't expand (format_date, logger, db)
-ROUTE_EDGES = frozenset({"calls", "handles", "reads", "writes"})
+ROUTE_EDGES = frozenset({"calls", "handles", "guards", "reads", "writes"})
+# Relations whose target, when it changes, may change the source.
+DEPENDS = frozenset({"calls", "renders", "references", "reads"})
 TOUCH_EDGES = frozenset({"reads", "writes", "uses"})
 RANK = {"high": 3, "medium": 2, "low": 1}
 
@@ -50,7 +52,10 @@ class Impact:
     orphans: list[str] = field(default_factory=list)  # changed, but no dependent was found
     dead_ends: list[str] = field(default_factory=list)  # affected, but nothing visibly uses them
     hubs: dict[str, int] = field(default_factory=dict)
+    # Where a chain leaves the code: each names what can notice the change.
     startup: list[Item] = field(default_factory=list)  # app modules that run the change on import
+    commands: list[Item] = field(default_factory=list)  # commands and scripts that run it
+    external: list[Item] = field(default_factory=list)  # packages that offer it to other code
     cut: list[str] = field(default_factory=list)  # ids with callers past the depth limit
 
 
@@ -85,9 +90,16 @@ def impact(
     callers: dict[str, list[tuple[str, list[JSON]]]] = {}  # with every line it happens on
     partial = fields or {}
     callees: dict[str, list[tuple[str, JSON]]] = {}
+    doubts: dict[tuple[str, str], str] = {}  # (caller, method) pairs that are only possible
+    sure: set[tuple[str, str]] = set()  # and those a resolved relation also proves
     parent: dict[str, tuple[str, JSON]] = {}
     for r in rels:
         if r["status"] != "resolved":
+            # A call that may land here: kept as a possible caller, never as a certain one.
+            for maybe in r.get("candidates", []):
+                why_not = f"{r['reason']}: {r.get('subject', '?')}() may be this method"
+                doubts.setdefault((r["from"], maybe), why_not)
+                callers.setdefault(maybe, []).append((r["from"], r["evidence"]))
             continue
         ev = r["evidence"][0]
         sites = r["evidence"]
@@ -100,13 +112,10 @@ def impact(
             sites = [e for e in sites if _on_route_line(graph, e)]
             if not sites:
                 continue
-        if r["type"] in (
-            "calls",
-            "references",
-            "reads",
-        ):  # a handler registered by reference is used
+        if r["type"] in DEPENDS:  # a handler registered by reference is used
+            sure.add((r["from"], r["to"]))
             callers.setdefault(r["to"], []).append((r["from"], sites))
-            if r["type"] == "calls":
+            if r["type"] in ("calls", "renders"):
                 built.add((r["from"], r["to"]))
                 callees.setdefault(r["from"], []).append((r["to"], ev))
         elif r["type"] == "contains":
@@ -148,6 +157,7 @@ def impact(
         found.setdefault(sid, Item(sid, label(sid), kind, conf, path, reason))
     queue = deque(seeds)
     expanded: set[str] = set()
+    framework: set[str] = set()  # called by the framework, by name
     dead_end_candidates: list[str] = []
     at_limit: list[str] = []
     while queue:
@@ -155,6 +165,11 @@ def impact(
         if sid in expanded:
             continue
         expanded.add(sid)
+        for page in _next_pages(graph, syms.get(sid)):  # Next.js calls these by name
+            framework.add(sid)
+            if _better(bridged.get(page.id), conf, [page.evidence[0].ref, *path]):
+                at = f"{page.evidence[0].file}:{page.evidence[0].start_line}"
+                bridged[page.id] = Item(page.id, page.label, "route", conf, [at, *path], reason)
         ups = callers.get(sid, [])
         if not ups and sid not in changed and not sid.startswith("module:") and reason is None:
             dead_end_candidates.append(sid)
@@ -171,6 +186,8 @@ def impact(
             names = partial.get(sid) if (caller, sid) not in built else None
             if names and not (mentions is not None and mentions(caller, names)):
                 hop_conf, why = "low", _fields_reason(label(sid), names)
+            if (caller, sid) in doubts and (caller, sid) not in sure:
+                hop_conf, why = "low", why or doubts[caller, sid]
             if _is_object(syms.get(caller)):
                 # The object is built from something that changed. Which of its readers notice
                 # isn't known, so from here on it's possible impact.
@@ -200,13 +217,58 @@ def impact(
     reached = {*found, *changed}
     out.cut = [s for s in at_limit if any(c not in reached for c, _ in callers.get(s, []))]
 
-    # Start-up: module-level code of the app that runs the change when it's imported.
+    # Module-level code that runs the change: when the app starts, or when a command or a
+    # script does. Either way a chain that gets here has an end with a name.
     boot = _app_modules(graph)
-    out.startup = [
-        i
-        for i in found.values()
-        if i.kind == "module" and i.id in boot and not _ref_on_route(graph, i.path[0])
-    ]
+    runs = _command_modules(graph)
+    for i in found.values():
+        if i.kind != "module" or _ref_on_route(graph, i.path[0]):
+            continue
+        if i.id in boot:
+            out.startup.append(i)
+        name = runs.get(i.id, "" if i.id in boot else f"importing or running {i.label[7:]}")
+        if name:
+            out.commands.append(
+                Item(f"command:{name}", name, "command", i.confidence, i.path, i.reason)
+            )
+    started = {i.id: i for i in found.values()} | {
+        s: Item(s, label(s), "symbol", "high", []) for s in changed
+    }
+    for cmd in graph.entry_points or []:
+        hit = (
+            started.get(f"sym:{cmd['file']}#{cmd.get('symbol')}")
+            if cmd["kind"] == "command"
+            else None
+        )
+        if hit is not None:
+            path = [f"{cmd['manifest']}:{cmd['line']}", *hit.path]
+            out.commands.append(
+                Item(
+                    f"command:{cmd['name']}",
+                    cmd["name"],
+                    "command",
+                    hit.confidence,
+                    path,
+                    hit.reason,
+                )
+            )
+            framework.add(hit.id)
+
+    # Public code of a published package: whoever installs it may depend on this. Evident can't
+    # see them, so it says so and doesn't invent any.
+    offered: dict[str, Item] = {}
+    for hit in started.values():
+        package = _package_of(syms, hit.id)
+        if package is None:
+            continue
+        framework.add(hit.id)
+        sid = f"package:{package}"
+        if _better(offered.get(sid), hit.confidence, hit.path):
+            at = f"{syms[hit.id]['file']}:{syms[hit.id]['line']}"
+            offered[sid] = Item(
+                sid, package, "package", hit.confidence, [at, *hit.path], hit.reason
+            )
+    out.external = list(offered.values())
 
     # Affected, map layer: from every affected or changed function/model node up to routes.
     starts: list[tuple[str, list[str], str, str | None, int]] = []
@@ -227,7 +289,9 @@ def impact(
     for node in [n for n in node_ids or [] if n in partial and n in idx.nodes]:
         _walk_fields(idx, node, partial[node], mentions, depth, routes, past)
     for rid, item in bridged.items():  # the map layer's path, when it found one, is richer
-        routes.setdefault(rid, item)
+        cur = routes.get(rid)
+        if cur is None or RANK[item.confidence] > RANK[cur.confidence]:
+            routes[rid] = item
     for node, dependent in past:
         sid, up = (f"sym:{i.partition(':')[2]}" for i in (node, dependent))
         if dependent not in routes and up not in reached and sid not in out.cut:
@@ -265,7 +329,7 @@ def impact(
             e.type in ("handles", "guards")
             for e in idx.incoming.get(node, []) + idx.outgoing.get(node, [])
         )
-        if not attached:
+        if not attached and sid not in framework:
             out.dead_ends.append(sid)
 
     # Orphans: changed code with no dependent Evident could find. Not "nothing uses it":
@@ -276,11 +340,16 @@ def impact(
             e.type in ("handles", "guards")
             for e in idx.incoming.get(node, []) + idx.outgoing.get(node, [])
         )
-        if not callers.get(sid) and not attached:
+        if not callers.get(sid) and not attached and sid not in framework:
             out.orphans.append(sid)
 
     # Unknown: relationships of the changed code that Evident can't follow.
-    out.unknown = [r for r in rels if r["status"] == "unresolved" and r["from"] in changed]
+    # A call that might land in a first-party method is reported from that method's side.
+    out.unknown = [
+        r
+        for r in rels
+        if r["status"] == "unresolved" and r["from"] in changed and not r.get("candidates")
+    ]
     return out
 
 
@@ -296,27 +365,74 @@ def _is_object(sym: JSON | None) -> bool:
     )
 
 
-def _app_modules(graph: Graph) -> set[str]:
-    """Modules that run when the app starts: those that register routes, whatever imports them,
-    and everything any of these imports."""
+# Exports Next.js calls or reads by name in a page or layout file: they belong to that route.
+NEXT_EXPORTS = frozenset(
+    {"generateMetadata", "generateStaticParams", "generateViewport", "metadata", "viewport",
+     "revalidate", "dynamic", "dynamicParams", "fetchCache", "runtime", "maxDuration"}
+)  # fmt: skip
+
+
+def _next_pages(graph: Graph, sym: JSON | None) -> list[Node]:
+    if sym is None or sym["name"] not in NEXT_EXPORTS:
+        return []
+    return [
+        n
+        for n in graph.nodes
+        if n.type == "route"
+        and n.attrs.get("framework") == "next-app-router"
+        and n.evidence[0].file == sym["file"]
+    ]
+
+
+def _package_of(syms: dict[str, JSON], sid: str) -> str | None:
+    """The package that offers this symbol, itself or as a public method of a public class."""
+    sym = syms.get(sid)
+    if sym is None:
+        return None
+    owner, _, name = str(sym["name"]).rpartition(".")
+    if owner and not name.startswith("_"):
+        sym = {**syms.get(f"sym:{sym['file']}#{owner}", {}), **sym}
+    package = sym.get("public")
+    return str(package) if package else None
+
+
+def _imports(graph: Graph) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     out: dict[str, list[str]] = {}
     into: dict[str, list[str]] = {}
     for e in graph.edges:
         if e.type == "imports" and e.src.startswith("module:") and e.dst.startswith("module:"):
             out.setdefault(e.src, []).append(e.dst)
             into.setdefault(e.dst, []).append(e.src)
+    return out, into
 
-    def close(start: set[str], nxt: dict[str, list[str]]) -> set[str]:
-        seen, queue = set(start), deque(start)
-        while queue:
-            for n in nxt.get(queue.popleft(), []):
-                if n not in seen:
-                    seen.add(n)
-                    queue.append(n)
-        return seen
 
+def _close(start: set[str], nxt: dict[str, list[str]]) -> set[str]:
+    seen, queue = set(start), deque(start)
+    while queue:
+        for n in nxt.get(queue.popleft(), []):
+            if n not in seen:
+                seen.add(n)
+                queue.append(n)
+    return seen
+
+
+def _app_modules(graph: Graph) -> set[str]:
+    """Modules that run when the app starts: those that register routes, whatever imports them,
+    and everything any of these imports."""
+    out, into = _imports(graph)
     routes = {f"module:{ev.file}" for n in graph.nodes if n.type == "route" for ev in n.evidence}
-    return close(close(routes, into), out)
+    return _close(_close(routes, into), out)
+
+
+def _command_modules(graph: Graph) -> dict[str, str]:
+    """Module -> the first declared command that runs it, directly or by importing it."""
+    out, _ = _imports(graph)
+    names: dict[str, str] = {}
+    for e in graph.entry_points or []:
+        if e["kind"] == "command":
+            for m in _close({f"module:{e['file']}"}, out):
+                names.setdefault(m, e["name"])
+    return names
 
 
 def _ref_on_route(graph: Graph, ref: str) -> bool:
@@ -409,9 +525,17 @@ def _walk_to_routes(
             if h >= depth + 1:
                 past.append((node, dependent))
                 continue
-            seen.add(dependent)
+            if e.type != "guards":  # another path may reach it with more certainty
+                seen.add(dependent)
             new_path = [_edge_ref(e), *p]
             n = idx.nodes[dependent]
+            if n.type == "route" and e.type == "guards":
+                # It runs before the route, which is certain. Whether this route's requests
+                # notice isn't: an app-wide hook often acts on a few of them.
+                why = reason or f"guard: {idx.nodes[node].label} runs before this route"
+                if _better(routes.get(n.id), "low", new_path):
+                    routes[n.id] = Item(n.id, n.label, "route", "low", new_path, why)
+                continue
             if n.type == "route":
                 calls_hops = h + (0 if e.type == "handles" else 1)
                 c = conf if conf == "low" else ("high" if calls_hops <= 1 else "medium")

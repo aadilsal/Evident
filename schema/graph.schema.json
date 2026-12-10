@@ -26,9 +26,14 @@
       "items": { "$ref": "#/$defs/symbol" }
     },
     "relations": {
-      "description": "Since 1.5.0. Relationships between symbols (contains, imports, calls; references since 1.7.0: a symbol handed on as a value, e.g. a handler registered by reference; reads since 1.9.0: the value of a module-level object or constant is used), each with evidence and a status; unresolved ones say why. Calls into packages and built-ins aren't first-party and aren't listed. See docs/edge-taxonomy.md.",
+      "description": "Since 1.5.0. Relationships between symbols (contains, imports, calls; references since 1.7.0: a symbol handed on as a value, e.g. a handler registered by reference; reads since 1.9.0: the value of a module-level object or constant is used; renders since 1.10.0: a component renders another), each with evidence and a status; unresolved ones say why. Calls into packages and built-ins aren't first-party and aren't listed. See docs/edge-taxonomy.md.",
       "type": "array",
       "items": { "$ref": "#/$defs/relation" }
+    },
+    "entryPoints": {
+      "description": "Since 1.10.0. How the repository is run and what it publishes, read from manifests (package.json, pyproject.toml, Dockerfile, Procfile and others) as text. command: a file, or a function in it, that a declared command runs. package: a package other code can install, with the files it exposes.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/entryPoint" }
     },
     "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
     "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
@@ -49,6 +54,35 @@
         "calls": { "$ref": "#/$defs/coverageCategory" }
       }
     },
+    "entryPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "file", "manifest", "line"],
+      "properties": {
+        "kind": { "enum": ["command", "package"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "file": { "$ref": "#/$defs/repoPath" },
+        "manifest": { "$ref": "#/$defs/repoPath" },
+        "line": {
+          "description": "Where the manifest declares it.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "symbol": {
+          "description": "command: the function it calls, when one is named.",
+          "type": "string"
+        },
+        "dir": {
+          "description": "package: the folder it's built from; empty for the root.",
+          "type": "string"
+        },
+        "entries": {
+          "description": "package: the files it exposes. Empty when every file can be imported.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/repoPath" }
+        }
+      }
+    },
     "symbolId": {
       "description": "sym:<file>#<qualified name>",
       "type": "string",
@@ -60,7 +94,7 @@
       "additionalProperties": false,
       "required": ["type", "from", "status", "evidence"],
       "properties": {
-        "type": { "enum": ["contains", "imports", "calls", "references", "reads"] },
+        "type": { "enum": ["contains", "imports", "calls", "references", "reads", "renders"] },
         "from": {
           "description": "A symbol, or the module node (module:<file>) for imports and top-level calls.",
           "anyOf": [{ "$ref": "#/$defs/symbolId" }, { "$ref": "#/$defs/nodeId" }]
@@ -68,6 +102,12 @@
         "to": { "$ref": "#/$defs/symbolId" },
         "status": { "enum": ["resolved", "unresolved"] },
         "reason": { "$ref": "#/$defs/coverageReason" },
+        "candidates": {
+          "description": "Since 1.10.0. First-party methods an unresolved call may run: the receiver's type isn't known (unknown-receiver), or a subclass replaces the method (overridden).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/symbolId" }
+        },
         "subject": {
           "description": "The unresolved call or import as written.",
           "type": "string",
@@ -100,6 +140,11 @@
         "endLine": { "type": "integer", "minimum": 1 },
         "status": { "enum": ["resolved", "suspected", "unresolved"] },
         "reason": { "$ref": "#/$defs/coverageReason" },
+        "public": {
+          "description": "Since 1.10.0. The published package that offers this symbol to code outside the repository. Who uses it there isn't known.",
+          "type": "string",
+          "minLength": 1
+        },
         "factory": {
           "description": "Since 1.6.0. For a suspected binding: the first-party function whose call makes it (`h = make_handler()`).",
           "$ref": "#/$defs/symbolId"

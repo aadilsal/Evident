@@ -130,6 +130,9 @@ def call_target(project: Project, file: str, scope: str, c: list[str]) -> FnKey 
                     hit = _method_of(project, held, c[2])
                 return hit
         return None
+    if c[0].endswith("()"):  # `Report(x).build()`
+        built = project.class_ref(file, c[0][:-2].split("."))
+        return _method_of(project, built, c[1])
     if len(c) == 2:
         local = project.local_binding(file, scope, c[0])
         ctor = (local or {}).get("new") or (local or {}).get("callee")

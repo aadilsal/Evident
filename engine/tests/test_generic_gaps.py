@@ -139,7 +139,7 @@ def test_a_nested_function_is_used_by_the_function_around_it(
         "sym:app.py#outer",
         "sym:app.py#entry",
     }
-    assert _ids(out, "unknown") == set()
+    assert _ids(out, "unknown") == {"sym:app.py#entry"}  # where the chain ends, unused
 
 
 # --- F-009: typing.overload --------------------------------------------------------------------
@@ -242,7 +242,7 @@ def test_running_a_formatter_is_low_and_says_so(
     _write(repo, {"a.js": "class A {\n  go (a) { return a; }\n}\nmodule.exports = new A();\n"})
     out = _diff(repo, capsys)
     assert out["summary"].startswith("Change risk assessment: LOW.")
-    assert "formatting or comments only: 1 of 1 hunks" in out["summary"]
+    assert "formatting, comments or types only: 1 of 1 hunks" in out["summary"]
     assert _ids(out, "changed") == set()
 
 

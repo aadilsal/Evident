@@ -55,6 +55,9 @@ VALUE_PARENTS = frozenset(
         "assignment_expression",
         "variable_declarator",
         "spread_element",
+        "ternary_expression",  # `const useT = inApp ? appT : pageT`
+        "binary_expression",  # `const log = custom || fallback`
+        "jsx_expression",  # `onClick={save}`
     }
 )
 # Objects whose computed keys define module-level names.
@@ -86,6 +89,9 @@ class _Summary:
         params = _param_names(node)
         if params:
             self.scopes[key]["params"] = params
+        annos = _param_types(node)
+        if annos:
+            self.scopes[key]["annos"] = annos
         self.fn_keys[_span(node)] = key
         return key
 
@@ -181,6 +187,10 @@ class _Summary:
                 c = chain(node.child_by_field_name("constructor"))
                 if c:
                     self._record_call(scope, c, node, new=True)
+            elif t in ("jsx_opening_element", "jsx_self_closing_element"):
+                tag = chain(node.child_by_field_name("name"))
+                if tag and (len(tag) > 1 or not tag[0][:1].islower()):  # <div> is the browser's
+                    self.scopes[scope].setdefault("jsx", []).append([tag, line(node)])
             elif t == "member_expression":
                 self._value_ref(node, scope)
                 obj = node.child_by_field_name("object")
@@ -251,6 +261,12 @@ class _Summary:
             return
         if p.type == "pair" and p.child_by_field_name("value") != node:
             return
+        if p.type == "ternary_expression" and p.child_by_field_name("condition") == node:
+            return
+        if p.type == "binary_expression" and text(p.child_by_field_name("operator")) not in (
+            "||", "??", "&&",
+        ):  # fmt: skip
+            return
         c = [text(node)] if node.type == "shorthand_property_identifier" else chain(node)
         if c and len(c) <= 3:
             entry = [c, line(node)]
@@ -315,13 +331,15 @@ class _Summary:
         if fn.type == "import":
             spec = _first_string_arg(node)
             if spec:
-                self.imports.append(
-                    {"spec": spec, "line": line(node), "names": [], "kind": "dynamic"}
-                )
+                imp: JSON = {"spec": spec, "line": line(node), "names": [], "kind": "dynamic"}
+                member = _then_member(node)
+                if member:
+                    imp["member"] = member
+                self.imports.append(imp)
             else:
                 self.dyn_imports.append(line(node))
             return
-        c = chain(fn)
+        c = callee_chain(fn) or _on_new(fn)  # also `require('./store').get()`
         if c is None:
             return
         if c == ["require"]:
@@ -372,6 +390,17 @@ class _Summary:
             expr = node.named_children[0]
             if expr.type == "assignment_expression":
                 self._cjs_export(expr)
+        elif t == "if_statement":  # `if (sql) { module.exports = a } else { module.exports = b }`
+            blocks = [node.child_by_field_name(k) for k in ("consequence", "alternative")]
+            for block in (b for b in blocks if b is not None):
+                inner = block if block.type == "statement_block" else block.named_children[-1]
+                for stmt in inner.named_children if inner.type == "statement_block" else []:
+                    expr = stmt.named_children[0] if stmt.named_children else stmt
+                    if expr.type == "assignment_expression":
+                        if "default" in self.exports and _is_module_exports(expr):
+                            # Two possible exports: one is followed, the other is a known gap.
+                            self.dyn_defs.append(line(expr))
+                        self._cjs_export(expr)
 
     def _import(self, node: ts.Node) -> None:
         if any(c.type == "type" for c in node.children):
@@ -498,6 +527,18 @@ class _Summary:
         value_desc = text_desc(v)
         if value_desc is not None:
             info["value"] = value_desc
+        if v.type == "object":  # `const api = { get, save: store.put }`: what each name holds
+            members = {}
+            for prop in v.named_children:
+                if prop.type == "shorthand_property_identifier":
+                    members[text(prop)] = text(prop)
+                elif prop.type == "pair":
+                    held = chain(prop.child_by_field_name("value"))
+                    if held is not None and len(held) <= 2:
+                        key = text(prop.child_by_field_name("key")).strip("'\"")
+                        members[key] = ".".join(held)
+            if members:
+                info["members"] = members
         if name == "config":
             info["strings"] = _strings(v)[:MAX_STRINGS]
         self.vars[name] = info
@@ -523,6 +564,8 @@ class _Summary:
             decos = [d for d in node.parent.children if d.type == "decorator"] + decos
         if decos:
             info["decorators"] = [_decorator(d) for d in decos]
+            info["from"] = min(line(d) for d in decos)  # `@Module({providers: [...]})` is the class
+            info["uses"] = _used(decos)
         heritage = next((c for c in node.named_children if c.type == "class_heritage"), None)
         if heritage is not None:
             ext = next((c for c in heritage.named_children if c.type == "extends_clause"), heritage)
@@ -535,11 +578,13 @@ class _Summary:
         fields: JSON = {}
         methods: JSON = {}
         pending: list[JSON] = []
+        marks: list[ts.Node] = []
         for member in body.named_children if body is not None else []:
             if member.type == "comment":
                 continue  # `@Get() // note` still decorates the next method
             if member.type == "decorator":
                 pending.append(_decorator(member))
+                marks.append(member)
                 continue
             if member.type == "method_definition":
                 mname = text(member.child_by_field_name("name"))
@@ -549,6 +594,7 @@ class _Summary:
                     entry: JSON = {"line": line(member), "end": end_line(member)}
                     if pending:
                         entry["decorators"] = pending
+                        entry["uses"] = _used(marks)
                     methods[mname] = entry
             elif member.type in ("public_field_definition", "field_definition"):
                 fname = text(member.child_by_field_name("name"))
@@ -561,7 +607,11 @@ class _Summary:
                     field["decorators"] = pending + own
                 if fname:
                     fields[fname] = field
-            pending = []
+                if own or marks:
+                    nodes = [*marks, *[d for d in member.children if d.type == "decorator"]]
+                    for used, at in _used(nodes).items():
+                        info.setdefault("uses", {}).setdefault(used, at)
+            pending, marks = [], []
         if fields:
             info["fields"] = fields
         if methods:
@@ -599,6 +649,13 @@ class _Summary:
                         self._cjs_reexport(inner, key, val)
                     elif val is not None and val.type == "identifier":
                         self.exports[key] = text(val)
+                    elif (
+                        val is not None
+                        and key not in self.vars
+                        and val.type in ("call_expression", "new_expression", "member_expression")
+                    ):  # `{ auth: new AuthController(), user: auth.user }`
+                        self._pseudo_var(key, val)
+                        self.exports[key] = key
             self._pseudo_var("default", right)
             self.exports["default"] = "default"
         else:
@@ -716,6 +773,35 @@ def _param_names(fn: ts.Node) -> list[str]:
     return out
 
 
+def _param_types(fn: ts.Node) -> JSON:
+    """`(svc: UserService)` -> {"svc": "UserService"}."""
+    params = fn.child_by_field_name("parameters")
+    out: JSON = {}
+    for p in params.named_children if params is not None else []:
+        name, kind = p.child_by_field_name("pattern"), p.child_by_field_name("type")
+        if name is not None and kind is not None and name.type == "identifier":
+            out[text(name)] = text(kind).lstrip(":").strip()[:MAX_TEXT_LEN]
+    return out
+
+
+def _then_member(call: ts.Node) -> str | None:
+    """`import('./charts').then((m) => m.Bar)` -> "Bar"."""
+    member = call.parent
+    outer = member.parent if member is not None and member.type == "member_expression" else None
+    if outer is None or outer.type != "call_expression":
+        return None
+    args = outer.child_by_field_name("arguments")
+    fn = args.named_children[0] if args is not None and args.named_children else None
+    body = fn.child_by_field_name("body") if fn is not None else None
+    if body is None:
+        return None
+    body = unwrap(body)
+    if body.type == "object":  # `=> ({ default: m.Bar })`
+        pair = next((p for p in body.named_children if p.type == "pair"), None)
+        body = (pair.child_by_field_name("value") if pair is not None else None) or body
+    return text(body.child_by_field_name("property")) if body.type == "member_expression" else None
+
+
 def _deco_arg(node: ts.Node) -> JSON:
     n = unwrap(node)
     value = string_value(n)
@@ -751,6 +837,38 @@ def _deco_arg(node: ts.Node) -> JSON:
             "args": [_deco_arg(a) for a in args.named_children] if args is not None else [],
         }
     return text_desc(n) or {"k": "other"}
+
+
+def _is_module_exports(expr: ts.Node) -> bool:
+    return chain(expr.child_by_field_name("left")) == ["module", "exports"]
+
+
+def _on_new(fn: ts.Node) -> list[str] | None:
+    """`new Report(x).build()` -> ["Report()", "build"]: a method of an object built in place."""
+    if fn.type != "member_expression":
+        return None
+    obj = fn.child_by_field_name("object")
+    obj = unwrap(obj) if obj is not None else None
+    if obj is None or obj.type != "new_expression":
+        return None
+    c = chain(obj.child_by_field_name("constructor"))
+    return [".".join(c) + "()", text(fn.child_by_field_name("property"))] if c else None
+
+
+def _used(decorators: list[ts.Node]) -> dict[str, int]:
+    """Names decorators use: the decorator itself when it stands alone, and its arguments."""
+    out: dict[str, int] = {}
+    for d in decorators:
+        stack = list(d.named_children)
+        while stack:
+            n = stack.pop()
+            if n.type in ("identifier", "shorthand_property_identifier"):
+                p = n.parent
+                receiver = p is not None and p.type == "member_expression"
+                if not receiver:  # `@router.get()`: registering, not using
+                    out.setdefault(text(n), line(n))
+            stack.extend(n.named_children)
+    return out
 
 
 def _decorator(node: ts.Node) -> JSON:

@@ -1,18 +1,364 @@
 {
   "graph": {
-    "schemaVersion": "1.2.0",
-    "engineVersion": "0.2.0",
+    "schemaVersion": "1.10.0",
+    "engineVersion": "0.6.0-dev.26",
     "repo": {
       "host": "local",
       "name": "express-prisma",
-      "sha": "a5255e8389d85044b0f1309d08156485ceb651a8",
-      "worktreeHash": "a5255e8389d85044b0f1309d08156485ceb651a8",
+      "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4",
+      "worktreeHash": "a42f60712f684e35f01aa6b8f463e36c72b880c4",
       "analyzedAt": "2026-01-01T00:00:00Z"
     },
     "stack": {
       "detected": ["Express", "Prisma"],
       "adapters": ["Prisma", "Express"]
     },
+    "coverage": {
+      "files": {
+        "discovered": 7,
+        "resolved": 7,
+        "byReason": {},
+        "unresolved": []
+      },
+      "dependencies": {
+        "discovered": 6,
+        "resolved": 6,
+        "byReason": {},
+        "unresolved": []
+      },
+      "routes": {
+        "discovered": 6,
+        "resolved": 6,
+        "byReason": {},
+        "unresolved": []
+      },
+      "symbols": {
+        "discovered": 2,
+        "resolved": 2,
+        "byReason": {},
+        "unresolved": []
+      },
+      "calls": {
+        "discovered": 1,
+        "resolved": 1,
+        "byReason": {},
+        "unresolved": []
+      }
+    },
+    "symbols": [
+      {
+        "id": "sym:src/lib/billing.ts#chargeCustomer",
+        "kind": "function",
+        "name": "chargeCustomer",
+        "file": "src/lib/billing.ts",
+        "line": 5,
+        "endLine": 7,
+        "status": "resolved",
+        "nodeId": "function:src/lib/billing.ts#chargeCustomer"
+      },
+      {
+        "id": "sym:src/middleware/auth.ts#requireAuth",
+        "kind": "function",
+        "name": "requireAuth",
+        "file": "src/middleware/auth.ts",
+        "line": 3,
+        "endLine": 8,
+        "status": "resolved",
+        "nodeId": "middleware:src/middleware/auth.ts#requireAuth"
+      },
+      {
+        "id": "sym:src/app.ts#app",
+        "kind": "binding",
+        "name": "app",
+        "file": "src/app.ts",
+        "line": 6,
+        "endLine": 6,
+        "status": "resolved"
+      },
+      {
+        "id": "sym:src/db.ts#db",
+        "kind": "binding",
+        "name": "db",
+        "file": "src/db.ts",
+        "line": 3,
+        "endLine": 3,
+        "status": "resolved"
+      },
+      {
+        "id": "sym:src/lib/billing.ts#stripe",
+        "kind": "binding",
+        "name": "stripe",
+        "file": "src/lib/billing.ts",
+        "line": 3,
+        "endLine": 3,
+        "status": "resolved"
+      },
+      {
+        "id": "sym:src/routes/invoices.ts#CreateInvoice",
+        "kind": "binding",
+        "name": "CreateInvoice",
+        "file": "src/routes/invoices.ts",
+        "line": 8,
+        "endLine": 8,
+        "status": "resolved"
+      },
+      {
+        "id": "sym:src/routes/invoices.ts#invoicesRouter",
+        "kind": "binding",
+        "name": "invoicesRouter",
+        "file": "src/routes/invoices.ts",
+        "line": 6,
+        "endLine": 6,
+        "status": "resolved"
+      },
+      {
+        "id": "sym:src/routes/users.ts#usersRouter",
+        "kind": "binding",
+        "name": "usersRouter",
+        "file": "src/routes/users.ts",
+        "line": 4,
+        "endLine": 4,
+        "status": "resolved"
+      }
+    ],
+    "relations": [
+      {
+        "type": "calls",
+        "from": "module:src/routes/invoices.ts",
+        "to": "sym:src/lib/billing.ts#chargeCustomer",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/routes/invoices.ts",
+            "startLine": 17,
+            "endLine": 17,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "imports",
+        "from": "module:src/app.ts",
+        "to": "sym:src/middleware/auth.ts#requireAuth",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/app.ts",
+            "startLine": 2,
+            "endLine": 2,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "imports",
+        "from": "module:src/routes/invoices.ts",
+        "to": "sym:src/lib/billing.ts#chargeCustomer",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/routes/invoices.ts",
+            "startLine": 4,
+            "endLine": 4,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "module:src/app.ts",
+        "to": "sym:src/app.ts#app",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/app.ts",
+            "startLine": 7,
+            "endLine": 7,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/app.ts",
+            "startLine": 9,
+            "endLine": 9,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/app.ts",
+            "startLine": 10,
+            "endLine": 10,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/app.ts",
+            "startLine": 11,
+            "endLine": 11,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "module:src/app.ts",
+        "to": "sym:src/routes/invoices.ts#invoicesRouter",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/app.ts",
+            "startLine": 11,
+            "endLine": 11,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "module:src/app.ts",
+        "to": "sym:src/routes/users.ts#usersRouter",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/app.ts",
+            "startLine": 10,
+            "endLine": 10,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "module:src/routes/invoices.ts",
+        "to": "sym:src/db.ts#db",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/routes/invoices.ts",
+            "startLine": 11,
+            "endLine": 11,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/routes/invoices.ts",
+            "startLine": 16,
+            "endLine": 16,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "module:src/routes/invoices.ts",
+        "to": "sym:src/routes/invoices.ts#CreateInvoice",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/routes/invoices.ts",
+            "startLine": 15,
+            "endLine": 15,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "module:src/routes/invoices.ts",
+        "to": "sym:src/routes/invoices.ts#invoicesRouter",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/routes/invoices.ts",
+            "startLine": 10,
+            "endLine": 10,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/routes/invoices.ts",
+            "startLine": 14,
+            "endLine": 14,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "module:src/routes/users.ts",
+        "to": "sym:src/db.ts#db",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/routes/users.ts",
+            "startLine": 7,
+            "endLine": 7,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/routes/users.ts",
+            "startLine": 12,
+            "endLine": 12,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/routes/users.ts",
+            "startLine": 18,
+            "endLine": 18,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "module:src/routes/users.ts",
+        "to": "sym:src/routes/users.ts#usersRouter",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/routes/users.ts",
+            "startLine": 6,
+            "endLine": 6,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/routes/users.ts",
+            "startLine": 11,
+            "endLine": 11,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          },
+          {
+            "file": "src/routes/users.ts",
+            "startLine": 17,
+            "endLine": 17,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "reads",
+        "from": "sym:src/lib/billing.ts#chargeCustomer",
+        "to": "sym:src/lib/billing.ts#stripe",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/lib/billing.ts",
+            "startLine": 6,
+            "endLine": 6,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      },
+      {
+        "type": "references",
+        "from": "module:src/app.ts",
+        "to": "sym:src/middleware/auth.ts#requireAuth",
+        "status": "resolved",
+        "evidence": [
+          {
+            "file": "src/app.ts",
+            "startLine": 11,
+            "endLine": 11,
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
+          }
+        ]
+      }
+    ],
     "nodes": [
       {
         "id": "envVar:API_TOKEN",
@@ -25,7 +371,7 @@
             "file": "src/middleware/auth.ts",
             "startLine": 4,
             "endLine": 4,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -44,7 +390,7 @@
             "file": "prisma/schema.prisma",
             "startLine": 3,
             "endLine": 3,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -63,7 +409,7 @@
             "file": "src/lib/billing.ts",
             "startLine": 3,
             "endLine": 3,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -82,7 +428,7 @@
             "file": "src/lib/billing.ts",
             "startLine": 5,
             "endLine": 7,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -101,7 +447,7 @@
             "file": "src/app.ts",
             "startLine": 9,
             "endLine": 9,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -121,7 +467,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 10,
             "endLine": 12,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -141,7 +487,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 14,
             "endLine": 19,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -163,7 +509,7 @@
             "file": "src/routes/users.ts",
             "startLine": 11,
             "endLine": 14,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -183,7 +529,7 @@
             "file": "src/routes/users.ts",
             "startLine": 17,
             "endLine": 20,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -204,7 +550,7 @@
             "file": "src/routes/users.ts",
             "startLine": 6,
             "endLine": 9,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -224,7 +570,7 @@
             "file": "src/middleware/auth.ts",
             "startLine": 3,
             "endLine": 8,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -245,7 +591,7 @@
             "file": "prisma/schema.prisma",
             "startLine": 27,
             "endLine": 30,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -275,7 +621,7 @@
             "file": "prisma/schema.prisma",
             "startLine": 17,
             "endLine": 25,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -318,7 +664,7 @@
             "file": "prisma/schema.prisma",
             "startLine": 10,
             "endLine": 15,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -359,7 +705,7 @@
             "file": "src/app.ts",
             "startLine": 1,
             "endLine": 1,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -378,7 +724,7 @@
             "file": "src/db.ts",
             "startLine": 1,
             "endLine": 1,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -397,7 +743,7 @@
             "file": "src/lib/billing.ts",
             "startLine": 1,
             "endLine": 1,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -416,7 +762,7 @@
             "file": "src/middleware/auth.ts",
             "startLine": 1,
             "endLine": 1,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -435,7 +781,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 1,
             "endLine": 1,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -454,7 +800,7 @@
             "file": "src/routes/users.ts",
             "startLine": 1,
             "endLine": 1,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -473,7 +819,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 10,
             "endLine": 12,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -495,7 +841,7 @@
             "file": "src/routes/users.ts",
             "startLine": 6,
             "endLine": 9,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -517,7 +863,7 @@
             "file": "src/routes/users.ts",
             "startLine": 11,
             "endLine": 14,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -539,7 +885,7 @@
             "file": "src/app.ts",
             "startLine": 9,
             "endLine": 9,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -561,7 +907,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 14,
             "endLine": 19,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -583,7 +929,7 @@
             "file": "src/routes/users.ts",
             "startLine": 17,
             "endLine": 20,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -605,7 +951,7 @@
             "file": "src/lib/billing.ts",
             "startLine": 1,
             "endLine": 1,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -627,7 +973,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 17,
             "endLine": 17,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -643,7 +989,7 @@
             "file": "src/app.ts",
             "startLine": 11,
             "endLine": 11,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -659,7 +1005,7 @@
             "file": "src/app.ts",
             "startLine": 11,
             "endLine": 11,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -675,7 +1021,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 10,
             "endLine": 10,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -691,7 +1037,7 @@
             "file": "src/routes/users.ts",
             "startLine": 6,
             "endLine": 6,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -707,7 +1053,7 @@
             "file": "src/routes/users.ts",
             "startLine": 11,
             "endLine": 11,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -723,7 +1069,7 @@
             "file": "src/app.ts",
             "startLine": 9,
             "endLine": 9,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -739,7 +1085,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 14,
             "endLine": 14,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -755,7 +1101,7 @@
             "file": "src/routes/users.ts",
             "startLine": 17,
             "endLine": 17,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -771,7 +1117,7 @@
             "file": "src/app.ts",
             "startLine": 2,
             "endLine": 2,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -787,7 +1133,7 @@
             "file": "src/app.ts",
             "startLine": 3,
             "endLine": 3,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -803,7 +1149,7 @@
             "file": "src/app.ts",
             "startLine": 4,
             "endLine": 4,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -819,7 +1165,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 3,
             "endLine": 3,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -835,7 +1181,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 4,
             "endLine": 4,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -851,7 +1197,7 @@
             "file": "src/routes/users.ts",
             "startLine": 2,
             "endLine": 2,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -867,7 +1213,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 11,
             "endLine": 11,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -886,7 +1232,7 @@
             "file": "src/routes/users.ts",
             "startLine": 12,
             "endLine": 12,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -905,7 +1251,7 @@
             "file": "src/routes/users.ts",
             "startLine": 7,
             "endLine": 7,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -924,7 +1270,7 @@
             "file": "src/middleware/auth.ts",
             "startLine": 4,
             "endLine": 4,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -940,7 +1286,7 @@
             "file": "prisma/schema.prisma",
             "startLine": 20,
             "endLine": 20,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -959,7 +1305,7 @@
             "file": "prisma/schema.prisma",
             "startLine": 14,
             "endLine": 14,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -978,7 +1324,7 @@
             "file": "src/lib/billing.ts",
             "startLine": 6,
             "endLine": 6,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -994,7 +1340,7 @@
             "file": "src/lib/billing.ts",
             "startLine": 1,
             "endLine": 1,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -1010,7 +1356,7 @@
             "file": "src/routes/invoices.ts",
             "startLine": 16,
             "endLine": 16,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -1029,7 +1375,7 @@
             "file": "src/routes/users.ts",
             "startLine": 18,
             "endLine": 18,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ],
         "attrs": {
@@ -1128,7 +1474,7 @@
             "file": "src/lib/billing.ts",
             "startLine": 3,
             "endLine": 3,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -1143,7 +1489,7 @@
             "file": "src/routes/users.ts",
             "startLine": 18,
             "endLine": 18,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -1158,7 +1504,7 @@
             "file": "prisma/schema.prisma",
             "startLine": 27,
             "endLine": 30,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       },
@@ -1173,7 +1519,7 @@
             "file": "src/routes/users.ts",
             "startLine": 18,
             "endLine": 18,
-            "sha": "a5255e8389d85044b0f1309d08156485ceb651a8"
+            "sha": "a42f60712f684e35f01aa6b8f463e36c72b880c4"
           }
         ]
       }

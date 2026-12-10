@@ -233,6 +233,7 @@ class Graph:
     coverage: JSON | None = None  # since schema 1.3.0; see evident.coverage
     symbols: list[JSON] | None = None  # since schema 1.4.0; see evident.symbols
     relations: list[JSON] | None = None  # since schema 1.5.0; docs/edge-taxonomy.md
+    entry_points: list[JSON] | None = None  # since schema 1.10.0; see evident.entrypoints
 
     def to_dict(self) -> JSON:
         d: JSON = {
@@ -248,6 +249,8 @@ class Graph:
             d["symbols"] = self.symbols
         if self.relations is not None:
             d["relations"] = self.relations
+        if self.entry_points is not None:
+            d["entryPoints"] = self.entry_points
         d.update(
             nodes=[n.to_dict() for n in self.nodes],
             edges=[e.to_dict() for e in self.edges],
@@ -270,6 +273,7 @@ class Graph:
             d.get("coverage"),
             d.get("symbols"),
             d.get("relations"),
+            d.get("entryPoints"),
         )
 
     def check_integrity(self) -> list[str]:

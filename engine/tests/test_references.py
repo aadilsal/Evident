@@ -28,11 +28,10 @@ def test_a_handler_registered_by_reference_reaches_its_route(
     # `app.get('/items', handlers.list)` registers `list` without calling it
     assert ("route", "GET /items  [high]", ("src/app.js:8",)) in rows
 
-    # A singleton's method re-exported as an object isn't resolved (yet): it's an honest
-    # unknown, not a silent LOW. So is an exported function nothing visibly imports: exporting
-    # is exposure, not use.
+    # An exported function nothing visibly imports is an honest unknown, not a silent LOW:
+    # exporting is exposure, not use. (A singleton's method handed on is resolved since 2.5.)
     unknown = sorted(r["message"].split(":")[0] for r in out["results"] if r["type"] == "unknown")
-    assert unknown == ["AuthController.user", "formatInvoice"]
+    assert unknown == ["formatInvoice"]
     risk = {r["attrs"]["rule"] for r in out["results"] if r["type"] == "risk"}
     assert {"unknown-dependents", "public-entry-point"} <= risk
     assert out["summary"].startswith("Change risk assessment: MEDIUM.")

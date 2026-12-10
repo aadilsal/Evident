@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -14,7 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from evident import cache
+from evident import cache, entrypoints
 from evident.coverage import Inventory, is_other_source
 from evident.coverage import summary as coverage_summary
 from evident.extract import FileFacts, extract_file, is_parsed
@@ -270,7 +271,10 @@ def _analyze_dir(
         fresh.add(rel)
         entries[rel] = cache.FileEntry(st.st_size, st.st_mtime_ns, digest, FileFacts())
 
-    worktree_hash = _sha1("\n".join(f"{p}\0{e.hash}" for p, e in sorted(entries.items())).encode())
+    inventory.entry_points = entrypoints.read(root)
+    state_of = [f"{p}\0{e.hash}" for p, e in sorted(entries.items())]
+    state_of.append(json.dumps(inventory.entry_points, sort_keys=True))
+    worktree_hash = _sha1("\n".join(state_of).encode())
     sha = sha or worktree_hash
     unchanged = previous is not None and not fresh and set(previous) == set(entries)
     state: CacheState = "miss" if previous is None else "hit" if unchanged else "partial"

@@ -162,6 +162,8 @@ evident symbol process_payment  # what contains it, what it calls, what calls it
 evident diff HEAD~1 HEAD       # change risk assessment (LOW/MEDIUM/HIGH and why) + impact, with evidence paths
 ```
 
+`evident diff` shows what a change may reach, the evidence for each claim, and where its analysis stops. It doesn't find every affected part, LOW doesn't mean safe to merge, and it can't see who uses your package from outside. React components are followed where they're rendered by name, not when they're picked at runtime ([what it follows](docs/impact-taxonomy.md)).
+
 `evident export --format md --out docs/architecture.md` writes a commit-stamped architecture report in which every row cites `file:line`; `--format json` prints the graph.
 
 `evident open` serves the interactive map for the repo on `127.0.0.1` (no Node, nothing uploaded). `evident share` uploads the graph's metadata, never code, to the hosted viewer and prints an expiring link; it asks first, and `evident share --delete ID` removes it early.

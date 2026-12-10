@@ -112,7 +112,7 @@ def test_a_script_outside_the_app_isnt_start_up(
 ) -> None:
     files = {**APP, "tool.py": "def job():\n    return 1\n\n\njob()\n"}
     out = _change(tmp_path, capsys, files, "tool.py", "return 1", "return 2")
-    assert _rules(out) == set()
+    assert _rules(out) == {"command-impact"}  # whoever runs the script notices, the app doesn't
 
 
 def test_a_changed_constant_reaches_the_code_that_reads_it(

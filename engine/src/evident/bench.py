@@ -411,7 +411,8 @@ def score_pr(diff: JSON, labels: JSON) -> JSON:
     # change itself edits is reported as `changed`, so it counts as found and, when labelled,
     # as a confirmed claim. Module-level callers (`module:`) and, since v0.5, module-level
     # objects (kind binding) have no label vocabulary and aren't scored either way.
-    edited = {r["id"]: r for r in rows if r.get("type") == "changed" and r.get("id")}
+    # Since v0.6 the same holds for a route the change removes (`removed`, with its id).
+    edited = {r["id"]: r for r in rows if r.get("type") in ("changed", "removed") and r.get("id")}
     for i, r in edited.items():
         reported.setdefault(i, r)
     claims = {

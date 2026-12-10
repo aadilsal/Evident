@@ -329,3 +329,23 @@ def test_more_prs_continue_the_round_robin_without_repeats() -> None:
     assert [(p["id"], p["repo"], p["number"]) for p in picked] == [
         ("pr-002", "b", 9), ("pr-003", "a", 2), ("pr-004", "b", 8), ("pr-005", "b", 7),
     ]  # fmt: skip
+
+
+def test_corrected_labels_are_scored_apart_from_the_originals(tmp_path: Path) -> None:
+    """An audit adds to a second file. The first score never moves (scorer v0.6)."""
+    from evident.prbench import summarize
+
+    folder = tmp_path / "pr-051"
+    folder.mkdir()
+    original = "affected:\n  - id: route:GET /a\n"
+    (folder / "impacted.yaml").write_text(original, encoding="utf-8")
+    row = {"type": "affected", "id": "sym:a.py#f", "attrs": {"confidence": "high"}}
+    gone = {"type": "removed", "id": "route:GET /a", "attrs": {}}  # found, when labelled
+    run = [{"id": "pr-051", "repo": "o/r", "risk": "MEDIUM", "diff": {"results": [row, gone]}}]
+    before = summarize(run, tmp_path)["blind-1"]
+    assert (before["recall"], before["precision"]) == (1.0, 0.5)
+
+    (folder / "corrections.yaml").write_text("add:\n  - id: sym:a.py#f\n", encoding="utf-8")
+    assert summarize(run, tmp_path)["blind-1"] == before
+    assert summarize(run, tmp_path, corrected=True)["blind-1"]["precision"] == 1.0
+    assert (folder / "impacted.yaml").read_text(encoding="utf-8") == original

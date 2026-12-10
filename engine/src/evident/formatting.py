@@ -3,8 +3,9 @@
 `git diff -w` can't answer this safely: in Python, moving a line into an `if` is a
 whitespace-only diff that changes behaviour, and a wrong "formatting only" is a silent LOW. So
 both versions are parsed, and a hunk is formatting only when the tokens it touches are the same
-on both sides, in the same order and at the same place in the syntax tree. Comments, quote
-style, optional trailing commas and JS semicolons don't count. Anything doubtful is a change.
+on both sides, in the same order and at the same place in the syntax tree. Comments, docstrings,
+TypeScript type declarations, quote style, optional trailing commas and JS semicolons don't
+count. Anything doubtful is a change.
 """
 
 from __future__ import annotations
@@ -26,6 +27,10 @@ _IMPORTS = (
     "/module/import_statement/",
     "/module/import_from_statement/",
 )
+_NEVER_RUNS = frozenset(
+    {"comment", "html_comment", "line_continuation", "interface_declaration",
+     "type_alias_declaration"}
+)  # fmt: skip
 _CLOSERS = frozenset({")", "]", "}"})
 # A trailing comma only means nothing in these: `x[1,]` and `(1,)` are tuples.
 _COMMA_OPTIONAL = frozenset(
@@ -52,7 +57,8 @@ def tokens(path: str, source: str) -> list[Token] | None:
     stack: list[tuple[ts.Node, str]] = [(tree.root_node, "")]
     while stack:
         node, where = stack.pop()
-        if node.type in ("comment", "html_comment", "line_continuation"):
+        declared = node.child_by_field_name("declaration")  # `export interface X`
+        if (declared or node).type in _NEVER_RUNS or (python and _is_docstring(node)):
             continue
         if node.child_count and node.type not in _WHOLE:
             inside = f"{where}/{node.type}"
@@ -64,6 +70,16 @@ def tokens(path: str, source: str) -> list[Token] | None:
         if value or node.type in _WHOLE:
             out.append(Token(line(node), end_line(node), (f"{where}/{node.type}", value)))
     return out
+
+
+def _is_docstring(node: ts.Node) -> bool:
+    """A string standing alone as a statement: documentation, evaluated to nothing."""
+    return (
+        node.type == "expression_statement"
+        and len(node.named_children) == 1
+        and node.named_children[0].type == "string"
+        and not any(c.type == "interpolation" for c in node.named_children[0].named_children)
+    )
 
 
 def _optional(node: ts.Node, python: bool) -> bool:

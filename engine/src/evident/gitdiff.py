@@ -13,9 +13,10 @@ from pathlib import Path
 from typing import Any
 
 from evident.coverage import OTHER_SOURCE
-from evident.extract import PARSED_SUFFIXES
+from evident.entrypoints import is_inert
+from evident.extract import PARSED_SUFFIXES, FileFacts, extract_file
 from evident.formatting import Hunk, formatting_hunks, import_hunks, tokens
-from evident.models import JSON, AnalysisError, Graph, UsageError
+from evident.models import JSON, AnalysisError, Graph, Node, RepoInfo, UsageError
 from evident.repo import _git
 
 _HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
@@ -26,6 +27,7 @@ _TRIVIAL = re.compile(
 )
 _SAFE_DIFF = ["--no-ext-diff", "--no-textconv", "--no-renames", "--no-color", "-U0"]
 NODE_TYPES = frozenset({"route", "model", "middleware"})
+MIGRATION = re.compile(r"(^|/)(migrations|alembic/versions)/|\.sql$")
 
 
 @dataclass
@@ -53,6 +55,7 @@ class Change:
     not_analysed: list[str] = field(default_factory=list)  # changed files Evident doesn't parse
     unparsed_source: list[str] = field(default_factory=list)  # changed .go/.java/…: a blind spot
     out_of_scope: list[str] = field(default_factory=list)  # tests, bundles: excluded on purpose
+    unread: list[str] = field(default_factory=list)  # changed, not read, and it may matter
 
 
 def rev(root: Path, name: str) -> str:
@@ -94,6 +97,13 @@ def file_changes(root: Path, base: str, head: str | None) -> list[FileChange]:
             cur.added.append((n_start, n_count))
             cur.hunks.append((o_start, o_count, n_start, n_count))
     return [f for f in files if not f.path.startswith(".evident/")]
+
+
+def _is_test(path: str) -> bool:
+    from evident.analyze import MAYBE_TEST_DIRS, TEST_DIRS, TEST_FILE
+
+    *dirs, name = path.split("/")
+    return bool(TEST_FILE.search(name) or (TEST_DIRS | MAYBE_TEST_DIRS) & set(dirs))
 
 
 def _out_of_scope(path: str) -> bool:
@@ -306,6 +316,8 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
             change.not_analysed.append(f.path)
             if f.path.lower().endswith(OTHER_SOURCE):
                 change.unparsed_source.append(f.path)
+            elif not is_inert(f.path) and not _is_test(f.path) and not MIGRATION.search(f.path):
+                change.unread.append(f.path)
             continue
         excluded = (
             _out_of_scope(f.path)
@@ -314,10 +326,16 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
         )
         if excluded:
             change.out_of_scope.append(f.path)
+            if not is_inert(f.path) and not _is_test(f.path):
+                change.unread.append(f.path)  # vendored or generated, and shipped all the same
             continue
         if f.status == "deleted":
             change.hunks += 1
-            continue  # its symbols show up as removed
+            if base_definitions(root, base, f.path):
+                change.mapped += 1  # its symbols show up as removed
+            else:
+                change.unmapped.append(f"{f.path}:1")
+            continue
         cosmetic, imports = _quiet_hunks(root, base, f)
         syms |= _rebound(root, base, f, by_file.get(f.path, [])) if f.hunks else set()
         f.formatting = bool(f.hunks) and len(cosmetic) == len(f.hunks)
@@ -329,15 +347,22 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
                 change.mapped += 1  # understood: nothing to map
                 continue
             hit = False
+            here = by_file.get(f.path, [])
+            if not count:  # a pure deletion belongs to what the deleted lines were in
+                owners = _owners_of_deleted(root, base, f.path, hunk)
+                kept = {x["id"] for x in here if x["name"] in owners}
+                syms |= kept
+                hit = bool(owners)
+                here = [x for x in here if x["endLine"] > start] if not owners else []
             for at in _code_lines(root / f.path, start, count):
-                sym = _innermost(by_file.get(f.path, []), at)
+                sym = _innermost(here, at)
                 if sym is not None:
                     syms.add(sym["id"])
                     hit = True
                 for nid, first, last in nodes_by_file.get(f.path, []):
                     if nid.startswith("model:") and sym is not None and sym["kind"] == "method":
                         continue  # a method of the model's class, not its shape
-                    if first <= at <= last:
+                    if first <= at <= last and (count or at < last or hit):
                         nodes.add(nid)
                         hit = True
             if hit or hunk in imports or _trivial(root / f.path, start, count):
@@ -397,11 +422,34 @@ def base_definitions(root: Path, base: str, path: str) -> list[JSON]:
     summary = _summary(path, text)
     if summary is None:
         return []
+    shown = {"default", *summary.get("exports", {}), *summary.get("exports", {}).values()}
     return [
-        {"name": k, "line": v["line"], "endLine": v.get("end", v["line"])}
+        {
+            "name": k,
+            "line": v.get("from", v["line"]),
+            "endLine": v.get("end", v["line"]),
+            "exported": path.endswith(".py") or k.split(".")[0] in shown,
+        }
         for k, v in [*summary.get("scopes", {}).items(), *summary.get("classes", {}).items()]
         if k != MODULE and not re.match(r"^L\d+", k.split(".")[-1])
     ]
+
+
+def _owners_of_deleted(root: Path, base: str, path: str, hunk: Hunk) -> set[str]:
+    """Names of the functions and classes the deleted lines were part of, in the base version."""
+    defs = base_definitions(root, base, path)
+    try:
+        lines = _git(["show", "--no-textconv", f"{base}:{path}"], cwd=root).splitlines()
+    except AnalysisError:
+        return set()
+    out = set()
+    for at in range(hunk[0], hunk[0] + hunk[1]):
+        if at <= len(lines) and not _TRIVIAL.match(lines[at - 1]):
+            d = _innermost(defs, at)
+            if d is None:
+                return set()  # module-level code went too: look at where it was
+            out.add(str(d["name"]))
+    return out
 
 
 def removed_symbols(root: Path, base: str, files: list[FileChange], graph: Graph) -> list[JSON]:
@@ -431,6 +479,51 @@ def dangling_callers(graph: Graph, removed: list[JSON]) -> list[JSON]:
     for r in graph.relations or []:
         subject = str(r.get("subject", ""))
         last = re.split(r"[.:]", subject)[-1] if subject else ""
-        if r["status"] == "unresolved" and last in names:
+        if r["status"] == "unresolved" and last in names and not r.get("candidates"):
             out.append({**r, "removedSymbol": names[last]["name"]})
     return out
+
+
+# Text that may register a route: without it on the base side, no route can have been removed.
+_ROUTE_TEXT = re.compile(
+    r"""(?ix)\.\s*(get|post|put|patch|delete|head|options|all|route|register|use|add_api_route
+    |add_url_rule|include_router|register_blueprint)\s*\( | @\w*(Get|Post|Put|Patch|Delete|All
+    |Controller|route|action)\b | urlpatterns | \b(re_)?path\s*\(
+    | export\b.*\b(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b"""
+)
+_ROUTE_FILE = re.compile(r"(^|/)(page|route|layout)\.[cm]?[jt]sx?$")
+
+
+def removed_routes(
+    root: Path, base: str, change: Change, graph: Graph, facts: dict[str, FileFacts]
+) -> list[Node]:
+    """Routes the base version served and the head doesn't, with their base evidence.
+
+    The base graph is built from text: the head's facts, with each changed file read again from
+    `git show`. Nothing is checked out or run."""
+    changed_files = [f for f in change.files if f.path.endswith(PARSED_SUFFIXES) or f.path in facts]
+    before = dict(facts)
+    routes = False
+    for f in changed_files:
+        before.pop(f.path, None)
+        if f.status == "added" or f.path in change.out_of_scope:
+            continue
+        try:
+            text = _git(["show", "--no-textconv", f"{base}:{f.path}"], cwd=root)
+        except AnalysisError:
+            continue
+        before[f.path] = extract_file(f.path, text, base)
+        if f.removed and (_ROUTE_FILE.search(f.path) or _ROUTE_TEXT.search(text)):
+            routes = True
+    if not routes:
+        return []
+    from evident.pipeline import link
+
+    old = link(before, RepoInfo("local", root.name, base, ""))
+    still = {_route_shape(n) for n in graph.nodes if n.type == "route"}
+    return [n for n in old.nodes if n.type == "route" and _route_shape(n) not in still]
+
+
+def _route_shape(n: Node) -> str:
+    """Renaming a path parameter (`:id` to `:userId`) doesn't remove the route."""
+    return re.sub(r"/:\w+", "/:x", n.id)

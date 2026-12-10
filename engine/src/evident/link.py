@@ -52,6 +52,8 @@ class Ns:
 Target = Sym | Pkg | Ns
 FnKey = tuple[str, str]  # (file, scope key)
 MODULE_SCOPE = "<module>"
+# Static methods that hand out the one instance of their class.
+SINGLETONS = frozenset({"getInstance", "get_instance", "instance", "shared", "getSingleton"})
 _GENERIC = re.compile(r"^(?:[\w.]+<\s*)?([A-Za-z_$][\w$]*)")
 
 
@@ -136,6 +138,13 @@ class Project:
                     if cfg.get("paths") or cfg.get("baseUrl"):
                         found.append((cfg.pop("_dir", d), cfg))
             if found:
+                break
+            d = None if d == "" else posixpath.dirname(d)
+        d = directory
+        while d is not None:
+            pkg = self.packages.get(d, {})
+            if pkg.get("paths"):
+                found.append((d, {"paths": pkg["paths"]}))
                 break
             d = None if d == "" else posixpath.dirname(d)
         self._alias_cache[directory] = found
@@ -385,6 +394,10 @@ class Project:
             return None
         if var.get("fns"):
             return (target.file, var["fns"][0])
+        value = var.get("value") or {}
+        if value.get("k") == "member" and len(value["chain"]) == 2:  # `user: controller.user`
+            holder, prop = value["chain"]
+            return self.member_scope(target.file, holder, prop, depth + 1)
         refs = var.get("refs", [])
         if len(refs) == 1 and "callee" not in var and "new" not in var:
             return self.scope_of(self.resolve(target.file, refs[0]), depth + 1)
@@ -468,6 +481,9 @@ class Project:
             return None
         var = self.js[target.file]["vars"].get(target.name, {})
         ctor = var.get("new") or (var.get("callee") if target.file.endswith(".py") else None)
+        callee = var.get("callee") or []
+        if not ctor and len(callee) == 2 and callee[1] in SINGLETONS:
+            ctor = callee[:1]  # `AuthController.getInstance()`
         if ctor:
             return self.class_ref(target.file, ctor)
         value = var.get("value") or {}
@@ -500,17 +516,27 @@ class Project:
         member = self.resolve_export(target.file, prop)
         return member if isinstance(member, Sym) else None
 
-    def member_scope(self, file: str, obj: str, prop: str) -> FnKey | None:
+    def member_scope(self, file: str, obj: str, prop: str, depth: int = 0) -> FnKey | None:
         """`obj.prop` where obj is a namespace import, an object literal or a class instance."""
+        if depth > MAX_DEPTH:
+            return None
         target = self.resolve(file, obj)
         if isinstance(target, Ns):
-            return self.scope_of(self.resolve_export(target.file, prop))
+            return self.scope_of(self.resolve_export(target.file, prop), depth)
         if isinstance(target, Sym):
             s = self.js[target.file]
             if f"{target.name}.{prop}" in s["scopes"]:
                 return (target.file, f"{target.name}.{prop}")
             if target.name == "default":  # CommonJS `module.exports = { fn, ... }`
-                hit = self.scope_of(self.resolve_export(target.file, prop))
+                hit = self.scope_of(self.resolve_export(target.file, prop), depth)
+                if hit is not None:
+                    return hit
+            held = s["vars"].get(target.name, {}).get("members", {}).get(prop)
+            if held is not None and "." in held:  # `const api = { get: store.get }`
+                holder, _, member = held.partition(".")
+                return self.member_scope(target.file, holder, member, depth + 1)
+            if held is not None and (held != prop or held in s["scopes"]):  # `{ get }`
+                hit = self.scope_of(self.resolve(target.file, held), depth)
                 if hit is not None:
                     return hit
             return self.method_scope(target, prop) or self.method_scope(

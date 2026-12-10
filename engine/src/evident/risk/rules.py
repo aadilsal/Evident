@@ -4,20 +4,23 @@ with evidence. Boring on purpose: every condition is something a reviewer can ch
 from __future__ import annotations
 
 import json
-import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 from importlib.resources import files
 
-from evident.gitdiff import Change
+from evident.entrypoints import is_launch_file
+from evident.gitdiff import MIGRATION, Change
 from evident.impact import CONSTRUCTORS, Impact
-from evident.models import JSON, Graph
+from evident.models import JSON, Graph, Node
 from evident.risk.reasons import Reason
 
-COVERAGE_FLOOR = 0.9
-MIGRATION = re.compile(r"(^|/)(migrations|alembic/versions)/|\.sql$")
 SHOWN = 5
+# Rules that found something, as opposed to rules that couldn't rule something out.
+IMPACT_RULES = frozenset(
+    {"dangling-reference", "removed-route", "public-entry-point", "startup-impact",
+     "command-impact", "external-users", "database-impact", "sensitive-service"}
+)  # fmt: skip
 
 
 @dataclass
@@ -26,6 +29,7 @@ class RiskInput:
     impact: Impact
     graph: Graph
     dangling: list[JSON]
+    removed_routes: list[Node] = field(default_factory=list)  # with base-version evidence
 
 
 @cache
@@ -58,6 +62,21 @@ def dangling_reference(x: RiskInput) -> list[Reason]:
     ]
 
 
+def removed_route(x: RiskInput) -> list[Reason]:
+    """A route the base version served and the head doesn't: whoever calls it gets an error."""
+    if not x.removed_routes:
+        return []
+    return [
+        Reason(
+            "removed-route",
+            "HIGH",
+            f"{len(x.removed_routes)} route(s) no longer served: "
+            f"{_names([n.label for n in x.removed_routes])} (lines are in the base version)",
+            tuple(n.evidence[0].ref for n in x.removed_routes[:SHOWN]),
+        )
+    ]
+
+
 def unknown_path(x: RiskInput) -> list[Reason]:
     """Unknown relationships in the changed code, or impact reached through one: never LOW."""
     out: list[Reason] = []
@@ -80,7 +99,7 @@ def unknown_path(x: RiskInput) -> list[Reason]:
             Reason(
                 "unknown-path",
                 "MEDIUM",
-                f"possible impact through an unresolved hop: {_names([i.label for i in possible])} "
+                f"possible, not certain: {_names([i.label for i in possible])} "
                 f"({possible[0].reason})",
                 tuple(ref for i in possible for ref in i.path[:1]),
             )
@@ -95,18 +114,24 @@ def orphans(x: RiskInput) -> list[str]:
 
 
 def dead_ends(x: RiskInput) -> list[str]:
-    """Where impact stopped at a method or nested function nothing visibly uses. Those are
-    never entry points on their own, so the chain goes on somewhere Evident can't see. A
-    top-level function is a plausible entry point (a CLI command, a script, a library API), so
-    a chain ending there isn't flagged. Constructors are reached through their class."""
+    """Where impact stopped at code nothing visibly uses. A chain has to end at something with
+    a name (a route, start-up, a command, a package's users); "looks like an entry point" isn't
+    one, so the rest is unknown. Constructors are reached through their class."""
     syms = {s["id"]: s for s in x.graph.symbols or []}
     return [
         sid
         for sid in x.impact.dead_ends
-        if sid in syms
-        and syms[sid]["kind"] in ("method", "function")
-        and "." in syms[sid]["name"]
-        and syms[sid]["name"].rsplit(".", 1)[-1] not in CONSTRUCTORS
+        if sid in syms and syms[sid]["name"].rsplit(".", 1)[-1] not in CONSTRUCTORS
+    ]
+
+
+def removed_unknown(x: RiskInput) -> list[JSON]:
+    """Deleted code with no remaining use found. Something Evident can't read may still use it,
+    unless it was private to its module, or only moved."""
+    dangling = {r["removedSymbol"] for r in x.dangling}
+    moved = {sid.partition("#")[2] for sid in x.change.added}
+    return [
+        d for d in x.change.removed if d["name"] not in dangling | moved and d.get("exported", True)
     ]
 
 
@@ -137,6 +162,17 @@ def unknown_dependents(x: RiskInput) -> list[Reason]:
                 f"impact stops at code nothing visibly uses: {_names(names)}. What depends on "
                 "it beyond that point is unknown",
                 tuple(f"{syms[s]['file']}:{syms[s]['line']}" for s in ends[:SHOWN]),
+            )
+        )
+    gone = removed_unknown(x)
+    if gone:
+        out.append(
+            Reason(
+                "unknown-dependents",
+                "MEDIUM",
+                f"deleted, with no remaining use found: {_names([d['name'] for d in gone])}. "
+                "Code Evident can't read may still use it (lines are in the base version)",
+                tuple(f"{d['file']}:{d['line']}" for d in gone[:SHOWN]),
             )
         )
     return out
@@ -193,6 +229,53 @@ def startup_impact(x: RiskInput) -> list[Reason]:
     ]
 
 
+def command_impact(x: RiskInput) -> list[Reason]:
+    """A declared command, or a script, runs the change. It isn't the app, and it has users."""
+    if not x.impact.commands:
+        return []
+    names = list(dict.fromkeys(i.label for i in x.impact.commands))
+    return [
+        Reason(
+            "command-impact",
+            "MEDIUM",
+            f"runs with: {_names(names)}",
+            tuple(i.path[0] for i in x.impact.commands[:SHOWN]),
+        )
+    ]
+
+
+def launch_config(x: RiskInput) -> list[Reason]:
+    """How the app is built or started changed. Evident reads which files it names, not what
+    the rest of it does."""
+    files = [f.path for f in x.change.files if is_launch_file(f.path)]
+    if not files:
+        return []
+    return [
+        Reason(
+            "launch-config",
+            "MEDIUM",
+            f"how the app is started or built changed: {_names(files)}. What that does to the "
+            "running app isn't analysed",
+            tuple(f"{p}:1" for p in files[:SHOWN]),
+        )
+    ]
+
+
+def external_users(x: RiskInput) -> list[Reason]:
+    """Published code changed. Its users are outside the repository: Evident names the package,
+    never the users."""
+    return [
+        Reason(
+            "external-users",
+            "MEDIUM",
+            f"part of what the package {i.label} offers: applications that install it may be "
+            "affected, and Evident can't see them",
+            tuple(i.path[:1]),
+        )
+        for i in x.impact.external
+    ]
+
+
 def public_entry_point(x: RiskInput) -> list[Reason]:
     """A route's behaviour may change: an API consumer sees this change."""
     routes = [i for i in x.impact.affected if i.kind == "route" and i.confidence != "low"]
@@ -211,22 +294,25 @@ def public_entry_point(x: RiskInput) -> list[Reason]:
 
 
 def low_coverage(x: RiskInput) -> list[Reason]:
-    """Evident can't call a change LOW when it barely sees it: changed code it couldn't map, or
-    changed files in languages it doesn't parse. (Unresolved calls are `unknown-path`'s.)"""
+    """Evident can't call a change LOW when part of it went unread: changed code it couldn't
+    map, or changed files it doesn't read. (Unresolved calls are `unknown-path`'s.)"""
     c = x.change
     gaps = []
-    if c.hunks and c.mapped / c.hunks < COVERAGE_FLOOR:
-        gaps.append(f"{c.mapped}/{c.hunks} changed hunks mapped")
+    if c.mapped < c.hunks:
+        gaps.append(f"{c.mapped}/{c.hunks} changed hunks mapped (the rest is outside any function)")
     if c.unparsed_source:
         gaps.append(f"{len(c.unparsed_source)} changed file(s) in languages Evident doesn't parse")
+    unread = [p for p in c.unread if not is_launch_file(p)]
+    if unread:
+        gaps.append(f"changed file(s) Evident doesn't read: {_names(unread)}")
     if not gaps:
         return []
     return [
         Reason(
             "low-coverage",
             "MEDIUM",
-            "analysis coverage of this change is too low to call it LOW: " + "; ".join(gaps),
-            tuple(c.unmapped[:SHOWN]) + tuple(c.unparsed_source[:SHOWN]),
+            "part of this change wasn't analysed: " + "; ".join(gaps),
+            (*c.unmapped[:SHOWN], *(f"{p}:1" for p in [*c.unparsed_source, *unread][:SHOWN])),
         )
     ]
 
@@ -245,7 +331,9 @@ def database_impact(x: RiskInput) -> list[Reason]:
         parts.append(f"changed code reads or writes {_names([i.label for i in touched])}")
     if not parts:
         return []
-    evidence = tuple(ref for i in touched for ref in i.path) + tuple(migrations[:SHOWN])
+    evidence = tuple(ref for i in touched for ref in i.path) + tuple(
+        f"{m}:1" for m in migrations[:SHOWN]
+    )
     return [Reason("database-impact", "MEDIUM", "; ".join(parts), evidence)]
 
 
@@ -279,13 +367,34 @@ def blast_radius(x: RiskInput) -> list[Reason]:
     ]
 
 
+def unfinished(x: RiskInput) -> list[Reason]:
+    """The backstop. Existing code changed, and no rule could say who notices: no route, start-up,
+    command, package or unknown was found at the end of any chain. That is a hole in the
+    analysis (a cycle, a case nobody thought of), not a safe change."""
+    changed = [s for s in x.change.symbols if s not in x.change.added]
+    if not changed and not x.change.nodes:
+        return []
+    return [
+        Reason(
+            "unknown-dependents",
+            "MEDIUM",
+            "existing code changed and Evident couldn't establish who it affects: "
+            + _names([s.partition("#")[2] for s in changed] or x.change.nodes),
+        )
+    ]
+
+
 RULES: tuple[Callable[[RiskInput], list[Reason]], ...] = (
     dangling_reference,
+    removed_route,
     unknown_path,
     unknown_dependents,
     truncated_impact,
     startup_impact,
+    command_impact,
+    external_users,
     public_entry_point,
+    launch_config,
     low_coverage,
     database_impact,
     sensitive_service,

@@ -17,16 +17,41 @@ import sys
 from typing import Any
 
 from evident.coverage import _Category
-from evident.link import Ns, Project, Sym
+from evident.entrypoints import public_symbols
+from evident.link import Ns, Pkg, Project, Sym
 from evident.models import JSON, Node
 from evident.universal.js import MODULE
 
 ANON = re.compile(r"^L\d+(@L\d+)?$")  # callbacks: no name, so not a symbol
 ROLES = ("handler", "middleware", "function")
+# A component wrapped in one of these is still that component.
+COMPONENT_WRAPPERS = frozenset({"memo", "forwardRef", "lazy", "dynamic", "loadable", "observer"})
+# Methods every string, list, map, promise or response has: a call to one says nothing about
+# which first-party method it might be.
+COMMON_METHODS = frozenset(
+    """add all any append apply at bind call catch clear concat copy count decode emit encode end
+    endswith entries every extend filter finally find findIndex flat flatMap forEach format get
+    has includes index indexOf insert items join json keys lower lstrip map match next off on
+    once pop push put reduce remove removeprefix removesuffix replace reverse rstrip search send
+    set setdefault shift size slice some sort splice split startswith startsWith status strip sub
+    test text then toISOString toLowerCase toString toUpperCase trim unshift update upper values
+    write read close open""".split()  # noqa: SIM905
+)
+MAX_CANDIDATES = 3
+# Calls that may land in a first-party method. Not followed outwards as unknowns of the caller:
+# nothing says the method is first-party at all.
+POSSIBLE = frozenset({"unknown-receiver", "overridden"})
+_PY_TYPES = frozenset(
+    {"str", "int", "float", "bool", "dict", "list", "set", "tuple", "bytes", "Any", "Dict", "List"}
+)
 
 
 def symbol_id(file: str, name: str) -> str:
     return f"sym:{file}#{name}"
+
+
+def _wraps_component(var: JSON) -> bool:
+    return (var.get("callee") or [""])[-1] in COMPONENT_WRAPPERS
 
 
 def _is_anon(scope: str) -> bool:
@@ -75,7 +100,7 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
                     "kind": "class",
                     "name": name,
                     "file": file,
-                    "line": info["line"],
+                    "line": info.get("from", info["line"]),  # its decorators are part of it
                     "endLine": max(info.get("end", info["line"]), info["line"]),
                     "status": "resolved",
                 }
@@ -104,9 +129,10 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
             called_here = (file, name) in called and (var.get("callee") or var.get("new"))
             if name in scopes or name in classes or name == "default" or f"model:{name}" in ids:
                 continue
-            if called_here and not var.get("fns"):
+            if called_here and not var.get("fns") and not _wraps_component(var):
                 continue  # the suspected bindings below
-            wrapped = bool(var.get("fns"))  # `const h = wrap(async () => …)`: still a function
+            # `const h = wrap(async () => …)`, `const P = memo(Panel)`: still a function
+            wrapped = bool(var.get("fns")) or _wraps_component(var)
             objects.append(
                 {
                     "id": symbol_id(file, name),
@@ -120,6 +146,8 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
             )
         for name, var in sorted(s.get("vars", {}).items()):
             if (file, name) not in called or var.get("fns") or name in scopes or name in classes:
+                continue
+            if _wraps_component(var):
                 continue
             if not var.get("callee") and not var.get("new"):
                 continue  # bound to something we can read (a literal, another name)
@@ -251,8 +279,13 @@ def _reference_target(
         sid = symbol_id(head.file, head.name)
         if sid in known:
             return sid
+        if head.name == "default":  # `export default memo(Panel)`: the component it wraps
+            return _wrapped_default(project, head, known)
         alias = _alias(project, head.file, head.name, known)
-        return alias if isinstance(alias, str) else None
+        if isinstance(alias, str):
+            return alias
+        held = project.scope_of(head)  # `module.exports = { isAuth: guard.isAuth }`
+        return symbol_id(*held) if held is not None and symbol_id(*held) in known else None
     key = call_target(project, file, scope, chain) if scope in project.js[file]["scopes"] else None
     if key is not None and symbol_id(*key) in known:
         return symbol_id(*key)
@@ -262,6 +295,45 @@ def _reference_target(
         if isinstance(member, Sym) and symbol_id(member.file, member.name) in known:
             return symbol_id(member.file, member.name)
     return None
+
+
+def _wrapped_default(project: Project, head: Sym, known: set[str]) -> str | None:
+    var = project.js[head.file].get("vars", {}).get("default", {})
+    for name in var.get("refs", []):
+        inner = project.resolve(head.file, name) if name not in var.get("callee", []) else None
+        if isinstance(inner, Sym) and symbol_id(inner.file, inner.name) in known:
+            return symbol_id(inner.file, inner.name)
+    return None
+
+
+def _external(project: Project, file: str, scope: str, chain: list[str]) -> bool:
+    """Whether the object a method is called on is known not to be first-party: it comes from a
+    package, a built-in type or the runtime (`console`)."""
+    head = chain[0]
+    if head == "this":
+        fld = project.field(file, scope, chain[1]) if len(chain) == 3 else None
+        if fld is None:
+            return len(chain) != 3
+        value = fld.get("value") or {}
+        named = value.get("name") or (value.get("chain") or [""])[0]
+        kinds = [project.type_target(file, fld.get("type")), project.resolve(file, named)]
+        return any(isinstance(k, Pkg) for k in kinds)
+    scopes = project.js[file].get("scopes", {})
+    anno = scopes.get(scope, {}).get("annos", {}).get(head)
+    if anno is not None:
+        bare = re.sub(r"\W.*", "", anno)
+        kind = project.type_target(file, anno)
+        return bare in _PY_TYPES or bare[:1].islower() or isinstance(kind, Pkg)
+    local = project.local_binding(file, scope, head)
+    if local is not None:
+        made_by = local.get("new") or local.get("callee") or [""]
+        return isinstance(project.resolve(file, made_by[0]), Pkg) or bool(
+            project.taint(file, made_by[0])
+        )
+    if _hidden(scopes, scope, head):
+        return False  # a parameter or a local of unknown origin
+    target = project.resolve(file, head)
+    return not isinstance(target, Sym) or bool(project.taint(file, head))
 
 
 def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSON], JSON]:
@@ -320,8 +392,33 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
     for o in objects.values():
         spans.setdefault(o["file"], []).append(o)
 
-    def unknown(kind: str, src: str, reason: str, ev: JSON, subject: str = "") -> None:
+    # First-party methods by bare name, and the subclass methods that replace each method.
+    methods: dict[str, list[str]] = {}
+    overrides: dict[str, list[str]] = {}
+    for sym in by_id.values():
+        owner, _, name = str(sym["name"]).rpartition(".")
+        info = project.js[sym["file"]]
+        if owner not in info.get("classes", {}) and owner not in info.get("vars", {}):
+            continue
+        if name not in COMMON_METHODS and not name.startswith("__"):
+            methods.setdefault(name, []).append(sym["id"])
+        cls = info.get("classes", {}).get(owner, {})
+        for base in cls.get("bases") or ([cls["extends"]] if cls.get("extends") else []):
+            up = project.method_scope(project.class_ref(sym["file"], base.split(".")), name)
+            if up is not None and symbol_id(*up) != sym["id"] and name != "constructor":
+                overrides.setdefault(symbol_id(*up), []).append(sym["id"])
+
+    def unknown(
+        kind: str,
+        src: str,
+        reason: str,
+        ev: JSON,
+        subject: str = "",
+        candidates: list[str] | None = None,
+    ) -> None:
         rel: JSON = {"type": kind, "from": src, "status": "unresolved", "reason": reason}
+        if candidates:
+            rel["candidates"] = sorted(candidates)
         if subject:
             rel["subject"] = subject[:300]
         rel["evidence"] = [ev]
@@ -359,9 +456,35 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                 elif isinstance(target, Sym) and symbol_id(target.file, target.name) in known:
                     link("imports", f"module:{file}", symbol_id(target.file, target.name), ev)
 
+        # `const Panel = lazy(() => import('./Panel'))` stands for what it loads.
+        for name, var in s.get("vars", {}).items():
+            vid = symbol_id(file, name)
+            if vid not in objects or not _wraps_component(var):
+                continue
+            for imp in s.get("imports", []):
+                if imp.get("kind") != "dynamic" or not var["line"] <= imp["line"] <= var["end"]:
+                    continue
+                res = project.resolve_spec(file, imp["spec"])
+                got = (
+                    project.resolve_export(res[1], imp.get("member", "default"))
+                    if res is not None and res[0] == "file"
+                    else None
+                )
+                if isinstance(got, Sym):
+                    gid: str | None = symbol_id(got.file, got.name)
+                    if got.name == "default" and gid not in known:
+                        gid = _wrapped_default(project, got, known)
+                    if gid in known or gid in objects:
+                        link("references", vid, str(gid), _ev(file, imp["line"], imp["line"], sha))
+
         # What a class body uses: field types, defaults, validators (`[check_email]`).
         for cls_name, info in s.get("classes", {}).items():
             cid = symbol_id(file, cls_name)
+            if info.get("extends") and not file.endswith(".py"):
+                base = project.class_ref(file, info["extends"].split("."))
+                if isinstance(base, Sym) and symbol_id(base.file, base.name) in known - {cid}:
+                    at = info["line"]
+                    link("references", cid, symbol_id(base.file, base.name), _ev(file, at, at, sha))
             for name, at in info.get("uses", {}).items():
                 used = project.resolve(file, name)
                 if not isinstance(used, Sym):
@@ -385,6 +508,21 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                         oid = symbol_id(read.file, read.name)
                         if built_at(file, at) != oid or not src.startswith("module:"):
                             use("reads", src, oid, _ev(file, at, at, sha))
+            # decorators: `@cached` wraps the function; `@UseGuards(AdminGuard)` guards it
+            marks = [d.get("uses", {}) for d in info.get("decorators", [])]
+            if "." in scope:
+                cls_name, _, method = scope.rpartition(".")
+                held_by = s.get("classes", {}).get(cls_name, {}).get("methods", {})
+                marks.append(held_by.get(method, {}).get("uses", {}))
+            for name, at in (pair for mark in marks for pair in mark.items()):
+                used = project.resolve(file, name)
+                if isinstance(used, Sym) and symbol_id(used.file, used.name) in known - {src}:
+                    link("references", src, symbol_id(used.file, used.name), _ev(file, at, at, sha))
+            # renders: `<Panel />` runs Panel when this component renders
+            for tag, at in info.get("jsx", []):
+                shown = _reference_target(project, file, scope, tag, known)
+                if shown is not None and shown != src:
+                    use("renders", src, shown, _ev(file, at, at, sha))
             # references: a first-party symbol handed on as a value, not called
             for ref_chain, at in info.get("vrefs", []):
                 referred = _reference_target(project, file, scope, ref_chain, known)
@@ -405,19 +543,32 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                     if symbol_id(*key) != src:
                         calls.hit()
                         use("calls", src, symbol_id(*key), ev)
+                    others = [o for o in overrides.get(symbol_id(*key), []) if o != src]
+                    if others:  # `self.parse()` in a base class may run a subclass's parse
+                        unknown("calls", src, "overridden", ev, ".".join(chain), others)
                     continue
                 head = project.resolve(file, chain[0])
                 text = ".".join(chain)
+                same = methods.get(chain[-1], []) if len(chain) in (2, 3) else []
+                if (
+                    0 < len(same) <= MAX_CANDIDATES
+                    and not isinstance(head, Ns)
+                    and not _external(project, file, scope, chain)
+                ):
+                    maybe = [m for m in same if m != src]
+                    if maybe:
+                        unknown("calls", src, "unknown-receiver", ev, text, maybe)
+                    continue
                 if len(chain) == 1 and isinstance(head, Sym):
                     target_id = symbol_id(head.file, head.name)
-                    sym = by_id.get(target_id)
-                    if sym is not None and sym["kind"] == "class":
+                    called = by_id.get(target_id)
+                    if called is not None and called["kind"] == "class":
                         calls.hit()  # `Foo()` / `new Foo()`: instantiation
                         instantiate(src, head, ev)
-                    elif sym is not None and sym["status"] == "suspected":
+                    elif called is not None and called["status"] == "suspected":
                         calls.miss("dynamic-definition", file, call["l"], subject=text)
                         unknown("calls", src, "dynamic-definition", ev, text)
-                    elif sym is None:
+                    elif called is None:
                         alias = _alias(project, head.file, head.name, known)
                         if isinstance(alias, str):
                             calls.hit()
@@ -461,11 +612,11 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                             calls.miss("unresolved-member", file, call["l"], subject=text)
                             unknown("calls", src, "unresolved-member", ev, text)
                         continue
-                    sym = by_id.get(symbol_id(head.file, head.name))
+                    holder = by_id.get(symbol_id(head.file, head.name))
                     info = project.js[head.file].get("classes", {}).get(head.name, {})
                     if (
-                        sym is not None
-                        and sym["kind"] == "class"
+                        holder is not None
+                        and holder["kind"] == "class"
                         and not (info.get("bases") or info.get("extends"))
                     ):  # a class with a base may inherit the member from a package
                         calls.miss("unresolved-member", file, call["l"], subject=text)
@@ -476,3 +627,37 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
         key=lambda r: (r["evidence"][0]["file"], r["evidence"][0]["startLine"], r["type"]),
     )
     return rels, calls.to_dict()
+
+
+def mark_public(project: Project, symbols: list[JSON], entries: list[JSON]) -> None:
+    """Sets `public` on every symbol a published package offers to code outside the repository."""
+    if not any(e["kind"] == "package" for e in entries):
+        return
+    by_id = {s["id"]: s for s in symbols}
+    known = set(by_id)
+    exported: dict[str, dict[str, str]] = {}
+
+    def names_of(file: str, seen: frozenset[str]) -> set[str]:
+        s = project.js[file]
+        if file.endswith(".py"):
+            return {n for k in ("scopes", "classes", "vars") for n in s[k] if "." not in n}
+        names = {*s["exports"], *(a for r in s["reexports"] for _, a in r["names"])}
+        for r in s["reexports"]:
+            res = project.resolve_spec(file, r["spec"]) if r["star"] else None
+            if res is not None and res[0] == "file" and res[1] not in seen and res[1] in project.js:
+                names |= names_of(res[1], seen | {res[1]}) - {"default"}
+        return names
+
+    for file in project.js:
+        found = exported.setdefault(file, {})
+        for name in names_of(file, frozenset({file})):
+            target = project.resolve_export(file, name)
+            if not isinstance(target, Sym):
+                continue
+            sid: str | None = symbol_id(target.file, target.name)
+            if target.name == "default" and sid not in known:
+                sid = _wrapped_default(project, target, known)
+            if sid in known:
+                found[name] = str(sid)
+    for sid, package in public_symbols(entries, exported).items():
+        by_id[sid]["public"] = package

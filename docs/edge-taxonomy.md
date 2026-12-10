@@ -23,6 +23,7 @@ Two layers share the same evidence rules:
 | `calls` | relations + edges | symbol → symbol (relations); function node → function node (edges) | A direct call that resolves: `f()`, `mod.f()`, `this.m()`, `self.m()`, `Cls.m()`, `svc.m()` on a constructed or typed instance | High for direct calls; lower through instances and inheritance | The call's line | `dynamic-definition` (target made by a factory), `dynamic-dispatch` (`obj[name]()`, `getattr(o, n)()`), `unknown-export`, `unresolved-member` (a first-party module or class has no such member) |
 | `references` | relations | symbol or module → symbol | A first-party function, method or class handed on as a value: an argument (`router.get('/user', auth.user)`, `add_node('chat', self._chat)`), an object or array element, a return, an assignment's right side, a keyword value | High when the name resolves; resolution as for `calls`, plus closures named inside their parent | The value's line | Singletons and CommonJS object exports of their methods (B2), TypeScript type-only uses, Python parameter annotations (not captured yet) |
 | `reads` | relations | symbol, object or module → module-level object or constant | The value of `db`, `settings`, `LIMIT` used anywhere it isn't hidden by a parameter or local. Since graph schema 1.9.0 | High: name resolution | Every line it's read on | `module.NAME` outside hand-off positions; objects exported through CommonJS singletons |
+| `renders` | relations | component or module → component | `<Panel />`, `<Icons.Close />`. Since graph schema 1.10.0 | High for a component named directly or wrapped in `memo`, `forwardRef`, `lazy`, `dynamic` or `observer` | The opening tag | Components picked at runtime (`const C = map[kind]`), render props, higher-order components Evident doesn't know |
 | `reads` / `writes` | edges | function → model / env var | ORM calls classified by an adapter; `process.env.X`, `os.getenv('X')` | Per ORM, measured by the route→model benchmark | The ORM call or env read | Repositories and generic CRUD bases (B2), query builders hiding the table, raw SQL strings |
 | `handles` | edges | route → handler | Route registration | Per adapter, measured by the benchmark | The registration | `unrecognised-registration` (coverage), `dynamic-path` |
 | `guards` | edges | middleware → route | Middleware applied to a route or router | Per adapter | The `use(...)` or decorator | Middleware applied through config or loops |
@@ -41,7 +42,11 @@ Two layers share the same evidence rules:
 | `dynamic-dispatch` | The callee is computed: `obj[name]()`, `getattr(obj, name)()` | C |
 | `unknown-export` | A first-party module is imported, but the name isn't one Evident found there | B2 or L |
 | `unresolved-member` | `mod.f()` or `Cls.m()` on a first-party module or class with no such member Evident could find | B2 (often inheritance or a mixin) |
+| `unknown-receiver` | A method is called on an object whose class isn't known, and one to three first-party methods have that name (`candidates`). Names every built-in has (`get`, `map`, `close`) are left out, and so are objects known to come from a package | B2 or D |
+| `overridden` | The call resolves to a method that a subclass replaces (`candidates`): either may run | D |
 | `indirect-binding` | The name is a module-level alias Evident can't pin to one target, e.g. `Torrent = NyaaTorrent` in one branch and `SukebeiTorrent` in another | C |
+
+`unknown-receiver` and `overridden` are reported from the side of the method they may reach, as possible impact, and don't count against the caller's coverage: nothing says the call is first-party at all.
 
 Not unknown, by rule: a member of a class that has a base class (it may be inherited from a package, like Django's `View.as_view`), and Python names from the standard library or a declared dependency, even when a first-party file shares the module's name.
 

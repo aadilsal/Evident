@@ -14,6 +14,7 @@ from typing import Any
 from evident import __version__, gitdiff, viewer
 from evident import share as sharing
 from evident.analyze import analyze
+from evident.cache import load_manifest
 from evident.coverage import lines as coverage_lines
 from evident.impact import DEPTH, impact
 from evident.models import JSON, AnalysisError, CommandResult, Graph, ResultItem, UsageError
@@ -38,6 +39,12 @@ from evident.risk.rules import orphans as risk_orphans
 
 EXIT_OK, EXIT_MATCH, EXIT_USAGE, EXIT_ERROR = 0, 1, 2, 3
 DEFAULT_LIMIT = 20
+# What a level rests on, said next to it: "we found this" and "we can't rule this out" aren't
+# the same answer.
+BASIS = {
+    "impact": " Based on impact Evident found.",
+    "unknown": " Evident found no certain impact, but couldn't rule it out: see the reasons.",
+}
 
 
 def _positive(value: str) -> int:
@@ -438,7 +445,10 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
             [f"{d['file']}:{d['line']}"],
         )
     dangling = gitdiff.dangling_callers(graph, change.removed)
-    risk = assess(RiskInput(change, imp, graph, dangling))
+    facts = {p: e.facts for p, e in (load_manifest(_cache_dir(args)) or {}).items()}
+    gone = gitdiff.removed_routes(root, base, change, graph, facts)
+    case = RiskInput(change, imp, graph, dangling, gone)
+    risk = assess(case)
     risk_rows: list[ResultItem] = [
         ResultItem(
             type="risk",
@@ -449,6 +459,17 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
         for r in risk.reasons
     ]
     rows[:0] = risk_rows
+    for n in gone:
+        row(
+            "removed",
+            n.id,
+            f"route {n.label} is no longer served (line is in the base version)",
+            [n.evidence[0].ref],
+            impact="removed",
+            kind="route",
+            method=n.attrs.get("method"),
+            path=n.attrs.get("path"),
+        )
     for r in dangling:
         row(
             "affected",
@@ -472,12 +493,18 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
             kind=item.kind,
             **({"reason": item.reason} if item.reason else {}),
         )
+    for item in imp.commands:
+        row("command", item.id, f"runs with {item.label}", item.path, impact="affected",
+            confidence=item.confidence)  # fmt: skip
+    for item in imp.external:
+        row("external", item.id, f"applications that install {item.label} may be affected",
+            item.path, impact="external", confidence=item.confidence)  # fmt: skip
     for item in imp.components:
         row("component", item.id, item.label, item.path, impact="component")
     for item in imp.touches:
         row("touches", item.id, f"{item.kind} {item.label}", item.path, impact="touches")
-    lone = risk_orphans(RiskInput(change, imp, graph, dangling))
-    for sid in risk_dead_ends(RiskInput(change, imp, graph, dangling)):
+    lone = risk_orphans(case)
+    for sid in risk_dead_ends(case):
         x = syms[sid]
         row(
             "unknown",
@@ -535,7 +562,7 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
         extra = []
         if change.formatting:
             extra.append(
-                f"formatting or comments only: {change.formatting} of {change.hunks} hunks "
+                f"formatting, comments or types only: {change.formatting} of {change.hunks} hunks "
                 "(the code is the same)"
             )
         if change.not_analysed:
@@ -550,6 +577,7 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
         if imp.cut:
             extra.append(f"walk stopped at depth {args.depth or DEPTH}")
         verdict = f"Change risk assessment: {risk.level}."
+        verdict += BASIS.get(risk.basis, "")
         if risk.checked:
             verdict += f" Checked: {risk.checked}."
         summary = (
@@ -560,6 +588,7 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
             + "".join(f"\n  {e}" for e in extra)
         )
     query["risk"] = risk.level
+    query["riskBasis"] = risk.basis
     shown, total, cut = _cap(rows, args.limit)
     threshold = {"medium": "MEDIUM", "high": "HIGH", "never": None}[args.fail_on]
     failed = threshold is not None and RANK[risk.level] >= RANK[threshold]

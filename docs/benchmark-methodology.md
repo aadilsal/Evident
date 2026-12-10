@@ -72,9 +72,13 @@ Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<f
 | **Regression Set v2** | pr-011 to pr-030 | The first validation set. Scored blind once (v0.2, 2026-12-09), then frozen here on 2026-12-10: its misses were read and drove fixes, so it can't measure generalisation again. All 20 moved, not only the PRs that led to a fix, because all 20 had been read |
 | **Regression Set v3** | pr-031 to pr-050 | The second validation set. Scored blind once (v0.3, 2026-12-10) with two silent LOWs, then frozen here |
 | **Blind cohort 1** | pr-051 to pr-071 | Seven repositories, scored blind once (2026-12-10) with two silent LOWs. Its misses have been read, so it's regression data from here on |
-| **Blind cohorts** | pr-072 onward | From repositories never used for development. The engine is frozen, then the PRs are labelled, then Evident runs **exactly once**. A scorer bug found afterwards versions the scorer, never the labels |
+| **Blind cohorts** | pr-072 onward | From repositories never used for development, with applications and libraries as separate groups ([selection v2](../benchmark/repository-selection-v2.md)). The engine is frozen, then the PRs are labelled, then Evident runs **exactly once**. A scorer bug found afterwards versions the scorer, never the labels |
 
 Every release reports the sets side by side. Only a blind cohort's first run is a score; the others are checks. Reading a cohort's failures turns its repositories into regression data. Past blind scores, silent LOWs included, are never replaced.
+
+### Corrected labels
+
+Labels have errors too. After a cohort has been scored and read, its disputed items are audited against the rules in §4. `impacted.yaml` never changes. What the audit adds goes into `corrections.yaml` next to it, with the reason and who found it, and is scored separately. **Every report gives both scores, the original first.** An audit that starts from Evident's own claims can only find what Evident found, so corrected precision of the engine that raised the claims isn't evidence. Log: [label audit 1](../benchmark/label-audit-1.md).
 
 ## 6. Metrics
 
@@ -92,7 +96,7 @@ Defined in [impact-taxonomy.md](impact-taxonomy.md) and computed by `evident.ben
 - **Silent LOW:** PRs assessed LOW whose labels list an affected route (the failure that matters most)
 - **Risk calibration (collected, not yet scored):** the risk level against `outcome.yaml`; it needs many more PRs with known outcomes before it means anything
 
-Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonomy.md).
+Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonomy.md). The ones still open are listed one by one in [miss-log.yaml](../benchmark/miss-log.yaml), each with evidence and the kind of gap: framework, relationship, or outside what Evident reads.
 
 ## 7. Integrity rules
 
@@ -105,6 +109,7 @@ Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonom
 | Version | Change | Why |
 | --- | --- | --- |
 | v0.1 | Initial `score_pr` | — |
+| v0.6 (2026-12-11, before blind cohort 2) | A removed route (`removed` row with an id) counts as found when labelled, like an edited one. Reports carry a second summary with corrected labels | The engine reports removed routes now. No earlier score changes |
 | v0.5 (2026-12-10, before blind cohort 1) | Adds firm recall, possible precision, per-repository scores, averages and intervals. Module-level objects (`db`, `settings`) aren't scored, like modules: labels don't list them | The engine now reports low-confidence impact through shared objects and model fields, which could raise recall without being right. Earlier scores don't change |
 | v0.4 (2026-12-10, before the second validation run) | `impacted.yaml` may carry `startup:`, for a change to whether the app starts. A LOW on such a PR is silent, even with no route listed | Some changes (a config check that raises at import) alter no route's logic, and calling them LOW would still be wrong. Stricter than v0.3; recall and precision unchanged |
 | v0.3 (2026-12-09, before the validation run) | Adds risk distribution, LOW precision and silent LOW, per set; scores unchanged | Requested before the validation set was labelled, to measure whether MEDIUM becomes a default |
@@ -113,7 +118,8 @@ Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonom
 ## 8. Limitations
 
 - **The labeller isn't independent.** The first labels were written by an AI assistant that also built Evident. It knows how the engine resolves calls, even without seeing its output on a PR, and may unconsciously label in Evident's favour. Owner or third-party review of the labels is the real fix and is pending.
-- **Small sample.** Ten PRs give direction, not confidence intervals.
+- **Small sample.** Cohort 1 had 21 PRs from seven repositories. Its intervals are wide.
+- **Zero silent LOWs can be empty.** If nothing is ever LOW, the number can't fail. Reports state how many LOWs there were ([ADR-0016](adr/0016-a-low-must-be-earned.md)).
 - **"Impact" is a judgement.** Labels say what *can* be affected, traced statically plus known runtime wiring. They don't prove behaviour changed.
 - **Outcome data is thin.** Most PRs have no revert or incident record, so risk calibration waits for more data.
 - **Pool bias.** The development repos are the ones Evident was built on, so the structure layer is at its best there. Impact numbers on unfamiliar code will be lower.

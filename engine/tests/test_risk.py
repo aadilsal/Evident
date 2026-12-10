@@ -32,13 +32,15 @@ def _risk(out: dict[str, Any]) -> tuple[str, set[tuple[str, str]]]:
     return level, rules
 
 
-def test_internal_helper_change_is_low(
+def test_a_chain_that_ends_at_an_unused_function_is_not_low(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], cli_validator: Draft202012Validator
 ) -> None:
     code, out = _assess(tmp_path, "safe", capsys)
     assert not list(cli_validator.iter_errors(out))
-    assert _risk(out) == ("LOW", set())
-    assert code == 0
+    # `money` is used by `monthly_report`, and who calls that isn't known. It used to be LOW.
+    assert _risk(out) == ("MEDIUM", {("unknown-dependents", "MEDIUM")})
+    assert out["query"]["riskBasis"] == "unknown"
+    assert code == 1
 
 
 def test_change_behind_a_route_is_medium(
@@ -119,7 +121,7 @@ def test_database_and_sensitive_services_raise_to_medium() -> None:
     assert plain.level == "LOW" and plain.checked
 
 
-def test_a_chain_ending_at_an_unused_method_is_unknown_but_a_top_level_function_is_not() -> None:
+def test_a_chain_ending_at_code_nothing_uses_is_unknown_whatever_it_looks_like() -> None:
     from evident.gitdiff import Change
     from evident.impact import impact
     from evident.models import Graph, RepoInfo
@@ -146,7 +148,7 @@ def test_a_chain_ending_at_an_unused_method_is_unknown_but_a_top_level_function_
         return assess(RiskInput(change, imp, graph, [])).level
 
     assert level("Agent._chat", "method") == "MEDIUM"  # wired somewhere Evident can't see
-    assert level("monthly_report", "function") == "LOW"  # a plausible entry point
+    assert level("monthly_report", "function") == "MEDIUM"  # looking like an entry point isn't one
 
 
 def test_impact_that_was_cut_short_is_never_low() -> None:
@@ -164,6 +166,6 @@ def test_impact_that_was_cut_short_is_never_low() -> None:
 
     assert rules(_graph(callers_of_target=30)) == ("MEDIUM", ["truncated-impact"])
     assert rules(_graph(callers_of_target=0, chain=6)) == ("MEDIUM", ["truncated-impact"])
-    # exactly at the limit: everything was followed, so LOW is earned
-    assert rules(_graph(callers_of_target=0, chain=4)) == ("LOW", [])
-    assert rules(_graph(callers_of_target=25)) == ("LOW", [])
+    # exactly at the limit: everything was followed, to callers nothing visibly uses
+    assert rules(_graph(callers_of_target=0, chain=4)) == ("MEDIUM", ["unknown-dependents"])
+    assert rules(_graph(callers_of_target=25)) == ("MEDIUM", ["unknown-dependents"])

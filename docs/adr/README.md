@@ -19,5 +19,6 @@ One short note per significant decision: the context, the choice, and what it co
 | [0013](0013-private-repos-on-the-single-server.md)      | Analyse private repos on the existing single server                   | Accepted; extends 0004 and 0008            |
 | [0014](0014-static-site-on-cloudflare-pages.md) | Host the static site on Cloudflare Pages | Accepted, not yet carried out; supersedes 0008's Vercel part |
 | [0015](0015-repository-level-holdout.md) | Hold out whole repositories for the change-impact benchmark | Accepted; new pool from pr-051 |
+| [0016](0016-a-low-must-be-earned.md) | A LOW must be earned | Accepted; extends 0011 |
 
 New ADR: copy [0000-template.md](0000-template.md) to `NNNN-short-title.md`.

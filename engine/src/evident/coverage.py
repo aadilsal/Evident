@@ -88,6 +88,7 @@ class Inventory:
 
     # path -> unsupported-language | too-large
     skipped: dict[str, str] = field(default_factory=dict)
+    entry_points: list[JSON] = field(default_factory=list)  # evident.entrypoints
 
 
 @dataclass

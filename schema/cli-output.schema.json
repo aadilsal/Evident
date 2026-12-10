@@ -43,7 +43,7 @@
     },
     "repo": { "$ref": "graph.schema.json#/$defs/repo" },
     "query": {
-      "description": "The resolved query (target node IDs, filters, depth, limit).",
+      "description": "The resolved query (target node IDs, filters, depth, limit). diff adds risk (LOW, MEDIUM, HIGH) and, since 1.7.0, riskBasis: impact (found), unknown (nothing certain found, but it can't be ruled out) or none (LOW).",
       "type": "object"
     },
     "total": {
@@ -79,7 +79,8 @@
             "relates",
             "uses",
             "contains",
-            "references"
+            "references",
+            "renders"
           ]
         },
         "direction": {

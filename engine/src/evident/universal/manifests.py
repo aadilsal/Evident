@@ -48,6 +48,22 @@ def _load(text: str, jsonc: bool = False) -> Any:
         return None
 
 
+def _path_aliases(data: JSON) -> dict[str, list[str]]:
+    """First-party names a package gives its own folders, as tsconfig-style `paths`: Node's
+    `imports` (`"#db": "./src/db.js"`) and module-alias (`"_moduleAliases": {"@app": "./src"}`)."""
+    out: dict[str, list[str]] = {}
+    for name, target in (data.get("_moduleAliases") or {}).items():
+        if isinstance(target, str):
+            out[name] = [target]
+            out[f"{name}/*"] = [f"{target.rstrip('/')}/*"]
+    for name, target in (data.get("imports") or {}).items():
+        if isinstance(target, dict):  # conditions: {"node": ..., "default": ...}
+            target = next((t for t in reversed(target.values()) if isinstance(t, str)), None)
+        if isinstance(target, str) and target.startswith("."):
+            out[name] = [target]
+    return out
+
+
 def package_json(text: str) -> JSON:
     """Name, dependency names and workspace globs. Scripts are deliberately ignored."""
     data = _load(text)
@@ -69,6 +85,9 @@ def package_json(text: str) -> JSON:
     for key in ("main", "module", "types"):
         if isinstance(data.get(key), str):
             out[key] = data[key]
+    paths = _path_aliases(data)
+    if paths:
+        out["paths"] = paths
     return out
 
 

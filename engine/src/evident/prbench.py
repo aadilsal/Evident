@@ -255,9 +255,22 @@ def _ratio(n: int, d: int) -> float | None:
     return round(n / d, 4) if d else None
 
 
-def _tally(r: JSON, labels_root: Path) -> dict[str, int]:
+def load_labels(folder: Path, *, corrected: bool = False) -> JSON:
+    """A PR's labels as first committed, or with the audited corrections on top. The original
+    file is never edited: `corrections.yaml` lists what the audit added, and why."""
+    labels: JSON = yaml.safe_load((folder / "impacted.yaml").read_text("utf-8")) or {}
+    extra = folder / "corrections.yaml"
+    if corrected and extra.is_file():
+        data = yaml.safe_load(extra.read_text("utf-8")) or {}
+        drop = {x["id"] for x in data.get("remove") or []}
+        kept = [a for a in labels.get("affected") or [] if a["id"] not in drop]
+        labels = {**labels, "affected": [*kept, *(data.get("add") or [])]}
+    return labels
+
+
+def _tally(r: JSON, labels_root: Path, corrected: bool = False) -> dict[str, int]:
     """One PR's counts. Everything a summary says is a sum of these."""
-    labels = yaml.safe_load((labels_root / r["id"] / "impacted.yaml").read_text("utf-8"))
+    labels = load_labels(labels_root / r["id"], corrected=corrected)
     truth = {a["id"]: a for a in labels.get("affected") or []}
     rows = r["diff"].get("results", [])
     reported = {
@@ -269,11 +282,12 @@ def _tally(r: JSON, labels_root: Path) -> dict[str, int]:
         and not x["id"].startswith("module:")
     }
     edited = {x["id"]: x for x in rows if x.get("type") == "changed" and x.get("id")}
+    gone = {x["id"]: x for x in rows if x.get("type") == "removed" and x.get("id")}
     firm = {i for i, x in reported.items() if (x.get("attrs") or {}).get("confidence") != "low"} | (
-        set(edited) & set(truth)
+        (set(edited) | set(gone)) & set(truth)
     )
     possible = set(reported) - firm
-    for i, x in edited.items():
+    for i, x in (gone | edited).items():
         reported.setdefault(i, x)
     hit = set(reported) & set(truth)
     paths = [i for i in hit if truth[i].get("path")]
@@ -342,13 +356,13 @@ def _wilson(k: int, n: int, z: float = 1.96) -> list[float]:
     return [round(max(0.0, (mid - half) / d), 4), round(min(1.0, (mid + half) / d), 4)]
 
 
-def summarize(results: list[JSON], labels_root: Path) -> JSON:
+def summarize(results: list[JSON], labels_root: Path, *, corrected: bool = False) -> JSON:
     """Per set: totals over PRs, averages over repositories, each repository, and intervals
     (docs/benchmark-methodology.md §6)."""
     sets: dict[str, dict[str, list[dict[str, int]]]] = {}
     for r in results:
         by_repo = sets.setdefault(set_of(r["id"]), {})
-        by_repo.setdefault(r.get("repo", "?"), []).append(_tally(r, labels_root))
+        by_repo.setdefault(r.get("repo", "?"), []).append(_tally(r, labels_root, corrected))
     out: JSON = {}
     for name, by_repo in sorted(sets.items()):
         groups = {repo: _add(ts) for repo, ts in by_repo.items()}
@@ -396,8 +410,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{p['id']}  {p['repo']}#{p['number']}  {p['subject'][:70]}")
         return 0
     out: Any = run(root, args.id)
-    out["summary"] = summarize(out["results"], root / "benchmark" / "prs")
+    labels_root = root / "benchmark" / "prs"
+    out["summary"] = summarize(out["results"], labels_root)
     print(json.dumps(out["summary"], indent=1))
+    if any((labels_root / r["id"] / "corrections.yaml").is_file() for r in out["results"]):
+        out["summaryCorrected"] = summarize(out["results"], labels_root, corrected=True)
     if args.write:
         args.write.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0

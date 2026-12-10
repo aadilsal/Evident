@@ -132,6 +132,13 @@ def _decorators(node: ts.Node) -> list[JSON]:
             continue
         expr = d.named_children[0]
         entry: JSON = {"line": line(d)}
+        used = {
+            text(n): line(n)
+            for n in _names(d)
+            if not (n.parent is not None and n.parent.type == "attribute")
+        }  # `@router.get()` registers on router; `@cached` and `Depends(auth)` are uses
+        if used:
+            entry["uses"] = used
         if expr.type == "call":
             c = py_chain(expr.child_by_field_name("function"))
             entry["name"] = ".".join(c) if c else ""
@@ -180,6 +187,8 @@ PY_VALUE_PARENTS = frozenset(
         "set",
         "return_statement",
         "assignment",
+        "conditional_expression",  # `f = a if x else b`
+        "boolean_operator",  # `f = a or b`
         "type",
     }
 )
@@ -377,12 +386,18 @@ class _PySummary:
         info: JSON = {"line": line(node), "end": end_line(node)}
         if decos:
             info["decorators"] = decos
+            info["from"] = min(d["line"] for d in decos)
         supers = node.child_by_field_name("superclasses")
         bases = (
             [text(b) for b in supers.named_children if b.type != "keyword_argument"]
             if supers
             else []
         )
+        for base in supers.named_children if supers else []:
+            for used in _names(base):
+                info.setdefault("uses", {}).setdefault(text(used), line(used))
+        for d in decos:
+            info.setdefault("uses", {}).update(d.get("uses", {}))
         if bases:
             info["bases"] = bases
             info["extends"] = bases[0]
@@ -524,7 +539,7 @@ class _PySummary:
         fn = node.child_by_field_name("function")
         if fn is not None and _is_dynamic_callee(fn):
             self.scopes[scope].setdefault("dynCalls", []).append(line(node))
-        c = py_chain(fn)
+        c = py_chain(fn) or _on_new(fn)
         if c is None:
             return
         args, kw = _call_args(node)
@@ -570,6 +585,8 @@ class _PySummary:
             return
         if p.type == "keyword_argument" and p.child_by_field_name("value") != node:
             return
+        if p.type == "conditional_expression" and p.named_children[1] == node:
+            return  # the condition, not a value
         if p.type == "assignment" and p.child_by_field_name("right") != node:
             return
         if p.type == "pair" and p.child_by_field_name("value") != node:
@@ -661,6 +678,19 @@ def _names(node: ts.Node) -> list[ts.Node]:
                 out.append(n)
         stack.extend(n.children)
     return out
+
+
+def _on_new(fn: ts.Node | None) -> list[str] | None:
+    """`Report(x).build()` -> ["Report()", "build"]: a method of an object built in place."""
+    if fn is None or fn.type != "attribute":
+        return None
+    obj = fn.child_by_field_name("object")
+    while obj is not None and obj.type in ("parenthesized_expression", "await"):
+        obj = obj.named_children[0] if obj.named_children else None
+    if obj is None or obj.type != "call":
+        return None
+    c = py_chain(obj.child_by_field_name("function"))
+    return [".".join(c) + "()", text(fn.child_by_field_name("attribute"))] if c else None
 
 
 def _is_target(node: ts.Node) -> bool:

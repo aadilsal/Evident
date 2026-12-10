@@ -1,0 +1,7 @@
+# pr-062 TeKrop/overfast-api#237 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# one line in a page parser that runs through an abstract base class
+tier: hard
+changed:
+  - id: sym:app/heroes/parsers/hero_parser.py#HeroParser.__get_story_chapters
+    file: app/heroes/parsers/hero_parser.py
+    line: 189

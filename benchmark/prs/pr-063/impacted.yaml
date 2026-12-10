@@ -1,0 +1,74 @@
+# Every settings object loads Python files through this.
+affected:
+  - id: sym:dynaconf/loaders/py_loader.py#load
+    reason: calls load_from_python_object
+    path:
+      - dynaconf/loaders/py_loader.py:47
+  - id: sym:dynaconf/loaders/py_loader.py#try_to_load_from_py_module_name
+    reason: calls load_from_python_object
+    path:
+      - dynaconf/loaders/py_loader.py:111
+  - id: sym:dynaconf/loaders/__init__.py#settings_loader
+    reason: calls py_loader.load
+    path:
+      - dynaconf/loaders/__init__.py:352
+      - dynaconf/loaders/py_loader.py:47
+  - id: sym:dynaconf/loaders/__init__.py#load_from_env_named_file
+    reason: calls py_loader.load
+    path:
+      - dynaconf/loaders/__init__.py:401
+      - dynaconf/loaders/py_loader.py:47
+  - id: sym:dynaconf/base.py#Settings.load_file
+    reason: tries the Python loader first
+    path:
+      - dynaconf/base.py:1346
+      - dynaconf/loaders/py_loader.py:111
+  - id: sym:dynaconf/base.py#Settings.execute_loaders
+    reason: calls settings_loader
+    path:
+      - dynaconf/base.py:1266
+      - dynaconf/loaders/__init__.py:352
+      - dynaconf/loaders/py_loader.py:47
+  - id: sym:dynaconf/base.py#Settings.pre_load
+    reason: calls load_file
+    path:
+      - dynaconf/base.py:1287
+      - dynaconf/base.py:1346
+      - dynaconf/loaders/py_loader.py:111
+  - id: sym:dynaconf/base.py#Settings.load_includes
+    reason: calls load_file
+    path:
+      - dynaconf/base.py:1294
+      - dynaconf/base.py:1346
+      - dynaconf/loaders/py_loader.py:111
+  - id: sym:dynaconf/base.py#Settings.__init__
+    reason: calls execute_loaders
+    path:
+      - dynaconf/base.py:293
+      - dynaconf/base.py:1266
+      - dynaconf/loaders/__init__.py:352
+      - dynaconf/loaders/py_loader.py:47
+  - id: sym:dynaconf/base.py#Settings.get
+    reason: calls execute_loaders for fresh values
+    path:
+      - dynaconf/base.py:557
+      - dynaconf/base.py:1266
+      - dynaconf/loaders/__init__.py:352
+      - dynaconf/loaders/py_loader.py:47
+  - id: sym:dynaconf/base.py#Settings.setenv
+    reason: calls execute_loaders
+    path:
+      - dynaconf/base.py:860
+      - dynaconf/base.py:1266
+      - dynaconf/loaders/__init__.py:352
+      - dynaconf/loaders/py_loader.py:47
+  - id: sym:dynaconf/base.py#Settings.reload
+    reason: calls execute_loaders
+    path:
+      - dynaconf/base.py:1245
+      - dynaconf/base.py:1266
+      - dynaconf/loaders/__init__.py:352
+      - dynaconf/loaders/py_loader.py:47
+unknowable:
+  - what: applications that install the library
+    reason: outside the repository

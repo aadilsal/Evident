@@ -1,0 +1,30 @@
+# pr-051 aralroca/next-translate#1249 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# a translation library: its App Router hook memoizes, and an example app gets a proxy that redirects
+tier: hard
+changed:
+  - id: sym:src/createTranslation.tsx#createTranslation
+    file: src/createTranslation.tsx
+    line: 7
+  - id: sym:src/isServer.tsx#isServer
+    file: src/isServer.tsx
+    line: 1
+    note: new
+  - id: sym:examples/with-app-directory/src/app/[lang]/layout.tsx#LangLayout
+    file: examples/with-app-directory/src/app/[lang]/layout.tsx
+    line: 3
+  - id: route:GET /:lang (layout)
+    file: examples/with-app-directory/src/app/[lang]/layout.tsx
+    line: 3
+  - id: sym:examples/with-app-directory/src/proxy.ts#proxy
+    file: examples/with-app-directory/src/proxy.ts
+    line: 22
+    note: new
+  - id: sym:examples/with-app-directory/src/proxy.ts#getLocale
+    file: examples/with-app-directory/src/proxy.ts
+    line: 7
+    note: new
+module_level:
+  - file: examples/with-app-directory/next.config.js
+    note: turbopack option
+  - file: package.json
+    note: exports map

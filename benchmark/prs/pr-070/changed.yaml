@@ -1,0 +1,7 @@
+# pr-070 kunwar-shah/claudex#27 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# message filtering in one React component
+tier: easy
+changed:
+  - id: sym:client/src/components/ConversationThread.jsx#ConversationThread
+    file: client/src/components/ConversationThread.jsx
+    line: 23

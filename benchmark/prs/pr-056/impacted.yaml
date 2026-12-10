@@ -1,0 +1,241 @@
+# Settings are read by many routes; a new default is merged into all of them.
+affected:
+  - id: route:POST /api/ai/generate-policy
+    reason: new route
+    path:
+      - server/routes/ai.js:87
+  - id: route:GET /api/ai/search
+    reason: calls aiEnabled and ollamaUrl, now from another module
+    path:
+      - server/routes/ai.js:14
+      - server/routes/ai.js:20
+  - id: route:POST /api/ai/reindex
+    reason: calls aiEnabled
+    path:
+      - server/routes/ai.js:45
+      - server/routes/ai.js:46
+  - id: route:GET /api/ai/status
+    reason: calls aiEnabled and ollamaUrl
+    path:
+      - server/routes/ai.js:63
+      - server/routes/ai.js:64
+  - id: route:GET /admin/ai-settings
+    reason: its handler changed
+    path:
+      - server/routes/admin.js:354
+  - id: route:PUT /admin/ai-settings
+    reason: its handler changed
+    path:
+      - server/routes/admin.js:364
+  - id: sym:server/db/orgSettingsStore.js#load
+    reason: merges DEFAULTS
+    path:
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/db/orgSettingsStore.js#get
+    reason: calls load
+    path:
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: sym:server/db/orgSettingsStore.js#update
+    reason: calls load
+    path:
+      - server/db/orgSettingsStore.js:213
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /admin/org-settings
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/admin.js:220
+      - server/routes/admin.js:221
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:PUT /admin/org-settings
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/admin.js:232
+      - server/routes/admin.js:233
+      - server/db/orgSettingsStore.js:213
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /admin/modules
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/admin.js:239
+      - server/routes/admin.js:240
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:PUT /admin/modules
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/admin.js:243
+      - server/routes/admin.js:244
+      - server/db/orgSettingsStore.js:213
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /admin/security
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/admin.js:250
+      - server/routes/admin.js:251
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:PUT /admin/security
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/admin.js:254
+      - server/routes/admin.js:256
+      - server/db/orgSettingsStore.js:213
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /admin/role-settings
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/admin.js:262
+      - server/routes/admin.js:263
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:PUT /admin/role-settings
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/admin.js:272
+      - server/routes/admin.js:273
+      - server/db/orgSettingsStore.js:213
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /soa/frameworks
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/soa.js:17
+      - server/routes/soa.js:18
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /soa/summary
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/soa.js:31
+      - server/routes/soa.js:33
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /admin/soa-frameworks
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/soa.js:47
+      - server/routes/soa.js:48
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:PUT /admin/soa-frameworks
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/soa.js:52
+      - server/routes/soa.js:53
+      - server/db/orgSettingsStore.js:213
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /auth/language-config
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/auth.js:20
+      - server/routes/auth.js:22
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:POST /login
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/auth.js:39
+      - server/routes/auth.js:97
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:GET /public/splash
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/public.js:9
+      - server/routes/public.js:12
+      - server/db/orgSettingsStore.js:209
+      - server/db/orgSettingsStore.js:182
+  - id: route:PUT /admin/ack-settings
+    reason: reads the settings merged with DEFAULTS
+    path:
+      - server/routes/acknowledgements.js:72
+      - server/routes/acknowledgements.js:76
+      - server/db/orgSettingsStore.js:213
+      - server/db/orgSettingsStore.js:182
+  - id: sym:ui/app.js#renderAdminPanel
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:3543
+  - id: sym:ui/app.js#triggerReindex
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:5047
+  - id: sym:ui/app.js#renderTemplateTree
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:796
+  - id: sym:ui/app.js#refreshSidebarTree
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:913
+  - id: sym:ui/app.js#renderDashboard
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:3469
+  - id: sym:ui/app.js#tmplMgmtEdit
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:6682
+  - id: sym:ui/app.js#loadTemplateById
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:7219
+  - id: sym:ui/app.js#createFromModal
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:7836
+  - id: sym:ui/app.js#selectType
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:688
+  - id: sym:ui/app.js#deleteTemplate
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:884
+  - id: sym:ui/app.js#renderSectionContent
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:2133
+      - ui/app.js:3543
+  - id: sym:ui/app.js#toggleTypeTree
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:940
+      - ui/app.js:913
+  - id: sym:ui/app.js#applyStatusTransition
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:170
+      - ui/app.js:688
+  - id: sym:ui/app.js#init
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:611
+      - ui/app.js:688
+  - id: sym:ui/app.js#_reorderMove
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:859
+      - ui/app.js:688
+  - id: sym:ui/app.js#_moveNodeTo
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:872
+      - ui/app.js:688
+  - id: sym:ui/app.js#saveCurrent
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:7690
+      - ui/app.js:688
+  - id: sym:ui/app.js#loadSection
+    reason: reaches changed browser code
+    path:
+      - ui/app.js:1008
+      - ui/app.js:2133
+      - ui/app.js:3543
+unknowable:
+  - what: which settings store runs
+    reason: STORAGE_BACKEND in the environment
+  - what: buttons in HTML strings
+    reason: event handlers in markup

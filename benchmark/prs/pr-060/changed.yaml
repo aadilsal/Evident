@@ -1,0 +1,9 @@
+# pr-060 TeKrop/overfast-api#498 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# nginx rebuilds the cache key the API writes, in a Lua template; the Python side changes only a docstring
+tier: hard
+changed: []
+module_level:
+  - file: app/api/helpers.py
+    note: docstring of build_cache_key
+  - file: build/nginx/lua/valkey_handler.lua.template
+    note: how nginx looks up cached responses

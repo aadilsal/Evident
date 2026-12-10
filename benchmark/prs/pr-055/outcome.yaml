@@ -1,0 +1,3 @@
+# From history after the merge (revert, or a fix commit to the same files within 30 days). Collected, not scored yet.
+outcome: follow-up-fix
+evidence: 'b9c9758 2026-10-20T09:55:31+02:00 fix(risk): Bearbeiten legte beim erneuten Speichern ein Duplikat an'

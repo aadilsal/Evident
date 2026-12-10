@@ -1,0 +1,22 @@
+# Two views show it.
+affected:
+  - id: sym:client/src/components/ProjectView.jsx#ProjectView
+    reason: renders it
+    path:
+      - client/src/components/ProjectView.jsx:65
+  - id: sym:client/src/components/TremorProjectView.jsx#TremorProjectView
+    reason: renders it
+    path:
+      - client/src/components/TremorProjectView.jsx:494
+  - id: sym:client/src/components/TremorProjectView-old.jsx#TremorProjectView
+    reason: renders it
+    path:
+      - client/src/components/TremorProjectView-old.jsx:472
+  - id: sym:client/src/App.jsx#App
+    reason: renders ProjectView
+    path:
+      - client/src/App.jsx:126
+      - client/src/components/ProjectView.jsx:65
+unknowable:
+  - what: client-side routes
+    reason: React Router in the browser, not routes of the API

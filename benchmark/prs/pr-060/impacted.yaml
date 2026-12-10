@@ -1,0 +1,77 @@
+# Cached responses for every API route are found, or not, by the new key.
+affected:
+  - id: route:GET /gamemodes
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/gamemodes.py:20
+      - app/api/routers/gamemodes.py:38
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /heroes
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/heroes.py:40
+      - app/api/routers/heroes.py:63
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /heroes/stats
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/heroes.py:75
+      - app/api/routers/heroes.py:147
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /heroes/:hero_key
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/heroes.py:158
+      - app/api/routers/heroes.py:186
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /maps
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/maps.py:23
+      - app/api/routers/maps.py:48
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /players
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/players.py:100
+      - app/api/routers/players.py:134
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /players/:player_id/summary
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/players.py:146
+      - app/api/routers/players.py:164
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /players/:player_id/stats/summary
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/players.py:173
+      - app/api/routers/players.py:220
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /players/:player_id/stats/career
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/players.py:231
+      - app/api/routers/players.py:253
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /players/:player_id/stats
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/players.py:265
+      - app/api/routers/players.py:285
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /players/:player_id
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/players.py:297
+      - app/api/routers/players.py:331
+      - build/nginx/lua/valkey_handler.lua.template:75
+  - id: route:GET /roles
+    reason: nginx answers it from the cache with the key this rebuilds
+    path:
+      - app/api/routers/roles.py:23
+      - app/api/routers/roles.py:44
+      - build/nginx/lua/valkey_handler.lua.template:75
+unknowable:
+  - what: nginx runs the template in front of the API
+    reason: deployment

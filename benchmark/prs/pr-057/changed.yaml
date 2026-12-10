@@ -1,0 +1,63 @@
+# pr-057 corvo-technology/corvo-nfse#12 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# metadata and structured data on public pages, a new text route, and documentation content
+tier: medium
+changed:
+  - id: sym:web/lib/seo.ts#pageMetadata
+    file: web/lib/seo.ts
+    line: 104
+    note: new
+  - id: sym:web/lib/seo.ts#seoLocale
+    file: web/lib/seo.ts
+    line: 70
+    note: new
+  - id: sym:web/lib/seo.ts#pageUrl
+    file: web/lib/seo.ts
+    line: 75
+    note: new
+  - id: sym:web/lib/docs/to-markdown.ts#sectionToMarkdown
+    file: web/lib/docs/to-markdown.ts
+    line: 47
+    note: new
+  - id: sym:web/components/seo/json-ld.tsx#JsonLd
+    file: web/components/seo/json-ld.tsx
+    line: 2
+    note: new
+  - id: sym:web/components/landing/landing-page.tsx#LandingPage
+    file: web/components/landing/landing-page.tsx
+    line: 15
+    note: moved here
+  - id: sym:web/components/legal/legal-document.tsx#legalMetadata
+    file: web/components/legal/legal-document.tsx
+    line: 20
+  - id: sym:web/app/robots.ts#robots
+    file: web/app/robots.ts
+    line: 8
+  - id: sym:web/app/sitemap.ts#sitemap
+    file: web/app/sitemap.ts
+    line: 16
+  - id: route:GET /llms-full.txt
+    file: web/app/llms-full.txt/route.ts
+    line: 8
+    note: new
+  - id: route:GET /:locale
+    file: web/app/[locale]/page.tsx
+    line: 21
+  - id: route:GET /:locale (layout)
+    file: web/app/[locale]/layout.tsx
+    line: 23
+  - id: route:GET / (layout)
+    file: web/app/layout.tsx
+    line: 74
+  - id: route:GET /:locale/docs
+    file: web/app/[locale]/docs/page.tsx
+    line: 9
+  - id: route:GET /:locale/docs/:section*
+    file: web/app/[locale]/docs/[...section]/page.tsx
+    line: 36
+module_level:
+  - file: web/next.config.ts
+    note: noindex headers on private pages
+  - file: web/lib/docs/content/en.ts
+    note: text
+  - file: web/lib/docs/content/pt.ts
+    note: text

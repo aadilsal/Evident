@@ -1,0 +1,8 @@
+# pr-059 corvo-technology/corvo-nfse#228 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# one missing provider in a NestJS module
+tier: hard
+changed:
+  - id: sym:api/src/modules/invoice/invoice.module.ts#InvoiceModule
+    file: api/src/modules/invoice/invoice.module.ts
+    line: 248
+    note: providers gain InvoicePdfRefresher

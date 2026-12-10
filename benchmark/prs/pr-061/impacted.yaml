@@ -1,0 +1,238 @@
+# API errors and rate limits are reported through the changed helpers.
+affected:
+  - id: sym:app/adapters/blizzard/client.py#BlizzardClient.get
+    reason: calls _blizzard_forbidden_error
+    path:
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/hero.py#fetch_hero_html
+    reason: gets a page through BlizzardClient.get
+    path:
+      - app/adapters/blizzard/parsers/hero.py:35
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/hero_stats_summary.py#fetch_hero_stats_json
+    reason: gets a page through BlizzardClient.get
+    path:
+      - app/adapters/blizzard/parsers/hero_stats_summary.py:55
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/heroes.py#fetch_heroes_html
+    reason: gets a page through BlizzardClient.get
+    path:
+      - app/adapters/blizzard/parsers/heroes.py:31
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/player_profile.py#fetch_player_html
+    reason: gets a page through BlizzardClient.get
+    path:
+      - app/adapters/blizzard/parsers/player_profile.py:75
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/player_search.py#fetch_player_search_json
+    reason: gets a page through BlizzardClient.get
+    path:
+      - app/adapters/blizzard/parsers/player_search.py:29
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/player_summary.py#fetch_player_summary_json
+    reason: gets a page through BlizzardClient.get
+    path:
+      - app/adapters/blizzard/parsers/player_summary.py:30
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/roles.py#fetch_roles_html
+    reason: gets a page through BlizzardClient.get
+    path:
+      - app/adapters/blizzard/parsers/roles.py:26
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/hero.py#parse_hero
+    reason: calls fetch_hero_html
+    path:
+      - app/adapters/blizzard/parsers/hero.py:276
+      - app/adapters/blizzard/parsers/hero.py:35
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/hero_stats_summary.py#parse_hero_stats_summary
+    reason: calls fetch_hero_stats_json
+    path:
+      - app/adapters/blizzard/parsers/hero_stats_summary.py:155
+      - app/adapters/blizzard/parsers/hero_stats_summary.py:55
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/heroes.py#parse_heroes
+    reason: calls fetch_heroes_html
+    path:
+      - app/adapters/blizzard/parsers/heroes.py:101
+      - app/adapters/blizzard/parsers/heroes.py:31
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/player_profile.py#parse_player_profile
+    reason: calls fetch_player_html
+    path:
+      - app/adapters/blizzard/parsers/player_profile.py:639
+      - app/adapters/blizzard/parsers/player_profile.py:75
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/player_search.py#parse_player_search
+    reason: calls fetch_player_search_json
+    path:
+      - app/adapters/blizzard/parsers/player_search.py:186
+      - app/adapters/blizzard/parsers/player_search.py:29
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/player_summary.py#parse_player_summary
+    reason: calls fetch_player_summary_json
+    path:
+      - app/adapters/blizzard/parsers/player_summary.py:100
+      - app/adapters/blizzard/parsers/player_summary.py:30
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/roles.py#parse_roles
+    reason: calls fetch_roles_html
+    path:
+      - app/adapters/blizzard/parsers/roles.py:101
+      - app/adapters/blizzard/parsers/roles.py:26
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/player_career_stats.py#parse_player_career_stats
+    reason: calls parse_player_profile
+    path:
+      - app/adapters/blizzard/parsers/player_career_stats.py:142
+      - app/adapters/blizzard/parsers/player_profile.py:639
+      - app/adapters/blizzard/parsers/player_profile.py:75
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/adapters/blizzard/parsers/player_stats.py#parse_player_stats_summary
+    reason: calls parse_player_profile
+    path:
+      - app/adapters/blizzard/parsers/player_stats.py:406
+      - app/adapters/blizzard/parsers/player_profile.py:639
+      - app/adapters/blizzard/parsers/player_profile.py:75
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/controllers.py#AbstractController.process_request
+    reason: calls overfast_internal_error
+    path:
+      - app/controllers.py:68
+  - id: sym:app/main.py#pydantic_validation_error_handler
+    reason: calls overfast_internal_error
+    path:
+      - app/main.py:210
+  - id: sym:app/heroes/controllers/get_hero_controller.py#GetHeroController.process_request
+    reason: calls overfast_internal_error
+    path:
+      - app/heroes/controllers/get_hero_controller.py:51
+  - id: sym:app/players/controllers/get_player_career_controller.py#GetPlayerCareerController.process_request
+    reason: calls overfast_internal_error
+    path:
+      - app/players/controllers/get_player_career_controller.py:116
+  - id: sym:app/players/controllers/get_player_career_stats_controller.py#GetPlayerCareerStatsController.process_request
+    reason: calls overfast_internal_error
+    path:
+      - app/players/controllers/get_player_career_stats_controller.py:117
+  - id: sym:app/players/controllers/get_player_stats_summary_controller.py#GetPlayerStatsSummaryController.process_request
+    reason: calls overfast_internal_error
+    path:
+      - app/players/controllers/get_player_stats_summary_controller.py:113
+  - id: sym:app/players/controllers/get_player_career_controller.py#GetPlayerCareerController.process_request._handler
+    reason: calls overfast_internal_error
+    path:
+      - app/players/controllers/get_player_career_controller.py:116
+  - id: sym:app/players/controllers/get_player_career_stats_controller.py#GetPlayerCareerStatsController.process_request._handler
+    reason: calls overfast_internal_error
+    path:
+      - app/players/controllers/get_player_career_stats_controller.py:117
+  - id: sym:app/players/controllers/get_player_stats_summary_controller.py#GetPlayerStatsSummaryController.process_request._handler
+    reason: calls overfast_internal_error
+    path:
+      - app/players/controllers/get_player_stats_summary_controller.py:113
+  - id: sym:app/heroes/controllers/list_heroes_controller.py#ListHeroesController.process_request
+    reason: calls parse_heroes
+    path:
+      - app/heroes/controllers/list_heroes_controller.py:29
+      - app/adapters/blizzard/parsers/heroes.py:101
+      - app/adapters/blizzard/parsers/heroes.py:31
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/heroes/controllers/get_hero_stats_summary_controller.py#GetHeroStatsSummaryController.process_request
+    reason: calls parse_hero_stats_summary
+    path:
+      - app/heroes/controllers/get_hero_stats_summary_controller.py:27
+      - app/adapters/blizzard/parsers/hero_stats_summary.py:155
+      - app/adapters/blizzard/parsers/hero_stats_summary.py:55
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/roles/controllers/list_roles_controller.py#ListRolesController.process_request
+    reason: calls parse_roles
+    path:
+      - app/roles/controllers/list_roles_controller.py:24
+      - app/adapters/blizzard/parsers/roles.py:101
+      - app/adapters/blizzard/parsers/roles.py:26
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/players/controllers/search_players_controller.py#SearchPlayersController.process_request
+    reason: calls parse_player_search
+    path:
+      - app/players/controllers/search_players_controller.py:21
+      - app/adapters/blizzard/parsers/player_search.py:186
+      - app/adapters/blizzard/parsers/player_search.py:29
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/players/controllers/get_player_career_controller.py#GetPlayerCareerController._fetch_player_html
+    reason: calls fetch_player_html
+    path:
+      - app/players/controllers/get_player_career_controller.py:128
+      - app/adapters/blizzard/parsers/player_profile.py:75
+      - app/adapters/blizzard/client.py:74
+  - id: sym:app/api/routers/heroes.py#get_hero
+    reason: runs the controller
+    path:
+      - app/api/routers/heroes.py:159
+      - app/heroes/controllers/get_hero_controller.py:51
+  - id: sym:app/api/routers/players.py#get_player_summary
+    reason: runs the controller
+    path:
+      - app/api/routers/players.py:159
+      - app/players/controllers/get_player_career_controller.py:116
+  - id: sym:app/api/routers/players.py#get_player_stats
+    reason: runs the controller
+    path:
+      - app/api/routers/players.py:264
+      - app/players/controllers/get_player_career_controller.py:116
+  - id: sym:app/api/routers/players.py#get_player_career
+    reason: runs the controller
+    path:
+      - app/api/routers/players.py:303
+      - app/players/controllers/get_player_career_controller.py:116
+  - id: sym:app/api/routers/players.py#get_player_career_stats
+    reason: runs the controller
+    path:
+      - app/api/routers/players.py:239
+      - app/players/controllers/get_player_career_stats_controller.py:117
+  - id: sym:app/api/routers/players.py#get_player_stats_summary
+    reason: runs the controller
+    path:
+      - app/api/routers/players.py:211
+      - app/players/controllers/get_player_stats_summary_controller.py:113
+  - id: route:GET /heroes/:hero_key
+    reason: its controller reports errors through overfast_internal_error
+    path:
+      - app/api/routers/heroes.py:133
+      - app/api/routers/heroes.py:159
+      - app/heroes/controllers/get_hero_controller.py:51
+  - id: route:GET /players/:player_id/summary
+    reason: its controller reports errors through overfast_internal_error
+    path:
+      - app/api/routers/players.py:142
+      - app/api/routers/players.py:159
+      - app/players/controllers/get_player_career_controller.py:116
+  - id: route:GET /players/:player_id/stats
+    reason: its controller reports errors through overfast_internal_error
+    path:
+      - app/api/routers/players.py:245
+      - app/api/routers/players.py:264
+      - app/players/controllers/get_player_career_controller.py:116
+  - id: route:GET /players/:player_id
+    reason: its controller reports errors through overfast_internal_error
+    path:
+      - app/api/routers/players.py:270
+      - app/api/routers/players.py:303
+      - app/players/controllers/get_player_career_controller.py:116
+  - id: route:GET /players/:player_id/stats/career
+    reason: its controller reports errors through overfast_internal_error
+    path:
+      - app/api/routers/players.py:218
+      - app/api/routers/players.py:239
+      - app/players/controllers/get_player_career_stats_controller.py:117
+  - id: route:GET /players/:player_id/stats/summary
+    reason: its controller reports errors through overfast_internal_error
+    path:
+      - app/api/routers/players.py:165
+      - app/api/routers/players.py:211
+      - app/players/controllers/get_player_stats_summary_controller.py:113
+unknowable:
+  - what: other routes reach BlizzardClient.get more than four hops away
+    reason: depth
+  - what: the exception handler runs for any route
+    reason: FastAPI (framework)

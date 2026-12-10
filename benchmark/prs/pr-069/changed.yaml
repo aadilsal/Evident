@@ -1,0 +1,7 @@
+# pr-069 kunwar-shah/claudex#24 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# how the launcher picks production or development mode
+tier: easy
+changed:
+  - id: sym:bin/claude-viewer.js#startApplication
+    file: bin/claude-viewer.js
+    line: 53

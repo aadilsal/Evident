@@ -1,0 +1,18 @@
+# pr-067 modoboa/modoboa#3617 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# a new global setting, read by the news feed and registered at start-up; one URL removed
+tier: medium
+changed:
+  - id: sym:modoboa/core/api/v2/serializers.py#CoreGlobalParametersSerializer
+    file: modoboa/core/api/v2/serializers.py
+    line: 64
+    note: new field
+  - id: sym:modoboa/core/api/v2/views.py#NewsFeedAPIView.get
+    file: modoboa/core/api/v2/views.py
+    line: 210
+module_level:
+  - file: modoboa/core/app_settings.py
+    note: GLOBAL_PARAMETERS_STRUCT gains an entry
+  - file: modoboa/urls.py
+    note: jsi18n/ removed
+  - file: modoboa/templates/registration/base.html
+    note: stops loading it

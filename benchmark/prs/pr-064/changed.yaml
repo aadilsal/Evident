@@ -1,0 +1,7 @@
+# pr-064 dynaconf/dynaconf#1292 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# a command-line tool reads its arguments another way
+tier: easy
+changed:
+  - id: sym:dynaconf/cli.py#set_settings
+    file: dynaconf/cli.py
+    line: 56

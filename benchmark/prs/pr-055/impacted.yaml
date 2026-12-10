@@ -1,0 +1,5 @@
+# The other callers are buttons in HTML strings.
+affected: []
+unknowable:
+  - what: openAssetForm and saveAsset run from onclick attributes in HTML strings
+    reason: event handlers in markup

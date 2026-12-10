@@ -1,0 +1,3 @@
+# From history after the merge (revert, or a fix commit to the same files within 30 days). Collected, not scored yet.
+outcome: follow-up-fix
+evidence: '6d524f6 2026-09-03T09:36:02+02:00 fix(security): Brute-Force-Schutz für POST /login (V1.40.4)'

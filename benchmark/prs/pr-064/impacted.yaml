@@ -1,0 +1,17 @@
+# All commands pass through main.
+affected:
+  - id: sym:dynaconf/cli.py#show_banner
+    reason: calls set_settings
+    path:
+      - dynaconf/cli.py:210
+  - id: sym:dynaconf/cli.py#main
+    reason: calls set_settings
+    path:
+      - dynaconf/cli.py:253
+  - id: sym:dynaconf/cli.py#init
+    reason: calls set_settings
+    path:
+      - dynaconf/cli.py:362
+unknowable:
+  - what: main runs before every command
+    reason: click (framework)

@@ -1,0 +1,83 @@
+# Twenty handlers written inline, each on its own route.
+affected:
+  - id: route:POST /assessments
+    reason: its inline handler changed
+    path:
+      - server/routes/assessments.js:29
+  - id: route:PUT /assessments/:id/review
+    reason: its inline handler changed
+    path:
+      - server/routes/assessments.js:49
+  - id: route:DELETE /assessments/:id
+    reason: its inline handler changed
+    path:
+      - server/routes/assessments.js:65
+  - id: route:GET /templates/tree
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:20
+  - id: route:POST /templates/reorder
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:25
+  - id: route:POST /template
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:39
+  - id: route:PUT /template/:type/:id
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:49
+  - id: route:PUT /template/:type/:id/move
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:69
+  - id: route:DELETE /template/:type/:id
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:79
+  - id: route:DELETE /template/:type/:id/permanent
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:87
+  - id: route:POST /template/:type/:id/restore
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:95
+  - id: route:POST /template/:type/:id/publish-webdav
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:146
+  - id: route:POST /template/:type/:id/attachments
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:172
+  - id: route:DELETE /template/:type/:id/attachments/:attId
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:209
+  - id: route:GET /entities/tree
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:219
+  - id: route:GET /entities
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:222
+  - id: route:GET /entities/:id
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:225
+  - id: route:POST /entities
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:230
+  - id: route:PUT /entities/:id
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:235
+  - id: route:DELETE /entities/:id
+    reason: its inline handler changed
+    path:
+      - server/routes/templates.js:240
+unknowable: []

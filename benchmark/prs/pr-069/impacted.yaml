@@ -1,0 +1,8 @@
+# Runs once, when the app is launched.
+affected:
+  - id: sym:bin/claude-viewer.js#checkDependencies
+    reason: calls startApplication
+    path:
+      - bin/claude-viewer.js:49
+unknowable: []
+startup: this command starts the app, and now chooses its mode from NODE_ENV too

@@ -1,0 +1,55 @@
+# pr-056 coolstartnow/isms-builder#87 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# an AI drafting feature: a new route, shared configuration moved to a module, a new setting, and browser code
+tier: hard
+changed:
+  - id: sym:server/ai/ollamaConfig.js#aiEnabled
+    file: server/ai/ollamaConfig.js
+    line: 8
+    note: new
+  - id: sym:server/ai/ollamaConfig.js#ollamaUrl
+    file: server/ai/ollamaConfig.js
+    line: 12
+    note: new
+  - id: sym:server/ai/policyGenerator.js#generatePolicyContent
+    file: server/ai/policyGenerator.js
+    line: 62
+    note: new
+  - id: route:POST /api/ai/generate-policy
+    file: server/routes/ai.js
+    line: 87
+    note: new
+  - id: sym:ui/app.js#renderAdminMaintenanceTab
+    file: ui/app.js
+    line: 4657
+  - id: sym:ui/app.js#refreshAiStatus
+    file: ui/app.js
+    line: 4959
+  - id: sym:ui/app.js#saveAiSettings
+    file: ui/app.js
+    line: 5003
+  - id: sym:ui/app.js#loadTemplate
+    file: ui/app.js
+    line: 6921
+  - id: sym:ui/app.js#setupAiDraftControls
+    file: ui/app.js
+    line: 6966
+    note: new
+  - id: sym:ui/app.js#aiDraftPolicy
+    file: ui/app.js
+    line: 6986
+    note: new
+  - id: sym:ui/app.js#clearEditor
+    file: ui/app.js
+    line: 7627
+anonymous:
+  - file: server/routes/admin.js
+    line: 354
+    note: handler of GET /admin/ai-settings
+  - file: server/routes/admin.js
+    line: 364
+    note: handler of PUT /admin/ai-settings
+module_level:
+  - file: server/db/orgSettingsStore.js
+    note: DEFAULTS gains aiGenModel
+  - file: ui/i18n/translations.js
+    note: new strings

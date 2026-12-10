@@ -1,0 +1,44 @@
+# Dependency injection fails or works when the app starts.
+affected:
+  - id: sym:api/src/app.module.ts#AppModule
+    reason: imports InvoiceModule
+    path:
+      - api/src/app.module.ts:55
+  - id: sym:api/src/worker-app.module.ts#WorkerAppModule
+    reason: imports InvoiceModule
+    path:
+      - api/src/worker-app.module.ts:65
+  - id: sym:api/src/modules/import/import.module.ts#ImportModule
+    reason: imports InvoiceModule
+    path:
+      - api/src/modules/import/import.module.ts:26
+  - id: sym:api/src/modules/integrations/integrations.module.ts#IntegrationsModule
+    reason: imports InvoiceModule
+    path:
+      - api/src/modules/integrations/integrations.module.ts:39
+  - id: sym:api/src/modules/invoice-schedule/invoice-schedule.module.ts#InvoiceScheduleModule
+    reason: imports InvoiceModule
+    path:
+      - api/src/modules/invoice-schedule/invoice-schedule.module.ts:28
+  - id: sym:api/src/modules/mcp/mcp.module.ts#McpModule
+    reason: imports InvoiceModule
+    path:
+      - api/src/modules/mcp/mcp.module.ts:39
+  - id: sym:api/src/modules/portal-sync/portal-sync.module.ts#PortalSyncModule
+    reason: imports InvoiceModule
+    path:
+      - api/src/modules/portal-sync/portal-sync.module.ts:11
+  - id: sym:api/src/main.ts#bootstrap
+    reason: creates the app from AppModule
+    path:
+      - api/src/main.ts:16
+      - api/src/app.module.ts:55
+  - id: sym:api/src/main.worker.ts#bootstrapWorker
+    reason: creates the worker from WorkerAppModule
+    path:
+      - api/src/main.worker.ts:69
+      - api/src/worker-app.module.ts:65
+unknowable:
+  - what: which services receive InvoicePdfRefresher
+    reason: dependency injection
+startup: InvoiceModule exported a provider it didn't have, which stops NestJS from starting

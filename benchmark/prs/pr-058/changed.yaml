@@ -1,0 +1,31 @@
+# pr-058 corvo-technology/corvo-nfse#340 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# which failures count as an outage, in a circuit breaker used by queue workers, and a status banner
+tier: hard
+changed:
+  - id: sym:api/src/modules/invoice/application/fiscal-portal-breaker.ts#isPortalOutage
+    file: api/src/modules/invoice/application/fiscal-portal-breaker.ts
+    line: 29
+    note: new
+  - id: sym:api/src/modules/invoice/application/fiscal-portal-breaker.ts#FiscalPortalBreaker.recordFailure
+    file: api/src/modules/invoice/application/fiscal-portal-breaker.ts
+    line: 108
+  - id: sym:api/src/modules/invoice/application/nfse-workflow.service.ts#NfseWorkflowService.processTenant
+    file: api/src/modules/invoice/application/nfse-workflow.service.ts
+    line: 235
+  - id: sym:api/src/modules/invoice/application/nfse-workflow.service.ts#NfseWorkflowService.sweepManualReview
+    file: api/src/modules/invoice/application/nfse-workflow.service.ts
+    line: 813
+  - id: sym:api/src/modules/invoice/application/nfse-workflow.service.ts#NfseWorkflowService.lookUpDps
+    file: api/src/modules/invoice/application/nfse-workflow.service.ts
+    line: 933
+  - id: sym:api/src/modules/portal-sync/application/portal-sync.service.ts#PortalSyncService.failRun
+    file: api/src/modules/portal-sync/application/portal-sync.service.ts
+    line: 240
+    note: uses the shared isPortalOutage
+  - id: sym:web/components/dashboard/portal-status-banner.tsx#formatSince
+    file: web/components/dashboard/portal-status-banner.tsx
+    line: 10
+    note: new
+  - id: sym:web/components/dashboard/portal-status-banner.tsx#PortalStatusBanner
+    file: web/components/dashboard/portal-status-banner.tsx
+    line: 20

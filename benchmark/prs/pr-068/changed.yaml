@@ -1,0 +1,27 @@
+# pr-068 modoboa/modoboa#3837 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# address book sync moves to a background job, with a new column and a changed function signature
+tier: hard
+changed:
+  - id: model:AddressBook
+    file: modoboa/contacts/models.py
+    line: 19
+    note: new column syncing
+  - id: sym:modoboa/contacts/serializers.py#AddressBookSerializer
+    file: modoboa/contacts/serializers.py
+    line: 12
+    note: new field
+  - id: sym:modoboa/contacts/serializers.py#UserPreferencesSerializer.post_save
+    file: modoboa/contacts/serializers.py
+    line: 236
+  - id: sym:modoboa/contacts/tasks.py#sync_addressbook_from_cdav
+    file: modoboa/contacts/tasks.py
+    line: 52
+    note: new signature
+  - id: sym:modoboa/contacts/viewsets.py#AddressBookViewSet.sync_from_cdav
+    file: modoboa/contacts/viewsets.py
+    line: 38
+module_level:
+  - file: modoboa/contacts/migrations/0008_addressbook_syncing.py
+    note: adds the column
+  - file: test_project/test_project/settings.py
+    note: development settings

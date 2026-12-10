@@ -1,0 +1,90 @@
+# One viewset, every route.
+affected:
+  - id: route:GET /api/v2/account/filtersets
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:POST /api/v2/account/filtersets
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:PUT /api/v2/account/filtersets/:pk
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:DELETE /api/v2/account/filtersets/:pk
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:POST /api/v2/account/filtersets/:pk/activate
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:POST /api/v2/account/filtersets/deactivate_active
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:GET /api/v2/account/filtersets/:pk/download
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:GET /api/v2/account/filtersets/condition_templates
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:GET /api/v2/account/filtersets/action_templates
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:GET /api/v2/account/filtersets/:pk/filters
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:POST /api/v2/account/filtersets/:pk/filters
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:PUT /api/v2/account/filtersets/:pk/filters/:filter
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:DELETE /api/v2/account/filtersets/:pk/filters/:filter
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:POST /api/v2/account/filtersets/:pk/filters/:filter/disable
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:POST /api/v2/account/filtersets/:pk/filters/:filter/enable
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:POST /api/v2/account/filtersets/:pk/filters/:filter/move_up
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+  - id: route:POST /api/v2/account/filtersets/:pk/filters/:filter/move_down
+    reason: initial runs before the action
+    path:
+      - modoboa/sievefilters/api/v2/urls.py:8
+      - modoboa/sievefilters/api/v2/viewsets.py:49
+unknowable:
+  - what: who calls initial
+    reason: Django REST Framework

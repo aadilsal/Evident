@@ -1,0 +1,13 @@
+# pr-063 dynaconf/dynaconf#1256 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# a settings library: how hooks in Python settings files are found
+tier: hard
+changed:
+  - id: sym:dynaconf/hooking.py#post_hook
+    file: dynaconf/hooking.py
+    line: 343
+  - id: sym:dynaconf/loaders/py_loader.py#load_from_python_object
+    file: dynaconf/loaders/py_loader.py
+    line: 52
+module_level:
+  - file: tests_functional/legacy/django_example/foo/a_plugin_folder/settings.py
+    note: a functional test's settings

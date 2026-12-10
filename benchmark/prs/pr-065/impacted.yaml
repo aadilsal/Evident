@@ -1,0 +1,21 @@
+# Three methods of one class are wrapped by it.
+affected:
+  - id: sym:dynaconf/utils/boxing.py#evaluate_lazy_format
+    reason: defines and returns evaluate
+    path:
+      - dynaconf/utils/boxing.py:17
+  - id: sym:dynaconf/utils/boxing.py#DynaBox.__getattr__
+    reason: decorated with evaluate_lazy_format
+    path:
+      - dynaconf/utils/boxing.py:35
+  - id: sym:dynaconf/utils/boxing.py#DynaBox.__getitem__
+    reason: decorated with evaluate_lazy_format
+    path:
+      - dynaconf/utils/boxing.py:43
+  - id: sym:dynaconf/utils/boxing.py#DynaBox.get
+    reason: decorated with evaluate_lazy_format
+    path:
+      - dynaconf/utils/boxing.py:78
+unknowable:
+  - what: every read of a settings value goes through these methods
+    reason: attribute and item access

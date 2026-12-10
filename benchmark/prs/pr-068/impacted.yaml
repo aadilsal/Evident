@@ -1,0 +1,65 @@
+# Everything that loads an address book reads the new column.
+affected:
+  - id: route:GET /api/v2/address-books/default
+    reason: serializes the new column
+    path:
+      - modoboa/contacts/urls.py:9
+      - modoboa/contacts/viewsets.py:26
+  - id: route:GET /api/v2/address-books/sync_from_cdav
+    reason: its handler changed
+    path:
+      - modoboa/contacts/urls.py:9
+      - modoboa/contacts/viewsets.py:38
+  - id: route:GET /api/v2/address-books/sync_to_cdav
+    reason: loads an AddressBook
+    path:
+      - modoboa/contacts/urls.py:9
+      - modoboa/contacts/viewsets.py:32
+  - id: route:POST /api/v2/contacts
+    reason: ContactSerializer.create loads an AddressBook
+    path:
+      - modoboa/contacts/urls.py:11
+      - modoboa/contacts/serializers.py:115
+  - id: route:PUT /api/v2/parameters/user/:pk
+    reason: post_save runs after saving the preferences
+    path:
+      - modoboa/parameters/api/v2/urls.py:13
+      - modoboa/parameters/api/v2/viewsets.py:85
+      - modoboa/contacts/serializers.py:236
+  - id: sym:modoboa/contacts/viewsets.py#AddressBookViewSet.default
+    reason: uses AddressBookSerializer
+    path:
+      - modoboa/contacts/viewsets.py:26
+  - id: sym:modoboa/contacts/viewsets.py#AddressBookViewSet
+    reason: serializer_class
+    path:
+      - modoboa/contacts/viewsets.py:18
+  - id: sym:modoboa/contacts/viewsets.py#AddressBookViewSet.sync_to_cdav
+    reason: loads an AddressBook
+    path:
+      - modoboa/contacts/viewsets.py:32
+  - id: sym:modoboa/contacts/serializers.py#ContactSerializer.create
+    reason: loads an AddressBook
+    path:
+      - modoboa/contacts/serializers.py:115
+  - id: sym:modoboa/contacts/handlers.py#create_addressbook
+    reason: creates an AddressBook
+    path:
+      - modoboa/contacts/handlers.py:16
+  - id: sym:modoboa/contacts/management/commands/import_contacts.py#Command.handle
+    reason: queries AddressBook
+    path:
+      - modoboa/contacts/management/commands/import_contacts.py:42
+  - id: sym:modoboa/webmail/lib/imapemail.py#ImapEmail.fetch_headers
+    reason: loads an AddressBook
+    path:
+      - modoboa/webmail/lib/imapemail.py:69
+  - id: sym:modoboa/contacts/app_settings.py#load_settings
+    reason: registers UserPreferencesSerializer
+    path:
+      - modoboa/contacts/app_settings.py:53
+unknowable:
+  - what: the job runs in an rq worker
+    reason: queue
+  - what: user.addressbook_set
+    reason: Django reverse relation

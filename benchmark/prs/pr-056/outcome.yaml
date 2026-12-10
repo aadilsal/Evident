@@ -1,0 +1,3 @@
+# From history after the merge (revert, or a fix commit to the same files within 30 days). Collected, not scored yet.
+outcome: follow-up-fix
+evidence: "25699c8 2026-10-20T16:02:48+02:00 fix(#98): SoA-Controls unter SQL-Backends anlegen, JSON-Fehlerantworten, Demo-Import nur mit JSON, Login-Banner, README 'Going live'"

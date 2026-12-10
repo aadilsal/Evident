@@ -1,0 +1,7 @@
+# pr-071 kunwar-shah/claudex#30 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# the browser app no longer rebuilds its search index when it opens
+tier: easy
+changed:
+  - id: sym:client/src/App.jsx#App
+    file: client/src/App.jsx
+    line: 11

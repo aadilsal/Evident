@@ -1,0 +1,10 @@
+# pr-053 aralroca/next-translate#1259 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# a translation library: memoization and a cancelled load in two React components
+tier: medium
+changed:
+  - id: sym:src/DynamicNamespaces.tsx#DynamicNamespaces
+    file: src/DynamicNamespaces.tsx
+    line: 6
+  - id: sym:src/I18nProvider.tsx#I18nProvider
+    file: src/I18nProvider.tsx
+    line: 10

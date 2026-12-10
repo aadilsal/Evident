@@ -1,0 +1,72 @@
+# Public pages build their metadata from one new module.
+affected:
+  - id: route:GET /llms-full.txt
+    reason: new route
+    path:
+      - web/app/llms-full.txt/route.ts:8
+  - id: route:GET /:locale
+    reason: the page changed
+    path:
+      - web/app/[locale]/page.tsx:21
+  - id: route:GET /:locale (layout)
+    reason: the layout changed
+    path:
+      - web/app/[locale]/layout.tsx:23
+  - id: route:GET / (layout)
+    reason: the root layout changed
+    path:
+      - web/app/layout.tsx:74
+  - id: route:GET /:locale/docs
+    reason: its metadata changed; it shows the changed content
+    path:
+      - web/app/[locale]/docs/page.tsx:9
+  - id: route:GET /:locale/docs/:section*
+    reason: the page changed
+    path:
+      - web/app/[locale]/docs/[...section]/page.tsx:36
+  - id: route:GET /:locale/docs (layout)
+    reason: reads the changed documentation content
+    path:
+      - web/app/[locale]/docs/layout.tsx:13
+      - web/lib/docs/registry.ts:23
+      - web/lib/docs/registry.ts:20
+  - id: sym:web/lib/docs/registry.ts#getDocsTree
+    reason: returns the changed content
+    path:
+      - web/lib/docs/registry.ts:23
+      - web/lib/docs/registry.ts:20
+  - id: sym:web/app/[locale]/docs/layout.tsx#DocsLayout
+    reason: calls getDocsTree
+    path:
+      - web/app/[locale]/docs/layout.tsx:13
+      - web/lib/docs/registry.ts:23
+      - web/lib/docs/registry.ts:20
+  - id: route:GET /:locale/terms
+    reason: its metadata comes from legalMetadata
+    path:
+      - web/app/[locale]/terms/page.tsx:7
+  - id: route:GET /:locale/privacy
+    reason: its metadata comes from legalMetadata
+    path:
+      - web/app/[locale]/privacy/page.tsx:7
+  - id: route:GET /:locale/dpa
+    reason: its metadata comes from legalMetadata
+    path:
+      - web/app/[locale]/dpa/page.tsx:7
+  - id: sym:web/app/[locale]/terms/page.tsx#generateMetadata
+    reason: calls legalMetadata
+    path:
+      - web/app/[locale]/terms/page.tsx:7
+  - id: sym:web/app/[locale]/privacy/page.tsx#generateMetadata
+    reason: calls legalMetadata
+    path:
+      - web/app/[locale]/privacy/page.tsx:7
+  - id: sym:web/app/[locale]/dpa/page.tsx#generateMetadata
+    reason: calls legalMetadata
+    path:
+      - web/app/[locale]/dpa/page.tsx:7
+unknowable:
+  - what: pages under a changed layout
+    reason: the layout's own route stands for them
+  - what: which pages get the new headers
+    reason: path patterns in next.config.ts

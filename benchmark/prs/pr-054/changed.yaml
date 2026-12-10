@@ -1,0 +1,65 @@
+# pr-054 coolstartnow/isms-builder#70 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# inline route handlers now await their stores
+tier: medium
+changed: []
+anonymous:
+  - file: server/routes/assessments.js
+    line: 29
+    note: inline handler of POST /assessments
+  - file: server/routes/assessments.js
+    line: 49
+    note: inline handler of PUT /assessments/:id/review
+  - file: server/routes/assessments.js
+    line: 65
+    note: inline handler of DELETE /assessments/:id
+  - file: server/routes/templates.js
+    line: 20
+    note: inline handler of GET /templates/tree
+  - file: server/routes/templates.js
+    line: 25
+    note: inline handler of POST /templates/reorder
+  - file: server/routes/templates.js
+    line: 39
+    note: inline handler of POST /template
+  - file: server/routes/templates.js
+    line: 49
+    note: inline handler of PUT /template/:type/:id
+  - file: server/routes/templates.js
+    line: 69
+    note: inline handler of PUT /template/:type/:id/move
+  - file: server/routes/templates.js
+    line: 79
+    note: inline handler of DELETE /template/:type/:id
+  - file: server/routes/templates.js
+    line: 87
+    note: inline handler of DELETE /template/:type/:id/permanent
+  - file: server/routes/templates.js
+    line: 95
+    note: inline handler of POST /template/:type/:id/restore
+  - file: server/routes/templates.js
+    line: 146
+    note: inline handler of POST /template/:type/:id/publish-webdav
+  - file: server/routes/templates.js
+    line: 172
+    note: inline handler of POST /template/:type/:id/attachments
+  - file: server/routes/templates.js
+    line: 209
+    note: inline handler of DELETE /template/:type/:id/attachments/:attId
+  - file: server/routes/templates.js
+    line: 219
+    note: inline handler of GET /entities/tree
+  - file: server/routes/templates.js
+    line: 222
+    note: inline handler of GET /entities
+  - file: server/routes/templates.js
+    line: 225
+    note: inline handler of GET /entities/:id
+  - file: server/routes/templates.js
+    line: 230
+    note: inline handler of POST /entities
+  - file: server/routes/templates.js
+    line: 235
+    note: inline handler of PUT /entities/:id
+  - file: server/routes/templates.js
+    line: 240
+    note: inline handler of DELETE /entities/:id

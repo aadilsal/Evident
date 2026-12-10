@@ -1,0 +1,13 @@
+# pr-052 aralroca/next-translate#1254 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# a translation library: tags in translations may carry attributes
+tier: medium
+changed:
+  - id: sym:src/formatElements.tsx#formatElements
+    file: src/formatElements.tsx
+    line: 28
+  - id: sym:src/formatElements.tsx#getElements
+    file: src/formatElements.tsx
+    line: 8
+module_level:
+  - file: src/formatElements.tsx
+    note: tagParsingRegex

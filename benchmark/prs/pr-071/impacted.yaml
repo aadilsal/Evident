@@ -1,0 +1,4 @@
+# App is the root component; main.jsx renders it.
+affected: []
+unknowable: []
+startup: the removed code ran each time the browser app started

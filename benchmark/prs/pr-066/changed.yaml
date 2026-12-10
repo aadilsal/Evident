@@ -1,0 +1,15 @@
+# pr-066 modoboa/modoboa#4001 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# a check that Django REST Framework runs before every action of one viewset
+tier: hard
+changed:
+  - id: sym:modoboa/sievefilters/api/v2/viewsets.py#FilterSetViewSet.initial
+    file: modoboa/sievefilters/api/v2/viewsets.py
+    line: 49
+    note: new
+  - id: sym:modoboa/sievefilters/api/v2/viewsets.py#FilterSetViewSet
+    file: modoboa/sievefilters/api/v2/viewsets.py
+    line: 36
+    note: lookup pattern
+module_level:
+  - file: frontend/src/components/account/FilterForm.vue
+    note: frontend

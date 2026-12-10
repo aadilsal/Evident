@@ -1,0 +1,43 @@
+# Settings reach the API through a registry filled when Django starts.
+affected:
+  - id: route:GET /api/v2/admin/news_feed
+    reason: its handler changed
+    path:
+      - modoboa/core/api/v2/urls.py:42
+      - modoboa/core/api/v2/views.py:210
+  - id: route:GET /jsi18n
+    reason: removed
+    path:
+      - modoboa/urls.py:14
+  - id: sym:modoboa/core/apps.py#load_core_settings
+    reason: registers the structure and the serializer
+    path:
+      - modoboa/core/apps.py:22
+  - id: sym:modoboa/core/apps.py#CoreConfig.ready
+    reason: calls load_core_settings
+    path:
+      - modoboa/core/apps.py:34
+      - modoboa/core/apps.py:22
+  - id: route:GET /api/v2/parameters/global/:pk
+    reason: serializes the core settings
+    path:
+      - modoboa/parameters/api/v2/urls.py:10
+      - modoboa/parameters/api/v2/viewsets.py:54
+      - modoboa/core/apps.py:23
+  - id: route:PUT /api/v2/parameters/global/:pk
+    reason: validates the core settings
+    path:
+      - modoboa/parameters/api/v2/urls.py:10
+      - modoboa/parameters/api/v2/viewsets.py:79
+      - modoboa/core/apps.py:23
+  - id: route:GET /api/v2/parameters/global/structure
+    reason: returns the structure
+    path:
+      - modoboa/parameters/api/v2/urls.py:10
+      - modoboa/parameters/api/v2/viewsets.py:33
+      - modoboa/core/apps.py:22
+unknowable:
+  - what: the serializer is found by name in a registry
+    reason: runtime registry
+  - what: password reset pages use base.html
+    reason: templates

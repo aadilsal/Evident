@@ -1,0 +1,56 @@
+# Every component that translates text goes through useTranslation.
+affected:
+  - id: sym:src/useTranslation.tsx#useTranslation
+    reason: picks createTranslation in the App Router
+    path:
+      - src/useTranslation.tsx:20
+  - id: sym:src/DynamicNamespaces.tsx#DynamicNamespaces
+    reason: calls useTranslation
+    path:
+      - src/DynamicNamespaces.tsx:13
+      - src/useTranslation.tsx:20
+  - id: sym:src/I18nProvider.tsx#I18nProvider
+    reason: calls useTranslation
+    path:
+      - src/I18nProvider.tsx:16
+      - src/useTranslation.tsx:20
+  - id: sym:src/Trans.tsx#Trans
+    reason: calls useTranslation
+    path:
+      - src/Trans.tsx:21
+      - src/useTranslation.tsx:20
+  - id: sym:src/withTranslation.tsx#withTranslation
+    reason: the component it returns calls useTranslation
+    path:
+      - src/withTranslation.tsx:13
+      - src/useTranslation.tsx:20
+  - id: sym:src/appWithI18n.tsx#appWithI18n
+    reason: renders I18nProvider
+    path:
+      - src/appWithI18n.tsx:40
+      - src/I18nProvider.tsx:16
+      - src/useTranslation.tsx:20
+  - id: route:GET /:lang (layout)
+    reason: its layout changed
+    path:
+      - examples/with-app-directory/src/app/[lang]/layout.tsx:3
+  - id: route:GET / (layout)
+    reason: calls useTranslation from the linked package
+    path:
+      - examples/with-app-directory/src/app/layout.tsx:10
+      - src/useTranslation.tsx:20
+  - id: route:GET /:lang
+    reason: behind the new proxy; calls useTranslation
+    path:
+      - examples/with-app-directory/src/app/[lang]/page.tsx:9
+      - src/useTranslation.tsx:20
+  - id: route:GET /:lang/second-page
+    reason: behind the new proxy; calls useTranslation
+    path:
+      - examples/with-app-directory/src/app/[lang]/second-page/page.tsx:15
+      - src/useTranslation.tsx:20
+unknowable:
+  - what: the example reaches the library as the package next-translate
+    reason: link:../../ in its package.json
+  - what: applications that install the library
+    reason: outside the repository

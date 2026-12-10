@@ -1,0 +1,56 @@
+# No API route runs this; queue workers and a scheduler do.
+affected:
+  - id: sym:api/src/modules/invoice/application/nfse-workflow.service.ts#NfseWorkflowService.process
+    reason: calls processTenant
+    path:
+      - api/src/modules/invoice/application/nfse-workflow.service.ts:194
+  - id: sym:api/src/modules/invoice/application/nfse-workflow.service.ts#NfseWorkflowService.renumberAndRetry
+    reason: calls processTenant
+    path:
+      - api/src/modules/invoice/application/nfse-workflow.service.ts:437
+  - id: sym:api/src/modules/invoice/application/nfse-workflow.service.ts#NfseWorkflowService.reopenForRenumbering
+    reason: calls lookUpDps
+    path:
+      - api/src/modules/invoice/application/nfse-workflow.service.ts:464
+  - id: sym:api/src/modules/invoice/application/nfse-workflow.service.ts#NfseWorkflowService.discard
+    reason: calls lookUpDps
+    path:
+      - api/src/modules/invoice/application/nfse-workflow.service.ts:869
+  - id: sym:api/src/modules/invoice/jobs/nfse-emission.processor.ts#NfseEmissionProcessor.process
+    reason: calls the workflow
+    path:
+      - api/src/modules/invoice/jobs/nfse-emission.processor.ts:53
+      - api/src/modules/invoice/application/nfse-workflow.service.ts:194
+  - id: sym:api/src/modules/invoice/jobs/nfse-reconciliation.processor.ts#NfseReconciliationProcessor.process
+    reason: calls the workflow
+    path:
+      - api/src/modules/invoice/jobs/nfse-reconciliation.processor.ts:35
+      - api/src/modules/invoice/application/nfse-workflow.service.ts:194
+  - id: sym:api/src/modules/portal-sync/application/portal-sync.service.ts#PortalSyncService.sync
+    reason: calls failRun
+    path:
+      - api/src/modules/portal-sync/application/portal-sync.service.ts:119
+  - id: sym:api/src/modules/portal-sync/jobs/portal-sync.scheduler.ts#PortalSyncScheduler.run
+    reason: calls sync
+    path:
+      - api/src/modules/portal-sync/jobs/portal-sync.scheduler.ts:46
+      - api/src/modules/portal-sync/application/portal-sync.service.ts:119
+  - id: sym:api/src/modules/portal-sync/jobs/portal-sync.scheduler.ts#PortalSyncScheduler.handle
+    reason: runs it on a schedule
+    path:
+      - api/src/modules/portal-sync/jobs/portal-sync.scheduler.ts:31
+      - api/src/modules/portal-sync/jobs/portal-sync.scheduler.ts:46
+      - api/src/modules/portal-sync/application/portal-sync.service.ts:119
+  - id: sym:web/app/(dashboard)/app/layout.tsx#DashboardLayout
+    reason: renders PortalStatusBanner
+    path:
+      - web/app/(dashboard)/app/layout.tsx:133
+  - id: route:GET /app (layout)
+    reason: the dashboard layout renders PortalStatusBanner
+    path:
+      - web/app/(dashboard)/app/layout.tsx:133
+unknowable:
+  - what: queue workers call process
+    reason: BullMQ (framework)
+  - what: the breaker's state is shared through Redis
+    reason: runtime

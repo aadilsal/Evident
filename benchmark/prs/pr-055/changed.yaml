@@ -1,0 +1,21 @@
+# pr-055 coolstartnow/isms-builder#91 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# one form in a browser script of 16,000 lines
+tier: easy
+changed:
+  - id: sym:ui/app.js#_assetProtOverrideToggle
+    file: ui/app.js
+    line: 12232
+  - id: sym:ui/app.js#_selectedAssetTypeProt
+    file: ui/app.js
+    line: 12243
+    note: new
+  - id: sym:ui/app.js#_onAssetTypeChange
+    file: ui/app.js
+    line: 12249
+    note: new
+  - id: sym:ui/app.js#openAssetForm
+    file: ui/app.js
+    line: 12329
+  - id: sym:ui/app.js#saveAsset
+    file: ui/app.js
+    line: 12559

@@ -1,0 +1,30 @@
+# pr-061 TeKrop/overfast-api#351 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# error reporting to Discord: the message format, its rate limiter and the helper that builds API errors
+tier: hard
+changed:
+  - id: sym:app/decorators.py#rate_limited
+    file: app/decorators.py
+    line: 13
+  - id: sym:app/decorators.py#rate_limited.decorator.wrapper
+    file: app/decorators.py
+    line: 33
+  - id: sym:app/helpers.py#overfast_internal_error
+    file: app/helpers.py
+    line: 63
+  - id: sym:app/helpers.py#send_discord_webhook_message
+    file: app/helpers.py
+    line: 149
+  - id: sym:app/helpers.py#_truncate_text
+    file: app/helpers.py
+    line: 121
+    note: new
+  - id: sym:app/helpers.py#_truncate_embed_fields
+    file: app/helpers.py
+    line: 128
+    note: new
+  - id: sym:app/adapters/blizzard/client.py#BlizzardClient._blizzard_forbidden_error
+    file: app/adapters/blizzard/client.py
+    line: 116
+  - id: sym:app/heroes/commands/check_new_hero.py#main
+    file: app/heroes/commands/check_new_hero.py
+    line: 40

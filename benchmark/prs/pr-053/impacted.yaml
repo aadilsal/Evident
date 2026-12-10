@@ -1,0 +1,9 @@
+# DynamicNamespaces also renders I18nProvider; both changed.
+affected:
+  - id: sym:src/appWithI18n.tsx#appWithI18n
+    reason: renders I18nProvider
+    path:
+      - src/appWithI18n.tsx:46
+unknowable:
+  - what: applications that install the library
+    reason: outside the repository

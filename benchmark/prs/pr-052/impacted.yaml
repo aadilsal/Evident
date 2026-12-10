@@ -1,0 +1,23 @@
+# Two components format translated text.
+affected:
+  - id: sym:src/Trans.tsx#Trans
+    reason: calls formatElements
+    path:
+      - src/Trans.tsx:41
+  - id: sym:src/TransText.ts#TransText
+    reason: calls formatElements
+    path:
+      - src/TransText.ts:15
+  - id: route:GET /:lang/second-page
+    reason: renders Trans from the linked package
+    path:
+      - examples/with-app-directory/src/app/[lang]/second-page/page.tsx:19
+      - src/Trans.tsx:41
+  - id: route:GET /:lang/remote-loading
+    reason: renders Trans from the linked package
+    path:
+      - examples/with-app-directory/src/app/[lang]/remote-loading/page.tsx:16
+      - src/Trans.tsx:41
+unknowable:
+  - what: applications that install the library
+    reason: outside the repository

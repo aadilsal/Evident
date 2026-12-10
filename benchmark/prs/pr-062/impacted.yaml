@@ -1,0 +1,27 @@
+# One route shows a hero's story.
+affected:
+  - id: sym:app/heroes/parsers/hero_parser.py#HeroParser.__get_story
+    reason: calls __get_story_chapters
+    path:
+      - app/heroes/parsers/hero_parser.py:158
+  - id: sym:app/heroes/parsers/hero_parser.py#HeroParser.parse_data
+    reason: calls __get_story
+    path:
+      - app/heroes/parsers/hero_parser.py:51
+      - app/heroes/parsers/hero_parser.py:158
+  - id: route:GET /heroes/:hero_key
+    reason: GetHeroController runs HeroParser
+    path:
+      - app/heroes/router.py:44
+      - app/heroes/router.py:69
+      - app/heroes/controllers/get_hero_controller.py:19
+      - app/heroes/parsers/hero_parser.py:51
+  - id: sym:app/heroes/router.py#get_hero
+    reason: runs GetHeroController
+    path:
+      - app/heroes/router.py:69
+      - app/heroes/controllers/get_hero_controller.py:19
+      - app/heroes/parsers/hero_parser.py:51
+unknowable:
+  - what: parse_data is called on whichever parser class the controller lists
+    reason: dynamic dispatch

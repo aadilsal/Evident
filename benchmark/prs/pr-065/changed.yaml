@@ -1,0 +1,7 @@
+# pr-065 dynaconf/dynaconf#1287 · labelled 2026-12-10, blind cohort 1, after the engine was frozen and before any Evident run
+# one key name inside a decorator
+tier: medium
+changed:
+  - id: sym:dynaconf/utils/boxing.py#evaluate_lazy_format.evaluate
+    file: dynaconf/utils/boxing.py
+    line: 17

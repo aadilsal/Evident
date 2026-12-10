@@ -15,6 +15,8 @@ Both schemas carry a semver `schemaVersion`.
 - **Minor** (`1.0 → 1.1`): additive only (new optional fields, new enum values the reader can ignore). Old readers keep working.
 - **Major** (`1.x → 2.0`): breaking. Engine, web and skill must update in the same PR.
 
+**1.9.0** (additive): `reads` relations, and module-level objects and constants as `binding` symbols with status `resolved` (`database_service = DatabaseService()`, `LIMIT = 10`), linked to what builds them and to what reads them.
+
 **1.8.0** (additive): a relation's `evidence` lists every line it happens on (it was cut at 3), since each line may register a different route.
 
 **1.7.0** (additive): `references` relations (a symbol handed on as a value).

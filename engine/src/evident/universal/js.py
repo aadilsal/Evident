@@ -210,6 +210,7 @@ class _Summary:
             elif t in ("identifier", "shorthand_property_identifier"):
                 refs = self.scopes[scope]["refs"]
                 refs.setdefault(text(node), line(node))
+                self._read(node, scope)
                 self._value_ref(node, scope)
             elif t == "variable_declarator":
                 self._destructured_env(node, scope)
@@ -221,6 +222,23 @@ class _Summary:
                     self.scopes[scope].setdefault("returns", []).append(text(ret))
             stack.extend((c, scope) for c in reversed(node.children))
         self._link_var_fns()
+
+    def _read(self, node: ts.Node, scope: str) -> None:
+        """A name whose value is used here, or (when it's declared here) a local that hides it."""
+        info, name, p = self.scopes[scope], text(node), node.parent
+        if p is None:
+            return
+        if scope != MODULE and (
+            (p.type in ("variable_declarator", "function_declaration", "class_declaration")
+             and p.child_by_field_name("name") == node)
+            or p.type in ("required_parameter", "formal_parameters", "catch_clause")
+            or (p.type == "arrow_function" and p.child_by_field_name("parameter") == node)
+        ):  # fmt: skip
+            info.setdefault("bound", {})[name] = 1
+        elif p.type == "variable_declarator" and p.child_by_field_name("name") == node:
+            return
+        elif line(node) not in (lines := info.setdefault("reads", {}).setdefault(name, [])):
+            lines.append(line(node))
 
     def _value_ref(self, node: ts.Node, scope: str) -> None:
         """A name or member used as a value in a hand-off position (an argument, an object or
@@ -243,7 +261,18 @@ class _Summary:
     def _local(self, node: ts.Node, scope: str) -> None:
         """Function-local bindings made by a call or `new` (factories: `const r = Router()`)."""
         name, value = node.child_by_field_name("name"), node.child_by_field_name("value")
-        if name is None or value is None or name.type != "identifier":
+        if name is None or value is None:
+            return
+        if _require_spec(value):  # `var tags = require('./tags')` inside a function
+            taken = {imp.get("default") for imp in self.imports} | set(self.vars)
+            taken |= {local for imp in self.imports for _, local in imp.get("names", [])}
+            mine = {text(name)} if name.type == "identifier" else set()
+            if name.type == "object_pattern":
+                mine = {local for _, local in _pattern_keys(name)}
+            if not mine & taken:  # bound file-wide here, so only when the name is free
+                self._require_binding(name, value, node)
+            return
+        if name.type != "identifier":
             return
         v = unwrap(value)
         info: JSON = {"l": line(node)}
@@ -453,7 +482,11 @@ class _Summary:
 
     def _pseudo_var(self, name: str, value: ts.Node, decl: ts.Node | None = None) -> None:
         v = unwrap(value)
-        info: JSON = {"line": line(decl or value), "refs": sorted(_refs_outside_functions(v))}
+        info: JSON = {
+            "line": line(decl or value),
+            "end": end_line(decl or value),
+            "refs": sorted(_refs_outside_functions(v)),
+        }
         if v.type == "call_expression":
             c = callee_chain(v.child_by_field_name("function"))
             if c:

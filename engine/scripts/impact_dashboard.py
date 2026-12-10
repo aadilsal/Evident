@@ -179,7 +179,7 @@ def render(runs: list[JSON]) -> str:
     regress += "".join(f"<p>{escape(n)}</p>" for r in runs for n in r.get("regression_notes", []))
     sizes = ", ".join(
         f"{name}: {sum(1 for p in LABELS.glob('pr-*') if set_of(p.name) == name)}"
-        for name in ("regression-v1", "regression-v2", "validation")
+        for name in ("regression-v1", "regression-v2", "regression-v3", "blind-1")
     )
     body = [
         "<h1>Evident impact benchmark</h1>",

@@ -409,8 +409,8 @@ def score_pr(diff: JSON, labels: JSON) -> JSON:
     truth = {a["id"]: a for a in labels.get("affected", [])}
     # Scorer v0.2 (fixed after v0.1; docs/benchmark-methodology.md §7): a route or symbol the
     # change itself edits is reported as `changed`, so it counts as found and, when labelled,
-    # as a confirmed claim. Module-level callers (`module:`) have no label vocabulary and
-    # aren't scored either way.
+    # as a confirmed claim. Module-level callers (`module:`) and, since v0.5, module-level
+    # objects (kind binding) have no label vocabulary and aren't scored either way.
     edited = {r["id"]: r for r in rows if r.get("type") == "changed" and r.get("id")}
     for i, r in edited.items():
         reported.setdefault(i, r)
@@ -418,6 +418,7 @@ def score_pr(diff: JSON, labels: JSON) -> JSON:
         i
         for i, r in reported.items()
         if not i.startswith("module:")
+        and (r.get("attrs") or {}).get("kind") != "binding"
         and (
             (r.get("attrs") or {}).get("confidence") in ("high", "medium")
             or (i in edited and i in truth)

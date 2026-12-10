@@ -9,10 +9,10 @@ from evident.risk.reasons import RANK, Reason
 from evident.risk.rules import RULES, RiskInput
 
 CHECKED = (
-    "no removed symbol is still used; no route is affected; every changed public symbol has a "
-    "known dependent, followed to the end; nothing unknown in the changed code's relationships; "
-    "analysis coverage of the change is complete; no model, migration or sensitive service is "
-    "involved"
+    "no removed symbol is still used; no route is affected; nothing in it runs when the app "
+    "starts; every changed symbol has a known dependent, followed to the end; nothing unknown in "
+    "the changed code's relationships; analysis coverage of the change is complete; no model, "
+    "migration or sensitive service is involved"
 )
 
 

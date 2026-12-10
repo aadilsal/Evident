@@ -123,7 +123,12 @@ def call_target(project: Project, file: str, scope: str, c: list[str]) -> FnKey 
         if len(c) == 3:  # this.users.findOne(): constructor-injected or typed field
             fld = project.field(file, scope, c[1])
             if fld is not None:
-                return _method_of(project, project.type_target(file, fld.get("type")), c[2])
+                hit = _method_of(project, project.type_target(file, fld.get("type")), c[2])
+                value = fld.get("value") or {}
+                if hit is None and value.get("k") == "id":  # `self.llm = llm_service`: an instance
+                    held = project.instance_class(project.resolve(file, value["name"]))
+                    hit = _method_of(project, held, c[2])
+                return hit
         return None
     if len(c) == 2:
         local = project.local_binding(file, scope, c[0])

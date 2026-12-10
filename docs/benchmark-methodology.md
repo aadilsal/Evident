@@ -82,6 +82,9 @@ Defined in [impact-taxonomy.md](impact-taxonomy.md) and computed by `evident.ben
 - **Impact recall:** labelled impact that Evident reports, at any confidence
 - **Impact precision:** Evident's high and medium claims that the labels confirm (low items are possibilities)
 - **Path quality:** of correctly reported items, the share whose evidence path matches the labelled path hop for hop
+- **Firm recall:** the same, counting only high and medium claims. **Possible precision:** how often the low ones are right. Together they show whether recall is bought with guesses
+- **Over repositories:** every repository's own scores, the plain average over them, and how many had no silent LOW, so one large repository can't carry the result
+- **95% intervals**, by resampling repositories, from five repositories up. The silent LOW rate has one at any size, because 0 of 20 doesn't mean never
 - **Unknown rate:** changed symbols with at least one unresolved relationship
 - **Risk distribution:** how many PRs were assessed LOW, MEDIUM and HIGH, next to how many the labels show have route impact, so MEDIUM can't quietly become the default
 - **LOW precision:** of the PRs assessed LOW, the share whose labels list no affected route. When Evident says LOW, is it really safe?
@@ -101,6 +104,7 @@ Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonom
 | Version | Change | Why |
 | --- | --- | --- |
 | v0.1 | Initial `score_pr` | — |
+| v0.5 (2026-12-10, before blind cohort 1) | Adds firm recall, possible precision, per-repository scores, averages and intervals. Module-level objects (`db`, `settings`) aren't scored, like modules: labels don't list them | The engine now reports low-confidence impact through shared objects and model fields, which could raise recall without being right. Earlier scores don't change |
 | v0.4 (2026-12-10, before the second validation run) | `impacted.yaml` may carry `startup:`, for a change to whether the app starts. A LOW on such a PR is silent, even with no route listed | Some changes (a config check that raises at import) alter no route's logic, and calling them LOW would still be wrong. Stricter than v0.3; recall and precision unchanged |
 | v0.3 (2026-12-09, before the validation run) | Adds risk distribution, LOW precision and silent LOW, per set; scores unchanged | Requested before the validation set was labelled, to measure whether MEDIUM becomes a default |
 | v0.2 (2026-12-09) | A route or symbol the change itself edits (`changed` row) counts as found, and as a confirmed claim when labelled; `module:` items aren't scored | Found in the first run: labelled routes whose registration line changed were counted as missed, and module-level callers (no label vocabulary) as false claims. Labels unchanged |

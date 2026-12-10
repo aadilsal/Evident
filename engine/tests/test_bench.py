@@ -256,20 +256,20 @@ def test_pr_summary_reports_sets_risk_distribution_and_low_precision(tmp_path: P
         return {"id": pr, "risk": risk, "diff": {"results": rows}}
 
     labelled("pr-001", ["route:GET /a"])  # regression set
-    labelled("pr-031", ["route:GET /b"])  # validation: LOW but a route is affected -> silent
-    labelled("pr-032", [])  # validation: LOW and nothing affected -> a correct LOW
-    labelled("pr-033", ["route:GET /c"])
+    labelled("pr-051", ["route:GET /b"])  # validation: LOW but a route is affected -> silent
+    labelled("pr-052", [])  # validation: LOW and nothing affected -> a correct LOW
+    labelled("pr-053", ["route:GET /c"])
     out = summarize(
         [
             result("pr-001", "MEDIUM", ["route:GET /a"]),
-            result("pr-031", "LOW", []),
-            result("pr-032", "LOW", []),
-            result("pr-033", "HIGH", ["route:GET /c"]),
+            result("pr-051", "LOW", []),
+            result("pr-052", "LOW", []),
+            result("pr-053", "HIGH", ["route:GET /c"]),
         ],
         tmp_path,
     )
     assert out["regression-v1"]["riskDistribution"] == {"LOW": 0, "MEDIUM": 1, "HIGH": 0}
-    v = out["validation"]
+    v = out["blind-1"]
     assert v["riskDistribution"] == {"LOW": 2, "MEDIUM": 0, "HIGH": 1}
     assert (v["lowPrecision"], v["silentLow"], v["prsWithRouteImpact"]) == (0.5, 1, 2)
     assert (v["recall"], v["precision"]) == (0.5, 1.0)
@@ -278,13 +278,42 @@ def test_pr_summary_reports_sets_risk_distribution_and_low_precision(tmp_path: P
 def test_low_on_a_startup_change_is_silent(tmp_path: Path) -> None:
     from evident.prbench import summarize
 
-    (tmp_path / "pr-031").mkdir()
-    (tmp_path / "pr-031" / "impacted.yaml").write_text(
+    (tmp_path / "pr-051").mkdir()
+    (tmp_path / "pr-051" / "impacted.yaml").write_text(
         '{"affected": [], "startup": "refuses a weak secret"}', encoding="utf-8"
     )
-    row = {"id": "pr-031", "risk": "LOW", "diff": {"results": []}, "score": {}}
-    out = summarize([row], tmp_path)["validation"]
+    row = {"id": "pr-051", "risk": "LOW", "diff": {"results": []}, "score": {}}
+    out = summarize([row], tmp_path)["blind-1"]
     assert (out["silentLow"], out["lowPrecision"], out["prsWithStartupImpact"]) == (1, 0.0, 1)
+
+
+def test_summary_weighs_repositories_and_separates_possible_claims(tmp_path: Path) -> None:
+    from evident.prbench import summarize
+
+    def row(i: int, repo: str, routes: dict[str, str]) -> dict[str, Any]:
+        pid = f"pr-{i:03d}"
+        (tmp_path / pid).mkdir()
+        (tmp_path / pid / "impacted.yaml").write_text(
+            json.dumps({"affected": [{"id": "route:GET /a"}, {"id": "route:GET /b"}]}), "utf-8"
+        )
+        found = [
+            {"type": "route", "id": r, "attrs": {"confidence": c, "kind": "route"}}
+            for r, c in routes.items()
+        ]
+        noise = {"type": "affected", "id": "sym:a#B", "attrs": {"confidence": "high"}}
+        noise["attrs"] = {"confidence": "high", "kind": "binding"}  # not scored
+        return {"id": pid, "repo": repo, "risk": "MEDIUM", "diff": {"results": [*found, noise]}}
+
+    both = {"route:GET /a": "high", "route:GET /b": "low"}
+    rows = [row(51 + i, "big/one", both) for i in range(3)]
+    rows.append(row(60, "small/two", {"route:GET /x": "low"}))
+    s = summarize(rows, tmp_path)["blind-1"]
+    assert (s["recall"], s["firmRecall"], s["precision"]) == (0.75, 0.375, 1.0)
+    assert s["possiblePrecision"] == 0.75  # three right, one wrong
+    assert s["macro"]["recall"] == 0.5  # 100% and 0%: the big repo doesn't outvote the small one
+    assert s["interval95"]["recall"] is None  # two repositories are too few
+    assert s["interval95"]["silentLowRate"][1] > 0.4  # 0 of 4 proves little
+    assert s["reposWithoutSilentLow"] == 2
 
 
 def test_more_prs_continue_the_round_robin_without_repeats() -> None:

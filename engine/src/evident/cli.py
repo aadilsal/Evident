@@ -401,7 +401,14 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
         if local_dirty(root):
             raise UsageError("uncommitted changes: omit <head> to diff against the working tree")
     change = gitdiff.changed(root, graph, base, head)
-    imp = impact(graph, change.symbols, change.nodes, depth=args.depth or DEPTH)
+    imp = impact(
+        graph,
+        change.symbols,
+        change.nodes,
+        depth=args.depth or DEPTH,
+        fields=change.fields,
+        mentions=gitdiff.mentions(root, graph),
+    )
     syms = {x["id"]: x for x in graph.symbols or []}
     query: JSON = {"base": base, "head": head or "working tree", "depth": args.depth or DEPTH}
     rows: list[ResultItem] = []

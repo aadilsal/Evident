@@ -20,9 +20,23 @@ Built on the [edge taxonomy](edge-taxonomy.md): impact only follows relationship
 | **Transitive** | A caller of a caller, through resolved `calls` only | Medium | Every hop's line (the path) | Depth 4 by default; stops at a *hub* (see exclusions) |
 | **Entry point** | A route whose handler reaches a changed symbol through resolved hops | Medium (high when the handler is a direct caller) | The full path: route → handler → … → changed symbol | Same depth and hub limits |
 | **Component** | The class or enclosing function that contains a changed symbol | High | The `contains` relation | Containment is reported, not expanded: changing one method doesn't affect every other method of its class |
-| **Possible** | Reached only through an unresolved relationship: a factory-made callable (`dynamic-definition`) whose factory changed, or an alias picked by a branch | Low | The resolved part of the path plus the unresolved hop, with its reason | Never promoted to medium or high; always names the unknown it went through |
+| **Possible** | Through a shared object: `db = connect(url)` is built from something that changed, and which of its readers notice isn't known. Or through a model whose changed fields the code doesn't name (below). Or reached only through an unresolved relationship: a factory-made callable (`dynamic-definition`) whose factory changed, or an alias picked by a branch | Low | The resolved part of the path plus the unresolved hop, with its reason | Never promoted to medium or high; always names the unknown it went through |
 | **Unknown dependents** | Changed public code with no resolved caller, reference or route (an *orphan*), or a chain that stops at a method or nested function nothing visibly uses (a *dead end*). Not "nothing uses it": who uses it is unknown | — | The symbol's definition | New and `_private` changed symbols aren't orphans; top-level functions and constructors aren't dead ends (plausible entry points / reached through their class); exporting a symbol from its own module isn't use |
 | **Unknown** | A relationship of a changed symbol Evident can't follow: unresolved calls it makes (`dynamic-dispatch`, `dynamic-definition`, …) | — | The call's line and reason | Reported as unknown, never as "no impact" |
+
+## Semantics: using something isn't always being affected
+
+| Change | Certain (high, medium) | Possible (low) | Not affected |
+| --- | --- | --- | --- |
+| **A field of a model** | Code that writes rows, or names the field, and the routes above it | Other code that uses the model | — |
+| **The model itself** (table name, base class, indexes), or a line that can't be tied to a field | Everything that uses the model | — | — |
+| **A new method on a model** | Its callers | — | Code that uses the model |
+| **A module-level constant** (`LIMIT = 10`) | Code that reads it | — | — |
+| **What a shared object is built from** (its constructor, a setting) | The start-up of the app (`startup-impact`) | Code that reads the object | — |
+| **The module a name is imported from** | Functions that use the name, as if edited | — | — |
+| **A handler** | The route it's registered on | — | The function that registers it |
+
+Recall counts possible items, so the benchmark also reports recall without them and how often they're right.
 
 ## Exclusions (deliberate, and stated in the output)
 

@@ -11,7 +11,7 @@ from functools import cache
 from importlib.resources import files
 
 from evident.gitdiff import Change
-from evident.impact import Impact
+from evident.impact import CONSTRUCTORS, Impact
 from evident.models import JSON, Graph
 from evident.risk.reasons import Reason
 
@@ -89,17 +89,9 @@ def unknown_path(x: RiskInput) -> list[Reason]:
 
 
 def orphans(x: RiskInput) -> list[str]:
-    """Changed public symbols with no dependent Evident could find. New and `_private` symbols
-    are expected to have none; everything else is used by something Evident can't see."""
-    syms = {s["id"]: s for s in x.graph.symbols or []}
-    return [
-        sid
-        for sid in x.impact.orphans
-        if sid not in x.change.added and not syms[sid]["name"].rsplit(".", 1)[-1].startswith("_")
-    ]
-
-
-CONSTRUCTORS = ("__init__", "constructor", "__new__")
+    """Changed symbols with no dependent Evident could find. New ones are expected to have none;
+    anything else is used by something Evident can't see, whatever its name starts with."""
+    return [sid for sid in x.impact.orphans if sid not in x.change.added]
 
 
 def dead_ends(x: RiskInput) -> list[str]:
@@ -183,6 +175,22 @@ def truncated_impact(x: RiskInput) -> list[Reason]:
             )
         )
     return out
+
+
+def startup_impact(x: RiskInput) -> list[Reason]:
+    """The change runs while the app starts (a service built at import, a setup call in main).
+    No route has to use it for a failure there to take every route down."""
+    if not x.impact.startup:
+        return []
+    files = [i.label.removeprefix("module ") for i in x.impact.startup]
+    return [
+        Reason(
+            "startup-impact",
+            "MEDIUM",
+            f"runs when the app starts, from {_names(files)}",
+            tuple(i.path[0] for i in x.impact.startup[:SHOWN]),
+        )
+    ]
 
 
 def public_entry_point(x: RiskInput) -> list[Reason]:
@@ -276,6 +284,7 @@ RULES: tuple[Callable[[RiskInput], list[Reason]], ...] = (
     unknown_path,
     unknown_dependents,
     truncated_impact,
+    startup_impact,
     public_entry_point,
     low_coverage,
     database_impact,

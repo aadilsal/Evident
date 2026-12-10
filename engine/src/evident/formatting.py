@@ -21,6 +21,11 @@ Hunk = tuple[int, int, int, int]  # base start and count, head start and count
 # Whitespace inside these is content, so each is compared whole.
 _WHOLE = frozenset({"string", "template_string", "regex", "jsx_text", "concatenated_string"})
 _SIMPLE_STRING = re.compile(r"""^([A-Za-z]*)(['"])([^'"\\\n]*)\2$""")
+_IMPORTS = (
+    "/program/import_statement/",
+    "/module/import_statement/",
+    "/module/import_from_statement/",
+)
 _CLOSERS = frozenset({")", "]", "}"})
 # A trailing comma only means nothing in these: `x[1,]` and `(1,)` are tuples.
 _COMMA_OPTIONAL = frozenset(
@@ -95,6 +100,20 @@ def formatting_hunks(
     ):
         return set()
     return {h for h in hunks if _touched(before, h[0], h[1]) == _touched(after, h[2], h[3])}
+
+
+def import_hunks(
+    before: list[Token] | None, after: list[Token] | None, hunks: list[Hunk]
+) -> set[Hunk]:
+    """The hunks that only touch import statements, however many lines those span."""
+    if before is None or after is None:
+        return set()
+
+    def only(items: list[Token], start: int, count: int) -> bool:
+        paths = [t.sig[0] for t in items if _on(t, start, count)]
+        return all(p.startswith(_IMPORTS) for p in paths)
+
+    return {h for h in hunks if only(before, h[0], h[1]) and only(after, h[2], h[3])}
 
 
 def _on(t: Token, start: int, count: int) -> bool:

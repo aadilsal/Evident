@@ -86,7 +86,7 @@ export interface EvidentArchitectureGraph {
    */
   symbols?: Symbol[];
   /**
-   * Since 1.5.0. Relationships between symbols (contains, imports, calls; references since 1.7.0: a symbol handed on as a value, e.g. a handler registered by reference), each with evidence and a status; unresolved ones say why. Calls into packages and built-ins aren't first-party and aren't listed. See docs/edge-taxonomy.md.
+   * Since 1.5.0. Relationships between symbols (contains, imports, calls; references since 1.7.0: a symbol handed on as a value, e.g. a handler registered by reference; reads since 1.9.0: the value of a module-level object or constant is used), each with evidence and a status; unresolved ones say why. Calls into packages and built-ins aren't first-party and aren't listed. See docs/edge-taxonomy.md.
    */
   relations?: Relation[];
   nodes: Node[];
@@ -204,7 +204,7 @@ export interface Symbol {
  * resolved: both ends read (to is set). unresolved: the source end and the relationship are known, the target isn't; reason says why (dynamic-definition, dynamic-dispatch, unknown-export, unresolved-member).
  */
 export interface Relation {
-  type: "contains" | "imports" | "calls" | "references";
+  type: "contains" | "imports" | "calls" | "references" | "reads";
   /**
    * A symbol, or the module node (module:<file>) for imports and top-level calls.
    */

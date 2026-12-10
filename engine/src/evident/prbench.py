@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import random
 import re
 import sys
 from collections.abc import Sequence
@@ -21,6 +23,7 @@ from typing import Any
 
 import yaml
 
+from evident import ENGINE_VERSION
 from evident.bench import repo_root, score_pr
 from evident.extract import PARSED_SUFFIXES
 from evident.gitdiff import _out_of_scope
@@ -220,7 +223,11 @@ def run(root: Path, ids: list[str] | None) -> JSON:
         results.append({"id": pr["id"], "repo": pr["repo"], "tier": pr.get("tier"),
                         "risk": risk, "score": score, "diff": diff})  # fmt: skip
         print(f"{pr['id']} {pr['repo']}#{pr['number']}: {score}", file=sys.stderr)
-    return {"date": datetime.now(UTC).date().isoformat(), "results": results}
+    return {
+        "date": datetime.now(UTC).date().isoformat(),
+        "engine": ENGINE_VERSION,
+        "results": results,
+    }
 
 
 REGRESSION_V1 = frozenset(f"pr-{i:03d}" for i in range(1, 11))  # frozen 2026-12-09
@@ -228,83 +235,149 @@ REGRESSION_V1 = frozenset(f"pr-{i:03d}" for i in range(1, 11))  # frozen 2026-12
 REGRESSION_V2 = frozenset(f"pr-{i:03d}" for i in range(11, 31))  # frozen 2026-12-10
 
 
+REGRESSION_V3 = frozenset(f"pr-{i:03d}" for i in range(31, 51))  # frozen 2026-12-10
+SAMPLES = 2000  # bootstrap resamples
+MIN_REPOS = 5  # fewer repositories than this say too little for an interval
+
+
 def set_of(pr_id: str) -> str:
-    if pr_id in REGRESSION_V1:
-        return "regression-v1"
-    return "regression-v2" if pr_id in REGRESSION_V2 else "validation"
+    for name, ids in (
+        ("regression-v1", REGRESSION_V1),
+        ("regression-v2", REGRESSION_V2),
+        ("regression-v3", REGRESSION_V3),
+    ):
+        if pr_id in ids:
+            return name
+    return "blind-1"
+
+
+def _ratio(n: int, d: int) -> float | None:
+    return round(n / d, 4) if d else None
+
+
+def _tally(r: JSON, labels_root: Path) -> dict[str, int]:
+    """One PR's counts. Everything a summary says is a sum of these."""
+    labels = yaml.safe_load((labels_root / r["id"] / "impacted.yaml").read_text("utf-8"))
+    truth = {a["id"]: a for a in labels.get("affected") or []}
+    rows = r["diff"].get("results", [])
+    reported = {
+        x["id"]: x
+        for x in rows
+        if x.get("type") in ("route", "affected")
+        and x.get("id")
+        and (x.get("attrs") or {}).get("kind") != "binding"  # labels don't list bindings
+        and not x["id"].startswith("module:")
+    }
+    edited = {x["id"]: x for x in rows if x.get("type") == "changed" and x.get("id")}
+    firm = {i for i, x in reported.items() if (x.get("attrs") or {}).get("confidence") != "low"} | (
+        set(edited) & set(truth)
+    )
+    possible = set(reported) - firm
+    for i, x in edited.items():
+        reported.setdefault(i, x)
+    hit = set(reported) & set(truth)
+    paths = [i for i in hit if truth[i].get("path")]
+    unknown = {x["id"] for x in rows if x.get("type") == "unknown"}
+    level = r.get("risk") or "LOW"
+    has_route = any(i.startswith("route:") for i in truth)
+    startup = bool(labels.get("startup"))
+    # A change to whether the app starts matters even when no route's logic changes.
+    matters = has_route or startup
+    return {
+        "prs": 1,
+        "found": len(hit),
+        "truth": len(truth),
+        "confirmed": len(firm & set(truth)),
+        "claims": len(firm),
+        "possible": len(possible),
+        "possibleRight": len(possible & set(truth)),
+        "exact": sum(1 for i in paths if reported[i].get("evidence") == truth[i]["path"]),
+        "withPath": len(paths),
+        "changed": len(edited),
+        "unknown": len(set(edited) & unknown),
+        "LOW": level == "LOW",
+        "MEDIUM": level == "MEDIUM",
+        "HIGH": level == "HIGH",
+        "routeImpact": has_route,
+        "startup": startup,
+        "silent": level == "LOW" and matters,
+    }
+
+
+def _add(tallies: list[dict[str, int]]) -> dict[str, int]:
+    return {k: sum(int(t[k]) for t in tallies) for k in tallies[0]}
+
+
+def _rates(t: dict[str, int]) -> JSON:
+    return {
+        "prs": t["prs"],
+        "recall": _ratio(t["found"], t["truth"]),
+        "firmRecall": _ratio(t["confirmed"], t["truth"]),
+        "precision": _ratio(t["confirmed"], t["claims"]),
+        "possiblePrecision": _ratio(t["possibleRight"], t["possible"]),
+        "unknownRate": _ratio(t["unknown"], t["changed"]),
+        "silentLow": t["silent"],
+        "silentLowRate": _ratio(t["silent"], t["prs"]),
+    }
+
+
+def _interval(groups: list[dict[str, int]], num: str, den: str) -> list[float] | None:
+    """95% interval, resampling repositories: PRs from one codebase fail together."""
+    if len(groups) < MIN_REPOS:
+        return None
+    rng = random.Random(0)  # noqa: S311 (a reproducible resample, not security)
+    got = []
+    for _ in range(SAMPLES):
+        pick = _add([rng.choice(groups) for _ in groups])
+        if pick[den]:
+            got.append(pick[num] / pick[den])
+    got.sort()
+    return [round(got[int(len(got) * q)], 4) for q in (0.025, 0.975)] if got else None
+
+
+def _wilson(k: int, n: int, z: float = 1.96) -> list[float]:
+    """95% interval for a small count: 0 of 20 doesn't mean never."""
+    p, d = k / n, 1 + z * z / n
+    mid, half = p + z * z / (2 * n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return [round(max(0.0, (mid - half) / d), 4), round(min(1.0, (mid + half) / d), 4)]
 
 
 def summarize(results: list[JSON], labels_root: Path) -> JSON:
-    """Per set (Regression v1 and v2, Validation): micro recall and precision, path quality, unknown
-    rate, risk distribution, LOW precision and silent LOW (docs/benchmark-methodology.md §6)."""
-    sets: dict[str, list[JSON]] = {"regression-v1": [], "regression-v2": [], "validation": []}
+    """Per set: totals over PRs, averages over repositories, each repository, and intervals
+    (docs/benchmark-methodology.md §6)."""
+    sets: dict[str, dict[str, list[dict[str, int]]]] = {}
     for r in results:
-        sets[set_of(r["id"])].append(r)
+        by_repo = sets.setdefault(set_of(r["id"]), {})
+        by_repo.setdefault(r.get("repo", "?"), []).append(_tally(r, labels_root))
     out: JSON = {}
-    for name, rows in sets.items():
-        if not rows:
-            continue
-        found = truth_n = confirmed = claims = exact = with_path = unk = changed = 0
-        dist = {"LOW": 0, "MEDIUM": 0, "HIGH": 0}
-        route_impact = startup = low_safe = silent = 0
-        for r in rows:
-            labels = yaml.safe_load((labels_root / r["id"] / "impacted.yaml").read_text("utf-8"))
-            truth = {a["id"]: a for a in labels.get("affected") or []}
-            diff_rows = r["diff"].get("results", [])
-            reported = {
-                x["id"]: x
-                for x in diff_rows
-                if x.get("type") in ("route", "affected") and x.get("id")
-            }
-            edited = {x["id"]: x for x in diff_rows if x.get("type") == "changed" and x.get("id")}
-            for i, x in edited.items():
-                reported.setdefault(i, x)
-            claim_ids = {
-                i
-                for i, x in reported.items()
-                if not i.startswith("module:")
-                and (
-                    (x.get("attrs") or {}).get("confidence") in ("high", "medium")
-                    or (i in edited and i in truth)
-                )
-            }
-            hit = set(reported) & set(truth)
-            found += len(hit)
-            truth_n += len(truth)
-            confirmed += len(claim_ids & set(truth))
-            claims += len(claim_ids)
-            paths = [i for i in hit if truth[i].get("path")]
-            with_path += len(paths)
-            exact += sum(1 for i in paths if reported[i].get("evidence") == truth[i]["path"])
-            unknown_ids = {x["id"] for x in diff_rows if x.get("type") == "unknown"}
-            changed += len(edited)
-            unk += len(set(edited) & unknown_ids)
-            level = r.get("risk") or "LOW"
-            dist[level] = dist.get(level, 0) + 1
-            has_route = any(i.startswith("route:") for i in truth)
-            route_impact += has_route
-            # A change to whether the app starts matters even when no route's logic changes.
-            matters = has_route or bool(labels.get("startup"))
-            startup += bool(labels.get("startup"))
-            if level == "LOW":
-                low_safe += not matters
-                silent += matters
+    for name, by_repo in sorted(sets.items()):
+        groups = {repo: _add(ts) for repo, ts in by_repo.items()}
+        t = _add(list(groups.values()))
+        repos = {repo: _rates(g) for repo, g in groups.items()}
 
-        def ratio(n: int, d: int) -> float | None:
-            return round(n / d, 4) if d else None
+        def macro(key: str, repos: dict[str, JSON] = repos) -> float | None:
+            vals = [r[key] for r in repos.values() if r[key] is not None]
+            return round(sum(vals) / len(vals), 4) if vals else None
 
-        out[name] = {
-            "prs": len(rows),
-            "recall": ratio(found, truth_n),
-            "precision": ratio(confirmed, claims),
-            "pathQuality": ratio(exact, with_path),
-            "unknownRate": ratio(unk, changed),
-            "riskDistribution": dist,
-            "prsWithRouteImpact": route_impact,
-            "prsWithStartupImpact": startup,
-            "lowPrecision": ratio(low_safe, dist["LOW"]),
-            "silentLow": silent,
-            "counts": {"found": found, "truth": truth_n, "confirmed": confirmed, "claims": claims},
+        out[name] = _rates(t) | {
+            "pathQuality": _ratio(t["exact"], t["withPath"]),
+            "riskDistribution": {k: t[k] for k in ("LOW", "MEDIUM", "HIGH")},
+            "prsWithRouteImpact": t["routeImpact"],
+            "prsWithStartupImpact": t["startup"],
+            "lowPrecision": _ratio(t["LOW"] - t["silent"], t["LOW"]),
+            "counts": {
+                k: t[k]
+                for k in ("found", "truth", "confirmed", "claims", "possible", "possibleRight")
+            },
+            "macro": {k: macro(k) for k in ("recall", "firmRecall", "precision", "unknownRate")},
+            "interval95": {
+                "recall": _interval(list(groups.values()), "found", "truth"),
+                "firmRecall": _interval(list(groups.values()), "confirmed", "truth"),
+                "precision": _interval(list(groups.values()), "confirmed", "claims"),
+                "silentLowRate": _wilson(t["silent"], t["prs"]),
+            },
+            "reposWithoutSilentLow": sum(1 for g in groups.values() if not g["silent"]),
+            "repos": repos,
         }
     return out
 

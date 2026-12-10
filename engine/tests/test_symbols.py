@@ -31,6 +31,10 @@ def test_definitions_are_resolved_with_their_line_ranges(
         if s["status"] == "resolved"
     }
     assert resolved == {
+        # module-level objects and constants, since graph schema 1.9.0
+        ("pay/payment.py", "logger"): ("binding", 17, 17),
+        ("pay/payment.py", "name"): ("binding", 19, 19),
+        ("web/api.js", "key"): ("binding", 18, 18),
         ("pay/payment.py", "normal_function"): ("function", 1, 2),
         ("pay/payment.py", "PaymentService"): ("class", 5, 7),
         ("pay/payment.py", "PaymentService.refund"): ("method", 6, 7),

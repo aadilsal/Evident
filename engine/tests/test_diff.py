@@ -63,6 +63,7 @@ def test_diff_reports_changes_impact_and_unknowns_with_paths(
         ("dangling-reference", "HIGH"),
         ("unknown-path", "MEDIUM"),
         ("unknown-path", "MEDIUM"),
+        ("startup-impact", "MEDIUM"),  # `refund_hook = make_hook()` runs when payment.py loads
         ("public-entry-point", "MEDIUM"),
         ("database-impact", "MEDIUM"),
         ("blast-radius", "INFO"),

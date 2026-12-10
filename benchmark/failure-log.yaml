@@ -35,8 +35,10 @@ failures:
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-001, pr-007)
     seen_again: validation v0.2 (pr-019)
-    prevented_by: null
-    fixed: null
+    prevented_by: reference edge
+    fixed: 2026-12-10
+    fix: 'a wrapped function is a symbol of its own; what its callback calls and the factory that makes it both reach its route'
+    effect: 'pr-001, pr-007 and pr-019: 9 of 10 misses closed'
   - id: F-004
     category: framework wiring
     class: D
@@ -63,8 +65,10 @@ failures:
     pattern: an exported config object read at import or inside functions
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.1 (pr-010)
-    prevented_by: null
-    fixed: null
+    prevented_by: reference edge
+    fixed: 2026-12-10
+    fix: 'reads relations to module-level objects and constants (graph schema 1.9.0)'
+    effect: '20 misses on pr-037 and pr-038: 8 closed'
   - id: F-007
     category: nested function called by its parent
     class: B2
@@ -84,8 +88,10 @@ failures:
     pattern: 'create_graph passes self._chat to add_node; @InjectRepository(User) -- the function holding the reference, and its callers, are reported as affected'
     discovered: 2026-12-09
     found_by: change-impact benchmark v0.2, validation (pr-017, pr-021)
-    prevented_by: null
-    fixed: null
+    prevented_by: resolver
+    fixed: 2026-12-10
+    fix: "a function whose only use of a handler is the registration line isn't affected; an app object's readers are possible, not certain"
+    effect: 'registrar claims gone on pr-032, pr-035, pr-043, pr-046. Still open: callbacks handed to other code (add_node)'
     note: 5 false claims; registering a function doesn't run it
   - id: F-009
     category: typing.overload stubs
@@ -163,8 +169,10 @@ failures:
     pattern: '__init__ changed, and the only instance is built at import (service = Service()). Constructors and underscore names are exempt from unknown-dependents, so nothing fired: a silent LOW'
     discovered: 2026-12-10
     found_by: change-impact benchmark v0.3, validation (pr-033)
-    prevented_by: null
-    fixed: null
+    prevented_by: reference edge
+    fixed: 2026-12-10
+    fix: 'instantiating a class calls its constructor, and module-level objects link to what builds them'
+    effect: 'pr-033 LOW -> MEDIUM, 9 of 11 misses closed'
     note: 11 misses and one of two silent LOWs
   - id: F-016
     category: code that runs at import
@@ -173,8 +181,10 @@ failures:
     pattern: 'a changed function is called at module level (langfuse_init() in main.py). Impact ends at the module, which nothing reports as an entry point: a silent LOW for a change to whether the app starts'
     discovered: 2026-12-10
     found_by: change-impact benchmark v0.3, validation (pr-044)
-    prevented_by: null
-    fixed: null
+    prevented_by: risk rule
+    fixed: 2026-12-10
+    fix: 'startup-impact: module-level code of the app that runs the change'
+    effect: 'pr-044 LOW -> MEDIUM'
     note: no misses by recall; the second silent LOW
   - id: F-017
     category: method called on a value of unknown type
@@ -183,8 +193,10 @@ failures:
     pattern: 'torrent = Torrent.by_id(x); torrent.update_comment_count(), or self.llm = imported_instance; self.llm.call(). The call is neither resolved nor reported as unresolved'
     discovered: 2026-12-10
     found_by: change-impact benchmark v0.3, validation (pr-034, pr-037)
-    prevented_by: null
-    fixed: null
+    prevented_by: resolver
+    fixed: 2026-12-10
+    fix: "self.x = imported_instance resolves to the instance's class"
+    effect: 'pr-037 closed. Still open: the result of an ORM query (pr-034)'
     note: 6 misses; pr-034 stayed MEDIUM through unknown-dependents
   - id: F-018
     category: require inside a function
@@ -193,8 +205,10 @@ failures:
     pattern: "module.exports = function (app) { var tags = require('./tags'); app.get('/tags', tags.index) }"
     discovered: 2026-12-10
     found_by: change-impact benchmark v0.3, validation (pr-043, pr-046)
-    prevented_by: null
-    fixed: null
+    prevented_by: resolver
+    fixed: 2026-12-10
+    fix: 'a require inside a function binds its name'
+    effect: 'pr-043 and pr-046 closed'
     note: 2 misses, each the whole PR
   - id: F-019
     category: reference from a class body
@@ -203,8 +217,10 @@ failures:
     pattern: "class Form: email = Field(validators=[check_email]); a change to check_email doesn't reach the class or who builds it"
     discovered: 2026-12-10
     found_by: change-impact benchmark v0.3, validation (pr-042)
-    prevented_by: null
-    fixed: null
+    prevented_by: reference edge
+    fixed: 2026-12-10
+    fix: 'names a class body uses are references from the class'
+    effect: 'pr-042: 4 misses closed'
     note: 4 misses
   - id: F-020
     category: impact through a route's middleware
@@ -223,6 +239,19 @@ failures:
     pattern: 'adding a property to User marks the whole model changed, so every route that reads User is reported as affected'
     discovered: 2026-12-10
     found_by: change-impact benchmark v0.3, validation (pr-045)
-    prevented_by: null
-    fixed: null
+    prevented_by: resolver
+    fixed: 2026-12-10
+    fix: "a method of a model's class isn't its shape; a changed field is certain only where it's named or written"
+    effect: 'pr-045: 17 false claims -> 0'
     note: 17 of the 24 false claims in v0.3
+  - id: F-022
+    category: the same name imported from another module
+    class: H
+    language: [TypeScript, JavaScript, Python]
+    pattern: "`from old import f` becomes `from new import f`: no function's code changes, and import lines counted as understood, so it could be LOW"
+    discovered: 2026-12-10
+    found_by: reading how pr-039 was handled, not a miss
+    prevented_by: resolver
+    fixed: 2026-12-10
+    fix: functions that use the name count as changed when its module changed
+    effect: no benchmark PR was exposed to it. With it, import-only hunks of any length are understood, and pr-039 is the first correct LOW

@@ -424,6 +424,8 @@ class _PySummary:
                         if left is not None and right is not None:
                             meta[text(left)] = py_describe(right)
             elif stmt.type == "expression_statement" and stmt.named_children:
+                for used in _names(stmt):
+                    info.setdefault("uses", {}).setdefault(text(used), line(used))
                 a = stmt.named_children[0]
                 if a.type == "assignment":
                     left, right = a.child_by_field_name("left"), a.child_by_field_name("right")
@@ -500,6 +502,7 @@ class _PySummary:
                     self.scopes[scope].setdefault("body", line(n))
             elif t == "identifier":
                 self.scopes[scope]["refs"].setdefault(text(n), line(n))
+                self._read(n, scope)
                 self._value_ref(n, scope)
             elif t == "assignment" and scope != MODULE:
                 self._local(n, scope)
@@ -543,6 +546,20 @@ class _PySummary:
         if kw:
             call["kw"] = kw
         self.scopes[scope]["calls"].append(call)
+
+    def _read(self, node: ts.Node, scope: str) -> None:
+        """A name whose value is used here, or (when it's a target) a local that hides it."""
+        info, name, p = self.scopes[scope], text(node), node.parent
+        if p is None:
+            return
+        if p.type == "attribute" and p.child_by_field_name("attribute") == node:
+            return  # `x.name`: not the name `name`
+        if p.type == "keyword_argument" and p.child_by_field_name("name") == node:
+            return
+        if _is_target(node):
+            info.setdefault("bound", {})[name] = 1
+        elif line(node) not in (lines := info.setdefault("reads", {}).setdefault(name, [])):
+            lines.append(line(node))
 
     def _value_ref(self, node: ts.Node, scope: str) -> None:
         """A name or attribute used as a value where it's handed on: an argument, a keyword
@@ -629,6 +646,33 @@ class _PySummary:
         if self.dyn_defs:
             out["dynDefs"] = sorted(set(self.dyn_defs))
         return out
+
+
+def _names(node: ts.Node) -> list[ts.Node]:
+    """Names a class-body statement uses: field types, defaults, validators."""
+    out, stack = [], [node]
+    while stack:
+        n = stack.pop()
+        p = n.parent
+        if n.type == "identifier" and p is not None and not _is_target(n):
+            member = p.type == "attribute" and p.child_by_field_name("attribute") == n
+            keyword = p.type == "keyword_argument" and p.child_by_field_name("name") == n
+            if not member and not keyword:
+                out.append(n)
+        stack.extend(n.children)
+    return out
+
+
+def _is_target(node: ts.Node) -> bool:
+    """Assigned to rather than read: `x = …`, `a, b = …`, `for x in`, `as x`."""
+    cur, p = node, node.parent
+    while p is not None and p.type in ("pattern_list", "tuple_pattern", "list_pattern"):
+        cur, p = p, p.parent
+    if p is None:
+        return False
+    if p.type in ("assignment", "for_statement", "for_in_clause"):
+        return p.child_by_field_name("left") == cur
+    return p.type in ("as_pattern_target", "named_expression") and p.named_children[0] == cur
 
 
 def _idents(node: ts.Node) -> set[str]:

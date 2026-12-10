@@ -490,6 +490,16 @@ class Project:
         m = _GENERIC.match(inner)
         return m.group(1) if m else None
 
+    def member_object(self, file: str, obj: str, prop: str) -> Sym | None:
+        """`obj.prop` where a module exports prop: `tags.index`, `settings.LIMIT`."""
+        target = self.resolve(file, obj)
+        if not isinstance(target, Ns) and not (
+            isinstance(target, Sym) and target.name == "default"
+        ):
+            return None
+        member = self.resolve_export(target.file, prop)
+        return member if isinstance(member, Sym) else None
+
     def member_scope(self, file: str, obj: str, prop: str) -> FnKey | None:
         """`obj.prop` where obj is a namespace import, an object literal or a class instance."""
         target = self.resolve(file, obj)

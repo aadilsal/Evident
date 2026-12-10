@@ -26,7 +26,7 @@
       "items": { "$ref": "#/$defs/symbol" }
     },
     "relations": {
-      "description": "Since 1.5.0. Relationships between symbols (contains, imports, calls; references since 1.7.0: a symbol handed on as a value, e.g. a handler registered by reference), each with evidence and a status; unresolved ones say why. Calls into packages and built-ins aren't first-party and aren't listed. See docs/edge-taxonomy.md.",
+      "description": "Since 1.5.0. Relationships between symbols (contains, imports, calls; references since 1.7.0: a symbol handed on as a value, e.g. a handler registered by reference; reads since 1.9.0: the value of a module-level object or constant is used), each with evidence and a status; unresolved ones say why. Calls into packages and built-ins aren't first-party and aren't listed. See docs/edge-taxonomy.md.",
       "type": "array",
       "items": { "$ref": "#/$defs/relation" }
     },
@@ -60,7 +60,7 @@
       "additionalProperties": false,
       "required": ["type", "from", "status", "evidence"],
       "properties": {
-        "type": { "enum": ["contains", "imports", "calls", "references"] },
+        "type": { "enum": ["contains", "imports", "calls", "references", "reads"] },
         "from": {
           "description": "A symbol, or the module node (module:<file>) for imports and top-level calls.",
           "anyOf": [{ "$ref": "#/$defs/symbolId" }, { "$ref": "#/$defs/nodeId" }]

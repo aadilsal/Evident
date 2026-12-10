@@ -9,6 +9,7 @@ with evidence, and anything reached through an unresolved relationship stays low
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from evident.models import JSON, Edge, Graph
@@ -49,6 +50,7 @@ class Impact:
     orphans: list[str] = field(default_factory=list)  # changed, but no dependent was found
     dead_ends: list[str] = field(default_factory=list)  # affected, but nothing visibly uses them
     hubs: dict[str, int] = field(default_factory=dict)
+    startup: list[Item] = field(default_factory=list)  # app modules that run the change on import
     cut: list[str] = field(default_factory=list)  # ids with callers past the depth limit
 
 
@@ -71,11 +73,17 @@ def impact(
     *,
     depth: int = DEPTH,
     hub: int = HUB,
+    fields: dict[str, set[str]] | None = None,
+    mentions: Callable[[str, set[str]], bool] | None = None,
 ) -> Impact:
+    """`fields` names the fields that changed in a model, when that's all that changed, and
+    `mentions` says whether a function's code names one of them."""
     out = Impact()
     syms = {s["id"]: s for s in graph.symbols or []}
     rels = graph.relations or []
+    built: set[tuple[str, str]] = set()  # (caller, class) pairs where the class is instantiated
     callers: dict[str, list[tuple[str, list[JSON]]]] = {}  # with every line it happens on
+    partial = fields or {}
     callees: dict[str, list[tuple[str, JSON]]] = {}
     parent: dict[str, tuple[str, JSON]] = {}
     for r in rels:
@@ -92,9 +100,14 @@ def impact(
             sites = [e for e in sites if _on_route_line(graph, e)]
             if not sites:
                 continue
-        if r["type"] in ("calls", "references"):  # a handler registered by reference is used
+        if r["type"] in (
+            "calls",
+            "references",
+            "reads",
+        ):  # a handler registered by reference is used
             callers.setdefault(r["to"], []).append((r["from"], sites))
             if r["type"] == "calls":
+                built.add((r["from"], r["to"]))
                 callees.setdefault(r["from"], []).append((r["to"], ev))
         elif r["type"] == "contains":
             parent[r["to"]] = (r["from"], ev)
@@ -154,24 +167,46 @@ def impact(
         for caller, sites in ups:
             hop_conf = conf if conf == "low" else ("high" if d == 0 else "medium")
             new_path = [_ref(sites[0]), *path]
+            why = reason
+            names = partial.get(sid) if (caller, sid) not in built else None
+            if names and not (mentions is not None and mentions(caller, names)):
+                hop_conf, why = "low", _fields_reason(label(sid), names)
+            if _is_object(syms.get(caller)):
+                # The object is built from something that changed. Which of its readers notice
+                # isn't known, so from here on it's possible impact.
+                hop_conf = "low"
+                why = why or f"shared-object: {label(caller)} is built from {label(sid)}"
+            registers = 0
             for ev in sites:
+                on_route = False
                 for start, end, rid, rlabel, at in route_spans.get(ev["file"], []):
                     if not start <= ev["startLine"] <= end:
                         continue
+                    on_route = True
                     here = [_ref(ev), *path]
                     route_path = here if here[0] == at else [at, *here]
                     if _better(bridged.get(rid), hop_conf, route_path):
-                        bridged[rid] = Item(rid, rlabel, "route", hop_conf, route_path, reason)
-            if caller in changed:
-                continue
+                        bridged[rid] = Item(rid, rlabel, "route", hop_conf, route_path, why)
+                registers += on_route
+            if caller in changed or registers == len(sites):
+                continue  # code that only registers it doesn't depend on it; the route does
             if _better(found.get(caller), hop_conf, new_path):
                 kind = "module" if caller.startswith("module:") else "symbol"
-                found[caller] = Item(caller, label(caller), kind, hop_conf, new_path, reason)
-            queue.append((caller, d + 1, new_path, hop_conf, reason))
+                kind = "binding" if _is_object(syms.get(caller)) else kind
+                found[caller] = Item(caller, label(caller), kind, hop_conf, new_path, why)
+            queue.append((caller, d + 1, new_path, hop_conf, why))
 
     # Cut short: somebody past the limit depends on this, and nothing else reached them.
     reached = {*found, *changed}
     out.cut = [s for s in at_limit if any(c not in reached for c, _ in callers.get(s, []))]
+
+    # Start-up: module-level code of the app that runs the change when it's imported.
+    boot = _app_modules(graph)
+    out.startup = [
+        i
+        for i in found.values()
+        if i.kind == "module" and i.id in boot and not _ref_on_route(graph, i.path[0])
+    ]
 
     # Affected, map layer: from every affected or changed function/model node up to routes.
     starts: list[tuple[str, list[str], str, str | None, int]] = []
@@ -182,11 +217,15 @@ def impact(
         node = syms.get(item.id, {}).get("nodeId")
         if node:
             starts.append((node, item.path, item.confidence, item.reason, len(item.path)))
-    starts += [(n, [], "high", None, 0) for n in node_ids or [] if n in idx.nodes]
+    starts += [
+        (n, [], "high", None, 0) for n in node_ids or [] if n in idx.nodes and n not in partial
+    ]
     routes: dict[str, Item] = {}
     past: list[tuple[str, str]] = []  # (node, its dependent beyond the limit)
     for node, path, conf, reason, hops in starts:
         _walk_to_routes(idx, node, path, conf, reason, hops, depth, routes, past)
+    for node in [n for n in node_ids or [] if n in partial and n in idx.nodes]:
+        _walk_fields(idx, node, partial[node], mentions, depth, routes, past)
     for rid, item in bridged.items():  # the map layer's path, when it found one, is richer
         routes.setdefault(rid, item)
     for node, dependent in past:
@@ -245,6 +284,75 @@ def impact(
     return out
 
 
+CONSTRUCTORS = ("__init__", "constructor", "__new__")
+
+
+def _is_object(sym: JSON | None) -> bool:
+    return (
+        sym is not None
+        and sym["kind"] == "binding"
+        and sym["status"] == "resolved"
+        and "nodeId" not in sym
+    )
+
+
+def _app_modules(graph: Graph) -> set[str]:
+    """Modules that run when the app starts: those that register routes, whatever imports them,
+    and everything any of these imports."""
+    out: dict[str, list[str]] = {}
+    into: dict[str, list[str]] = {}
+    for e in graph.edges:
+        if e.type == "imports" and e.src.startswith("module:") and e.dst.startswith("module:"):
+            out.setdefault(e.src, []).append(e.dst)
+            into.setdefault(e.dst, []).append(e.src)
+
+    def close(start: set[str], nxt: dict[str, list[str]]) -> set[str]:
+        seen, queue = set(start), deque(start)
+        while queue:
+            for n in nxt.get(queue.popleft(), []):
+                if n not in seen:
+                    seen.add(n)
+                    queue.append(n)
+        return seen
+
+    routes = {f"module:{ev.file}" for n in graph.nodes if n.type == "route" for ev in n.evidence}
+    return close(close(routes, into), out)
+
+
+def _ref_on_route(graph: Graph, ref: str) -> bool:
+    file, _, at = ref.rpartition(":")
+    return _on_route_line(graph, {"file": file, "startLine": int(at)})
+
+
+def _fields_reason(model: str, names: set[str]) -> str:
+    return f"model-fields: uses {model}, but doesn't name {', '.join(sorted(names)[:3])}"
+
+
+def _walk_fields(
+    idx: GraphIndex,
+    model: str,
+    names: set[str],
+    mentions: Callable[[str, set[str]], bool] | None,
+    depth: int,
+    routes: dict[str, Item],
+    past: list[tuple[str, str]],
+) -> None:
+    """Only these fields of the model changed. Code that writes rows or names a field depends on
+    that. Code that only uses the model might: possible, low, with the reason."""
+    why = _fields_reason(idx.nodes[model].label, names)
+    for e in idx.incoming.get(model, []) + idx.outgoing.get(model, []):
+        if e.type not in ("reads", "writes"):
+            continue
+        user, dependency = dependent_and_dependency(e)
+        if dependency != model or user not in idx.nodes:
+            continue
+        sure = e.type == "writes" or (mentions is not None and mentions(user, names))
+        conf, reason = ("high", None) if sure else ("low", why)
+        _walk_to_routes(
+            idx, user, [_edge_ref(e)], conf, reason, 1, depth, routes, past, names, mentions
+        )
+
+
 def _on_route_line(graph: Graph, ev: JSON) -> bool:
     return any(
         n.type == "route" and e.file == ev["file"] and e.start_line == ev["startLine"]
@@ -283,11 +391,15 @@ def _walk_to_routes(
     depth: int,
     routes: dict[str, Item],
     past: list[tuple[str, str]],
+    names: set[str] | None = None,
+    mentions: Callable[[str, set[str]], bool] | None = None,
 ) -> None:
-    queue = deque([(start, path, hops)])
+    queue = deque([(start, path, hops, conf, reason)])
     seen = {start}
     while queue:
-        node, p, h = queue.popleft()
+        node, p, h, conf, reason = queue.popleft()
+        if reason and names and mentions is not None and mentions(node, names):
+            conf, reason = "medium", None  # a caller of the query names the field
         for e in idx.incoming.get(node, []) + idx.outgoing.get(node, []):
             if e.type not in ROUTE_EDGES:
                 continue
@@ -306,4 +418,4 @@ def _walk_to_routes(
                 if _better(routes.get(n.id), c, new_path):
                     routes[n.id] = Item(n.id, n.label, "route", c, new_path, reason)
                 continue
-            queue.append((dependent, new_path, h + (0 if e.type == "handles" else 1)))
+            queue.append((dependent, new_path, h + (0 if e.type == "handles" else 1), conf, reason))

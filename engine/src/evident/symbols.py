@@ -63,6 +63,7 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
     called = _called_names(project)
     cat = _Category()
     symbols: list[JSON] = []
+    objects: list[JSON] = []
     factories: list[tuple[JSON, str, list[str]]] = []
     for file, s in sorted(project.js.items()):
         classes: dict[str, Any] = s.get("classes", {})
@@ -97,6 +98,26 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
                 entry["nodeId"] = node_id
             symbols.append(entry)
             cat.hit()
+        # Module-level objects and constants: read by name elsewhere, so a change to one reaches
+        # its readers. Not counted in coverage, which is about functions and classes.
+        for name, var in sorted(s.get("vars", {}).items()):
+            called_here = (file, name) in called and (var.get("callee") or var.get("new"))
+            if name in scopes or name in classes or name == "default" or f"model:{name}" in ids:
+                continue
+            if called_here and not var.get("fns"):
+                continue  # the suspected bindings below
+            wrapped = bool(var.get("fns"))  # `const h = wrap(async () => …)`: still a function
+            objects.append(
+                {
+                    "id": symbol_id(file, name),
+                    "kind": "function" if wrapped else "binding",
+                    "name": name,
+                    "file": file,
+                    "line": var["line"],
+                    "endLine": max(var.get("end", var["line"]), var["line"]),
+                    "status": "resolved",
+                }
+            )
         for name, var in sorted(s.get("vars", {}).items()):
             if (file, name) not in called or var.get("fns") or name in scopes or name in classes:
                 continue
@@ -140,7 +161,12 @@ def inventory(project: Project, nodes: list[Node]) -> tuple[list[JSON], JSON]:
         target = project.resolve(file, callee[0]) if len(callee) == 1 else None
         if isinstance(target, Sym) and symbol_id(target.file, target.name) in ids_known:
             entry["factory"] = symbol_id(target.file, target.name)
-    return symbols, cat.to_dict()
+    return symbols + [o for o in objects if o["id"] not in ids_known], cat.to_dict()
+
+
+def is_object(sym: JSON) -> bool:
+    """A module-level object or constant (not a model, not a suspected function)."""
+    return sym["kind"] == "binding" and sym["status"] == "resolved" and "nodeId" not in sym
 
 
 # --- Step 2B: relations ----------------------------------------------------------------------
@@ -159,6 +185,18 @@ def _owner(file: str, scope: str, scopes: dict[str, Any], known: set[str]) -> st
         parent = scopes.get(cur, {}).get("parent")
         cur = parent if isinstance(parent, str) else (cur.rsplit(".", 1)[0] if "." in cur else None)
     return f"module:{file}"
+
+
+def _hidden(scopes: dict[str, Any], scope: str, name: str) -> bool:
+    """A parameter or local of this function, or of one around it, hides the module's name."""
+    cur: str | None = scope
+    while cur is not None and cur != MODULE:
+        info = scopes.get(cur, {})
+        if name in info.get("bound", {}) or name in info.get("params", []):
+            return True
+        parent = info.get("parent")
+        cur = parent if isinstance(parent, str) else (cur.rsplit(".", 1)[0] if "." in cur else None)
+    return False
 
 
 def _py_external(project: Project, spec: str) -> bool:
@@ -232,7 +270,17 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
     and aren't counted; a first-party call Evident can't resolve is kept as unresolved."""
     from evident.universal.build import call_target  # build imports the linker; import late
 
-    by_id = {sym["id"]: sym for sym in symbols}
+    # Module-level names that aren't definitions: objects, constants and wrapped functions.
+    objects = {
+        sym["id"]: sym
+        for sym in symbols
+        if is_object(sym)
+        or (
+            sym["kind"] == "function"
+            and sym["name"] not in project.js[sym["file"]].get("scopes", {})
+        )
+    }
+    by_id = {sym["id"]: sym for sym in symbols if sym["id"] not in objects}
     known = set(by_id)
     resolved: dict[tuple[str, str, str], JSON] = {}
     unresolved: list[JSON] = []
@@ -245,6 +293,32 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
         )
         if ev not in rel["evidence"]:  # every line: each may register a different route
             rel["evidence"].append(ev)
+
+    def built_at(file: str, at: int) -> str | None:
+        """The module-level object whose definition covers this line (innermost)."""
+        hits = [o for o in spans.get(file, []) if o["line"] <= at <= o["endLine"]]
+        best = min(hits, key=lambda o: o["endLine"] - o["line"], default=None)
+        return best["id"] if best is not None else None
+
+    def use(kind: str, src: str, dst: str, ev: JSON) -> None:
+        """A use, and when it's module-level code building an object, that object's use too."""
+        link(kind, src, dst, ev)
+        if src.startswith("module:"):
+            owner = built_at(ev["file"], ev["startLine"])
+            if owner is not None and owner != dst:
+                link(kind, owner, dst, ev)
+
+    def instantiate(src: str, cls: Sym, ev: JSON) -> None:
+        """`Foo()` runs Foo's constructor, its own or the first-party base's."""
+        use("calls", src, symbol_id(cls.file, cls.name), ev)
+        name = "__init__" if cls.file.endswith(".py") else "constructor"
+        ctor = project.method_scope(cls, name)
+        if ctor is not None and symbol_id(*ctor) in known:
+            use("calls", src, symbol_id(*ctor), ev)
+
+    spans: dict[str, list[JSON]] = {}
+    for o in objects.values():
+        spans.setdefault(o["file"], []).append(o)
 
     def unknown(kind: str, src: str, reason: str, ev: JSON, subject: str = "") -> None:
         rel: JSON = {"type": kind, "from": src, "status": "unresolved", "reason": reason}
@@ -285,15 +359,41 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                 elif isinstance(target, Sym) and symbol_id(target.file, target.name) in known:
                     link("imports", f"module:{file}", symbol_id(target.file, target.name), ev)
 
+        # What a class body uses: field types, defaults, validators (`[check_email]`).
+        for cls_name, info in s.get("classes", {}).items():
+            cid = symbol_id(file, cls_name)
+            for name, at in info.get("uses", {}).items():
+                used = project.resolve(file, name)
+                if not isinstance(used, Sym):
+                    continue
+                uid = symbol_id(used.file, used.name)
+                if uid in known and uid != cid:
+                    link("references", cid, uid, _ev(file, at, at, sha))
+                elif uid in objects:
+                    link("reads", cid, uid, _ev(file, at, at, sha))
+
         # calls
         imported = project.imports_of(file)
         for scope, info in scopes.items():
             src = _owner(file, scope, scopes, known)
+            for name, lines in info.get("reads", {}).items():
+                if _hidden(scopes, scope, name):
+                    continue
+                read = project.resolve(file, name)
+                if isinstance(read, Sym) and symbol_id(read.file, read.name) in objects:
+                    for at in lines:
+                        oid = symbol_id(read.file, read.name)
+                        if built_at(file, at) != oid or not src.startswith("module:"):
+                            use("reads", src, oid, _ev(file, at, at, sha))
             # references: a first-party symbol handed on as a value, not called
             for ref_chain, at in info.get("vrefs", []):
                 referred = _reference_target(project, file, scope, ref_chain, known)
+                if referred is None and len(ref_chain) == 2:
+                    held = project.member_object(file, ref_chain[0], ref_chain[1])
+                    if held is not None and symbol_id(held.file, held.name) in objects:
+                        use("reads", src, symbol_id(held.file, held.name), _ev(file, at, at, sha))
                 if referred is not None and referred != src:
-                    link("references", src, referred, _ev(file, at, at, sha))
+                    use("references", src, referred, _ev(file, at, at, sha))
             for at in info.get("dynCalls", []):
                 calls.miss("dynamic-dispatch", file, at)
                 unknown("calls", src, "dynamic-dispatch", _ev(file, at, at, sha))
@@ -304,7 +404,7 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                 if key is not None and symbol_id(*key) in known:
                     if symbol_id(*key) != src:
                         calls.hit()
-                        link("calls", src, symbol_id(*key), ev)
+                        use("calls", src, symbol_id(*key), ev)
                     continue
                 head = project.resolve(file, chain[0])
                 text = ".".join(chain)
@@ -313,7 +413,7 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                     sym = by_id.get(target_id)
                     if sym is not None and sym["kind"] == "class":
                         calls.hit()  # `Foo()` / `new Foo()`: instantiation
-                        link("calls", src, target_id, ev)
+                        instantiate(src, head, ev)
                     elif sym is not None and sym["status"] == "suspected":
                         calls.miss("dynamic-definition", file, call["l"], subject=text)
                         unknown("calls", src, "dynamic-definition", ev, text)
@@ -321,7 +421,7 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                         alias = _alias(project, head.file, head.name, known)
                         if isinstance(alias, str):
                             calls.hit()
-                            link("calls", src, alias, ev)
+                            use("calls", src, alias, ev)
                         elif alias is False:
                             calls.miss("indirect-binding", file, call["l"], subject=text)
                             unknown("calls", src, "indirect-binding", ev, text)
@@ -345,12 +445,15 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                         member = project.resolve_export(head.file, chain[1])
                         if isinstance(member, Sym) and symbol_id(member.file, member.name) in known:
                             calls.hit()  # `models.Ban(...)`: a class or function via its module
-                            link("calls", src, symbol_id(member.file, member.name), ev)
+                            if by_id[symbol_id(member.file, member.name)]["kind"] == "class":
+                                instantiate(src, member, ev)
+                            else:
+                                use("calls", src, symbol_id(member.file, member.name), ev)
                             continue
                         alias = _alias(project, head.file, chain[1], known)
                         if isinstance(alias, str):
                             calls.hit()
-                            link("calls", src, alias, ev)
+                            use("calls", src, alias, ev)
                         elif alias is False:
                             calls.miss("indirect-binding", file, call["l"], subject=text)
                             unknown("calls", src, "indirect-binding", ev, text)

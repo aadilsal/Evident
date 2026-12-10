@@ -7,13 +7,14 @@ the hardened config in `repo._git` (no hooks, no fsmonitor). Never checks anythi
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from evident.coverage import OTHER_SOURCE
 from evident.extract import PARSED_SUFFIXES
-from evident.formatting import Hunk, formatting_hunks, tokens
+from evident.formatting import Hunk, formatting_hunks, import_hunks, tokens
 from evident.models import JSON, AnalysisError, Graph, UsageError
 from evident.repo import _git
 
@@ -46,6 +47,7 @@ class Change:
     added: list[str] = field(default_factory=list)  # changed symbols that are entirely new lines
     hunks: int = 0  # hunks in source files Evident parses
     mapped: int = 0  # of those, hunks that landed on a symbol or node, or that Evident understood
+    fields: dict[str, set[str]] = field(default_factory=dict)  # model -> fields, if only those
     formatting: int = 0  # of those, hunks that only change formatting or comments
     unmapped: list[str] = field(default_factory=list)  # file:line of module-level changes
     not_analysed: list[str] = field(default_factory=list)  # changed files Evident doesn't parse
@@ -115,16 +117,157 @@ def _trivial(path: Path, start: int, count: int) -> bool:
     return bool(chunk) and all(_TRIVIAL.match(line) for line in chunk)
 
 
-def _formatting_hunks(root: Path, base: str, f: FileChange) -> set[Hunk]:
-    """The hunks of a modified file that leave its code as it was (formatting.py)."""
+def _quiet_hunks(root: Path, base: str, f: FileChange) -> tuple[set[Hunk], set[Hunk]]:
+    """The hunks of a modified file that leave its code as it was, and those that only touch
+    imports (formatting.py)."""
     if f.status != "modified":
-        return set()
+        return set(), set()
     try:
         old = _git(["show", "--no-textconv", f"{base}:{f.path}"], cwd=root)
         new = (root / f.path).read_text(encoding="utf-8", errors="replace")
     except (AnalysisError, OSError):
+        return set(), set()
+    before, after = tokens(f.path, old), tokens(f.path, new)
+    return formatting_hunks(before, after, f.hunks), import_hunks(before, after, f.hunks)
+
+
+def _rebound(root: Path, base: str, f: FileChange, symbols: list[JSON]) -> set[str]:
+    """Functions whose imported name now comes from another module. `from old import f` to
+    `from new import f` edits no function, and changes every one that uses f (F-022)."""
+    if f.status != "modified":
         return set()
-    return formatting_hunks(tokens(f.path, old), tokens(f.path, new), f.hunks)
+    try:
+        old = _summary(f.path, _git(["show", "--no-textconv", f"{base}:{f.path}"], cwd=root))
+        new = _summary(f.path, (root / f.path).read_text(encoding="utf-8", errors="replace"))
+    except (AnalysisError, OSError):
+        return set()
+    if old is None or new is None:
+        return set()
+    was, now = _import_sources(old), _import_sources(new)
+    moved = {n for n, source in now.items() if n in was and was[n] != source}
+    ids = {s["name"]: s["id"] for s in symbols}
+    return {
+        ids[scope]
+        for scope, info in new.get("scopes", {}).items()
+        if scope in ids and moved & set(info.get("reads", {}))
+    }
+
+
+def _import_sources(summary: Any) -> dict[str, tuple[str, str]]:
+    """Local name -> (module, imported name). Only the module's last part is compared, so
+    writing the same module's path another way isn't a change."""
+    out: dict[str, tuple[str, str]] = {}
+    for imp in summary.get("imports", []):
+        module = re.split(r"[./\\]", re.sub(r"\.[cm]?[jt]sx?$", "", imp["spec"]))[-1]
+        pairs = [(str(a), str(b)) for a, b in imp.get("names", [])]
+        if imp.get("default"):
+            pairs.append(("default", str(imp["default"])))
+        for imported, local in pairs:
+            out[local] = (module, imported)
+    return out
+
+
+def _summary(path: str, source: str) -> Any:
+    from evident.syntax import parse
+    from evident.universal.js import summarise as summarise_js
+    from evident.universal.py import summarise as summarise_py
+
+    tree = parse(path, source)
+    if tree is None:
+        return None
+    return (summarise_py if path.endswith(".py") else summarise_js)(tree)[0]
+
+
+def _code_lines(path: Path, start: int, count: int) -> list[int]:
+    """The changed head lines that hold code; all of them when none do. The blank line an editor
+    adds before a new method belongs to the class around it, but doesn't change the class."""
+    lines = list(_lines(start, count))
+    code = [at for at in lines if not _trivial(path, at, 1)] if count else []
+    return code or lines
+
+
+_KEY = re.compile(r"""^\s*["']?(\w+)["']?\s*\??\s*[:=]""")
+
+
+def _model_fields(
+    root: Path, base: str, files: list[FileChange], graph: Graph, nodes: list[str]
+) -> dict[str, set[str]]:
+    """For each changed model where every changed line is a field: which fields. Anything that
+    can't be tied to a field (table options, indexes, a base class) leaves the model out, and
+    the whole model counts as changed."""
+    by_path = {f.path: f for f in files}
+    out: dict[str, set[str]] = {}
+    for n in graph.nodes:
+        if n.id not in nodes or n.type != "model":
+            continue
+        known = {str(x["name"]) for x in n.attrs.get("fields", [])}
+        names: set[str] = set()
+        sure = bool(known)
+        for ev in n.evidence:
+            f = by_path.get(ev.file)
+            if f is None:
+                continue
+            if f.status != "modified":
+                sure = False
+                continue
+            try:
+                head = (root / f.path).read_text(encoding="utf-8", errors="replace").splitlines()
+                old = _git(["show", "--no-textconv", f"{base}:{f.path}"], cwd=root).splitlines()
+            except (AnalysisError, OSError):
+                sure = False
+                continue
+            for o_start, o_count, n_start, n_count in f.hunks:
+                if not any(ev.start_line <= at <= ev.end_line for at in _lines(n_start, n_count)):
+                    continue
+                for text, start, count in ((head, n_start, n_count), (old, o_start, o_count)):
+                    for at in range(start, start + count):
+                        if at > len(text) or _TRIVIAL.match(text[at - 1]):
+                            continue
+                        name = _field_at(text, at, known, removed=text is old)
+                        if name is None:
+                            sure = False
+                        else:
+                            names.add(name)
+        if sure and names:
+            out[n.id] = names
+    return out
+
+
+def _field_at(text: list[str], at: int, known: set[str], *, removed: bool) -> str | None:
+    """The field a line belongs to: its own key, or the key it's indented under."""
+    indent = len(text[at - 1]) - len(text[at - 1].lstrip())
+    for i in range(at, max(at - 40, 0), -1):
+        line = text[i - 1]
+        here = len(line) - len(line.lstrip())
+        if not line.strip() or here > indent:
+            continue
+        m = _KEY.match(line)
+        if m and (m[1] in known or (removed and i == at and "(" in line)):
+            return m[1]  # a removed `name = Column(...)` is gone from the head's fields
+        indent = here
+    return None
+
+
+def mentions(root: Path, graph: Graph) -> Callable[[str, set[str]], bool]:
+    """Whether a node's or symbol's source names one of these fields, as a whole word."""
+    spans = {n.id: [(e.file, e.start_line, e.end_line) for e in n.evidence] for n in graph.nodes}
+    for s in graph.symbols or []:
+        spans[s["id"]] = [(s["file"], s["line"], s["endLine"])]
+    seen: dict[str, str] = {}
+
+    def check(node: str, names: set[str]) -> bool:
+        if node not in seen:
+            parts = []
+            for file, first, last in spans.get(node, []):
+                try:
+                    text = (root / file).read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                parts += text.splitlines()[first - 1 : last]
+            seen[node] = "\n".join(parts)
+        return any(re.search(rf"\b{re.escape(n)}\b", seen[node]) for n in names)
+
+    return check
 
 
 def _lines(start: int, count: int) -> range:
@@ -175,7 +318,8 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
         if f.status == "deleted":
             change.hunks += 1
             continue  # its symbols show up as removed
-        cosmetic = _formatting_hunks(root, base, f)
+        cosmetic, imports = _quiet_hunks(root, base, f)
+        syms |= _rebound(root, base, f, by_file.get(f.path, [])) if f.hunks else set()
         f.formatting = bool(f.hunks) and len(cosmetic) == len(f.hunks)
         for hunk in f.hunks:
             start, count = hunk[2], hunk[3]
@@ -185,16 +329,18 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
                 change.mapped += 1  # understood: nothing to map
                 continue
             hit = False
-            for at in _lines(start, count):
+            for at in _code_lines(root / f.path, start, count):
                 sym = _innermost(by_file.get(f.path, []), at)
                 if sym is not None:
                     syms.add(sym["id"])
                     hit = True
                 for nid, first, last in nodes_by_file.get(f.path, []):
+                    if nid.startswith("model:") and sym is not None and sym["kind"] == "method":
+                        continue  # a method of the model's class, not its shape
                     if first <= at <= last:
                         nodes.add(nid)
                         hit = True
-            if hit or _trivial(root / f.path, start, count):
+            if hit or hunk in imports or _trivial(root / f.path, start, count):
                 change.mapped += 1
             else:
                 change.unmapped.append(f"{f.path}:{start}")
@@ -218,6 +364,20 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
         if sym_by_id[sid]["name"] not in before.get(sym_by_id[sid]["file"], set())
     ]
     change.nodes = sorted(nodes)
+    change.fields = _model_fields(root, base, files, graph, change.nodes)
+    # The class (or table constant) that declares such a model changed in the same limited way.
+    for n in graph.nodes:
+        for ev in n.evidence if n.id in change.fields else []:
+            for s in by_file.get(ev.file, []):
+                if (
+                    s["id"] in syms
+                    and s["kind"] != "method"
+                    and (
+                        ev.start_line <= s["line"] <= ev.end_line
+                        or s["line"] <= ev.start_line <= s["endLine"]
+                    )
+                ):
+                    change.fields[s["id"]] = change.fields[n.id]
     scoped = [f for f in files if f.path not in change.out_of_scope]
     change.removed = removed_symbols(root, base, scoped, graph)
     return change
@@ -226,10 +386,7 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
 def base_definitions(root: Path, base: str, path: str) -> list[JSON]:
     """The functions, methods and classes a file defined in the base version (git show,
     read-only, parsed as text)."""
-    from evident.syntax import parse
     from evident.universal.js import MODULE
-    from evident.universal.js import summarise as summarise_js
-    from evident.universal.py import summarise as summarise_py
 
     if not path.endswith(PARSED_SUFFIXES) or path.endswith(".prisma"):
         return []
@@ -237,10 +394,9 @@ def base_definitions(root: Path, base: str, path: str) -> list[JSON]:
         text = _git(["show", "--no-textconv", f"{base}:{path}"], cwd=root)
     except AnalysisError:
         return []
-    tree = parse(path, text)
-    if tree is None:
+    summary = _summary(path, text)
+    if summary is None:
         return []
-    summary: Any = (summarise_py if path.endswith(".py") else summarise_js)(tree)[0]
     return [
         {"name": k, "line": v["line"], "endLine": v.get("end", v["line"])}
         for k, v in [*summary.get("scopes", {}).items(), *summary.get("classes", {}).items()]

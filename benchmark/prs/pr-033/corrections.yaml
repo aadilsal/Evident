@@ -1,0 +1,89 @@
+# Found by the second labeller's trial, 2026-12-11; each line checked in the source
+# (benchmark/label-audit-1.md). impacted.yaml stays as it was committed.
+add:
+  - id: sym:app/services/database.py#DatabaseService.create_user
+    reason: opens Session(self.engine)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:82
+  - id: sym:app/services/database.py#DatabaseService.get_user
+    reason: opens Session(self.engine)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:99
+  - id: sym:app/services/database.py#DatabaseService.get_user_by_email
+    reason: opens Session(self.engine)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:112
+  - id: sym:app/services/database.py#DatabaseService.delete_user_by_email
+    reason: opens Session(self.engine) (no non-test callers)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:126
+  - id: sym:app/services/database.py#DatabaseService.create_session
+    reason: opens Session(self.engine)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:150
+  - id: sym:app/services/database.py#DatabaseService.delete_session
+    reason: opens Session(self.engine)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:167
+  - id: sym:app/services/database.py#DatabaseService.get_session
+    reason: opens Session(self.engine)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:186
+  - id: sym:app/services/database.py#DatabaseService.get_user_sessions
+    reason: opens Session(self.engine)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:199
+  - id: sym:app/services/database.py#DatabaseService.update_session_name
+    reason: opens Session(self.engine)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:219
+  - id: sym:app/services/database.py#DatabaseService.get_session_maker
+    reason: returns Session(self.engine) (no non-test callers)
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:237
+  - id: sym:app/services/database.py#DatabaseService.health_check
+    reason: opens Session(self.engine) and runs SELECT 1
+    found_by: second labeller, trial
+    path:
+      - app/services/database.py:246
+  - id: sym:app/services/session_naming.py#_claim_session
+    reason: opens DBSession(database_service.engine) directly
+    found_by: second labeller, trial
+    path:
+      - app/services/session_naming.py:45
+      - app/services/database.py:256
+  - id: sym:app/api/v1/auth.py#get_current_user
+    reason: dependency; calls db_service.get_user
+    found_by: second labeller, trial
+    path:
+      - app/api/v1/auth.py:83
+      - app/services/database.py:99
+  - id: sym:app/api/v1/auth.py#get_current_session
+    reason: dependency; calls db_service.get_session
+    found_by: second labeller, trial
+    path:
+      - app/api/v1/auth.py:136
+      - app/services/database.py:186
+  - id: sym:app/services/session_naming.py#_persist_session_name
+    reason: calls database_service.update_session_name
+    found_by: second labeller, trial
+    path:
+      - app/services/session_naming.py:69
+      - app/services/database.py:219
+  - id: sym:app/services/session_naming.py#maybe_name_session
+    reason: calls _claim_session and schedules _persist_session_name
+    found_by: second labeller, trial
+    path:
+      - app/services/session_naming.py:89
+      - app/services/session_naming.py:88
+      - app/services/session_naming.py:45

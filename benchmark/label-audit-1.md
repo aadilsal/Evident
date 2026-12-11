@@ -32,3 +32,19 @@ The other 16 false claims of the blind run stay false.
 - The audit only looked where Evident had made a claim. Dependents that both the labeller and Evident missed are still unknown, so corrected recall is a ceiling.
 - 30 of the additions were found by the newer engine. Its corrected precision is circular and isn't quoted as a result.
 - **For the next cohort:** list every caller up to four hops with a text search first, then trace. pr-067 also shows the rule itself is debatable. "Depends on" stays for comparability; whether reviewers want it is a question for users.
+
+## Trial with a second labeller (2026-12-11, pr-033)
+
+Before cohort 2, a second person labelled one regression PR without seeing the first labels.
+
+| | First labels | Second labels | Both |
+| --- | --: | --: | --: |
+| Routes | 11 | 11 | **11** |
+| Functions | **0** | 16 | 0 |
+| Agreement, as defined in the [labeller guide](labeller-guide.md) | | | **0.58** |
+
+**The second labeller was right.** All 16 functions depend on the change within four hops, and every line they gave was checked. The first labels listed the routes and skipped the functions between, although the rules ask for both. The 16 are in `corrections.yaml`.
+
+So the first labels have a systematic gap, not only slips: **functions between the change and the route can be missing.** Recall on the earlier sets may be flattered by it. On this PR, Evident's recall falls from 100% to 59%.
+
+For cohort 2, every function is listed, by searching for each name step by step. Module-level objects and the changed code itself aren't compared, because the scorer doesn't count them.

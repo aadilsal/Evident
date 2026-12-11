@@ -58,6 +58,7 @@ Rules settled before the second validation set (pr-031 onward), so labels stay c
 - A middleware registered with `app.use` affects every route behind it.
 - Affected means "depends on", up to four hops, not "will break": a route whose handler changed is affected even if the change looks harmless. A formatting or import-only change affects nothing.
 - A nested function that makes the call is listed as well as the function around it. Both depend on the change.
+- Every function between the change and the route is listed, not only the route. (Always the rule; made explicit on 2026-12-11, because a second labeller found 16 of them missing on pr-033.)
 - Code that runs once when the app starts goes in `startup:`. Its routes are listed only when they use the changed value while serving a request.
 
 Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<file>#<Qualified.name>`): a naming convention, not Evident's output.

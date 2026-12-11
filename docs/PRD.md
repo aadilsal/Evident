@@ -195,8 +195,8 @@ Accepted 2026-12-09 ([ADR-0010](adr/0010-pr-impact-analysis-next.md) to [ADR-001
 - **FR-39** Deterministic risk rules (initial set below); each finding carries evidence and, for reach-based rules, the dependency path.
 - **FR-40** An overall **risk level, LOW / MEDIUM / HIGH**: the highest level among the rules that fired. **LOW has to be earned** ([ADR-0016](adr/0016-a-low-must-be-earned.md)): no existing code that runs was changed, and every changed file was read. Otherwise the output names where the change's impact ends, or says it's unknown. `riskBasis` says whether the level rests on impact found or on what couldn't be ruled out. No confidence percentage.
 - **FR-41** Test mapping: test files are detected by convention and linked to the nodes they reach.
-- **FR-42** Reviewer suggestions from `CODEOWNERS`, then recent committers to the changed files, each with its reason.
-- **FR-43** GitHub App (MVP 0.2) with minimal permissions ([ADR-0012](adr/0012-github-app-first.md)): one check run (`success` or `neutral`, never blocking) and one sticky comment per PR, updated on every push.
+- **FR-42** Reviewer suggestions from `CODEOWNERS`, then recent committers to the changed files, each with its reason. *Not in the first version of the App.*
+- **FR-43** GitHub App (MVP 0.2) with minimal permissions ([ADR-0012](adr/0012-github-app-first.md)): one check run (`success` or `neutral`, never blocking) and at most one sticky comment per PR, updated on every push, and none when there's nothing to add to the diff.
 - **FR-44** Private repos ([ADR-0013](adr/0013-private-repos-on-the-single-server.md)): no source code stored, no code sent to an LLM, data scoped per installation and deleted on uninstall, analyses expire after 90 days.
 - **FR-45** Each finding has a "right / wrong?" link, and each comment a "missed something?" link. Feedback becomes benchmark cases.
 

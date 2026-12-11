@@ -40,3 +40,7 @@ The labels are audited after the run. Corrections go into a separate file and a 
 ## Known weaknesses
 
 Version 1's list still applies. Five PRs from one repository also tend to fail together, so 80 PRs count for less than 80 independent ones. The intervals resample repositories for that reason.
+
+## Amendments
+
+- **2026-12-11, during selection, before any PR was read:** some repositories in application slots look like libraries by name (`fuma-nama/fumadocs`, `gpbl/react-day-picker`). They passed the rule, so they stay and keep their slot. But a library's score inside the application score would hide both. So every repository is also checked against the public registries: **it counts as published if npm or PyPI has a package under a name from its own manifests that links back to the repository.** Reports then show applications that aren't published, applications that are, and libraries. No repository is added, dropped or moved.

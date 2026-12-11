@@ -1,0 +1,1059 @@
+{
+  "seed": "97e7dc8ac07992edae941ed8f309dc0e60d26135",
+  "walked": [
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "kanbn/kan",
+      "stars": 6140,
+      "sha": "17b6689245d74b7e7b483f98f91b7e55fd7b41c4",
+      "files": 549,
+      "mergedPrs": 492,
+      "apps": 1,
+      "routes": 41,
+      "prsLookedAt": 9,
+      "reason": null
+    },
+    {
+      "slot": "express",
+      "topic": "express",
+      "repo": "watscho/express-mongodb-rest-api-boilerplate",
+      "stars": 651,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "express",
+      "topic": "express",
+      "repo": "iamolegga/nestjs-cookie-session",
+      "stars": 54,
+      "sha": "cb0ee9efdf054b317945e914f6b9171bee159e67",
+      "files": 6,
+      "reason": "6 source files"
+    },
+    {
+      "slot": "express",
+      "topic": "express",
+      "repo": "hitesh-kumar123/Smart-Rent-System",
+      "stars": 66,
+      "sha": "e3a64534443b609df70ba8379a1f50e3d1891dcf",
+      "files": 97,
+      "mergedPrs": 33,
+      "apps": 1,
+      "routes": 53,
+      "prsLookedAt": 9,
+      "reason": null
+    },
+    {
+      "slot": "nestjs",
+      "topic": "nestjs",
+      "repo": "kanbn/kan",
+      "stars": 6140,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "nestjs",
+      "topic": "nestjs",
+      "repo": "vip-git/react-ssr-advanced-seed",
+      "stars": 92,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "nestjs",
+      "topic": "nestjs",
+      "repo": "Zavy86/WikiDocs",
+      "stars": 536,
+      "sha": "7131262df82b88d95cd384e9d7d633276b1e0d68",
+      "files": 157,
+      "mergedPrs": 29,
+      "apps": 2,
+      "routes": 36,
+      "prsLookedAt": 8,
+      "reason": null
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "fastify/fastify-bearer-auth",
+      "stars": 191,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "MalganisWu/red-bean-nian-gao",
+      "stars": 97,
+      "sha": "ab8979d333b0dd022758fb34083426271d9a1128",
+      "files": 385,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "fastify/fastify-routes",
+      "stars": 125,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "fastify/fastify-plugin",
+      "stars": 241,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "notdezzi/freedomtalk",
+      "stars": 71,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "CatsMiaow/nestjs-project-performance",
+      "stars": 63,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "felipebarcelospro/igniter-js",
+      "stars": 240,
+      "sha": "e5d42e833983408ffd2e922cad9fd32fa462362d",
+      "files": 746,
+      "mergedPrs": 8,
+      "reason": "8 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "Priyanshu-1622/skiff",
+      "stars": 173,
+      "sha": "d56b7611e497d738e86cf8c2637149df48556e9d",
+      "files": 93,
+      "mergedPrs": 3,
+      "reason": "3 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "H4ad/serverless-adapter",
+      "stars": 166,
+      "sha": "fa426b6c99a8d7fb0af6aaf49d72b81cbc28e84b",
+      "files": 136,
+      "mergedPrs": 31,
+      "apps": 0,
+      "routes": 0,
+      "reason": "builds no app outside examples"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "fastify/fastify-type-provider-typebox",
+      "stars": 205,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "arugaz/whatsapp-bot",
+      "stars": 720,
+      "sha": "764385dc0cb0dce6e34b445313c9fe88d7fb86d1",
+      "files": 68,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "riktaHQ/rikta.js",
+      "stars": 98,
+      "sha": "3d3d1d302c55976f6af1d4e445aac495864ded7d",
+      "files": 263,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "halitsever/nest-cloudflare-turnstile",
+      "stars": 67,
+      "sha": "2aca13f937f9a2de83459f47e32c0da391053e43",
+      "files": 22,
+      "reason": "22 source files"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "fastify/point-of-view",
+      "stars": 384,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "matschik/fastify-typescript-starter",
+      "stars": 259,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "enisdenjo/graphql-sse",
+      "stars": 462,
+      "sha": "c798fa5a0f4a1c768ff035de03bf9075d668c361",
+      "files": 25,
+      "reason": "25 source files"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "fastify/fastify-swagger-ui",
+      "stars": 192,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "Blagues-API/blagues-api",
+      "stars": 54,
+      "sha": "bbb7d627a317cf6e3e094ded8b150eb6fb2d988c",
+      "files": 41,
+      "mergedPrs": 6,
+      "reason": "6 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastify",
+      "topic": "fastify",
+      "repo": "BerryUIKI/CatCup-Tavern",
+      "stars": 84,
+      "sha": "a649fc7a0cb7420c3d516ee612d565919d67c38c",
+      "files": 320,
+      "mergedPrs": 77,
+      "apps": 1,
+      "routes": 182,
+      "prsLookedAt": 19,
+      "reason": null
+    },
+    {
+      "slot": "fastapi",
+      "topic": "fastapi",
+      "repo": "hthoene/plainboard",
+      "stars": 169,
+      "sha": "4a7b2ddea97e2bbbf5b62dbf94b160ead9acb4b7",
+      "files": 371,
+      "mergedPrs": 4,
+      "reason": "4 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastapi",
+      "topic": "fastapi",
+      "repo": "getludic/ludic",
+      "stars": 898,
+      "reason": "teaching material or template"
+    },
+    {
+      "slot": "fastapi",
+      "topic": "fastapi",
+      "repo": "didilili/shopkeeper-agent",
+      "stars": 605,
+      "sha": "5f9ec8d85e0620264b14ef8d1182f7d4d7793a8e",
+      "files": 78,
+      "mergedPrs": 2,
+      "reason": "2 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastapi",
+      "topic": "fastapi",
+      "repo": "Junkz3/wrench-board",
+      "stars": 280,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "fastapi",
+      "topic": "fastapi",
+      "repo": "apocas/restai",
+      "stars": 519,
+      "sha": "2ccb9d557caa6009c8f55fc38a8dc92fbe63846d",
+      "files": 492,
+      "mergedPrs": 93,
+      "apps": 1,
+      "routes": 251,
+      "prsLookedAt": 40,
+      "reason": "only 3 PRs pass the PR rules"
+    },
+    {
+      "slot": "fastapi",
+      "topic": "fastapi",
+      "repo": "ydsgangge-ux/dramatica-flow",
+      "stars": 192,
+      "sha": "a2f5bc5634eba514268c125f79aa160655903cd3",
+      "files": 20,
+      "reason": "20 source files"
+    },
+    {
+      "slot": "fastapi",
+      "topic": "fastapi",
+      "repo": "MedAziz11/Uptime-Kuma-Web-API",
+      "stars": 281,
+      "sha": "6d1b6c9a4db6a68acdc0b7a35461891b25cdc6df",
+      "files": 33,
+      "mergedPrs": 10,
+      "reason": "10 merged PRs in 24 months"
+    },
+    {
+      "slot": "fastapi",
+      "topic": "fastapi",
+      "repo": "the-momentum/open-wearables",
+      "stars": 2872,
+      "sha": "0ef4b7371d4488604e3881d6637bde18b88ec988",
+      "files": 796,
+      "mergedPrs": 1033,
+      "apps": 1,
+      "routes": 134,
+      "prsLookedAt": 7,
+      "reason": null
+    },
+    {
+      "slot": "flask",
+      "topic": "flask",
+      "repo": "ChrispyBacon-dev/DockFlare",
+      "stars": 2517,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "flask",
+      "topic": "flask",
+      "repo": "moshiur-hridoy/OdoDash",
+      "stars": 113,
+      "sha": "0e3094e86dd50dc29dc1a9ee14d492240afc50fb",
+      "files": 69,
+      "mergedPrs": 116,
+      "apps": 1,
+      "routes": 209,
+      "prsLookedAt": 8,
+      "reason": null
+    },
+    {
+      "slot": "django",
+      "topic": "django",
+      "repo": "zostera/django-bootstrap3",
+      "stars": 2324,
+      "sha": "c88c29664ba2bd526d810d2ba6894a8c6ec852b2",
+      "files": 22,
+      "reason": "22 source files"
+    },
+    {
+      "slot": "django",
+      "topic": "django",
+      "repo": "getludic/ludic",
+      "stars": 898,
+      "reason": "teaching material or template"
+    },
+    {
+      "slot": "django",
+      "topic": "django",
+      "repo": "richardbarran/django-photologue",
+      "stars": 673,
+      "sha": "e27086d69c178b8b3ec157dfc8f412fd6be62860",
+      "files": 34,
+      "mergedPrs": 3,
+      "reason": "3 merged PRs in 24 months"
+    },
+    {
+      "slot": "django",
+      "topic": "django",
+      "repo": "aaugustin/django-sesame",
+      "stars": 1030,
+      "sha": "1f42189d98b9572cfbda852b763cfe559e67037f",
+      "files": 20,
+      "reason": "20 source files"
+    },
+    {
+      "slot": "django",
+      "topic": "django",
+      "repo": "adamchainz/django-perf-rec",
+      "stars": 355,
+      "sha": "f776e5b0e6883fa5c5a42d31a4229d3cc56e3ae9",
+      "files": 11,
+      "reason": "11 source files"
+    },
+    {
+      "slot": "django",
+      "topic": "django",
+      "repo": "thalesgroup-cert/Watcher",
+      "stars": 1517,
+      "sha": "881333944db8a6da7949a2be9ae94362224d4f53",
+      "files": 436,
+      "mergedPrs": 19,
+      "apps": 1,
+      "routes": 68,
+      "prsLookedAt": 18,
+      "reason": null
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "OvidijusParsiunas/deep-chat",
+      "stars": 3761,
+      "sha": "859640c87b2bfd5a10c0978e3844a44444db5909",
+      "files": 496,
+      "mergedPrs": 11,
+      "reason": "11 merged PRs in 24 months"
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "livekit-examples/meet",
+      "stars": 1010,
+      "sha": "489508e43b4a8fb6bce1137b48cd029e20d940b8",
+      "files": 22,
+      "reason": "22 source files"
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "sadmann7/skateshop",
+      "stars": 5418,
+      "sha": "721baa66f6fc2a8f4e2d44641828b6ea504f3c8b",
+      "files": 479,
+      "mergedPrs": 158,
+      "apps": 1,
+      "routes": 69,
+      "prsLookedAt": 17,
+      "reason": null
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "OpenLabs-so/openanalytics",
+      "stars": 660,
+      "sha": "b572a5ee2e549a0dce65aa35d4c4ad4b645e0818",
+      "files": 710,
+      "mergedPrs": 2,
+      "reason": "2 merged PRs in 24 months"
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "sanidhyy/duolingo-clone",
+      "stars": 745,
+      "sha": "d55da9588f92f08b3c704bd7efbf0bf131c0e5ca",
+      "files": 108,
+      "mergedPrs": 233,
+      "apps": 1,
+      "routes": 27,
+      "prsLookedAt": 40,
+      "reason": "only 0 PRs pass the PR rules"
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "ugglr/Remote-Developer-jobs-directory",
+      "stars": 695,
+      "sha": "c7f0023a6b867b4f2e927a51afb5b4f43ab58486",
+      "files": 1,
+      "reason": "1 source files"
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "mir-ashiq/canvix",
+      "stars": 973,
+      "reason": "teaching material or template"
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "zenstackhq/zenstack",
+      "stars": 2972,
+      "sha": "f143ef31cf7fdbbcda63a8c1ae0573a53ac70c34",
+      "files": 349,
+      "mergedPrs": 475,
+      "apps": 0,
+      "routes": 0,
+      "reason": "builds no app outside examples"
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "muxinc/next-video",
+      "stars": 1230,
+      "sha": "4e9de491d020887873c52ae338543db14ccfbda1",
+      "files": 70,
+      "mergedPrs": 50,
+      "apps": 0,
+      "routes": 0,
+      "reason": "builds no app outside examples"
+    },
+    {
+      "slot": "nextjs",
+      "topic": "nextjs",
+      "repo": "fuma-nama/fumadocs",
+      "stars": 13818,
+      "sha": "4b75cae9bdc06c590bb6b6fdb602ec2704782f34",
+      "files": 1878,
+      "mergedPrs": 674,
+      "apps": 1,
+      "routes": 17,
+      "prsLookedAt": 11,
+      "reason": null
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "timolins/react-hot-toast",
+      "stars": 10997,
+      "sha": "e725d38e0faec05f7b8fb10644b616ef978d2f4d",
+      "files": 27,
+      "reason": "27 source files"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "OvidijusParsiunas/deep-chat",
+      "stars": 3761,
+      "sha": "859640c87b2bfd5a10c0978e3844a44444db5909",
+      "files": 496,
+      "mergedPrs": 11,
+      "reason": "11 merged PRs in 24 months"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "prettier/eslint-config-prettier",
+      "stars": 5894,
+      "sha": "425d6324f3107abec212e78b9cbc918d2b56e0c5",
+      "files": 27,
+      "reason": "27 source files"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "searchkit/searchkit",
+      "stars": 4868,
+      "sha": "0fbef615b0ca4cd39e65ee00244cc4102486618d",
+      "files": 87,
+      "mergedPrs": 57,
+      "components": 10,
+      "reason": "not a React single-page app"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "formkit/auto-animate",
+      "stars": 14013,
+      "sha": "cdaef5660220f562770f84fec6733a13b97438e8",
+      "files": 40,
+      "mergedPrs": 26,
+      "components": 0,
+      "reason": "mounts no root outside examples"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "gpbl/react-day-picker",
+      "stars": 6867,
+      "sha": "968b28ead1877527bcb9e3959f242928784a5e4a",
+      "files": 663,
+      "mergedPrs": 199,
+      "components": 52,
+      "prsLookedAt": 11,
+      "reason": null
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "dotansimha/graphql-code-generator",
+      "stars": 11275,
+      "sha": "e07a3620307401e7cf0f1a7d284454341daf4e67",
+      "files": 396,
+      "mergedPrs": 538,
+      "reason": "clone or checkout failed"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "puckeditor/puck",
+      "stars": 13850,
+      "sha": "fcf0ac82ecff5cf320335961f4f9333a5203a633",
+      "files": 488,
+      "mergedPrs": 11,
+      "reason": "11 merged PRs in 24 months"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "vikejs/vike",
+      "stars": 5841,
+      "sha": "d0259b691c35e17140dbb5d7f188884bdbdc3a3e",
+      "files": 908,
+      "mergedPrs": 1122,
+      "components": 22,
+      "reason": "22 component files"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "diegomura/react-pdf",
+      "stars": 16877,
+      "sha": "c3e14050bef70893a349504a3f721f0b9f3201d5",
+      "files": 742,
+      "mergedPrs": 288,
+      "components": 47,
+      "reason": "not a React single-page app"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "transitive-bullshit/nextjs-notion-starter-kit",
+      "stars": 7045,
+      "reason": "teaching material or template"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "alibaba/hooks",
+      "stars": 14987,
+      "sha": "d7de510172a90ea442a63b4a39420c1d3cf0c2b1",
+      "files": 325,
+      "mergedPrs": 129,
+      "components": 8,
+      "reason": "mounts no root outside examples"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "yoopta-editor/Yoopta-Editor",
+      "stars": 3094,
+      "sha": "4474bb4b2e8f3dbe1edb9149e9027a6133510813",
+      "files": 788,
+      "mergedPrs": 35,
+      "components": 280,
+      "reason": "not a React single-page app"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "Vanessa219/vditor",
+      "stars": 11481,
+      "sha": "0732967e1bd16de7716399b6926bf75ad9bfc5d8",
+      "files": 194,
+      "mergedPrs": 8,
+      "reason": "8 merged PRs in 24 months"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "glincker/thesvg",
+      "stars": 3162,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "pmmmwh/react-refresh-webpack-plugin",
+      "stars": 3187,
+      "sha": "98a08c542a11e6e3376c0c507432d522f3f74512",
+      "files": 111,
+      "mergedPrs": 209,
+      "components": 0,
+      "reason": "mounts no root outside examples"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "outsourc-e/hermes-workspace",
+      "stars": 6877,
+      "sha": "f7f64a96bbe4aef5031b8e0145730439fdc4790c",
+      "files": 732,
+      "mergedPrs": 199,
+      "reason": "clone or checkout failed"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "duxianwei520/react",
+      "stars": 5341,
+      "sha": "a385305a9b281949dac3525edd940cec5089e2f6",
+      "files": 84,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "gitify-app/gitify",
+      "stars": 5427,
+      "sha": "38bc65925d8a4346e08a0561f8b42aa511a81ab1",
+      "files": 294,
+      "mergedPrs": 1863,
+      "components": 99,
+      "prsLookedAt": 15,
+      "reason": null
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "tone-row/flowchart-fun",
+      "stars": 3411,
+      "sha": "99b10471dfc8dcfe6fb7591dd66adae922384bfe",
+      "files": 256,
+      "mergedPrs": 26,
+      "components": 111,
+      "prsLookedAt": 9,
+      "reason": "already 6 medium repositories"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "francoischalifour/medium-zoom",
+      "stars": 3945,
+      "sha": "68ec8a9bb98cd308a35e891f7b4a517fdbe12a30",
+      "files": 167,
+      "mergedPrs": 84,
+      "components": 0,
+      "reason": "not a React single-page app"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "gre/gl-react",
+      "stars": 3033,
+      "sha": "cc560054fdea6d23010f98b2c4871f54e51b174d",
+      "files": 169,
+      "mergedPrs": 108,
+      "components": 39,
+      "reason": "not a React single-page app"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "boringdesigners/boring-avatars",
+      "stars": 6525,
+      "sha": "d0ff2582a8921b643a89de4a4912be28938a828b",
+      "files": 21,
+      "reason": "21 source files"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "sachinchoolur/lightGallery",
+      "stars": 7069,
+      "sha": "5df861997336d12e2f1960e102b633c1b330476d",
+      "files": 540,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "MauriceNino/dashdot",
+      "stars": 3757,
+      "sha": "9d169fc77fefe6e50ce8a326584a8602588e6987",
+      "files": 85,
+      "mergedPrs": 1,
+      "reason": "1 merged PRs in 24 months"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "bndw/wifi-card",
+      "stars": 7207,
+      "sha": "ad073f3189c2c356efbe81572fe28c42130ef11c",
+      "files": 8,
+      "reason": "8 source files"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "yourselfhosted/slash",
+      "stars": 3192,
+      "sha": "e5a4508b797a5fbdd7c633146152b14a5aba9061",
+      "files": 132,
+      "mergedPrs": 65,
+      "components": 81,
+      "prsLookedAt": 40,
+      "reason": "only 0 PRs pass the PR rules"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "mdx-js/mdx",
+      "stars": 19887,
+      "sha": "46778d67ec7af193657040eb0303f71db11b256a",
+      "files": 62,
+      "mergedPrs": 10,
+      "reason": "10 merged PRs in 24 months"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "saltyshiomix/nextron",
+      "stars": 4438,
+      "sha": "a5ba84c9fd1f4d3be39cbc4c31cae7c49148c99d",
+      "files": 94,
+      "mergedPrs": 29,
+      "components": 0,
+      "reason": "not a React single-page app"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "shaongitbd/doory",
+      "stars": 3182,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "blinkospace/blinko",
+      "stars": 11293,
+      "sha": "328ab1074eaffe9aac2ce54b48f05b5cf53f4820",
+      "files": 335,
+      "mergedPrs": 125,
+      "components": 173,
+      "prsLookedAt": 9,
+      "reason": "already 6 medium repositories"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "appbaseio/dejavu",
+      "stars": 8466,
+      "sha": "8b8f11f40cd60bef953442c4ad9ac913f3d3cd5c",
+      "files": 160,
+      "mergedPrs": 9,
+      "reason": "9 merged PRs in 24 months"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "lnkiai/m3e-canvas",
+      "stars": 11173,
+      "sha": "05619efc47e53e11476cd6b8869db42e50ae8f43",
+      "files": 65,
+      "mergedPrs": 43,
+      "components": 37,
+      "reason": "not a React single-page app"
+    },
+    {
+      "slot": "react",
+      "topic": "react",
+      "repo": "arco-design/arco-design",
+      "stars": 5787,
+      "sha": "ad263bd20b441e09a13e8221a45c29d86a194d75",
+      "files": 786,
+      "mergedPrs": 43,
+      "components": 431,
+      "prsLookedAt": 5,
+      "reason": null
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "gpbl/react-day-picker",
+      "stars": 6867,
+      "reason": "repository or owner already used"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "svar-widgets/react-grid",
+      "stars": 100,
+      "sha": "e8aa2eb1ff7bd69b6713ade87fcbfd2e3801333b",
+      "files": 141,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "unlayer/react-image-editor",
+      "stars": 270,
+      "sha": "b202016422c3ed02e1ce0f4737d13fb0478abb64",
+      "files": 13,
+      "reason": "13 source files"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "LucasHJin/react-video-ascii",
+      "stars": 138,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "smastrom/react-rating",
+      "stars": 381,
+      "sha": "97de32d3db5e8658537e660e43d99bb36cfbd8f1",
+      "files": 25,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "react-component/util",
+      "stars": 671,
+      "sha": "149b6c258586f1c6448d60dbb33489bc1017e7a1",
+      "files": 52,
+      "mergedPrs": 62,
+      "reason": "builds an app: not a library"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "keajs/kea",
+      "stars": 1992,
+      "sha": "6c7ebba57821989733a11d6f3888816658584d97",
+      "files": 39,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "davidhu2000/react-spinners",
+      "stars": 3359,
+      "sha": "4c4f11e927e90a655ba59c584eefe874b0a7362a",
+      "files": 45,
+      "mergedPrs": 261,
+      "reason": "builds an app: not a library"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "nikitaeverywhere/react-xmasonry",
+      "stars": 86,
+      "sha": "5b4bcf194df5b7f257652569c043815999ff7fee",
+      "files": 14,
+      "reason": "14 source files"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "SahilAggarwal2004/react-text-to-speech",
+      "stars": 86,
+      "sha": "b1cd82f1deae6c67ca152242b329d1899e23a99b",
+      "files": 22,
+      "mergedPrs": 0,
+      "reason": "0 merged PRs in 24 months"
+    },
+    {
+      "slot": "library",
+      "topic": "react-component",
+      "repo": "react-component/image",
+      "stars": 211,
+      "sha": "b1a0b0a22d8cca51f3a369de92f2f3e229c74c00",
+      "files": 38,
+      "mergedPrs": 37,
+      "prsLookedAt": 8,
+      "reason": null
+    },
+    {
+      "slot": "library",
+      "topic": "npm-package",
+      "repo": "Bitvested/ta.js",
+      "stars": 152,
+      "sha": "44b99e761c808a517b5f93a524e44f03960f4f33",
+      "files": 179,
+      "mergedPrs": 6,
+      "reason": "6 merged PRs in 24 months"
+    },
+    {
+      "slot": "library",
+      "topic": "npm-package",
+      "repo": "cmp-202/ssh2shell",
+      "stars": 65,
+      "sha": "c6bb66eb2ad95db74d8326bd17e83582c29c16c5",
+      "files": 12,
+      "reason": "12 source files"
+    },
+    {
+      "slot": "library",
+      "topic": "npm-package",
+      "repo": "mgks/GitHubTree",
+      "stars": 202,
+      "sha": "6048273d5c004511a9ad6a2c4cae160685de0e7b",
+      "files": 8,
+      "reason": "8 source files"
+    },
+    {
+      "slot": "library",
+      "topic": "npm-package",
+      "repo": "dword-design/nuxt-mail",
+      "stars": 331,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "library",
+      "topic": "npm-package",
+      "repo": "sindresorhus/is",
+      "stars": 1803,
+      "sha": "e9c026c611c1160eaad50da00be4e676b626018f",
+      "files": 3,
+      "reason": "3 source files"
+    },
+    {
+      "slot": "library",
+      "topic": "npm-package",
+      "repo": "ai-prompts/prompt-lists",
+      "stars": 83,
+      "reason": "no recognised licence"
+    },
+    {
+      "slot": "library",
+      "topic": "npm-package",
+      "repo": "sindresorhus/modern-normalize",
+      "stars": 7451,
+      "sha": "076c61bd806ba4770a8d766d8e63903e4fb0dfa6",
+      "files": 0,
+      "reason": "0 source files"
+    },
+    {
+      "slot": "library",
+      "topic": "npm-package",
+      "repo": "stimulus-components/stimulus-components",
+      "stars": 1465,
+      "sha": "56a6800d362d9b5b89e61515cbf8234c1334ca1d",
+      "files": 72,
+      "mergedPrs": 60,
+      "prsLookedAt": 8,
+      "reason": null
+    },
+    {
+      "slot": "library",
+      "topic": "python-library",
+      "repo": "python-openapi/openapi-spec-validator",
+      "stars": 419,
+      "sha": "2121137e4832871202b96a276b225b90f3aece50",
+      "files": 29,
+      "mergedPrs": 87,
+      "prsLookedAt": 19,
+      "reason": null
+    },
+    {
+      "slot": "library",
+      "topic": "pypi",
+      "repo": "simion/pip-upgrader",
+      "stars": 552,
+      "sha": "a32d03cc8567be8c6dbde58910129f1aa9cef185",
+      "files": 9,
+      "reason": "9 source files"
+    },
+    {
+      "slot": "library",
+      "topic": "pypi",
+      "repo": "Asifdotexe/DORA",
+      "stars": 114,
+      "sha": "4d2b170875ce0867c9b3711a662c50c7f6bdf713",
+      "files": 18,
+      "mergedPrs": 23,
+      "prsLookedAt": 6,
+      "reason": null
+    }
+  ]
+}

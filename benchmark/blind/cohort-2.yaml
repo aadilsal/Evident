@@ -1,0 +1,389 @@
+# Blind cohort 2, chosen by select_repos_v2.py on 2026-12-11. Rule: ../repository-selection-v2.md
+# Don't read these repositories or their PRs until the engine is frozen.
+seed: 97e7dc8ac07992edae941ed8f309dc0e60d26135
+emptySlots: []
+repos:
+  - owner: kanbn
+    name: kan
+    sha: 17b6689245d74b7e7b483f98f91b7e55fd7b41c4
+    group: application
+    framework: nextjs
+    topic: nextjs
+    size: medium
+    license: AGPL-3.0
+    prs:
+      - number: 548
+        base: e923a344f64a531c05fb12649687deba43730265
+        head: 71dc65ed30570efe67dae3da0d7789d88489b1b3
+      - number: 579
+        base: 2735f02b3c9dd286938c1c037efaa697688ba4a2
+        head: 630a4dcb8ccb9dc8c0e98e3d1be25bdc855dc939
+      - number: 736
+        base: 4a3d323baf54b57a813c9375bd823ecc1c53faf5
+        head: 3616449c44616e7073bda8286b992699fc2985cc
+      - number: 615
+        base: 6ca88b2bee2c42b6802d40301ae8b0f1d725e459
+        head: 386cdcd200e81b47dbbd42ace8a817a38d6502ea
+      - number: 72
+        base: 09ae4292acad8af3fef0b6dadb9f983a4218e1ba
+        head: c1d0bb3c936eb659e25fd21b17860ccaffb99dc5
+  - owner: hitesh-kumar123
+    name: Smart-Rent-System
+    sha: e3a64534443b609df70ba8379a1f50e3d1891dcf
+    group: application
+    framework: express
+    topic: express
+    size: small
+    license: MIT
+    prs:
+      - number: 17
+        base: e542ba53f993b3b2aa9a63617c8eae24f6882b88
+        head: 4d191dfa1037b548b67b7fc77005e4913fb19ede
+      - number: 71
+        base: 47a8886ed322351d04bfd86584f34c8c4db26203
+        head: 820c6cfc0e168c22f7fb8b717ae9e1de6209001e
+      - number: 45
+        base: f1b79b325fc1a45108082853627ccb42b9ee3a05
+        head: 4e96963b5bac2fa1c85973b0dad414b1cb1d648f
+      - number: 48
+        base: 8745e9a78c0fcf4d8306601fcb3025e5dc56c745
+        head: 8bd886c894f31ecb7fb162e944ceb2cc4a7b065e
+      - number: 87
+        base: b6d12b8b5f6220998c2750c19256f4cf4c8cf28c
+        head: 961da59086acf04f4530b41262540480c5db03c6
+  - owner: Zavy86
+    name: WikiDocs
+    sha: 7131262df82b88d95cd384e9d7d633276b1e0d68
+    group: application
+    framework: nestjs
+    topic: nestjs
+    size: medium
+    license: MIT
+    prs:
+      - number: 355
+        base: 7fdfe56ee8008e49b498cbd859328ffde6310025
+        head: fae7c5a6ab47869b8fc5611f6c623cd7025ccd33
+      - number: 314
+        base: 336bda5c9cbfd7b651eca0f4d15e41ad66713ccb
+        head: 4664da8bdc3d4bf8693dea57d32d0e80b95bc970
+      - number: 313
+        base: 3b4cb526c25d3976c08a4b9bd0ff2157d9a54c7a
+        head: 336bda5c9cbfd7b651eca0f4d15e41ad66713ccb
+      - number: 305
+        base: db3b93d7cd8b7d6a93dd22c3ca8d284cd17534b8
+        head: 06c4cdb8af8474d4ed60ac951f6da232baec8451
+      - number: 327
+        base: 84a37cc9a3df3fffd9bf48d535c05b7fb53f17cf
+        head: 2cb67ed0038e3f02e81c452928f87ad189026a61
+  - owner: BerryUIKI
+    name: CatCup-Tavern
+    sha: a649fc7a0cb7420c3d516ee612d565919d67c38c
+    group: application
+    framework: fastify
+    topic: fastify
+    size: medium
+    license: AGPL-3.0
+    prs:
+      - number: 258
+        base: e18533c4ee77b7ed26b578953dae492abbeb53ca
+        head: 282fc3a22341a48ed962db9a86c4359b110d3598
+      - number: 231
+        base: c01a2afee6e871688975d9fdb291fcf0178a51a6
+        head: 41999c276d560112890f0acf87b60e39879c857a
+      - number: 228
+        base: a2dde8630fc01a92c0c171c187817a114adcbf52
+        head: 2a824665e9dde263d3d280d2664afcd97c33e813
+      - number: 260
+        base: 8959d9e3e6f1d50772b358027b827efdac70db71
+        head: 2203a34034b22ea0114734401bdbae22ab7cd3f2
+      - number: 235
+        base: 4158fb1db0dbf3421e90cbbaf137cf4ef2408d51
+        head: 66113a480b2a940e352e178e6ed6b2c59a962823
+  - owner: the-momentum
+    name: open-wearables
+    sha: 0ef4b7371d4488604e3881d6637bde18b88ec988
+    group: application
+    framework: fastapi
+    topic: fastapi
+    size: large
+    license: MIT
+    prs:
+      - number: 1121
+        base: a63761bfb2b6b7455192caa22656bce207111c77
+        head: 85bb5670574c162556e3120949b216da72a76316
+      - number: 1414
+        base: 3b5cddf3b9ae73b80e0784fb2bd51d1075acf087
+        head: 44a268be623e81995e896b05ed93a56411ddf807
+      - number: 237
+        base: 204b3cb61037a0de492f8b13cca54effc8c3f891
+        head: 0080ba2aa0f131659cc0c95f5fcb17fdf47fd36b
+      - number: 894
+        base: 94e598b4d098b415531758a8894dd20205c6da7f
+        head: 8ec28445b0366c28eeb4ae82ae03881efe44a082
+      - number: 1940
+        base: 0dfc1023c96d371f3bf16857ac0ec03f37f018ad
+        head: 00b891fbbb0f4eb53bdb8bf4bba50f8a7d6f68ca
+  - owner: moshiur-hridoy
+    name: OdoDash
+    sha: 0e3094e86dd50dc29dc1a9ee14d492240afc50fb
+    group: application
+    framework: flask
+    topic: flask
+    size: small
+    license: MIT
+    prs:
+      - number: 307
+        base: f9e4d90424b652a229b9babf1e850d5a62f403bf
+        head: 6a7d05856841c7268e18e4ce2585e161c599f290
+      - number: 34
+        base: ef747810bec3d2b108c9fe393c85f43e8d2cdf13
+        head: 4976f227f92edfd7d7d87597775caef15c57aa34
+      - number: 332
+        base: 05c2d3d31eae22e8b28c4d8bc03487c388f9054a
+        head: ccb2f5abbe498b168843641ab4f5a0391b6785b9
+      - number: 196
+        base: d86e02742982c5727f0fe6a9ed95a465e55bb801
+        head: 6aad49845146068170e4866229055f3f655f79ba
+      - number: 365
+        base: a9308c5a5cbcb4a67ed628ff55d1ef7baef00df0
+        head: 9e878e1a8294ce328a47bbc935a040d3c4011dc2
+  - owner: thalesgroup-cert
+    name: Watcher
+    sha: 881333944db8a6da7949a2be9ae94362224d4f53
+    group: application
+    framework: django
+    topic: django
+    size: medium
+    license: AGPL-3.0
+    prs:
+      - number: 186
+        base: 27da0e3e3012d06fad74a24236551c378de72f0b
+        head: 3561b8adc28ef56becc298c575b7dc93acc17123
+      - number: 232
+        base: 4e2a6f58249ffdfcae1f79c2f9d922cd4b6236f3
+        head: a01e6d6d25a910e914de9377effc1906606bfda0
+      - number: 184
+        base: 6fc7dfc864c5c09f6ae01a0aa7f9a61c33ff8926
+        head: be775510badac675defd99f9c3f197352169408d
+      - number: 183
+        base: 3155f3929bff06e9a090aa2e996f7f801e6c2231
+        head: 120f1fcd45655222e5c90c1c8c561f552ac14a4d
+      - number: 245
+        base: 0c7b17f071d86c519e3776ad6ccde65d8d2697c8
+        head: de4b12611a3f4168aa0bbc350034a6bab0b61b98
+  - owner: sadmann7
+    name: skateshop
+    sha: 721baa66f6fc2a8f4e2d44641828b6ea504f3c8b
+    group: application
+    framework: nextjs
+    topic: nextjs
+    size: medium
+    license: MIT
+    prs:
+      - number: 243
+        base: 3952951b593002765455ec9c7507c06cbff885da
+        head: 0c0befb9a417ac5abcf292e5466e06b0de0f12ac
+      - number: 291
+        base: 479f9f0c888debadcaa68df8d670a5ac1cd37b2b
+        head: 20d75ee60cee60ae5e103ef4f5d6e5c053d4b174
+      - number: 174
+        base: 16c0e65a0c36a99a9def3ccae40c654249d70c0f
+        head: 0aabb1b56ee46d8d8d433720b5c11fc134914113
+      - number: 306
+        base: edd9321ba75e06e0db1e83e2daa4b0d7c78f1e34
+        head: 2ffde3a33cc56ba191b02f59a17ac1d6baf5c065
+      - number: 251
+        base: 5f492e436c78765c5d75abc3cf46ac4dfc76d609
+        head: 1eae910689d04e33a6acb51ddb002c78ff5d4629
+  - owner: fuma-nama
+    name: fumadocs
+    sha: 4b75cae9bdc06c590bb6b6fdb602ec2704782f34
+    group: application
+    framework: nextjs
+    topic: nextjs
+    size: large
+    license: MIT
+    prs:
+      - number: 2345
+        base: 5a763d6d768fdca1a29bcef2c12284b39143079e
+        head: 0454b0994d1bdb6fe8e73f54307d31d57dc315cb
+      - number: 3746
+        base: 959ff8b1be98b26bc88b0fd2a98130ebec482fac
+        head: 5bf81347b413b99503337570dbbaa3f0894d79af
+      - number: 4012
+        base: 8f0e688ee8fd8de47bb1f6d95416c4a9c45f19d9
+        head: 98744f97a1ea96bd0cc622ebf4d66607081387a8
+      - number: 2193
+        base: 662188c68f4440f33dce0cae8035653790164e4c
+        head: 95667e6eb638be5b3e83e392a4c395ff64eccee3
+      - number: 3968
+        base: 4f0d615f38982bc94a4e7d7479d9fce7b4aae2c1
+        head: 2026b4e4aa51b5ed25fd65b7794c196bd1b597c3
+  - owner: gpbl
+    name: react-day-picker
+    sha: 968b28ead1877527bcb9e3959f242928784a5e4a
+    group: application
+    framework: react
+    topic: react
+    size: large
+    license: MIT
+    prs:
+      - number: 2750
+        base: f24e4414378655b4fdf9c36a8ed38a915857e6e8
+        head: 8ca5a22365a7d2b7eb9fd43cd8fb2d2e4f37eca9
+      - number: 2727
+        base: 2a956644bc40b37f04db933c73a1291ac5ed67e5
+        head: 1d181f1e59dd59f781fe7e5ece6a1cab48e3efbe
+      - number: 2680
+        base: 6005f7d0b7a6b71e00d7a2da29660df0f9e0346b
+        head: 8ec6e14f7238991595967fc923b73291a4d5b8c0
+      - number: 2949
+        base: 9eb787e7f86b8c7e0c3fc3106db99c505a244f99
+        head: 559cf9f0b1f11df2934bd2d1f2c533c0a76ae9f5
+      - number: 2847
+        base: ec9b1ebb9320242a05fba2da9f6c5c653a6a91e0
+        head: b3eadd7cb18f6e5f89c9abd62f1aed1836324e16
+  - owner: gitify-app
+    name: gitify
+    sha: 38bc65925d8a4346e08a0561f8b42aa511a81ab1
+    group: application
+    framework: react
+    topic: react
+    size: medium
+    license: MIT
+    prs:
+      - number: 2165
+        base: 848ae7e911abdca5f97d2d57a7dad0f1e24e0427
+        head: 2823fb8589600bad4fe747894489e1146ae1ac32
+      - number: 3531
+        base: 635e09df8a2d7cb5e2f9dddfd939d9d2698b1f75
+        head: 6800d4090aa4f73c503915e597e122fd9ab6cb29
+      - number: 3548
+        base: 4d47efd88cfe55cff12da9b6a9ecec781828e845
+        head: 89c63d61df14a36ca04c1a1c835409a2f8c3bba7
+      - number: 3317
+        base: d105c600a3e01c361752a3b36b3bd482d7921802
+        head: aa79c609ed7707ddc7587de5cd1b39e45a7e6994
+      - number: 2843
+        base: 683655f6a05818f0ae6ca9c9d017ec6014026460
+        head: e94aabadcd445bc8912dcaeb4a76f0af2184a195
+  - owner: arco-design
+    name: arco-design
+    sha: ad263bd20b441e09a13e8221a45c29d86a194d75
+    group: application
+    framework: react
+    topic: react
+    size: large
+    license: MIT
+    prs:
+      - number: 3098
+        base: c9c088886603abcaaf824482f5ae73d8521a49ea
+        head: 44734b67adfde9f977ae022526fa0a9a6a9c9a91
+      - number: 3161
+        base: a81492e16300a20ef149a79fe54375d58146b020
+        head: 5020fe5f0d39d2562ae3b356870674f721b4dc73
+      - number: 3166
+        base: 617fdb6b8ffc3754b60414d27995d274d1ea02d0
+        head: 5c91cea3be5d3ab1dfbcd5d00eff0fb2a35ce225
+      - number: 3221
+        base: 4e087a0fe7d5ae2f222fbce4a9518ba047b01772
+        head: 84504beeaf68e8dd8a5fba7a74b45f4ca71c76f2
+      - number: 3215
+        base: e34b8bd23971aff86df2fa7ac2717b8010c4d531
+        head: 4e087a0fe7d5ae2f222fbce4a9518ba047b01772
+  - owner: react-component
+    name: image
+    sha: b1a0b0a22d8cca51f3a369de92f2f3e229c74c00
+    group: library
+    framework: library
+    topic: react-component
+    size: small
+    license: MIT
+    prs:
+      - number: 378
+        base: a93f870b30db4d52906603fc5608b6679f487740
+        head: a4c58de69d3f5b6843daee2df4ee425b802aeb52
+      - number: 488
+        base: 37e624a1dd3717491aaf45fa6e478e42d234e358
+        head: ea77092e1ac10892f542aa6d7fd37556370dca5a
+      - number: 539
+        base: 4cbfa08d4c850cd9794c30ff47399b24cf500e61
+        head: b3cd05b29ea40c1984f93430af719c324d8f631f
+      - number: 457
+        base: 607cb167501da8feafe0a6dc7d647180754859e8
+        head: d5540a72f5ec6de9f2426cda419bf699de4f03d9
+      - number: 455
+        base: b973819722cae0a4cba63837159f5baf9acf14c1
+        head: cf749d63fe35259305c9a6a61f89ed58fd392d46
+  - owner: stimulus-components
+    name: stimulus-components
+    sha: 56a6800d362d9b5b89e61515cbf8234c1334ca1d
+    group: library
+    framework: library
+    topic: npm-package
+    size: small
+    license: MIT
+    prs:
+      - number: 216
+        base: e5cddaf13c1031d3a9a244ff519e319bb69876ab
+        head: f55c339fc6d9b6dbc904498a502a5b7b04e97c98
+      - number: 196
+        base: 0f43731da20192754e5b65fec4c185d854f1571e
+        head: c957386e5b57d337fa7288c31e729e35ed1a67b0
+      - number: 200
+        base: a96678821fcf04396c6ba26d539f7ba4d92f785b
+        head: b7019173431bdd9572bf6c8cc8c3a9bc6de28a4e
+      - number: 206
+        base: 6200ddd92723c44a192679fde326edc5eb1b6741
+        head: 90d4460f5651de8471deaa86c7dd3c992ffa46cd
+      - number: 144
+        base: df712230fdf9dfc6d9746e9ed09ece9447579bae
+        head: 1ba7de99ca3e046bf80903e71b6ca79ee8af0196
+  - owner: python-openapi
+    name: openapi-spec-validator
+    sha: 2121137e4832871202b96a276b225b90f3aece50
+    group: library
+    framework: library
+    topic: python-library
+    size: small
+    license: Apache-2.0
+    prs:
+      - number: 398
+        base: c3c785b4a9abf3543b09dab11faa631fbc18e8ed
+        head: 400d4552f0cd2af3bf16e4ad49bd18a34d55fd54
+      - number: 455
+        base: 29db12b269873eca150810a62c54c8f3af6bb38d
+        head: de3d8a83c160067def69f471868918a2fb18c718
+      - number: 469
+        base: 5823ff89d93a95f6e4d3f390ca6ddd7254a5a9eb
+        head: 6f2895e6e24b55e3e24fbf338b8cfc49a5135b9a
+      - number: 391
+        base: 4970181b35177ac8519351fe4ed8be5dc9b03ee9
+        head: ae91d807018fbcee7c350c7d443c3b029425f185
+      - number: 407
+        base: 49109f703b0c48dae9714c4dcb67c099d3d36a86
+        head: dfe942bb3bc4ad95ffe63073a25e3afdf41d8209
+  - owner: Asifdotexe
+    name: DORA
+    sha: 4d2b170875ce0867c9b3711a662c50c7f6bdf713
+    group: library
+    framework: library
+    topic: pypi
+    size: small
+    license: MIT
+    prs:
+      - number: 36
+        base: 55c9be5b3cf39b53a0c81cb76e6f350bec35897a
+        head: 58f1f17da859b1a726a807f903dff7de9c3568bc
+      - number: 37
+        base: 5ff52a2b859efbb27747e50b6dfe92e35c89eaba
+        head: a819db013ca10b3dc05dc4015148dd4351afcaca
+      - number: 41
+        base: 41e24244ffb8ff8b3b44fe6e355f92f2eec8e27d
+        head: e9ac26b8ad13f853c0bac60d30a93c63e0b1d320
+      - number: 32
+        base: 3d430e02155d05e89ea016ef9c8c259d72fabfe2
+        head: 9b5f5d0812fa2e8306cb65ac50e1721284a465ab
+      - number: 61
+        base: bef5748dfb89f8fa20d914ffa8af30c3773c7718
+        head: 6e66e8742f8b4161af7eab0ca7c9c2d37c683fcd

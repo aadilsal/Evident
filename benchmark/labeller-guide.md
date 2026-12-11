@@ -12,6 +12,8 @@ Thank you for helping. You'll read 15 pull requests and write down what each one
 4. Do the same for those, up to **four steps** from the change.
 5. When you reach an API route or page, write it down too.
 
+**Counting steps:** one step is one piece of code using another. Start at the change and count outwards. If `save` changed, `checkout` calls `save` (step 1), and the code of `POST /checkout` calls `checkout` (step 2), the route is two steps away. The changed code itself is step 0. A route and the function that handles it count as one thing, so a route is as far away as its handler, even when the handler is at step four.
+
 **Affected means "depends on the change".** It doesn't have to break. Formatting, comments and unused imports affect nothing. Skip test files.
 
 If you can see that something is affected but can't follow how, list it under `unknowable` and say why. If the rules don't cover a case, note it: unclear rules are a result too.

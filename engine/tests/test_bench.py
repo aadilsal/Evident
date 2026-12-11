@@ -349,3 +349,28 @@ def test_corrected_labels_are_scored_apart_from_the_originals(tmp_path: Path) ->
     assert summarize(run, tmp_path)["blind-1"] == before
     assert summarize(run, tmp_path, corrected=True)["blind-1"]["precision"] == 1.0
     assert (folder / "impacted.yaml").read_text(encoding="utf-8") == original
+
+
+def test_cohort_2_scores_agreed_labels_and_splits_applications_from_libraries(
+    tmp_path: Path,
+) -> None:
+    from evident.prbench import summarize
+
+    run = []
+    for pr_id, group in (("pr-072", "application"), ("pr-073", "library")):
+        (tmp_path / pr_id).mkdir()
+        (tmp_path / pr_id / "impacted.yaml").write_text(
+            "affected:\n  - id: sym:a.py#f\n", encoding="utf-8"
+        )
+        row = {"type": "affected", "id": "sym:a.py#f", "attrs": {"confidence": "high"}}
+        run.append(
+            {"id": pr_id, "repo": pr_id, "group": group, "risk": "MEDIUM",
+             "diff": {"results": [row]}}
+        )  # fmt: skip
+    (tmp_path / "pr-073" / "agreed.yaml").write_text(
+        "affected:\n  - id: sym:a.py#f\n  - id: sym:a.py#g\n", encoding="utf-8"
+    )
+    out = summarize(run, tmp_path)
+    assert out["blind-2-application"]["recall"] == 1.0
+    assert out["blind-2-library"]["recall"] == 0.5
+    assert out["blind-2"]["prs"] == 2

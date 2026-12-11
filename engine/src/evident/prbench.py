@@ -217,10 +217,11 @@ def run(root: Path, ids: list[str] | None) -> JSON:
                  "--limit", "1000", "--fail-on", "never"]
             )  # fmt: skip
         diff: JSON = json.loads(buf.getvalue())
-        labels = yaml.safe_load((labels_dir / "impacted.yaml").read_text(encoding="utf-8")) or {}
+        labels = load_labels(labels_dir)
         score = score_pr(diff, labels)
         risk = next((r for r in diff.get("query", {}).items() if r[0] == "risk"), (None, None))[1]
         results.append({"id": pr["id"], "repo": pr["repo"], "tier": pr.get("tier"),
+                        "group": pr.get("group"),
                         "risk": risk, "score": score, "diff": diff})  # fmt: skip
         print(f"{pr['id']} {pr['repo']}#{pr['number']}: {score}", file=sys.stderr)
     return {
@@ -248,7 +249,13 @@ def set_of(pr_id: str) -> str:
     ):
         if pr_id in ids:
             return name
-    return "blind-1"
+    return "blind-1" if pr_id <= "pr-071" else "blind-2"
+
+
+def _sets(r: JSON) -> list[str]:
+    """A cohort is reported whole and, when it has both, as applications and libraries apart."""
+    name = set_of(r["id"])
+    return [name, f"{name}-{r['group']}"] if r.get("group") else [name]
 
 
 def _ratio(n: int, d: int) -> float | None:
@@ -256,9 +263,12 @@ def _ratio(n: int, d: int) -> float | None:
 
 
 def load_labels(folder: Path, *, corrected: bool = False) -> JSON:
-    """A PR's labels as first committed, or with the audited corrections on top. The original
-    file is never edited: `corrections.yaml` lists what the audit added, and why."""
-    labels: JSON = yaml.safe_load((folder / "impacted.yaml").read_text("utf-8")) or {}
+    """A PR's labels as committed before the run: what two labellers settled on when there were
+    two (`agreed.yaml`), otherwise the first labeller's. With `corrected`, the audited additions
+    (`corrections.yaml`) on top. No file is ever edited afterwards."""
+    agreed = folder / "agreed.yaml"
+    source = agreed if agreed.is_file() else folder / "impacted.yaml"
+    labels: JSON = yaml.safe_load(source.read_text("utf-8")) or {}
     extra = folder / "corrections.yaml"
     if corrected and extra.is_file():
         data = yaml.safe_load(extra.read_text("utf-8")) or {}
@@ -361,8 +371,9 @@ def summarize(results: list[JSON], labels_root: Path, *, corrected: bool = False
     (docs/benchmark-methodology.md §6)."""
     sets: dict[str, dict[str, list[dict[str, int]]]] = {}
     for r in results:
-        by_repo = sets.setdefault(set_of(r["id"]), {})
-        by_repo.setdefault(r.get("repo", "?"), []).append(_tally(r, labels_root, corrected))
+        tally = _tally(r, labels_root, corrected)
+        for name in _sets(r):
+            sets.setdefault(name, {}).setdefault(r.get("repo", "?"), []).append(tally)
     out: JSON = {}
     for name, by_repo in sorted(sets.items()):
         groups = {repo: _add(ts) for repo, ts in by_repo.items()}

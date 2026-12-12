@@ -15,6 +15,8 @@ cd "$APP"
 git fetch --quiet --tags origin
 git checkout --quiet --force "$REF"
 git reset --quiet --hard "origin/$REF" 2>/dev/null || true  # branches track origin; tags stay put
+# Run the script as just checked out, not the copy bash started reading before the update.
+[ -n "${EVIDENT_DEPLOY_REEXEC:-}" ] || EVIDENT_DEPLOY_REEXEC=1 exec bash "$APP/deploy/deploy.sh" "$REF"
 echo "deploying $(git rev-parse --short HEAD) ($REF)"
 
 umask 077

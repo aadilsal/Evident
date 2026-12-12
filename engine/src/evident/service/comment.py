@@ -1,8 +1,9 @@
-"""The PR comment, draft 3 (docs/internal design; closed 2026-12-11), from `evident diff --json`.
+"""The PR comment from `evident diff --json`: draft 3 (docs/internal design), cut in the beta.
 
 Finding, evidence, what couldn't be verified, review pointers that follow from a fact, and the
-risk level last. Every line links to the code. `worth` says whether there's anything to say
-beyond the diff: if not, the App posts no comment, only the check run."""
+risk level last. Every line links to the code. Only what the reviewer is unlikely to know
+already: functions in files the PR changes are left out. `worth` says whether there's anything
+to say beyond the diff: if not, the App posts no comment, only the check run."""
 
 from __future__ import annotations
 
@@ -53,6 +54,10 @@ def _name(x: JSON) -> str:
     return str(x["id"]).split("#")[-1]
 
 
+def _file(x: JSON) -> str:
+    return str(x.get("id", ""))[4:].split("#")[0]
+
+
 def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozenset()) -> Comment:
     """`repo` is owner/name, `head` the commit links point at. `schemaless`: model ids whose
     store needs no migration (document stores)."""
@@ -81,8 +86,15 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
     edited = [x for x in of("changed") if str(x.get("id", "")).startswith("route:")]
     gone = [x for x in of("removed") if x.get("id")]
     deleted = [x for x in of("removed") if not x.get("id")]
-    funcs = [x for x in of("affected") if _firm(x) and str(x["id"]).startswith("sym:")]
     edits = [x for x in of("changed") if str(x.get("id", "")).startswith("sym:")]
+    # A reviewer has the changed files open: functions there are in the diff's neighbourhood.
+    touched = {_file(x) for x in edits + of("removed") if str(x.get("id", "")).startswith("sym:")}
+    touched |= {str(e).rpartition(":")[0] for x in of("changed") for e in x.get("evidence") or []}
+    funcs = [
+        x
+        for x in of("affected")
+        if _firm(x) and str(x["id"]).startswith("sym:") and _file(x) not in touched
+    ]
     edits.sort(key=lambda x: str(x["message"]).endswith("(new)"))
     models = [str(x["id"]) for x in of("changed") if str(x.get("id", "")).startswith("model:")]
     unknown = of("unknown")
@@ -142,7 +154,11 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
             f"`{edited_names[0]}`" if len(edited_names) == 1 else f"{len(edited_names)} routes"
         )
     elif funcs:
-        head_line = f"Reaches `{_name(funcs[0])}`" + others(len(funcs) - 1, "function")
+        head_line = (
+            f"Reaches `{_name(funcs[0])}`"
+            + others(len(funcs) - 1, "function")
+            + " outside the changed files"
+        )
     elif commands and not starts:
         head_line = f"Changes what runs with `{commands[0].replace('importing or running ', '')}`"
     elif starts:
@@ -188,33 +204,34 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
         out.append("- No other route was found to depend on this")
     out.append("")
 
-    # 3. Unknowns, two at most
+    # 3. Unknowns, two at most. Only open questions about code near the change earn a comment;
+    # Evident's own blind spots and far-off callers stay in the check run when that's all there is.
     open_: list[str] = []
+    near = 0
     if calls:
         verb = "is" if len(calls) == 1 else "are"
         at = link(calls[0]["evidence"][0])
         open_.append(
             f"{_plural(len(calls), 'call')} in the changed code {verb} decided at runtime ({at})"
         )
+        near += 1
+    own = [x for x in users if "no dependent found" in x["message"]]
+    far = [x for x in users if x not in own]
+    if own:
+        named = ", ".join(f"`{_name(x)}` ({link(x['evidence'][0])})" for x in own[:2])
+        open_.append(f"What uses {named}{_more(own, 2)}")
+        near += 1
+    if maybe:
+        open_.append(
+            f"{_plural(len(maybe), 'more route')} may be affected, such as `{_label(maybe[0])}`"
+        )
+        near += 1
     if unread:
         open_.append(
             ", ".join(f"`{f}`" for f in unread[:2])
             + _more(unread, 2)
             + " changed, and Evident can't read it"
             + ("" if len(unread) == 1 else " or them")
-        )
-    own = [x for x in users if "no dependent found" in x["message"]]
-    far = [x for x in users if x not in own]
-    if own:
-        named = ", ".join(f"`{_name(x)}` ({link(x['evidence'][0])})" for x in own[:2])
-        open_.append(f"What uses {named}{_more(own, 2)}")
-    if maybe:
-        open_.append(
-            f"{_plural(len(maybe), 'more route')} may be affected, such as `{_label(maybe[0])}`"
-        )
-    if far:
-        open_.append(
-            f"What uses `{_name(far[0])}` ({link(far[0]['evidence'][0])}), further up the chain"
         )
     if not open_ and routine and not ranked and not edited_names:
         open_.append(f"`{routine[0]}` changed, and Evident doesn't analyse it")
@@ -227,6 +244,10 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
         and "hunks mapped" in cov[0]["message"]
     ):
         open_.append(f"Some edits are outside any function ({link(cov[0]['evidence'][0])})")
+    if far:
+        open_.append(
+            f"What uses `{_name(far[0])}` ({link(far[0]['evidence'][0])}), further up the chain"
+        )
     if open_:
         out += ["**Couldn't verify**", *[f"- {o}" for o in open_[:2]], ""]
 
@@ -257,11 +278,11 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
     basis = BASIS.get(str(q.get("riskBasis")), "of the rules in the check run")
     out += [f"<sub>Risk: {risk}, because {basis}.</sub>", ""]
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
-    worth = bool(ranked or gone or "dangling-reference" in rules or packages or open_ or todo)
+    worth = bool(ranked or gone or "dangling-reference" in rules or packages or near or todo)
     worth = worth or bool(funcs and not edited_names) or starts or bool(commands)
     return Comment(head_line.replace("`", ""), body, worth, risk)
 
 
 NOTHING = (
-    "Evident found nothing this PR reaches beyond its own diff, and nothing it couldn't verify."
+    "Evident found nothing this PR reaches beyond its own diff. The Evident check has the details."
 )

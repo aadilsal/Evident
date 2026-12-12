@@ -309,6 +309,75 @@ def test_an_earlier_comment_is_updated_when_its_finding_is_gone() -> None:
     assert gh.body == NOTHING
 
 
+def _helper_pr(*affected: str, unknown: str = "further") -> dict[str, Any]:
+    """PR #2 on our own repo: a helper in comment.py changed, reached from inside and outside."""
+    c, p = "svc/comment.py", "svc/pr.py"
+    rows: list[dict[str, Any]] = [
+        {
+            "type": "changed",
+            "id": f"sym:{c}#_plural",
+            "message": "_plural",
+            "evidence": [f"{c}:36-38"],
+        },
+        {
+            "type": "unknown",
+            "id": "sym:svc/worker.py#WorkerSettings",
+            "message": f"WorkerSettings: {unknown}",
+            "evidence": ["svc/worker.py:64"],
+            "attrs": {"reason": "unknown-dependents"},
+        },
+    ]
+    for name in affected:
+        file = p if name == "run_pr" else c
+        rows.append(
+            {
+                "type": "affected",
+                "id": f"sym:{file}#{name}",
+                "message": name,
+                "evidence": [f"{file}:175", f"{c}:176"],
+                "attrs": {"confidence": "high"},
+            }
+        )
+    return {"query": {"risk": "MEDIUM", "riskBasis": "unknown"}, "results": rows}
+
+
+def test_only_callers_outside_the_changed_files_are_named() -> None:
+    c = render(_helper_pr("render", "render.others", "run_pr"), "acme/shop", SHA_B)
+    assert c.worth
+    assert c.title == "Reaches run_pr outside the changed files"
+    assert "`run_pr`" in c.body
+    assert "`render`" not in c.body
+    assert "render.others" not in c.body
+
+
+def test_callers_in_the_changed_files_and_far_unknowns_post_no_comment() -> None:
+    c = render(_helper_pr("render", "render.others"), "acme/shop", SHA_B)
+    assert not c.worth
+    assert "WorkerSettings" in c.body  # still in the check run
+
+
+def test_an_unknown_next_to_the_change_still_posts() -> None:
+    c = render(_helper_pr("render", unknown="no dependent found"), "acme/shop", SHA_B)
+    assert c.worth
+
+
+def test_files_evident_cant_read_alone_post_no_comment() -> None:
+    diff = {
+        "query": {"risk": "MEDIUM", "riskBasis": "unknown"},
+        "results": [
+            {
+                "type": "risk",
+                "message": "low coverage. Evident doesn't read: views/home.html; 0 of 1 hunks",
+                "evidence": [],
+                "attrs": {"rule": "low-coverage"},
+            }
+        ],
+    }
+    c = render(diff, "acme/shop", SHA_B)
+    assert not c.worth
+    assert "home.html" in c.body
+
+
 def test_a_document_store_model_asks_for_no_migration() -> None:
     diff = {
         "query": {"risk": "MEDIUM", "riskBasis": "impact"},

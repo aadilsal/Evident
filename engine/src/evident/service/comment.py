@@ -58,6 +58,21 @@ def _file(x: JSON) -> str:
     return str(x.get("id", ""))[4:].split("#")[0]
 
 
+def _short(file: str) -> str:
+    return "/".join(file.split("/")[-2:])
+
+
+def _area(route: str) -> str:
+    """A route's area from its path alone: `/api/v1/orders/:id` is `/api/v1/orders`."""
+    parts = route.split(" ")[-1].strip("/").split("/")
+    keep = 0
+    while keep < len(parts) - 1 and re.fullmatch(r"api|v\d+", parts[keep]):
+        keep += 1
+    if not parts[keep] or parts[keep].startswith((":", "{", "<", "[")):
+        return ""
+    return "/" + "/".join(parts[: keep + 1])
+
+
 def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozenset()) -> Comment:
     """`repo` is owner/name, `head` the commit links point at. `schemaless`: model ids whose
     store needs no migration (document stores)."""
@@ -135,18 +150,38 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
         ),
     )
 
-    # 1. The finding
+    changed_one = len({_name(x) for x in edits}) == 1
+    files = list(dict.fromkeys(_short(_file(x)) for x in funcs))
+
+    def why(start: str, chain: list[str], verb: str, done: str) -> str:
+        """Why the reviewer sees this, from the evidence: each step is a call in the code."""
+        names = [callers.get(tuple(chain[i:])) for i in range(1, len(chain))]
+        if verb == "runs" and names and names[0] is None:  # an inline handler has no name
+            names, verb = names[1:], "has a handler that calls"
+        if None in names:
+            return ""
+        steps = [f"`{n}`" for n in names if n]
+        if len(steps) > 3:
+            steps = [*steps[:2], f"{len(steps) - 2} more steps"]
+        target = f"the changed `{_name(edits[0])}`" if changed_one else "the changed code"
+        said = f"`{start}` isn't {done} by this PR, but it {verb} "
+        return said + "".join(f"{x}, which calls " for x in steps) + target + "."
+
+    # 1. The finding: where a mistake in this change would show up, if it's beyond the diff
+    reason = ""
     if gone:
         head_line = f"Removes `{str(gone[0]['id'])[6:]}`" + others(len(gone) - 1, "route")
     elif "dangling-reference" in rules:
         head_line = rules["dangling-reference"][0]["message"].split(": ", 1)[1]
     elif ranked:
-        first = ranked[0][1]
-        head_line = (
-            f"Reaches `{_label(first[0])}`"
-            + others(len(beyond) - 1, "route")
-            + " this PR doesn't edit"
-        )
+        first = ranked[0][1][0]
+        areas = {_area(str(x["id"])) for x in beyond}
+        if len(beyond) > 1 and len(areas) == 1 and "" not in areas:
+            where = f"{len(beyond)} routes under `{areas.pop()}`"
+        else:
+            where = f"`{_label(first)}`" + others(len(beyond) - 1, "route")
+        head_line = f"If this change is wrong, it shows up in {where} this PR doesn't edit"
+        reason = why(_label(first), first["evidence"], "runs", "edited")
     elif packages:
         head_line = f"Changes what `{packages[0]}` offers to other applications"
     elif edited_names:
@@ -154,11 +189,14 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
             f"`{edited_names[0]}`" if len(edited_names) == 1 else f"{len(edited_names)} routes"
         )
     elif funcs:
-        head_line = (
-            f"Reaches `{_name(funcs[0])}`"
-            + others(len(funcs) - 1, "function")
-            + " outside the changed files"
-        )
+        if len(funcs) == 1:
+            where = f"`{_name(funcs[0])}` in `{files[0]}`"
+        elif len(files) == 1:
+            where = f"{len(funcs)} functions in `{files[0]}`"
+        else:
+            where = f"{len(funcs)} functions in {len(files)} files"
+        head_line = f"If this change is wrong, it shows up in {where}, which this PR doesn't change"
+        reason = why(_name(funcs[0]), funcs[0]["evidence"], "calls", "changed")
     elif commands and not starts:
         head_line = f"Changes what runs with `{commands[0].replace('importing or running ', '')}`"
     elif starts:
@@ -172,6 +210,8 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
     else:
         head_line = "No effect found, but not everything was analysed"
     out = [f"### {head_line}", ""]
+    if reason:
+        out += [reason, ""]
     if edits:  # the most specific names: a method says more than its class
         names = [_name(x) for x in edits]
         names = list(
@@ -189,11 +229,25 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
         rest = sum(len(g) for _, g in ranked[SHOWN:])
         if rest:
             out.append(f"- {_plural(rest, 'more route')}, less directly")
+        spread: dict[str, int] = {}
+        for x in beyond:
+            spread[_area(str(x["id"])) or "/"] = spread.get(_area(str(x["id"])) or "/", 0) + 1
+        if len(spread) > 1:
+            top = sorted(spread.items(), key=lambda a: -a[1])
+            out.append(
+                "- By area: " + ", ".join(f"`{a}` ({n})" for a, n in top[:SHOWN]) + _more(top)
+            )
     elif funcs and not edited_names:
         out += [
             f"- `{_name(x)}`: {' → '.join(link(e) for e in x['evidence'][:4])}"
             for x in funcs[:SHOWN]
         ]
+        per = {f: sum(_short(_file(x)) == f for x in funcs) for f in files}
+        if len(per) > 1:
+            top = sorted(per.items(), key=lambda a: -a[1])
+            out.append(
+                "- By file: " + ", ".join(f"`{a}` ({n})" for a, n in top[:SHOWN]) + _more(top)
+            )
     if edited_names and (ranked or packages):
         out.append(
             f"- It also changes the code behind {_plural(len(edited_names), 'route')} directly"
@@ -253,9 +307,14 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
 
     # 4. Pointers, only from a fact
     todo = [
-        f"`{str(x['id'])[6:]}` is gone. Callers outside this repository will get an error"
+        f"`{str(x['id'])[6:]}` is gone. Callers outside this repository will get an error:"
+        " restore the route, or make sure no client still calls it"
         for x in gone[:1]
     ]
+    if "dangling-reference" in rules and not gone:
+        what = rules["dangling-reference"][0]["message"].split(": ", 1)[-1]
+        what = what.split(" was removed")[0]
+        todo.append(f"Remove the remaining uses of `{what.strip('`')}`, or restore it")
     needs_migration = [m for m in models if m not in schemaless]
     if needs_migration and not migration:
         todo.append(

@@ -252,8 +252,10 @@ def test_a_pr_that_reaches_code_beyond_its_diff_gets_a_check_and_a_comment(tmp_p
     job = PrJob(7, "acme", "shop", 12, base, head)
     assert run_pr(job, _deps(gh, repo), timeout_s=120) == "commented"
     assert gh.calls[0] == ("token", (7, "shop"))
-    assert ("done", ("neutral", "Reaches GET /api/cart this PR doesn't edit")) in gh.calls
+    title = "If this change is wrong, it shows up in GET /api/cart this PR doesn't edit"
+    assert ("done", ("neutral", title)) in gh.calls
     assert gh.body is not None and "GET /api/cart" in gh.body
+    assert "`GET /api/cart` isn't edited by this PR, but it " in gh.body
     assert f"https://github.com/acme/shop/blob/{head}/routes/cart.js#L4)" in gh.body
     assert not list(tmp_path.parent.glob("evident-pr-*"))  # nothing of the repo is kept
 
@@ -327,6 +329,11 @@ def _helper_pr(*affected: str, unknown: str = "further") -> dict[str, Any]:
             "attrs": {"reason": "unknown-dependents"},
         },
     ]
+    chains = {
+        "render": [f"{c}:176"],
+        "render.others": [f"{c}:73", f"{c}:176"],
+        "run_pr": [f"{p}:175", f"{c}:176"],
+    }
     for name in affected:
         file = p if name == "run_pr" else c
         rows.append(
@@ -334,7 +341,7 @@ def _helper_pr(*affected: str, unknown: str = "further") -> dict[str, Any]:
                 "type": "affected",
                 "id": f"sym:{file}#{name}",
                 "message": name,
-                "evidence": [f"{file}:175", f"{c}:176"],
+                "evidence": chains[name],
                 "attrs": {"confidence": "high"},
             }
         )
@@ -344,10 +351,17 @@ def _helper_pr(*affected: str, unknown: str = "further") -> dict[str, Any]:
 def test_only_callers_outside_the_changed_files_are_named() -> None:
     c = render(_helper_pr("render", "render.others", "run_pr"), "acme/shop", SHA_B)
     assert c.worth
-    assert c.title == "Reaches run_pr outside the changed files"
-    assert "`run_pr`" in c.body
-    assert "`render`" not in c.body
-    assert "render.others" not in c.body
+    assert c.title == (
+        "If this change is wrong, it shows up in run_pr in svc/pr.py, which this PR doesn't change"
+    )
+    # why, from the evidence: run_pr's call reaches render's line, and render calls the change
+    assert (
+        "`run_pr` isn't changed by this PR, but it calls `render`, which calls the changed"
+        in c.body
+    )
+    assert "`_plural`" in c.body
+    assert "- `render`" not in c.body
+    assert "- `render.others`" not in c.body
 
 
 def test_callers_in_the_changed_files_and_far_unknowns_post_no_comment() -> None:
@@ -376,6 +390,51 @@ def test_files_evident_cant_read_alone_post_no_comment() -> None:
     c = render(diff, "acme/shop", SHA_B)
     assert not c.worth
     assert "home.html" in c.body
+
+
+def _routes(*paths: str) -> dict[str, Any]:
+    rows: list[dict[str, Any]] = [
+        {"type": "changed", "id": "sym:lib/a.js#f", "message": "f", "evidence": ["lib/a.js:1-3"]}
+    ]
+    for i, path in enumerate(paths):
+        rows.append(
+            {
+                "type": "route",
+                "id": f"route:{path}",
+                "message": path,
+                "evidence": [f"routes/r{i}.js:4", "lib/a.js:2"],
+                "attrs": {"confidence": "high"},
+            }
+        )
+    return {"query": {"risk": "MEDIUM", "riskBasis": "impact"}, "results": rows}
+
+
+def test_routes_in_one_area_are_named_by_their_path() -> None:
+    c = render(_routes("POST /api/checkout", "POST /api/checkout/refund"), "acme/shop", SHA_B)
+    assert c.title.startswith(
+        "If this change is wrong, it shows up in 2 routes under /api/checkout"
+    )
+
+
+def test_routes_in_several_areas_are_counted_by_area() -> None:
+    c = render(_routes("POST /checkout", "GET /orders/:id", "GET /orders"), "acme/shop", SHA_B)
+    assert "By area: `/orders` (2), `/checkout` (1)" in c.body
+
+
+def test_a_removed_function_still_used_gets_a_fix_from_logic() -> None:
+    diff = {
+        "query": {"risk": "HIGH", "riskBasis": "impact"},
+        "results": [
+            {
+                "type": "risk",
+                "message": "dangling-reference: legacy_fee was removed, but code still uses it",
+                "evidence": ["lib/checkout.js:9"],
+                "attrs": {"rule": "dangling-reference"},
+            }
+        ],
+    }
+    c = render(diff, "acme/shop", SHA_B)
+    assert "Remove the remaining uses of `legacy_fee`, or restore it" in c.body
 
 
 def test_a_document_store_model_asks_for_no_migration() -> None:

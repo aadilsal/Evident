@@ -30,6 +30,7 @@ class RiskInput:
     graph: Graph
     dangling: list[JSON]
     removed_routes: list[Node] = field(default_factory=list)  # with base-version evidence
+    middleware: list[JSON] = field(default_factory=list)  # changed code in an `app.use(...)` line
 
 
 @cache
@@ -102,6 +103,39 @@ def unknown_path(x: RiskInput) -> list[Reason]:
                 f"possible, not certain: {_names([i.label for i in possible])} "
                 f"({possible[0].reason})",
                 tuple(ref for i in possible for ref in i.path[:1]),
+            )
+        )
+    syms = {s["id"]: s for s in x.graph.symbols or []}
+    if x.middleware:
+        names = sorted({str(syms[m["symbol"]]["name"]) for m in x.middleware})
+        out.append(
+            Reason(
+                "unknown-path",
+                "MEDIUM",
+                f"{_names(names)} is handed to middleware registered with use(): every route "
+                "behind that middleware may be affected, and which ones notice isn't known",
+                tuple(f"{m['file']}:{m['line']}" for m in x.middleware),
+            )
+        )
+    if x.impact.unseen:
+        parts = []
+        for sid, rels in x.impact.unseen.items():
+            method = str(syms[sid]["name"]) if sid in syms else sid.split("#")[-1]
+            users = sorted({r["from"].split("#")[-1].removeprefix("module:") for r in rels})
+            short = method.rsplit(".", 1)[-1]
+            parts.append(f"{len(rels)} call(s) to .{short}() in {_names(users)} may run {method}")
+        out.append(
+            Reason(
+                "unknown-path",
+                "MEDIUM",
+                "; ".join(parts) + ". The objects' types aren't known and many classes have "
+                "the name, so those callers weren't followed",
+                tuple(
+                    f"{e['file']}:{e['startLine']}"
+                    for rels in x.impact.unseen.values()
+                    for r in rels
+                    for e in r["evidence"]
+                ),
             )
         )
     return out

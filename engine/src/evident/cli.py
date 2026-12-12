@@ -16,7 +16,7 @@ from evident import share as sharing
 from evident.analyze import analyze
 from evident.cache import load_manifest
 from evident.coverage import lines as coverage_lines
-from evident.impact import DEPTH, impact
+from evident.impact import DEPTH, MANY_RECEIVERS, impact
 from evident.models import JSON, AnalysisError, CommandResult, Graph, ResultItem, UsageError
 from evident.query import (
     TRACE_EDGES,
@@ -447,7 +447,8 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
     dangling = gitdiff.dangling_callers(graph, change.removed)
     facts = {p: e.facts for p, e in (load_manifest(_cache_dir(args)) or {}).items()}
     gone = gitdiff.removed_routes(root, base, change, graph, facts)
-    case = RiskInput(change, imp, graph, dangling, gone)
+    used = gitdiff.middleware_uses(root, graph, change.symbols)
+    case = RiskInput(change, imp, graph, dangling, gone, used)
     risk = assess(case)
     risk_rows: list[ResultItem] = [
         ResultItem(
@@ -539,7 +540,11 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
         row("hub", sid, f"{name}: {count} callers, blast radius not expanded", [])
 
     out_calls = [
-        r for r in graph.relations or [] if r["type"] == "calls" and r["from"] in change.symbols
+        r
+        for r in graph.relations or []
+        if r["type"] == "calls"
+        and r["from"] in change.symbols
+        and r.get("reason") != MANY_RECEIVERS  # possible, not the caller's own unknown
     ]
     resolved = sum(1 for r in out_calls if r["status"] == "resolved")
     routes = sum(1 for i in imp.affected if i.kind == "route")

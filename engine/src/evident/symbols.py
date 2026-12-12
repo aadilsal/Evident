@@ -41,6 +41,9 @@ MAX_CANDIDATES = 3
 # Calls that may land in a first-party method. Not followed outwards as unknowns of the caller:
 # nothing says the method is first-party at all.
 POSSIBLE = frozenset({"unknown-receiver", "overridden"})
+# A call on an unknown object whose method name more than MAX_CANDIDATES first-party classes
+# have. Never followed; reported from the side of a changed method with that name.
+MANY = "many-receivers"
 _PY_TYPES = frozenset(
     {"str", "int", "float", "bool", "dict", "list", "set", "tuple", "bytes", "Any", "Dict", "List"}
 )
@@ -558,6 +561,10 @@ def relations(project: Project, symbols: list[JSON], sha: str) -> tuple[list[JSO
                     maybe = [m for m in same if m != src]
                     if maybe:
                         unknown("calls", src, "unknown-receiver", ev, text, maybe)
+                    continue
+                if len(same) > MAX_CANDIDATES and head is None:
+                    # Too many to list as candidates; kept so a changed method can say so.
+                    unknown("calls", src, MANY, ev, text)
                     continue
                 if len(chain) == 1 and isinstance(head, Sym):
                     target_id = symbol_id(head.file, head.name)

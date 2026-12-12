@@ -396,3 +396,66 @@ failures:
     fixed: 2026-12-11
     fix: both are read like tsconfig paths
     effect: 16 misses closed
+  - id: F-035
+    category: a setting passed to middleware
+    class: D
+    language: [JavaScript, TypeScript]
+    pattern: '`app.use(cors(corsOptions))`: corsOptions changes, and only the one route that names it is reported, not every route behind the middleware'
+    discovered: 2026-12-11
+    found_by: blind cohort 2 (pr-080)
+    prevented_by: risk rule (unknown-path)
+    fixed: 2026-12-12
+    fix: 'warned, not followed: changed code in an `x.use(...)` line with no guards edge says every route behind that middleware may be affected'
+    note: 'nothing said so; impact found is unchanged'
+  - id: F-036
+    category: methods a serializer overrides
+    class: D
+    language: [Python]
+    pattern: "a Django REST serializer's `create`, `validate_x` or `to_internal_value` changes. The framework calls them, so nothing is reached and no unknown is reported"
+    discovered: 2026-12-11
+    found_by: blind cohort 2 (pr-102, pr-105)
+    prevented_by: risk rule (unknown-dependents)
+    fixed: 2026-12-12
+    fix: 'warned, not followed: callers that are only possible (an unknown receiver) no longer stop a changed method from being reported as having no certain dependent'
+    note: 'nothing said so; impact found is unchanged'
+  - id: F-037
+    category: a method call on an object of unknown type
+    class: D
+    language: [Python]
+    pattern: '`log.to_dict()` could be the affected FuelLog.to_dict, but the other callers are neither followed nor listed as possible'
+    discovered: 2026-12-11
+    found_by: blind cohort 2 (pr-100)
+    prevented_by: relations (many-receivers) and risk rule (unknown-path)
+    fixed: 2026-12-12
+    fix: 'warned, not followed: the calls are kept as `many-receivers` and listed when a method with that name is reached'
+    note: 'nothing said so; impact found is unchanged'
+  - id: F-038
+    category: a function that only moved
+    class: F
+    language: [TypeScript]
+    pattern: "a function is moved within its file. The diff removes and adds the same text, and it's reported as changed"
+    discovered: 2026-12-11
+    found_by: blind cohort 2 (pr-085)
+    prevented_by: null
+    fixed: null
+    note: 'causes false claims, not misses'
+  - id: F-039
+    category: an object called like a function
+    class: B2
+    language: [Python]
+    pattern: "`self.schema_validator(x)` runs the class's `__call__`, which isn't linked to the call"
+    discovered: 2026-12-11
+    found_by: blind cohort 2 (pr-142, pr-143, pr-145, pr-146)
+    prevented_by: null
+    fixed: null
+    note: 'reported as unknown dependents'
+  - id: F-040
+    category: the bridge between Electron's processes
+    class: D
+    language: [TypeScript]
+    pattern: 'preload exposes an object, and the renderer calls `window.gitify.x()`'
+    discovered: 2026-12-11
+    found_by: blind cohort 2 (pr-126)
+    prevented_by: null
+    fixed: null
+    note: 'reported as unknown dependents'

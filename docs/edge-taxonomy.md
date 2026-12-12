@@ -44,9 +44,10 @@ Two layers share the same evidence rules:
 | `unresolved-member` | `mod.f()` or `Cls.m()` on a first-party module or class with no such member Evident could find | B2 (often inheritance or a mixin) |
 | `unknown-receiver` | A method is called on an object whose class isn't known, and one to three first-party methods have that name (`candidates`). Names every built-in has (`get`, `map`, `close`) are left out, and so are objects known to come from a package | B2 or D |
 | `overridden` | The call resolves to a method that a subclass replaces (`candidates`): either may run | D |
+| `many-receivers` | A method is called on an object whose class isn't known, and more than three first-party methods have that name: too many to list. Not followed; a changed method with that name reports these calls as unknown (`unknown-path`) | B2 or D |
 | `indirect-binding` | The name is a module-level alias Evident can't pin to one target, e.g. `Torrent = NyaaTorrent` in one branch and `SukebeiTorrent` in another | C |
 
-`unknown-receiver` and `overridden` are reported from the side of the method they may reach, as possible impact, and don't count against the caller's coverage: nothing says the call is first-party at all.
+`unknown-receiver`, `overridden` and `many-receivers` are reported from the side of the method they may reach (the first two as possible impact, the last as a warning only), and don't count against the caller's coverage: nothing says the call is first-party at all.
 
 Not unknown, by rule: a member of a class that has a base class (it may be inherited from a package, like Django's `View.as_view`), and Python names from the standard library or a declared dependency, even when a first-party file shares the module's name.
 

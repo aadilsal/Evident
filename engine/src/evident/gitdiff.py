@@ -16,6 +16,7 @@ from evident.coverage import OTHER_SOURCE
 from evident.entrypoints import is_inert
 from evident.extract import PARSED_SUFFIXES, FileFacts, extract_file
 from evident.formatting import Hunk, formatting_hunks, import_hunks, tokens
+from evident.impact import MANY_RECEIVERS
 from evident.models import JSON, AnalysisError, Graph, Node, RepoInfo, UsageError
 from evident.repo import _git
 
@@ -479,9 +480,53 @@ def dangling_callers(graph: Graph, removed: list[JSON]) -> list[JSON]:
     for r in graph.relations or []:
         subject = str(r.get("subject", ""))
         last = re.split(r"[.:]", subject)[-1] if subject else ""
-        if r["status"] == "unresolved" and last in names and not r.get("candidates"):
+        if (
+            r["status"] == "unresolved"
+            and last in names
+            and not r.get("candidates")
+            and r.get("reason") != MANY_RECEIVERS  # other classes have the name too
+        ):
             out.append({**r, "removedSymbol": names[last]["name"]})
     return out
+
+
+_USE = re.compile(r"\b\w+\.use\s*\(")
+
+
+def middleware_uses(root: Path, graph: Graph, changed: list[str]) -> list[JSON]:
+    """Changed code handed to middleware in an `app.use(...)` line that no guards edge comes
+    from: package middleware (`cors(options)`), so the routes behind it aren't linked."""
+    syms = {s["id"]: s for s in graph.symbols or []}
+    guarded = {(e.evidence[0].file, e.evidence[0].start_line) for e in graph.edges
+               if e.type == "guards" and e.evidence}  # fmt: skip
+    # A changed `options.origin` is used wherever `options` is.
+    owners = {f"sym:{syms[s]['file']}#{part}": s for s in changed if s in syms
+              for part in _prefixes(str(syms[s]["name"]))}  # fmt: skip
+    texts: dict[str, list[str]] = {}
+    out: dict[tuple[str, int], JSON] = {}
+    for r in graph.relations or []:
+        if r["status"] != "resolved" or r["type"] not in ("references", "reads", "calls"):
+            continue
+        sid = owners.get(str(r.get("to")))
+        for e in r["evidence"] if sid else []:
+            at = (e["file"], e["startLine"])
+            if at in guarded or at in out:
+                continue
+            if e["file"] not in texts:
+                try:
+                    texts[e["file"]] = (root / e["file"]).read_text("utf-8", "replace").splitlines()
+                except OSError:
+                    texts[e["file"]] = []
+            lines = texts[e["file"]]
+            if 0 < at[1] <= len(lines) and _USE.search(lines[at[1] - 1]):
+                out[at] = {"symbol": sid, "file": at[0], "line": at[1]}
+    return sorted(out.values(), key=lambda m: (m["file"], m["line"]))
+
+
+def _prefixes(name: str) -> list[str]:
+    """`a.b.c` -> a, a.b, a.b.c"""
+    parts = name.split(".")
+    return [".".join(parts[: i + 1]) for i in range(len(parts))]
 
 
 # Text that may register a route: without it on the base side, no route can have been removed.

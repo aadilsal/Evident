@@ -20,6 +20,8 @@ HUB = 25  # callers above this: report the count, don't expand (format_date, log
 ROUTE_EDGES = frozenset({"calls", "handles", "guards", "reads", "writes"})
 # Relations whose target, when it changes, may change the source.
 DEPENDS = frozenset({"calls", "renders", "references", "reads"})
+# A call on an object of unknown type whose method name too many classes have (symbols.py).
+MANY_RECEIVERS = "many-receivers"
 TOUCH_EDGES = frozenset({"reads", "writes", "uses"})
 RANK = {"high": 3, "medium": 2, "low": 1}
 
@@ -57,6 +59,8 @@ class Impact:
     commands: list[Item] = field(default_factory=list)  # commands and scripts that run it
     external: list[Item] = field(default_factory=list)  # packages that offer it to other code
     cut: list[str] = field(default_factory=list)  # ids with callers past the depth limit
+    # Reached methods, with the calls on unknown objects that may also run them (unfollowed).
+    unseen: dict[str, list[JSON]] = field(default_factory=dict)
 
 
 def _ref(ev: JSON) -> str:
@@ -93,7 +97,11 @@ def impact(
     doubts: dict[tuple[str, str], str] = {}  # (caller, method) pairs that are only possible
     sure: set[tuple[str, str]] = set()  # and those a resolved relation also proves
     parent: dict[str, tuple[str, JSON]] = {}
+    many: dict[str, list[JSON]] = {}  # method name -> calls that may run any method so named
     for r in rels:
+        if r.get("reason") == MANY_RECEIVERS:
+            many.setdefault(str(r.get("subject", "")).rsplit(".", 1)[-1], []).append(r)
+            continue
         if r["status"] != "resolved":
             # A call that may land here: kept as a possible caller, never as a certain one.
             for maybe in r.get("candidates", []):
@@ -300,6 +308,15 @@ def impact(
         [*routes.values(), *found.values()],
         key=lambda i: (-RANK[i.confidence], i.kind != "route", len(i.path), i.label),
     )
+    walked = set(changed) | set(found)
+    for sid in sorted(walked):
+        if syms.get(sid, {}).get("kind") != "method":
+            continue
+        others = [
+            r for r in many.get(syms[sid]["name"].rsplit(".", 1)[-1], []) if r["from"] not in walked
+        ]
+        if others:
+            out.unseen[sid] = others
 
     # Touches: what the changed code uses, one hop forwards.
     touch: dict[str, Item] = {}
@@ -340,7 +357,9 @@ def impact(
             e.type in ("handles", "guards")
             for e in idx.incoming.get(node, []) + idx.outgoing.get(node, [])
         )
-        if not callers.get(sid) and not attached and sid not in framework:
+        # Possible callers (an unknown receiver) don't count: the real caller may be unseen.
+        certain = any((c, sid) in sure for c, _ in callers.get(sid, []))
+        if not certain and not attached and sid not in framework:
             out.orphans.append(sid)
 
     # Unknown: relationships of the changed code that Evident can't follow.
@@ -348,7 +367,10 @@ def impact(
     out.unknown = [
         r
         for r in rels
-        if r["status"] == "unresolved" and r["from"] in changed and not r.get("candidates")
+        if r["status"] == "unresolved"
+        and r["from"] in changed
+        and not r.get("candidates")
+        and r.get("reason") != MANY_RECEIVERS
     ]
     return out
 

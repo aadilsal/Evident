@@ -5,6 +5,7 @@ One job at a time per worker process (security.md T3); scale with more container
 
 from __future__ import annotations
 
+import asyncio
 import os
 import shutil
 import tempfile
@@ -18,6 +19,7 @@ from arq.connections import RedisSettings
 from evident.service.broker import RedisBroker
 from evident.service.config import Settings
 from evident.service.jobs import run_job
+from evident.service.pr import PrJob, live_deps, run_pr
 from evident.service.store import MemoryStore, PostgresStore
 
 ORPHAN_AGE_S = 600
@@ -32,6 +34,16 @@ async def startup(ctx: dict[str, Any]) -> None:
 
 async def analyze_job(ctx: dict[str, Any], job_id: str) -> str:
     return await run_job(job_id, ctx["store"], ctx["broker"], ctx["settings"])
+
+
+async def pr_job(ctx: dict[str, Any], payload: dict[str, Any]) -> str:
+    """One pull request (ADR-0012). The key is read per job, so a rotated key needs no restart."""
+    settings: Settings = ctx["settings"]
+    if not settings.github_app_id or settings.github_key_file is None:
+        return "not configured"
+    key = settings.github_key_file.read_text(encoding="utf-8")
+    deps = live_deps(settings.github_app_id, key)
+    return await asyncio.to_thread(run_pr, PrJob(**payload), deps, settings.pr_timeout_s)
 
 
 async def sweep_tmp(ctx: dict[str, Any]) -> int:
@@ -50,9 +62,9 @@ async def sweep_tmp(ctx: dict[str, Any]) -> int:
 
 
 class WorkerSettings:
-    functions: ClassVar[list[Any]] = [analyze_job]
+    functions: ClassVar[list[Any]] = [analyze_job, pr_job]
     cron_jobs: ClassVar[list[Any]] = [cron(sweep_tmp, minute=set(range(0, 60, 5)))]
     on_startup = startup
     max_jobs = 1
-    job_timeout = Settings.from_env().job_timeout_s + 30
+    job_timeout = max(Settings.from_env().job_timeout_s, Settings.from_env().pr_timeout_s) + 60
     redis_settings = RedisSettings.from_dsn(os.environ.get("REDIS_URL", "redis://localhost:6379/0"))

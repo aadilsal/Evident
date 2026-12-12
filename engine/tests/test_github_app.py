@@ -1,0 +1,351 @@
+"""The GitHub App (ADR-0012): webhook in, check run and sticky comment out. GitHub is faked;
+the analysis is real, on a two-commit fixture repo."""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from evident.service.api import create_app
+from evident.service.broker import MemoryBroker
+from evident.service.comment import NOTHING, render
+from evident.service.config import Settings
+from evident.service.github import MARKER, app_jwt, verify_signature
+from evident.service.pr import FAILED, Deps, PrJob, _git_env, analyse, run_pr
+from evident.service.store import MemoryStore
+
+from .graph_helpers import git_repo
+
+SECRET = "s3cret"  # noqa: S105 (a test value)
+SHA_A, SHA_B = "a" * 40, "b" * 40
+
+
+def _event(action: str = "opened", **pr: Any) -> dict[str, Any]:
+    return {
+        "action": action,
+        "installation": {"id": 7},
+        "repository": {"name": "shop", "owner": {"login": "acme"}},
+        "pull_request": {
+            "number": 12,
+            "state": "open",
+            "draft": False,
+            "base": {"sha": SHA_A},
+            "head": {"sha": SHA_B},
+            **pr,
+        },
+    }
+
+
+def _sign(body: bytes, secret: str = SECRET) -> str:
+    return "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+
+
+def _client(secret: str = SECRET) -> tuple[TestClient, MemoryBroker]:
+    broker = MemoryBroker()
+    settings = Settings.from_env()
+    settings = Settings(**{**settings.__dict__, "github_webhook_secret": secret})
+    return TestClient(create_app(MemoryStore(), broker, settings)), broker
+
+
+def _post(
+    client: TestClient, event: dict[str, Any], kind: str = "pull_request", sig: str | None = None
+) -> Any:
+    body = json.dumps(event).encode()
+    headers = {"X-GitHub-Event": kind, "X-Hub-Signature-256": sig or _sign(body)}
+    return client.post("/api/github/webhook", content=body, headers=headers)
+
+
+# --- signatures and tokens ---------------------------------------------------------------------
+
+
+def test_only_the_shared_secret_signs_a_webhook() -> None:
+    body = b'{"a": 1}'
+    assert verify_signature(SECRET, body, _sign(body))
+    assert not verify_signature(SECRET, body, _sign(body, "other"))
+    assert not verify_signature(SECRET, body + b" ", _sign(body))
+    assert not verify_signature("", body, _sign(body, ""))  # unset secret: nothing verifies
+    assert not verify_signature(SECRET, body, None)
+
+
+def test_the_app_token_is_short_lived_and_signed_with_the_app_key() -> None:
+    import jwt
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    ).decode()
+    token = app_jwt("123", pem, now=1_000_000)
+    claims = jwt.decode(
+        token, key.public_key(), algorithms=["RS256"], options={"verify_exp": False}
+    )
+    assert claims == {"iat": 999_940, "exp": 1_000_540, "iss": "123"}
+
+
+def test_the_job_token_reaches_git_only_through_its_environment() -> None:
+    env = _git_env("ghs_secret")
+    assert env["GIT_CONFIG_KEY_0"] == "http.https://github.com/.extraheader"
+    assert "ghs_secret" not in env["GIT_CONFIG_VALUE_0"]  # base64 in a header, not a URL
+
+
+# --- webhook ------------------------------------------------------------------------------------
+
+
+def test_the_webhook_is_off_until_a_secret_is_configured() -> None:
+    client, broker = _client(secret="")
+    assert _post(client, _event()).status_code == 404
+    assert broker.prs == {}
+
+
+def test_a_webhook_with_a_bad_signature_is_refused() -> None:
+    client, broker = _client()
+    assert _post(client, _event(), sig="sha256=" + "0" * 64).status_code == 401
+    assert broker.prs == {}
+
+
+def test_an_opened_pr_queues_one_job_per_commit() -> None:
+    client, broker = _client()
+    res = _post(client, _event())
+    assert res.status_code == 202
+    assert _post(client, _event("synchronize")).status_code == 202  # same commit: same job
+    assert list(broker.prs) == [f"pr:acme/shop#12@{SHA_B}"]
+    assert broker.prs[f"pr:acme/shop#12@{SHA_B}"] == {
+        "installation": 7, "owner": "acme", "repo": "shop", "number": 12,
+        "base": SHA_A, "head": SHA_B,
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("event", "kind"),
+    [
+        (_event("closed"), "pull_request"),
+        (_event(draft=True), "pull_request"),
+        (_event("labeled"), "pull_request"),
+        ({"action": "created", "installation": {"id": 7}}, "installation"),
+    ],
+)
+def test_other_events_queue_nothing(event: dict[str, Any], kind: str) -> None:
+    client, broker = _client()
+    assert _post(client, event, kind).status_code == 202
+    assert broker.prs == {}
+
+
+def test_webhook_data_reaches_git_only_after_validation() -> None:
+    client, broker = _client()
+    bad = _event()
+    bad["repository"]["name"] = "../etc"
+    assert _post(client, bad).status_code == 400
+    bad = _event(head={"sha": "HEAD --upload-pack=x"})
+    assert _post(client, bad).status_code == 400
+    assert broker.prs == {}
+
+
+# --- the job ------------------------------------------------------------------------------------
+
+
+class FakeGitHub:
+    """Records what the job does on GitHub."""
+
+    def __init__(self, comment: int | None = None) -> None:
+        self.calls: list[tuple[str, Any]] = []
+        self.comment = comment
+        self.body: str | None = None
+
+    def installation_token(self, installation_id: int, repo: str) -> str:
+        self.calls.append(("token", (installation_id, repo)))
+        return "ghs_test"
+
+    def repo_size_kb(self, owner: str, repo: str) -> int:
+        return 10
+
+    def merge_base(self, owner: str, repo: str, base: str, head: str) -> str:
+        return self.base
+
+    def start_check(self, owner: str, repo: str, head: str) -> int:
+        self.calls.append(("check", head))
+        return 99
+
+    def finish_check(
+        self, owner: str, repo: str, check_id: int, conclusion: str, title: str, summary: str
+    ) -> None:
+        self.calls.append(("done", (conclusion, title)))
+        self.summary = summary
+
+    def our_comment(self, owner: str, repo: str, number: int) -> int | None:
+        return self.comment
+
+    def put_comment(self, owner: str, repo: str, number: int, body: str) -> None:
+        self.calls.append(("comment", number))
+        self.body = body
+
+    base = SHA_A
+
+
+BASE = {
+    "package.json": '{"name": "shop", "private": true, "dependencies": {"express": "4"}}',
+    "lib/price.js": (
+        "function total(items) {\n  return items.length;\n}\nmodule.exports = { total };\n"
+    ),
+    "routes/cart.js": (
+        "const express = require('express');\n"
+        "const { total } = require('../lib/price');\n"
+        "const router = express.Router();\n"
+        "router.get('/cart', (req, res) => res.json({ total: total([]) }));\n"
+        "module.exports = router;\n"
+    ),
+    "app.js": (
+        "const express = require('express');\n"
+        "const app = express();\n"
+        "app.use('/api', require('./routes/cart'));\n"
+        "app.listen(3000);\n"
+    ),
+}
+
+
+def _shop(tmp_path: Path) -> tuple[Path, str, str]:
+    base, head = tmp_path / "base", tmp_path / "head"
+    for root, files in (
+        (base, BASE),
+        (
+            head,
+            {
+                **BASE,
+                "lib/price.js": BASE["lib/price.js"].replace("items.length", "items.length * 2"),
+            },
+        ),
+    ):
+        for name, text in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text, encoding="utf-8", newline="\n")
+    repo = git_repo(tmp_path / "shop", base, head)
+
+    def rev(ref: str) -> str:
+        out = subprocess.run(
+            ["git", "rev-parse", ref], cwd=repo, capture_output=True, text=True, check=True
+        )
+        return out.stdout.strip()
+
+    return repo, rev("HEAD~1"), rev("HEAD")
+
+
+def _deps(gh: FakeGitHub, source: Path, **over: Any) -> Deps:
+    def fetch(dest: Path, job: PrJob, token: str, base: str) -> None:
+        assert token == "ghs_test"  # noqa: S105
+        shutil.copytree(source, dest, dirs_exist_ok=True)
+
+    return Deps(app=lambda: gh, as_installation=lambda _t: gh, fetch=fetch, **over)  # type: ignore[arg-type,return-value]
+
+
+def test_a_pr_that_reaches_code_beyond_its_diff_gets_a_check_and_a_comment(tmp_path: Path) -> None:
+    repo, base, head = _shop(tmp_path)
+    gh = FakeGitHub()
+    gh.base = base
+    job = PrJob(7, "acme", "shop", 12, base, head)
+    assert run_pr(job, _deps(gh, repo), timeout_s=120) == "commented"
+    assert gh.calls[0] == ("token", (7, "shop"))
+    assert ("done", ("neutral", "Reaches GET /api/cart this PR doesn't edit")) in gh.calls
+    assert gh.body is not None and "GET /api/cart" in gh.body
+    assert f"https://github.com/acme/shop/blob/{head}/routes/cart.js#L4)" in gh.body
+    assert not list(tmp_path.parent.glob("evident-pr-*"))  # nothing of the repo is kept
+
+
+def test_a_failed_analysis_says_so_in_the_check_and_never_comments(tmp_path: Path) -> None:
+    gh = FakeGitHub()
+
+    def broken(dest: Path, job: PrJob, token: str, base: str) -> None:
+        raise RuntimeError("token ghs_test leaked?")
+
+    deps = Deps(app=lambda: gh, as_installation=lambda _t: gh, fetch=broken)  # type: ignore[arg-type,return-value]
+    assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "failed"
+    assert ("done", ("neutral", FAILED)) in gh.calls
+    assert "ghs_test" not in gh.summary  # internal errors aren't echoed
+    assert gh.body is None
+
+
+QUIET = {
+    "query": {"risk": "MEDIUM", "riskBasis": "impact"},
+    "results": [
+        {
+            "type": "changed",
+            "id": "route:GET /a",
+            "message": "route GET /a",
+            "evidence": ["a.js:3"],
+        },
+    ],
+}
+
+
+def test_nothing_beyond_the_diff_means_no_comment() -> None:
+    gh = FakeGitHub()
+    deps = Deps(
+        app=lambda: gh,  # type: ignore[arg-type,return-value]
+        as_installation=lambda _t: gh,  # type: ignore[arg-type,return-value]
+        fetch=lambda *a: None,
+        analyse=lambda *a: (QUIET, frozenset()),
+    )
+    assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "quiet"
+    assert gh.body is None
+    assert ("done", ("neutral", "Changes the code behind GET /a")) in gh.calls
+
+
+def test_an_earlier_comment_is_updated_when_its_finding_is_gone() -> None:
+    gh = FakeGitHub(comment=5)
+    deps = Deps(
+        app=lambda: gh,  # type: ignore[arg-type,return-value]
+        as_installation=lambda _t: gh,  # type: ignore[arg-type,return-value]
+        fetch=lambda *a: None,
+        analyse=lambda *a: (QUIET, frozenset()),
+    )
+    assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "quiet"
+    assert gh.body == NOTHING
+
+
+def test_a_document_store_model_asks_for_no_migration() -> None:
+    diff = {
+        "query": {"risk": "MEDIUM", "riskBasis": "impact"},
+        "results": [
+            {"type": "changed", "id": "model:User", "message": "model User", "evidence": ["m.js:1"]}
+        ],
+    }
+    assert "no migration" in render(diff, "acme/shop", SHA_B).body
+    assert "no migration" not in render(diff, "acme/shop", SHA_B, frozenset({"model:User"})).body
+
+
+def test_the_comment_carries_a_marker_and_the_check_never_fails() -> None:
+    from evident.service.github import GitHub
+
+    sent: list[Any] = []
+
+    class Http:
+        def request(self, method: str, path: str, json: Any = None, headers: Any = None) -> Any:
+            sent.append((method, path, json))
+
+            class R:
+                status_code, content = 200, b"[]"
+
+                @staticmethod
+                def json() -> Any:
+                    return []
+
+            return R()
+
+    gh = GitHub("t", client=Http())  # type: ignore[arg-type]
+    gh.put_comment("acme", "shop", 12, "hello")
+    assert sent[-1][0] == "POST" and sent[-1][2]["body"].startswith(MARKER)
+    with pytest.raises(ValueError):
+        gh.finish_check("acme", "shop", 1, "failure", "x", "y")
+
+
+def test_analysis_runs_in_a_child_process_with_a_deadline(tmp_path: Path) -> None:
+    repo, base, head = _shop(tmp_path)
+    diff, schemaless = analyse(repo, base, head, timeout_s=120)
+    assert diff["query"]["base"] == base and schemaless == frozenset()

@@ -1,0 +1,267 @@
+"""The PR comment, draft 3 (docs/internal design; closed 2026-12-11), from `evident diff --json`.
+
+Finding, evidence, what couldn't be verified, review pointers that follow from a fact, and the
+risk level last. Every line links to the code. `worth` says whether there's anything to say
+beyond the diff: if not, the App posts no comment, only the check run."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any
+from urllib.parse import quote
+
+JSON = dict[str, Any]
+SHOWN = 3
+# Files a reviewer reads anyway.
+ROUTINE = re.compile(
+    r"(^|/)(package(-lock)?\.json|[\w.-]*lock[\w.-]*|tsconfig[\w.]*\.json|\.[\w.-]+)$"
+)
+DEPLOY = re.compile(r"(?i)docker|compose|procfile|fly\.toml|\.service|npm run (start|dev)")
+BASIS = {
+    "impact": "impact was found",
+    "unknown": "nothing certain was found, but it can't be ruled out",
+    "none": "no existing running code changed",
+}
+
+
+@dataclass(frozen=True)
+class Comment:
+    title: str  # the finding, for the check run
+    body: str  # markdown
+    worth: bool  # something beyond the diff, an unknown or a pointer
+    risk: str
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def _more(items: list[Any], shown: int = SHOWN) -> str:
+    return f", and {len(items) - shown} more" if len(items) > shown else ""
+
+
+def _firm(x: JSON) -> bool:
+    return bool((x.get("attrs") or {}).get("confidence") != "low")
+
+
+def _label(x: JSON) -> str:
+    return str(x["message"]).split("  [")[0]
+
+
+def _name(x: JSON) -> str:
+    return str(x["id"]).split("#")[-1]
+
+
+def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozenset()) -> Comment:
+    """`repo` is owner/name, `head` the commit links point at. `schemaless`: model ids whose
+    store needs no migration (document stores)."""
+    rows: list[JSON] = diff.get("results", [])
+    q: JSON = diff.get("query", {})
+
+    def link(ref: str) -> str:
+        file, _, at = ref.rpartition(":")
+        line = at.split("-")[0]
+        url = f"https://github.com/{repo}/blob/{head}/{quote(file)}#L{line}"
+        return f"[{file.split('/')[-1]}:{line}]({url})"
+
+    def of(kind: str) -> list[JSON]:
+        return [x for x in rows if x.get("type") == kind]
+
+    def others(n: int, word: str) -> str:
+        return f" and {_plural(n, 'other ' + word)}" if n else ""
+
+    rules: dict[str, list[JSON]] = {}
+    for x in of("risk"):
+        rules.setdefault(x["attrs"]["rule"], []).append(x)
+    routes = [x for x in of("route") if _firm(x)]
+    maybe = [x for x in of("route") if not _firm(x)]
+    # The one to name: shortest path first, then routes that change data.
+    routes.sort(key=lambda x: (len(x["evidence"]), str(x["id"]).startswith("route:GET")))
+    edited = [x for x in of("changed") if str(x.get("id", "")).startswith("route:")]
+    gone = [x for x in of("removed") if x.get("id")]
+    deleted = [x for x in of("removed") if not x.get("id")]
+    funcs = [x for x in of("affected") if _firm(x) and str(x["id"]).startswith("sym:")]
+    edits = [x for x in of("changed") if str(x.get("id", "")).startswith("sym:")]
+    edits.sort(key=lambda x: str(x["message"]).endswith("(new)"))
+    models = [str(x["id"]) for x in of("changed") if str(x.get("id", "")).startswith("model:")]
+    unknown = of("unknown")
+    users = [x for x in unknown if x["attrs"]["reason"] == "unknown-dependents"]
+    calls = [x for x in unknown if x["attrs"]["reason"] != "unknown-dependents"]
+    packages = [str(x["id"]).split(":", 1)[1] for x in of("external")]
+    commands = sorted({str(x["id"]).split(":", 1)[1] for x in of("command")})
+    starts = "startup-impact" in rules or any(DEPLOY.search(c) for c in commands)
+    commands = [c for c in commands if not DEPLOY.search(c)]
+    commands = [c for c in commands if not c.startswith("importing")] or commands
+    migration = any(
+        "migration(s) changed" in x["message"] for x in rules.get("database-impact", [])
+    )
+    unread: list[str] = []
+    routine: list[str] = []
+    for x in rules.get("low-coverage", []):
+        if "Evident doesn't read: " in x["message"]:
+            listed = x["message"].split("Evident doesn't read: ")[1].split("; ")[0]
+            files = listed.split(" and ")[0].split(", ")
+            unread = [f for f in files if not ROUTINE.search(f)]
+            routine = [f for f in files if ROUTINE.search(f)]
+
+    # Routes the PR edits (or whose handler it edits) are in the diff already. What a reviewer
+    # can't see there is everything else the change reaches, so that comes first.
+    edited_ids = {x["id"] for x in edited} | {x["id"] for x in routes if len(x["evidence"]) == 1}
+    beyond = [x for x in routes if x["id"] not in edited_ids]
+    edited_names = sorted(str(i)[6:] for i in edited_ids)
+    callers = {tuple(x["evidence"]): _name(x) for x in of("affected") if x["id"].startswith("sym:")}
+    groups: dict[str, list[JSON]] = {}
+    for x in beyond:  # routes that get there through the same last step are one finding
+        groups.setdefault(x["evidence"][-1], []).append(x)
+    ranked = sorted(
+        groups.items(),
+        key=lambda g: (
+            g[1][0]["attrs"]["confidence"] != "high",
+            len(g[1][0]["evidence"]),
+            -len(g[1]),
+        ),
+    )
+
+    # 1. The finding
+    if gone:
+        head_line = f"Removes `{str(gone[0]['id'])[6:]}`" + others(len(gone) - 1, "route")
+    elif "dangling-reference" in rules:
+        head_line = rules["dangling-reference"][0]["message"].split(": ", 1)[1]
+    elif ranked:
+        first = ranked[0][1]
+        head_line = (
+            f"Reaches `{_label(first[0])}`"
+            + others(len(beyond) - 1, "route")
+            + " this PR doesn't edit"
+        )
+    elif packages:
+        head_line = f"Changes what `{packages[0]}` offers to other applications"
+    elif edited_names:
+        head_line = "Changes the code behind " + (
+            f"`{edited_names[0]}`" if len(edited_names) == 1 else f"{len(edited_names)} routes"
+        )
+    elif funcs:
+        head_line = f"Reaches `{_name(funcs[0])}`" + others(len(funcs) - 1, "function")
+    elif commands and not starts:
+        head_line = f"Changes what runs with `{commands[0].replace('importing or running ', '')}`"
+    elif starts:
+        head_line = "Changes code that runs when the app starts"
+    elif unread and not edits:
+        head_line = f"Changes `{unread[0]}`, which Evident can't read"
+    elif users:
+        head_line = f"Changes `{_name(users[0])}`, and Evident can't tell what uses it"
+    elif q.get("risk") == "LOW":
+        head_line = "Changes no code that runs today"
+    else:
+        head_line = "No effect found, but not everything was analysed"
+    out = [f"### {head_line}", ""]
+    if edits:  # the most specific names: a method says more than its class
+        names = [_name(x) for x in edits]
+        names = list(
+            dict.fromkeys(n for n in names if not any(m.startswith(n + ".") for m in names))
+        )
+        out += ["Changed: " + ", ".join(f"`{n}`" for n in names[:2]) + _more(names, 2), ""]
+
+    # 2. Evidence
+    if ranked:
+        for step, group in ranked[:SHOWN]:
+            shown = ", ".join(f"`{_label(x)}`" for x in group[:2]) + _more(group, 2)
+            through = f" through `{callers[(step,)]}`" if (step,) in callers else ""
+            path = " → ".join(link(e) for e in group[0]["evidence"][:4])
+            out.append(f"- {shown}{through}: {path}")
+        rest = sum(len(g) for _, g in ranked[SHOWN:])
+        if rest:
+            out.append(f"- {_plural(rest, 'more route')}, less directly")
+    elif funcs and not edited_names:
+        out += [
+            f"- `{_name(x)}`: {' → '.join(link(e) for e in x['evidence'][:4])}"
+            for x in funcs[:SHOWN]
+        ]
+    if edited_names and (ranked or packages):
+        out.append(
+            f"- It also changes the code behind {_plural(len(edited_names), 'route')} directly"
+        )
+    elif len(edited_names) > 1 and not ranked:
+        out.append("- " + ", ".join(f"`{n}`" for n in edited_names[:SHOWN]) + _more(edited_names))
+    if edited_names and not ranked and not maybe:
+        out.append("- No other route was found to depend on this")
+    out.append("")
+
+    # 3. Unknowns, two at most
+    open_: list[str] = []
+    if calls:
+        verb = "is" if len(calls) == 1 else "are"
+        at = link(calls[0]["evidence"][0])
+        open_.append(
+            f"{_plural(len(calls), 'call')} in the changed code {verb} decided at runtime ({at})"
+        )
+    if unread:
+        open_.append(
+            ", ".join(f"`{f}`" for f in unread[:2])
+            + _more(unread, 2)
+            + " changed, and Evident can't read it"
+            + ("" if len(unread) == 1 else " or them")
+        )
+    own = [x for x in users if "no dependent found" in x["message"]]
+    far = [x for x in users if x not in own]
+    if own:
+        named = ", ".join(f"`{_name(x)}` ({link(x['evidence'][0])})" for x in own[:2])
+        open_.append(f"What uses {named}{_more(own, 2)}")
+    if maybe:
+        open_.append(
+            f"{_plural(len(maybe), 'more route')} may be affected, such as `{_label(maybe[0])}`"
+        )
+    if far:
+        open_.append(
+            f"What uses `{_name(far[0])}` ({link(far[0]['evidence'][0])}), further up the chain"
+        )
+    if not open_ and routine and not ranked and not edited_names:
+        open_.append(f"`{routine[0]}` changed, and Evident doesn't analyse it")
+    cov = rules.get("low-coverage", [])
+    if (
+        not open_
+        and cov
+        and not ranked
+        and not edited_names
+        and "hunks mapped" in cov[0]["message"]
+    ):
+        open_.append(f"Some edits are outside any function ({link(cov[0]['evidence'][0])})")
+    if open_:
+        out += ["**Couldn't verify**", *[f"- {o}" for o in open_[:2]], ""]
+
+    # 4. Pointers, only from a fact
+    todo = [
+        f"`{str(x['id'])[6:]}` is gone. Callers outside this repository will get an error"
+        for x in gone[:1]
+    ]
+    needs_migration = [m for m in models if m not in schemaless]
+    if needs_migration and not migration:
+        todo.append(
+            f"The `{needs_migration[0][6:]}` model changed, and no migration was found in this PR"
+        )
+    if packages:
+        todo.append(
+            f"Applications that install `{packages[0]}` may depend on this. Evident can't see them"
+        )
+    if deleted and any(
+        "deleted, with no" in y["message"] for y in rules.get("unknown-dependents", [])
+    ):
+        what = str(deleted[0]["message"]).split(" (")[0]
+        todo.append(f"`{what}` was deleted. No use of it is left that Evident can see")
+    if todo:
+        out += ["**Review attention**", *[f"- {t}" for t in todo[:2]], ""]
+
+    # 5. The level, last
+    risk = str(q.get("risk", "MEDIUM"))
+    basis = BASIS.get(str(q.get("riskBasis")), "of the rules in the check run")
+    out += [f"<sub>Risk: {risk}, because {basis}.</sub>", ""]
+    body = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
+    worth = bool(ranked or gone or "dangling-reference" in rules or packages or open_ or todo)
+    worth = worth or bool(funcs and not edited_names) or starts or bool(commands)
+    return Comment(head_line.replace("`", ""), body, worth, risk)
+
+
+NOTHING = (
+    "Evident found nothing this PR reaches beyond its own diff, and nothing it couldn't verify."
+)

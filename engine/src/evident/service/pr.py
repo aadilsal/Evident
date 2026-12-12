@@ -1,0 +1,183 @@
+"""One pull request, start to finish (ADR-0012, ADR-0013): a check run, the two commits fetched
+into a temporary directory, `evident diff` in a child process, then the check run's result and,
+only when there's something to say, the sticky comment.
+
+The repository is read as text, never run (docs/security.md). Nothing from it is stored: the
+temporary directory is removed when the job ends, and the token never touches disk or argv."""
+
+from __future__ import annotations
+
+import base64
+import contextlib
+import io
+import json
+import multiprocessing as mp
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from evident.models import AnalysisError
+from evident.repo import _SAFE_GIT, CLONE_TIMEOUT_S, MAX_REPO_BYTES
+from evident.service.comment import NOTHING, render
+from evident.service.github import GitHub, app_jwt
+
+JSON = dict[str, Any]
+_OWNER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
+_REPO = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
+_SHA = re.compile(r"^[0-9a-f]{40}$")
+FAILED = "Evident couldn't analyse this PR"
+
+
+@dataclass(frozen=True)
+class PrJob:
+    installation: int
+    owner: str
+    repo: str
+    number: int
+    base: str  # the base branch's commit when the event was sent
+    head: str
+
+    def __post_init__(self) -> None:
+        # Webhook data reaches git and URLs only through these checks.
+        ok = _OWNER.match(self.owner) and _REPO.match(self.repo) and ".." not in self.repo
+        if not (ok and _SHA.match(self.base) and _SHA.match(self.head) and self.number > 0):
+            raise ValueError("invalid pull request job")
+
+    @classmethod
+    def from_event(cls, event: JSON) -> PrJob:
+        pr = event["pull_request"]
+        return cls(
+            installation=int(event["installation"]["id"]),
+            owner=str(event["repository"]["owner"]["login"]),
+            repo=str(event["repository"]["name"]),
+            number=int(pr["number"]),
+            base=str(pr["base"]["sha"]),
+            head=str(pr["head"]["sha"]),
+        )
+
+
+def _git_env(token: str) -> dict[str, str]:
+    """The token as an HTTP header in git's environment config: not in argv, URLs or files."""
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    return {
+        **os.environ,
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_LFS_SKIP_SMUDGE": "1",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+        "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {basic}",
+    }
+
+
+def fetch(dest: Path, job: PrJob, token: str, base: str) -> None:
+    """The merge base and the head, one commit deep each; the head checked out."""
+
+    def git(*args: str) -> None:
+        try:
+            subprocess.run(
+                [*_SAFE_GIT, *args],
+                cwd=dest,
+                env=_git_env(token),
+                capture_output=True,
+                timeout=CLONE_TIMEOUT_S,
+                check=True,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise AnalysisError(f"git {args[0]} timed out") from exc
+        except subprocess.CalledProcessError as exc:
+            raise AnalysisError(f"git {args[0]} failed") from exc  # stderr may name the URL
+
+    git("init", "-q")
+    git("remote", "add", "origin", f"https://github.com/{job.owner}/{job.repo}.git")
+    git("fetch", "-q", "--depth", "1", "--no-tags", "origin", base, job.head)
+    git("checkout", "-q", "--detach", job.head)
+    (dest / ".git" / "info" / "exclude").write_text(".evident/\n", encoding="utf-8")
+
+
+def _child(root: str, base: str, head: str, out: str) -> None:
+    """In the child process: `evident diff --json`, plus which models need no migration."""
+    from evident.cli import main
+
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        main(["diff", base, head, "--repo", root, "--json", "--no-llm",
+              "--limit", "1000", "--fail-on", "never"])  # fmt: skip
+    graph = json.loads((Path(root) / ".evident" / "graph.json").read_text(encoding="utf-8"))
+    schemaless = [
+        n["id"]
+        for n in graph.get("nodes", [])
+        if n.get("type") == "model" and (n.get("attrs") or {}).get("orm") == "mongoose"
+    ]
+    Path(out).write_text(json.dumps({"diff": json.loads(buf.getvalue()), "schemaless": schemaless}))
+
+
+def analyse(root: Path, base: str, head: str, timeout_s: int) -> tuple[JSON, frozenset[str]]:
+    """Run in a separate process, so a timeout can kill it and a crash can't take the worker."""
+    out = root.parent / "result.json"
+    child = mp.get_context("spawn").Process(
+        target=_child, args=(str(root), base, head, str(out)), daemon=True
+    )
+    child.start()
+    child.join(timeout_s)
+    if child.is_alive():
+        child.kill()
+        child.join(5)
+        raise AnalysisError(f"analysis timed out after {timeout_s}s")
+    if child.exitcode != 0 or not out.is_file():
+        raise AnalysisError("analysis failed")
+    data = json.loads(out.read_text(encoding="utf-8"))
+    return data["diff"], frozenset(data["schemaless"])
+
+
+@dataclass
+class Deps:
+    """What the job talks to; tests replace them."""
+
+    app: Callable[[], GitHub]
+    as_installation: Callable[[str], GitHub]
+    fetch: Callable[[Path, PrJob, str, str], None] = fetch
+    analyse: Callable[[Path, str, str, int], tuple[JSON, frozenset[str]]] = analyse
+
+
+def live_deps(app_id: str, private_key: str) -> Deps:
+    return Deps(app=lambda: GitHub(app_jwt(app_id, private_key)), as_installation=GitHub)
+
+
+def run_pr(job: PrJob, deps: Deps, timeout_s: int) -> str:
+    """Returns what happened: commented, quiet, or failed. Never raises past the check run."""
+    token = deps.app().installation_token(job.installation, job.repo)
+    gh = deps.as_installation(token)
+    check = gh.start_check(job.owner, job.repo, job.head)
+    tmp = Path(tempfile.mkdtemp(prefix="evident-pr-"))
+    try:
+        if gh.repo_size_kb(job.owner, job.repo) * 1024 > MAX_REPO_BYTES:
+            raise AnalysisError(f"the repository is over {MAX_REPO_BYTES >> 20} MB")
+        base = gh.merge_base(job.owner, job.repo, job.base, job.head)
+        if not _SHA.match(base):
+            raise AnalysisError("no merge base")
+        root = tmp / "repo"
+        root.mkdir()
+        deps.fetch(root, job, token, base)
+        diff, schemaless = deps.analyse(root, base, job.head, timeout_s)
+    except Exception as exc:
+        reason = str(exc) if isinstance(exc, AnalysisError) else "internal error"
+        gh.finish_check(job.owner, job.repo, check, "neutral", FAILED, f"{FAILED}: {reason}.")
+        return "failed"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    c = render(diff, f"{job.owner}/{job.repo}", job.head, schemaless)
+    conclusion = "success" if c.risk == "LOW" else "neutral"
+    gh.finish_check(job.owner, job.repo, check, conclusion, c.title, c.body)
+    if c.worth:
+        gh.put_comment(job.owner, job.repo, job.number, c.body)
+        return "commented"
+    if gh.our_comment(job.owner, job.repo, job.number) is not None:
+        gh.put_comment(job.owner, job.repo, job.number, NOTHING)  # an older finding is gone
+    return "quiet"

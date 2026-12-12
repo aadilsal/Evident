@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import hashlib
 import json
 import re
@@ -23,6 +24,8 @@ from evident.models import AnalysisError, Graph
 from evident.repo import GitHubRepo, check_size, parse_github, remote_head
 from evident.service.broker import Broker, RedisBroker
 from evident.service.config import Settings
+from evident.service.github import verify_signature
+from evident.service.pr import PrJob
 from evident.service.store import Job, MemoryStore, PostgresStore, Report, Share, Store
 
 JSON = dict[str, Any]
@@ -34,6 +37,9 @@ _SHARE_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 MAX_SHARE_TTL_DAYS = 30
 HEARTBEAT_S = 15.0
 IMMUTABLE = {"Cache-Control": "public, max-age=31536000, immutable"}
+# Pull request events that change what the PR would merge. Drafts wait until they're ready.
+PR_ACTIONS = frozenset({"opened", "synchronize", "reopened", "ready_for_review"})
+MAX_WEBHOOK_BYTES = 5_000_000
 
 
 class AnalysisRequest(BaseModel):
@@ -273,6 +279,34 @@ def create_app(
             )
         )
         return JSONResponse({"ok": True}, status_code=202)
+
+    @app.post("/api/github/webhook", status_code=202, include_in_schema=False)
+    async def github_webhook(
+        request: Request,
+        x_github_event: str = Header(default="", max_length=60),
+        x_hub_signature_256: str = Header(default="", max_length=100),
+    ) -> JSON:
+        """The GitHub App's webhook (ADR-0012): queue one job per PR commit, nothing else."""
+        if not settings.github_webhook_secret:
+            raise HTTPException(404, "not found")
+        body = await request.body()
+        if len(body) > MAX_WEBHOOK_BYTES:
+            raise HTTPException(413, "payload too large")
+        if not verify_signature(settings.github_webhook_secret, body, x_hub_signature_256):
+            raise HTTPException(401, "bad signature")
+        if x_github_event != "pull_request":
+            return {"ignored": x_github_event[:60]}  # nothing is stored per installation
+        event = json.loads(body)
+        pr = event.get("pull_request") or {}
+        if event.get("action") not in PR_ACTIONS or pr.get("draft") or pr.get("state") != "open":
+            return {"ignored": str(event.get("action"))[:40]}
+        try:
+            job = PrJob.from_event(event)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise HTTPException(400, "not a pull request event Evident can read") from exc
+        key = f"pr:{job.owner}/{job.repo}#{job.number}@{job.head}"
+        await broker.enqueue_pr(key, dataclasses.asdict(job))
+        return {"queued": key}
 
     @app.get("/api/health", summary="Liveness for the uptime monitor")
     async def health() -> JSONResponse:

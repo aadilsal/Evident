@@ -16,6 +16,7 @@ RATE_WINDOW_S = 3600
 
 class Broker(Protocol):
     async def enqueue(self, job_id: str) -> None: ...
+    async def enqueue_pr(self, key: str, payload: JSON) -> None: ...
     async def publish(self, job_id: str, event: JSON) -> None: ...
     async def snapshot(self, job_id: str) -> JSON | None: ...
     def subscribe(self, job_id: str) -> AsyncIterator[JSON]: ...
@@ -42,6 +43,15 @@ class RedisBroker:
         if self._arq is None:
             self._arq = await create_pool(RedisSettings.from_dsn(self.url))
         await self._arq.enqueue_job("analyze_job", job_id, _job_id=job_id)  # arq dedupes by id
+
+    async def enqueue_pr(self, key: str, payload: JSON) -> None:
+        """A pull request's commit; redelivered webhooks for it are deduped by key."""
+        from arq import create_pool
+        from arq.connections import RedisSettings
+
+        if self._arq is None:
+            self._arq = await create_pool(RedisSettings.from_dsn(self.url))
+        await self._arq.enqueue_job("pr_job", payload, _job_id=key)
 
     async def publish(self, job_id: str, event: JSON) -> None:
         data = json.dumps(event)
@@ -86,6 +96,7 @@ class MemoryBroker:
 
     def __init__(self) -> None:
         self.queue: list[str] = []
+        self.prs: dict[str, JSON] = {}
         self.snapshots: dict[str, JSON] = {}
         self.hits: dict[str, int] = defaultdict(int)
         self._subs: dict[str, list[asyncio.Queue[JSON]]] = defaultdict(list)
@@ -93,6 +104,9 @@ class MemoryBroker:
     async def enqueue(self, job_id: str) -> None:
         if job_id not in self.queue:
             self.queue.append(job_id)
+
+    async def enqueue_pr(self, key: str, payload: JSON) -> None:
+        self.prs.setdefault(key, payload)
 
     async def publish(self, job_id: str, event: JSON) -> None:
         self.snapshots[job_id] = event

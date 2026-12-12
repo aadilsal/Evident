@@ -38,6 +38,7 @@ service = [
     "fastapi>=0.115",
     "jsonschema>=4.23",
     "psycopg[binary]>=3.2",
+    "pyjwt[crypto]>=2.8",
     "redis>=5",
     "uvicorn[standard]>=0.30",
 ]
@@ -74,6 +75,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PTH", "N"]
 [tool.ruff.lint.per-file-ignores]
 # git is invoked with a fixed argv list, never through a shell
 "src/evident/repo.py" = ["S603", "S607"]
+"src/evident/service/pr.py" = ["S603", "S607"]
 "tests/**" = ["S101", "S603", "S607"]
 
 [tool.mypy]

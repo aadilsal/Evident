@@ -33,6 +33,11 @@ class Settings:
     share_max_bytes: int = 2_000_000
     share_limit_per_hour: int = 20
     report_limit_per_hour: int = 30
+    # The GitHub App (ADR-0012). Unset: the webhook route answers 404 and no PR job runs.
+    github_app_id: str = ""
+    github_key_file: Path | None = None
+    github_webhook_secret: str = ""
+    pr_timeout_s: int = 300
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -63,4 +68,8 @@ class Settings:
             share_max_bytes=_int("EVIDENT_SHARE_MAX_BYTES", 2_000_000),
             share_limit_per_hour=_int("EVIDENT_SHARE_LIMIT_PER_HOUR", 20),
             report_limit_per_hour=_int("EVIDENT_REPORT_LIMIT_PER_HOUR", 30),
+            github_app_id=os.environ.get("EVIDENT_GITHUB_APP_ID", "").strip(),
+            github_key_file=path("EVIDENT_GITHUB_KEY_FILE"),
+            github_webhook_secret=os.environ.get("EVIDENT_GITHUB_WEBHOOK_SECRET", ""),
+            pr_timeout_s=_int("EVIDENT_PR_TIMEOUT_S", 300),
         )

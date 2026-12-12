@@ -34,7 +34,8 @@ class Comment:
 
 
 def _plural(n: int, word: str) -> str:
-    return f"{n} {word}{'' if n == 1 else 's'}"
+    suffix = "" if n == 1 else "s"
+    return f"{n} {word}{suffix}"
 
 
 def _more(items: list[Any], shown: int = SHOWN) -> str:

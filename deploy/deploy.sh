@@ -18,11 +18,23 @@ git reset --quiet --hard "origin/$REF" 2>/dev/null || true  # branches track ori
 echo "deploying $(git rev-parse --short HEAD) ($REF)"
 
 umask 077
+# The GitHub App key is several lines: it goes to a file below, never into .env.
 aws ssm get-parameters-by-path --path /evident/ --with-decryption \
-  --query 'Parameters[].[Name,Value]' --output text |
+  --query "Parameters[?Name!='/evident/GITHUB_APP_PEM'].[Name,Value]" --output text |
   while IFS=$'\t' read -r name value; do printf '%s=%s\n' "${name##*/}" "$value"; done > .env.new
 grep -q '^GROQ_API_KEY=' .env.new || echo 'EVIDENT_LLM=off' >> .env.new
 mv .env.new .env
+
+# GitHub App key (ADR-0012, docs/runbook/github-app.md): readable by the worker's user only.
+mkdir -p secrets && chmod 711 secrets
+if aws ssm get-parameter --name /evident/GITHUB_APP_PEM --with-decryption \
+     --query Parameter.Value --output text > secrets/github-app.pem.new 2>/dev/null; then
+  chown 10001 secrets/github-app.pem.new && chmod 400 secrets/github-app.pem.new
+  mv secrets/github-app.pem.new secrets/github-app.pem
+  echo 'EVIDENT_GITHUB_KEY_FILE=/run/secrets/github-app.pem' >> .env
+else
+  rm -f secrets/github-app.pem.new  # not registered yet: the App stays off
+fi
 
 "${COMPOSE[@]}" up -d --build --remove-orphans
 docker image prune -f >/dev/null

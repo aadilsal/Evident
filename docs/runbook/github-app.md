@@ -28,20 +28,18 @@ Then generate a private key (a `.pem` download).
 
 ## Switch it on
 
-On the server:
+Secrets live in SSM Parameter Store (ap-southeast-2), like the others, as SecureString:
 
-1. Put the key at `secrets/github-app.pem` in the checkout, readable by the deploy user only (`chmod 600`). It's gitignored.
-2. Mount it into the worker with a compose override:
-   ```yaml
-   services:
-     worker:
-       volumes: ['../secrets/github-app.pem:/run/secrets/github-app.pem:ro']
-   ```
-3. In `.env`: `EVIDENT_GITHUB_APP_ID`, `EVIDENT_GITHUB_WEBHOOK_SECRET`, and `EVIDENT_GITHUB_KEY_FILE=/run/secrets/github-app.pem`.
-4. Redeploy ([deployment.md](deployment.md)), install the App on one of our repositories, open a PR, and check the delivery under the App's Advanced tab.
+| Parameter | Value |
+| --- | --- |
+| `/evident/EVIDENT_GITHUB_APP_ID` | The App ID |
+| `/evident/EVIDENT_GITHUB_WEBHOOK_SECRET` | The webhook secret |
+| `/evident/GITHUB_APP_PEM` | The whole `.pem` file |
+
+`deploy.sh` writes the first two into `.env`, and the key to `secrets/github-app.pem` (gitignored, owned by the worker's user, mode 400), mounted read-only into the worker at `/run/secrets`. Then redeploy ([deployment.md](deployment.md)), install the App on **this repository only**, open a PR, and check the delivery under the App's Advanced tab. Log every PR in the beta log (internal).
 
 ## Rotate or revoke
 
-- **Key:** generate a new one, replace the file, delete the old key on GitHub. The worker reads it per job, so no restart.
+- **Key:** generate a new one, put it in `/evident/GITHUB_APP_PEM`, redeploy, then delete the old key on GitHub. The worker reads the file per job.
 - **Secret:** change it on GitHub and in `.env`, then restart the API.
 - **Off:** empty `EVIDENT_GITHUB_WEBHOOK_SECRET`. The route answers 404 and no job runs.

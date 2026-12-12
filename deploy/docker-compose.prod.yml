@@ -19,6 +19,8 @@ services:
       EVIDENT_TRUST_PROXY: '1'
 
   worker:
+    # The GitHub App key, written by deploy.sh; the directory is empty until the App exists.
+    volumes: ['../secrets:/run/secrets:ro']
     # One analysis at a time; clones live in a RAM disk, so keep both inside 2 GiB.
     tmpfs: ['/tmp:size=512m']
     deploy:

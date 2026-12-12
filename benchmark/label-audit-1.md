@@ -33,9 +33,9 @@ The other 16 false claims of the blind run stay false.
 - 30 of the additions were found by the newer engine. Its corrected precision is circular and isn't quoted as a result.
 - **For the next cohort:** list every caller up to four hops with a text search first, then trace. pr-067 also shows the rule itself is debatable. "Depends on" stays for comparability; whether reviewers want it is a question for users.
 
-## Trial with a second labeller (2026-12-11, pr-033)
+## Trial with a second label set (2026-12-11, pr-033)
 
-Before cohort 2, a second person labelled one regression PR without seeing the first labels.
+Before cohort 2, an external contributor supplied a second set of labels for one regression PR, made without seeing the first labels. How that set was produced couldn't be verified, so it's used only to find disagreements, and each one is checked in the source.
 
 | | First labels | Second labels | Both |
 | --- | --: | --: | --: |
@@ -43,7 +43,7 @@ Before cohort 2, a second person labelled one regression PR without seeing the f
 | Functions | **0** | 16 | 0 |
 | Agreement, as defined in the [labeller guide](labeller-guide.md) | | | **0.58** |
 
-**The second labeller was right.** All 16 functions depend on the change within four hops, and every line they gave was checked. The first labels listed the routes and skipped the functions between, although the rules ask for both. The 16 are in `corrections.yaml`.
+**The second set was right.** All 16 functions depend on the change within four hops, and every line it gave was checked in the source. The first labels listed the routes and skipped the functions between, although the rules ask for both. The 16 are in `corrections.yaml`.
 
 So the first labels have a systematic gap, not only slips: **functions between the change and the route can be missing.** Recall on the earlier sets may be flattered by it. On this PR, Evident's recall falls from 100% to 59%.
 

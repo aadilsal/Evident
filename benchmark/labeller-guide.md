@@ -1,5 +1,7 @@
 # Guide for the independent labeller
 
+> For cohort 2, how the second set was produced couldn't be verified. It's used only to find disagreements to check in the source, not as independent labels ([methodology §5](../docs/benchmark-methodology.md#a-second-label-set)).
+
 Thank you for helping. You'll read 15 pull requests and write down what each one can affect. Your list is compared with another labeller's, and both are used to score Evident, a tool that tries to do the same thing.
 
 **Your value is that you haven't seen the tool's answer.** Please don't run Evident on these PRs, don't look at the other labels, and don't use an AI assistant to decide what is affected.

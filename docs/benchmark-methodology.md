@@ -58,7 +58,7 @@ Rules settled before the second validation set (pr-031 onward), so labels stay c
 - A middleware registered with `app.use` affects every route behind it.
 - Affected means "depends on", up to four hops, not "will break": a route whose handler changed is affected even if the change looks harmless. A formatting or import-only change affects nothing.
 - A nested function that makes the call is listed as well as the function around it. Both depend on the change.
-- Every function between the change and the route is listed, not only the route. (Always the rule; made explicit on 2026-12-11, because a second labeller found 16 of them missing on pr-033.)
+- Every function between the change and the route is listed, not only the route. (Always the rule; made explicit on 2026-12-11, because a second label set found 16 of them missing on pr-033, each confirmed in the source.)
 - Code that runs once when the app starts goes in `startup:`. Its routes are listed only when they use the changed value while serving a request.
 
 Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<file>#<Qualified.name>`): a naming convention, not Evident's output.
@@ -77,9 +77,11 @@ Ids use Evident's documented format (`route:METHOD /path` with `:param`, `sym:<f
 
 Every release reports the sets side by side. Only a blind cohort's first run is a score; the others are checks. Reading a cohort's failures turns its repositories into regression data. Past blind scores, silent LOWs included, are never replaced.
 
-### Independent labels
+### A second label set
 
-From cohort 2, a second person who doesn't work on the engine labels 15 PRs drawn at random. Agreement is calculated before the differences are discussed and before Evident runs, and it's always reported. Rules: [labeller guide](../benchmark/labeller-guide.md).
+The primary labels are written by an AI assistant under the project author's direction, not by hand. From cohort 2, an external contributor supplies a second set of labels for 15 PRs drawn at random. Agreement is calculated before the differences are discussed and before Evident runs, and it's always reported. Rules: [labeller guide](../benchmark/labeller-guide.md).
+
+For cohort 2, how the second set was produced couldn't be verified. It is used to find disagreements, and each one is checked in the source. An item the source confirms is added to the checked set, with the reason; nothing is added because the second set says so. It isn't treated as an independent human annotation set, and agreement with it isn't inter-rater agreement.
 
 ### Corrected labels
 
@@ -122,7 +124,7 @@ Every miss gets a class from the [failure taxonomy](../benchmark/failure-taxonom
 
 ## 8. Limitations
 
-- **The labeller isn't independent.** The first labels were written by an AI assistant that also built Evident. It knows how the engine resolves calls, even without seeing its output on a PR, and may unconsciously label in Evident's favour. Owner or third-party review of the labels is the real fix and is pending.
+- **The labeller isn't independent.** The first labels were written by an AI assistant that also built Evident. It knows how the engine resolves calls, even without seeing its output on a PR, and may unconsciously label in Evident's favour. Owner or third-party review of the labels is the real fix and is pending. The second label set (§5) doesn't replace it: its method couldn't be verified.
 - **Small sample.** Cohort 1 had 21 PRs from seven repositories. Its intervals are wide.
 - **Zero silent LOWs can be empty.** If nothing is ever LOW, the number can't fail. Reports state how many LOWs there were ([ADR-0016](adr/0016-a-low-must-be-earned.md)).
 - **"Impact" is a judgement.** Labels say what *can* be affected, traced statically plus known runtime wiring. They don't prove behaviour changed.

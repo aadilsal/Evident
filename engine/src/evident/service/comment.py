@@ -163,12 +163,14 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
         steps = [f"`{n}`" for n in names if n]
         if len(steps) > 3:
             steps = [*steps[:2], f"{len(steps) - 2} more steps"]
-        target = f"the changed `{_name(edits[0])}`" if changed_one else "the changed code"
+        changed = f"the changed {target}" if changed_one else target
         said = f"`{start}` isn't {done} by this PR, but it {verb} "
-        return said + "".join(f"{x}, which calls " for x in steps) + target + "."
+        return said + "".join(f"{x}, which calls " for x in steps) + changed + "."
 
     # 1. The finding: where a mistake in this change would show up, if it's beyond the diff
     reason = ""
+    focus = ""  # where to look first, when the finding is something the diff doesn't show
+    target = f"`{_name(edits[0])}`" if changed_one else "the changed code"
     if gone:
         head_line = f"Removes `{str(gone[0]['id'])[6:]}`" + others(len(gone) - 1, "route")
     elif "dangling-reference" in rules:
@@ -182,6 +184,7 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
             where = f"`{_label(first)}`" + others(len(beyond) - 1, "route")
         head_line = f"If this change is wrong, it shows up in {where} this PR doesn't edit"
         reason = why(_label(first), first["evidence"], "runs", "edited")
+        focus = f"Check what `{_label(first)}` does now: it runs {target}, but isn't in this diff"
     elif packages:
         head_line = f"Changes what `{packages[0]}` offers to other applications"
     elif edited_names:
@@ -197,6 +200,10 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
             where = f"{len(funcs)} functions in {len(files)} files"
         head_line = f"If this change is wrong, it shows up in {where}, which this PR doesn't change"
         reason = why(_name(funcs[0]), funcs[0]["evidence"], "calls", "changed")
+        focus = (
+            f"Check that `{_name(funcs[0])}` still works with what {target} now returns or does:"
+            " it isn't in this diff"
+        )
     elif commands and not starts:
         head_line = f"Changes what runs with `{commands[0].replace('importing or running ', '')}`"
     elif starts:
@@ -329,8 +336,9 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
     ):
         what = str(deleted[0]["message"]).split(" (")[0]
         todo.append(f"`{what}` was deleted. No use of it is left that Evident can see")
-    if todo:
-        out += ["**Review attention**", *[f"- {t}" for t in todo[:2]], ""]
+    review = [*todo[:2], *([focus] if focus and len(todo) < 2 else [])]
+    if review:
+        out += ["**Review**", *[f"- {t}" for t in review], ""]
 
     # 5. The level, last
     risk = str(q.get("risk", "MEDIUM"))

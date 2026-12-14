@@ -360,6 +360,7 @@ def test_only_callers_outside_the_changed_files_are_named() -> None:
         in c.body
     )
     assert "`_plural`" in c.body
+    assert "- Check that `run_pr` still works with what `_plural` now returns or does" in c.body
     assert "- `render`" not in c.body
     assert "- `render.others`" not in c.body
 

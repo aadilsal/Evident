@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
+The first release on PyPI since 0.3.0. It includes everything under 0.5.0 below, which was never published.
+
 ### Added
 
 - **GitHub App, MVP** ([ADR-0012](docs/adr/0012-github-app-first.md), [runbook](docs/runbook/github-app.md)): a pull request gets a check run (`success` or `neutral`, never `failure`) and, only when there's something beyond the diff, one sticky comment with the impact, its evidence and what couldn't be verified (draft 3). The webhook is signature-checked; each job uses a token for one repository, fetches two commits, analyses them in a child process with the LLM off, and keeps nothing. In internal beta on this repository only
@@ -30,7 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `engine/scripts/impact_dashboard.py`: one local HTML page of benchmark runs for development (nothing is uploaded)
 - Risk rule **`truncated-impact`** (MEDIUM): when impact stops at a hub or the depth limit with callers left, the change can't be LOW. Before, editing a helper with more than 25 callers could be LOW with "no route is affected"
 - **`references` relations** (graph schema 1.7.0, CLI 1.6.0): a first-party function, method or class handed on as a value (a route registered by reference, `add_node('chat', self._chat)`, an object of handlers, a returned function, a closure passed by name) is a dependency, and impact follows it. A call or reference on a route's registration line makes that route affected
-- **Unknown dependents** (risk rule `unknown-dependents`, MEDIUM): changed public code with no caller, reference or route, or an impact chain that stops at a method or nested function nothing visibly uses, is reported as unknown, never passed as LOW. On the first 10 benchmark PRs this took silent LOWs from 4 to 0 (a regression check, since these PRs exposed the problem)
+- **Unknown dependents** (risk rule `unknown-dependents`, MEDIUM): changed public code with no caller, reference or route, or an impact chain that stops at a method or nested function nothing visibly uses, is reported as unknown, never passed as LOW. The first benchmark PRs exposed the problem: changes like these came out as silent LOWs
 - **Change-impact benchmark** ([docs/benchmark-methodology.md](docs/benchmark-methodology.md), locked before any PR was chosen): `python -m evident.prbench select|run` clones the development repos with full history (blob-less, read-only, hooks off), selects merged PRs by a fixed rule (30 selected; every candidate and rejection reason in `benchmark/prs/selection.json`), and scores `evident diff` against labels committed before it runs. Regression Sets v1 and v2 (pr-001..030) are frozen; the second Validation Set (pr-031..050) was labelled blind, committed, then run once. `summarize()` reports both sets side by side with risk distribution, LOW precision and silent LOW (scorer v0.4: a LOW on a change to whether the app starts counts as silent). The second set found two silent LOWs, both in code that runs when the app starts (fixed since; the score stands). Results are internal for now; misses go to `benchmark/failure-log.yaml`. `score_pr` v0.2 counts items the change itself edits and doesn't score module-level claims (scorer history in the methodology)
 - **Change risk assessment** in `evident diff`: LOW / MEDIUM / HIGH set by deterministic rules (`dangling-reference` HIGH; `unknown-path`, `public-entry-point`, `low-coverage`, `database-impact`, `sensitive-service` MEDIUM; `blast-radius` INFO), each reason with evidence; LOW lists what was checked. Exit `1` at MEDIUM or above, `--fail-on high|never` to change it. Rules: [docs/risk-rules.md](docs/risk-rules.md); code in `engine/src/evident/risk/`. Blank, comment and import lines count as mapped; files the analysis excludes (tests, bundles) are out of scope for the diff, so test functions are no longer reported as removed
 - **`evident diff [base] [head]`** (CLI schema 1.5.0): what a change touches and may affect. Changed lines map to the innermost symbol or route/model/middleware they touch; new symbols are marked; removed symbols are found in the base version, and code still calling them is reported as dangling. Impact follows [docs/impact-taxonomy.md](docs/impact-taxonomy.md): affected routes and callers with high / medium / low confidence and the evidence path from each down to the change; what the changed code touches; its component; and its unknowns. Anything reached through an unresolved hop stays low and names the unknown; hubs (more than 25 callers) and paths deeper than 4 aren't expanded, and the output says so. Analysis coverage covers the change itself (hunks mapped, calls resolved). Git runs read-only, with external diff tools and textconv off. Untracked files aren't included yet
@@ -62,10 +66,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **The App's risk line contradicted its own headline:** it could say "nothing certain was found" under a list of functions the change reaches. It now names the rules that raised the level ("Risk: MEDIUM, not LOW because what uses part of this code couldn't be verified"). The level itself is unchanged
 - **`evident diff` had the same contradiction:** its first line could say "no certain impact" above a list of affected functions. It now says that it found code the change reaches and that the level rests on what it couldn't verify. The level, `riskBasis` and exit code are unchanged
-- The README leads with pull request impact and a real comment, labels its accuracy table as the architecture map's, and no longer implies that `evident diff` is in the PyPI release
+- The README leads with pull request impact and a real comment, labels its accuracy table as the architecture map's
 - `evident share --delete ID` failed for about 1 link in 64, when its random ID started with `-`. New IDs can't, and the printed command uses `--delete=ID`, which works for older links too
 
-## [0.5.0] - 2026-11-23
+## [0.5.0] - 2026-11-23 (not published)
+
+This version number was set in the code but never released to PyPI or GitHub. Its changes first shipped in 0.6.0.
 
 Found by running 0.3.0 on nine well-known apps outside the benchmark: the handlers were found, but six of the nine lost their URL prefixes. Cached maps are rebuilt. 0.4.0 was an engine version used for benchmarking and was never released.
 

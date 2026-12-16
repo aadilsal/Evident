@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -14,9 +15,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from evident.risk import rules
 from evident.service.api import create_app
 from evident.service.broker import MemoryBroker
-from evident.service.comment import NOTHING, render
+from evident.service.comment import NOTHING, RAISED, render
 from evident.service.config import Settings
 from evident.service.github import MARKER, app_jwt, verify_signature
 from evident.service.pr import FAILED, Deps, PrJob, _git_env, analyse, run_pr
@@ -394,6 +396,35 @@ def test_files_evident_cant_read_alone_post_no_comment() -> None:
     c = render(diff, "acme/shop", SHA_B)
     assert not c.worth
     assert "home.html" in c.body
+
+
+def _raised(level: str, *fired: str) -> str:
+    diff = _helper_pr("run_pr")
+    diff["query"]["risk"] = level
+    for rule in fired:
+        attrs = {"rule": rule, "level": "INFO" if rule == "blast-radius" else "MEDIUM"}
+        if rule == "removed-route":
+            attrs["level"] = "HIGH"
+        diff["results"].append({"type": "risk", "message": rule, "evidence": [], "attrs": attrs})
+    return next(x for x in render(diff, "acme/shop", SHA_B).body.split("\n") if "Risk:" in x)
+
+
+def test_the_risk_line_names_only_the_rules_that_raised_the_level() -> None:
+    """PR #3 on our own repo: three named callers, above "nothing certain was found"."""
+    assert _raised("MEDIUM", "unknown-dependents", "blast-radius") == (
+        "<sub>Risk: MEDIUM, not LOW because what uses part of this code couldn't be verified.</sub>"
+    )
+    assert _raised("HIGH", "removed-route", "low-coverage") == (
+        "<sub>Risk: HIGH, because a route is no longer served.</sub>"
+    )
+    assert _raised("LOW") == "<sub>Risk: LOW, because no existing running code changed.</sub>"
+
+
+def test_every_risk_rule_has_words_for_the_comment() -> None:
+    source = (Path(rules.__file__)).read_text(encoding="utf-8")
+    named = set(re.findall(r'Reason\(\s*"([a-z-]+)"', source)) - {"blast-radius"}
+    assert named
+    assert named == set(RAISED)
 
 
 def _routes(*paths: str) -> dict[str, Any]:

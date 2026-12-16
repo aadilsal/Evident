@@ -19,10 +19,21 @@ ROUTINE = re.compile(
     r"(^|/)(package(-lock)?\.json|[\w.-]*lock[\w.-]*|tsconfig[\w.]*\.json|\.[\w.-]+)$"
 )
 DEPLOY = re.compile(r"(?i)docker|compose|procfile|fly\.toml|\.service|npm run (start|dev)")
-BASIS = {
-    "impact": "impact was found",
-    "unknown": "nothing certain was found, but it can't be ruled out",
-    "none": "no existing running code changed",
+# Why the level isn't lower: the risk rules that raised it, in a reviewer's words.
+RAISED = {
+    "dangling-reference": "removed code is still used",
+    "removed-route": "a route is no longer served",
+    "public-entry-point": "it affects routes",
+    "startup-impact": "it runs when the app starts",
+    "command-impact": "it runs with a command",
+    "launch-config": "how the app is started or built changed",
+    "external-users": "applications that install the package may use it",
+    "database-impact": "it involves the database",
+    "sensitive-service": "it involves a sensitive service",
+    "unknown-dependents": "what uses part of this code couldn't be verified",
+    "unknown-path": "some of its impact is possible, not certain",
+    "truncated-impact": "its impact goes further than Evident followed",
+    "low-coverage": "part of it wasn't analysed",
 }
 
 
@@ -364,8 +375,16 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
 
     # 5. The level, last
     risk = str(q.get("risk", "MEDIUM"))
-    basis = BASIS.get(str(q.get("riskBasis")), "of the rules in the check run")
-    out += [f"<sub>Risk: {risk}, because {basis}.</sub>", ""]
+    fired = [r for r, xs in rules.items() if any(x["attrs"].get("level") == risk for x in xs)]
+    raised = [text for r, text in RAISED.items() if r in fired]
+    if risk == "LOW":
+        because = ", because no existing running code changed"
+    elif raised:
+        because = f"{', not LOW' if risk == 'MEDIUM' else ','} because " + "; ".join(raised[:SHOWN])
+        because += _more(raised)
+    else:
+        because = ""
+    out += [f"<sub>Risk: {risk}{because}.</sub>", ""]
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
     worth = bool(ranked or gone or "dangling-reference" in rules or packages or near or todo)
     worth = worth or bool(funcs and not edited_names) or starts or bool(commands)

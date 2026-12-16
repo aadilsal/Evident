@@ -64,6 +64,7 @@ Found by running 0.3.0 on nine well-known apps outside the benchmark: the handle
 
 ### Fixed
 
+- **The App's risk line contradicted its own headline:** it could say "nothing certain was found" under a list of functions the change reaches. It now names the rules that raised the level ("Risk: MEDIUM, not LOW because what uses part of this code couldn't be verified"). The level itself is unchanged
 - Prefixes that aren't plain literals are resolved in every framework: constants, config tables, settings classes, f-strings and templates, and env defaults. A prefix that can't be read makes its routes `dynamic` (drawn dashed) instead of wrong at confidence 1.0
 - Django: `path(prefix, include(...))` no longer drops everything under it; `include(list)`, `include((list, "ns"))`, `include([...])` and `include(module)` are followed, and included lists aren't also drawn at the top level
 - Express: chained routers (`export default Router().use('/api', api)`), mounts in a loop over a literal list, `routes(app)` / `require('./routes')(app)`, and `require('express').Router()`

@@ -69,10 +69,10 @@ React components are followed where they're rendered by name, not when they're p
 
 ## Try it
 
-**On your own changes, from the terminal.** The PyPI release (0.3.0) is older than `evident diff`, so install from this repository:
+**On your own changes, from the terminal.** [`evident-map`](https://pypi.org/project/evident-map/) is on PyPI; `evident diff` needs 0.6.0 or later:
 
 ```bash
-uv tool install "evident-map @ git+https://github.com/aadilsal/Evident#subdirectory=engine"
+uv tool install evident-map          # or: pipx install evident-map / pip install evident-map
 evident diff HEAD~1 HEAD --no-llm    # what the last commit affects, with evidence and risk
 ```
 
@@ -158,10 +158,7 @@ Not a static Mermaid image. A zoomable map built with React Flow and ELK auto-la
 
 ### Map commands
 
-[`evident-map`](https://pypi.org/project/evident-map/) is on PyPI. `symbol` is newer than that release, so it needs the [install from this repository](#try-it).
-
 ```bash
-uv tool install evident-map    # or: pipx install evident-map / pip install evident-map
 evident analyze .              # build or refresh .evident/graph.json
 evident trace "POST /api/users"
 evident impact User.email

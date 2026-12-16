@@ -1,7 +1,7 @@
 {
   "graph": {
     "schemaVersion": "1.10.0",
-    "engineVersion": "0.6.0-dev.26",
+    "engineVersion": "0.6.0",
     "repo": {
       "host": "local",
       "name": "express-prisma",

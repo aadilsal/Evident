@@ -120,3 +120,85 @@ def test_calls_on_unknown_objects_that_may_reach_a_changed_method_are_reported(
     assert "listing" in hits[0]
     # Not claimed as affected: four classes have the name, nothing says which one runs.
     assert "sym:odo/views.py#listing" not in _ids(out, "affected")
+
+
+# --- Angular: templates read the code, and Evident doesn't read templates ----------------------
+
+ANGULAR = {
+    "package.json": '{"name": "shop", "private": true, "dependencies": {"@angular/core": "20"}}',
+    "client/session.service.ts": (
+        "import { map } from 'rxjs';\n"
+        "import { Injectable } from '@angular/core';\n"
+        "\n"
+        "@Injectable({ providedIn: 'root' })\n"
+        "export class SessionService {\n"
+        "  current() {\n"
+        "    return null;\n"
+        "  }\n"
+        "}\n"
+    ),
+    "client/header.component.ts": (
+        "import { Component, inject } from '@angular/core';\n"
+        "import { SessionService } from './session.service';\n"
+        "\n"
+        "@Component({ selector: 'app-header', templateUrl: './header.component.html' })\n"
+        "export class HeaderComponent {\n"
+        "  session = inject(SessionService);\n"
+        "}\n"
+    ),
+    "client/header.component.html": "@if (session.current() === null) { <a>Sign in</a> }\n",
+    "client/price.ts": "export function price(n: number) {\n  return n;\n}\n",
+    "client/total.component.ts": (
+        "import { Component } from '@angular/core';\n"
+        "import { price } from './price';\n"
+        "\n"
+        "@Component({ selector: 'app-total', template: '{{ total() }}' })\n"
+        "export class TotalComponent {\n"
+        "  total() {\n"
+        "    return price(2);\n"
+        "  }\n"
+        "}\n"
+    ),
+    "server/tax.ts": (
+        "export function tax(n: number) {\n  return n;\n}\n"
+        "\n"
+        "export function bill(n: number) {\n  return tax(n);\n}\n"
+    ),
+}
+
+
+def _angular(out: dict[str, Any]) -> list[dict[str, Any]]:
+    return [r for r in out["results"] if r["type"] == "risk" and "Angular" in r["message"]]
+
+
+def test_changed_code_in_an_angular_file_says_templates_are_not_read(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = _change(
+        tmp_path, capsys, ANGULAR, "client/session.service.ts", "return null", "return undefined"
+    )
+    (hit,) = _angular(out)
+    assert hit["attrs"] == {"rule": "unknown-dependents", "level": "MEDIUM"}
+    assert hit["evidence"] == ["client/session.service.ts:2"]  # the @angular/core import
+    assert "header.component.html" not in str(out)  # a warning: the template isn't claimed
+
+
+def test_a_change_that_reaches_an_angular_file_says_templates_are_not_read(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = _change(tmp_path, capsys, ANGULAR, "client/price.ts", "return n", "return n * 2")
+    (hit,) = _angular(out)
+    assert hit["evidence"] == ["client/total.component.ts:1"]
+
+
+@pytest.mark.parametrize(
+    ("name", "old", "new"),
+    [
+        ("server/tax.ts", "return n;", "return n * 2;"),  # same repo, never reaches Angular code
+        ("client/session.service.ts", "    return null;", "      return null;"),  # formatting
+    ],
+)
+def test_changes_that_no_angular_template_can_see_do_not_warn(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], name: str, old: str, new: str
+) -> None:
+    assert not _angular(_change(tmp_path, capsys, ANGULAR, name, old, new))

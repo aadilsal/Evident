@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-16
+
 ### Fixed
 
 - **An edited constant is no longer called new.** Changing `TIMEOUT = 5` to `TIMEOUT = 50` counted as "new code nothing uses yet", so with no visible use of it the change came out LOW. It's now an unknown, and MEDIUM. Found on our own version bump (#18)

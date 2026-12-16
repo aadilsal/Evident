@@ -450,7 +450,9 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
     facts = {p: e.facts for p, e in (load_manifest(_cache_dir(args)) or {}).items()}
     gone = gitdiff.removed_routes(root, base, change, graph, facts)
     used = gitdiff.middleware_uses(root, graph, change.symbols)
-    case = RiskInput(change, imp, graph, dangling, gone, used)
+    existing = [s for s in change.symbols if s not in change.added]
+    angular = gitdiff.angular_imports(graph, existing + [i.id for i in imp.affected], facts)
+    case = RiskInput(change, imp, graph, dangling, gone, used, angular)
     risk = assess(case)
     risk_rows: list[ResultItem] = [
         ResultItem(

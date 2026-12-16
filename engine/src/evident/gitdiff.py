@@ -28,6 +28,7 @@ _TRIVIAL = re.compile(
 )
 _SAFE_DIFF = ["--no-ext-diff", "--no-textconv", "--no-renames", "--no-color", "-U0"]
 NODE_TYPES = frozenset({"route", "model", "middleware"})
+_ANGULAR = "@angular/core"
 MIGRATION = re.compile(r"(^|/)(migrations|alembic/versions)/|\.sql$")
 
 
@@ -521,6 +522,18 @@ def middleware_uses(root: Path, graph: Graph, changed: list[str]) -> list[JSON]:
             if 0 < at[1] <= len(lines) and _USE.search(lines[at[1] - 1]):
                 out[at] = {"symbol": sid, "file": at[0], "line": at[1]}
     return sorted(out.values(), key=lambda m: (m["file"], m["line"]))
+
+
+def angular_imports(graph: Graph, reached: list[str], facts: dict[str, FileFacts]) -> list[str]:
+    """Where the reached code's files import `@angular/core`. Angular templates (`templateUrl`
+    files and inline `template` strings) use such code, and Evident doesn't read them."""
+    files = {s["file"] for s in graph.symbols or [] if s["id"] in set(reached)}
+    out = []
+    for file in sorted(files & facts.keys()):
+        imports = facts[file].raw.get("js", {}).get("imports", [])
+        lines = [i["line"] for i in imports if i["spec"] == _ANGULAR]
+        out += [f"{file}:{n}" for n in lines[:1]]
+    return out
 
 
 def _prefixes(name: str) -> list[str]:

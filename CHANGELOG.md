@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- **Angular templates are reported as not read.** `evident diff` follows an Angular project's TypeScript but not its templates (`templateUrl` files or inline `template` strings), and it didn't say so. When a change reaches a file that imports `@angular/core`, it now says that which templates use the code is unknown (risk rule `unknown-dependents`). A warning only: no template is read, and the impact found is unchanged
+
 ## [0.6.0] - 2026-12-16
 
 The first release on PyPI since 0.3.0. It includes everything under 0.5.0 below, which was never published.

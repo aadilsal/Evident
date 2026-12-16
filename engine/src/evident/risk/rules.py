@@ -31,6 +31,7 @@ class RiskInput:
     dangling: list[JSON]
     removed_routes: list[Node] = field(default_factory=list)  # with base-version evidence
     middleware: list[JSON] = field(default_factory=list)  # changed code in an `app.use(...)` line
+    angular: list[str] = field(default_factory=list)  # `@angular/core` imports in reached files
 
 
 @cache
@@ -207,6 +208,16 @@ def unknown_dependents(x: RiskInput) -> list[Reason]:
                 f"deleted, with no remaining use found: {_names([d['name'] for d in gone])}. "
                 "Code Evident can't read may still use it (lines are in the base version)",
                 tuple(f"{d['file']}:{d['line']}" for d in gone[:SHOWN]),
+            )
+        )
+    if x.angular:
+        out.append(
+            Reason(
+                "unknown-dependents",
+                "MEDIUM",
+                f"this change reaches Angular code in {len(x.angular)} file(s), and Evident "
+                "doesn't read Angular templates: which templates use it is unknown",
+                tuple(x.angular[:SHOWN]),
             )
         )
     return out

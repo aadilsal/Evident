@@ -25,7 +25,7 @@ from typing import Any
 from evident.models import AnalysisError
 from evident.repo import _SAFE_GIT, CLONE_TIMEOUT_S, MAX_REPO_BYTES
 from evident.service.code import read
-from evident.service.comment import NOTHING, render
+from evident.service.comment import FOOTER, NOTHING, render
 from evident.service.github import GitHub, app_jwt
 
 JSON = dict[str, Any]
@@ -215,7 +215,7 @@ def run_pr(job: PrJob, deps: Deps, timeout_s: int) -> str:
     conclusion = "success" if c.risk == "LOW" else "neutral"
     gh.finish_check(job.owner, job.repo, check, conclusion, c.title, c.body)
     if c.worth:
-        gh.put_comment(job.owner, job.repo, job.number, c.body)
+        gh.put_comment(job.owner, job.repo, job.number, f"{c.body}\n{FOOTER}")
         return "commented"
     if gh.our_comment(job.owner, job.repo, job.number) is not None:
         gh.put_comment(job.owner, job.repo, job.number, NOTHING)  # an older finding is gone

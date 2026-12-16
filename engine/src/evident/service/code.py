@@ -15,6 +15,7 @@ JSON = dict[str, Any]
 MAX_FILE = 2 * 1024 * 1024
 TIMEOUT_S = 30
 WIDTH = 80
+LONG = 400  # kept to see what a line does; a comment shows WIDTH of it
 # Values that shouldn't be repeated in a comment, whatever the repository did with them.
 SECRET = re.compile(r"(?i)secret|token|passw|credential|api_?key|private_?key|auth_?key|salt")
 _LITERAL = re.compile(r"""(["'`])(?=[^"'`\s]*\d)(?=[^"'`\s]*[A-Za-z])[A-Za-z0-9+/=_.\-]{20,}\1""")
@@ -63,14 +64,25 @@ def masked(line: str) -> str:
 
 
 def quoted(lines: list[str], at: int) -> str:
-    """Line `at`, joined with the next ones while it only opens a bracket, cut to fit."""
+    """Line `at`, joined with the next ones while it only opens a bracket."""
     text = lines[at - 1].strip() if 0 < at <= len(lines) else ""
     for more in lines[at : at + 3]:
         if not text.endswith(("(", "[", "{")):
             break
         text += more.strip()
-    text = " ".join(masked(text).split())
-    return text if len(text) <= WIDTH else text[: WIDTH - 1].rstrip() + "…"
+    return " ".join(masked(text).split())[:LONG]
+
+
+def clip(text: str, name: str = "") -> str:
+    """The text cut to fit a comment, with `name` still in it."""
+    if len(text) <= WIDTH:
+        return text
+    at = text.find(name) if name else 0
+    if at + len(name) < WIDTH - 1:
+        return text[: WIDTH - 1].rstrip() + "…"
+    start = max(0, at - WIDTH // 2)
+    end = start + WIDTH - 2
+    return "…" + text[start:end].strip() + ("…" if end < len(text) else "")
 
 
 def _value(text: str, name: str) -> tuple[bool, str | None]:
@@ -92,7 +104,8 @@ def read(root: Path, base: str, diff: JSON) -> Code:
     texts: dict[str, list[str]] = {}
     lines: dict[str, str] = {}
     for x in rows:
-        if x.get("type") not in ("affected", "route"):
+        dangling = (x.get("attrs") or {}).get("rule") == "dangling-reference"
+        if x.get("type") not in ("affected", "route") and not dangling:
             continue
         for ref in x.get("evidence") or []:
             file, _, at = str(ref).rpartition(":")

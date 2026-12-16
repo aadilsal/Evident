@@ -1,9 +1,9 @@
 """The PR comment from `evident diff --json`, for a reviewer who didn't write the code (D-015).
 
-What changed, where else it's used, one thing to check, and the risk level with its reasons.
-Everything after that is folded. Only facts from the analysis and lines from the code: no model
-writes any of it. `worth` is False when there's no use outside the PR and nothing to check: the
-App then posts no comment, only the check run."""
+A table of what changed, the specific thing to check with the lines behind it, and the risk level
+with its reasons. Everything after that is folded. Only facts from the analysis and lines from
+the code: no model writes any of it. `worth` is False when there's no use outside the PR and
+nothing specific to check: the App then posts no comment, only the check run."""
 
 from __future__ import annotations
 
@@ -12,10 +12,12 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import quote
 
-from evident.service.code import Code
+from evident.service import uses as use
+from evident.service.code import Code, clip
 
 JSON = dict[str, Any]
 SHOWN = 3
+NODES = 8  # in the path diagram
 LISTED = 100  # places in the folded list; GitHub cuts a comment at 65,536 characters
 NO_CODE = Code()
 RULES_URL = "https://github.com/aadilsal/Evident/blob/main/docs/risk-rules.md"
@@ -39,13 +41,15 @@ FOUND = {
     "database-impact": "this code involves the database",
     "sensitive-service": "this code involves {sensitive}",
 }
-# … or what Evident couldn't do: these follow "Evident".
+# … or what Evident couldn't do.
 LIMITS = {
-    "unknown-path": "couldn't confirm everything that uses this code",
-    "unknown-dependents": "couldn't find what uses {ends}",
-    "truncated-impact": "didn't follow every caller to the end",
-    "low-coverage": "didn't read {unread}",
+    "unknown-path": "some uses couldn't be confirmed",
+    "unknown-dependents": "Evident couldn't find what uses {ends}",
+    "truncated-impact": "callers weren't followed to the end",
+    "low-coverage": "{unread}",
 }
+FOOTER = "<sub>Was this useful? React 👍 or 👎.</sub>"
+LEVELS = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
 IMPORTS = re.compile(r"^\s*(import|from|export)\b|\brequire\(|^[\w$]+,?$")
 DEPLOY = re.compile(r"(?i)docker|compose|procfile|fly\.toml|\.service")
 
@@ -54,7 +58,7 @@ DEPLOY = re.compile(r"(?i)docker|compose|procfile|fly\.toml|\.service")
 class Comment:
     title: str  # what changed, for the check run
     body: str  # markdown
-    worth: bool  # used outside the PR, or something to check
+    worth: bool  # used outside the PR, or something specific to check
     risk: str
 
 
@@ -107,50 +111,81 @@ def _file(x: JSON) -> str:
     return str((x.get("evidence") or [""])[0]).rpartition(":")[0]
 
 
-def _uses(line: str, name: str) -> bool:
-    return bool(re.search(rf"(?<!\w){re.escape(name.split('.')[-1])}(?!\w)", line))
+def _new(x: JSON, code: Code) -> bool:
+    return str(x["message"]).endswith("(new)") and x["id"] not in code.existed
 
 
-def _places(rows: list[JSON], touched: frozenset[str] | set[str], edited: set[str]) -> list[JSON]:
-    """Where the change is used outside the PR, closest first. One function, or one line, is
-    one place, and a file that's only listed for its import isn't one when something in it is."""
+def _constant(x: JSON) -> bool:
+    return str(x.get("message", "")).startswith("binding ")
+
+
+@dataclass(frozen=True)
+class Place:
+    """One use of the change outside the PR."""
+
+    row: JSON
+    target: JSON | None  # the changed code it ends up using
+    how: frozenset[str]  # how it decides something by the change, if it does
+    tier: int  # 0 decides, 1 uses, 2 only prints, formats or returns
+
+    @property
+    def at(self) -> str:
+        return str(self.row["evidence"][0])
+
+    @property
+    def level(self) -> tuple[bool, int, int, int]:
+        return (not _firm(self.row), self.tier, -len(self.how), len(self.row["evidence"]))
+
+
+def _rank(x: JSON, target: JSON | None, code: Code) -> Place:
+    line = code.lines.get(str(x["evidence"][0]), "")
+    if target is None or len(x["evidence"]) > 1 or IMPORTS.search(line):
+        return Place(x, target, frozenset(), 1)
+    how = use.decides(line, _name(target), _constant(target))
+    shown = _constant(target) and use.shows(line, _name(target))
+    return Place(x, target, frozenset(how), 0 if how else 2 if shown else 1)
+
+
+def _places(
+    found: list[Place], touched: frozenset[str] | set[str], edited: set[str]
+) -> list[Place]:
+    """Where the change is used outside the PR, uses that decide something by it first, then the
+    closest. One function, or one line, is one place, and a file that's only listed for its
+    import isn't one when something in it is."""
     out = [
-        x
-        for x in rows
-        if x.get("evidence")
-        and (
-            (x["type"] == "route" and x["id"] not in edited)
-            or (x["type"] == "affected" and _file(x) not in touched)
-        )
+        p
+        for p in found
+        if (p.row["type"] == "route" and p.row["id"] not in edited)
+        or (p.row["type"] == "affected" and _file(p.row) not in touched)
     ]
-    inside = {_file(x) for x in out if not str(x["id"]).startswith("module:")}
-    out = [x for x in out if not (str(x["id"]).startswith("module:") and _file(x) in inside)]
+    inside = {_file(p.row) for p in out if not str(p.row["id"]).startswith("module:")}
+    out = [
+        p for p in out if not (str(p.row["id"]).startswith("module:") and _file(p.row) in inside)
+    ]
     out.sort(
-        key=lambda x: (
-            not _firm(x),
-            len(x["evidence"]),
-            x["type"] != "route",
-            str(x["id"]).startswith(("route:GET", "module:")),
+        key=lambda p: (
+            p.level,
+            p.row["type"] != "route",
+            str(p.row["id"]).startswith(("route:GET", "module:")),
         )
     )
     seen: set[str] = set()
     kept = []
-    for x in out:
-        keys = {str(x["evidence"][0]), f"{_file(x)}#{_name(x)}"}
+    for p in out:
+        keys = {p.at, f"{_file(p.row)}#{_name(p.row)}"}
         if not keys & seen:
-            kept.append(x)
+            kept.append(p)
         seen |= keys
     return kept
 
 
-def _closest(places: list[JSON]) -> list[JSON]:
-    """Three to show, from different files when there's a choice at the same distance."""
-    left, out = list(places), list[JSON]()
+def _first(places: list[Place]) -> list[Place]:
+    """Three to show, from different files when they rank the same."""
+    left, out = list(places), list[Place]()
     while left and len(out) < SHOWN:
-        files = {_file(x) for x in out}
-        level = (_firm(left[0]), len(left[0]["evidence"]))
-        same = [x for x in left if (_firm(x), len(x["evidence"])) == level]
-        pick = next((x for x in same if _file(x) not in files), same[0])
+        files = {_file(p.row) for p in out}
+        same = [p for p in left if p.level == left[0].level]
+        pick = next((p for p in same if _file(p.row) not in files), same[0])
         left.remove(pick)
         out.append(pick)
     return out
@@ -189,9 +224,6 @@ def render(
     # A route the PR edits, or whose handler it edits, is in the diff already.
     edited = {str(x["id"]) for x in changed if str(x["id"]).startswith("route:")}
     edited |= {str(x["id"]) for x in of("route") if _firm(x) and len(x["evidence"]) == 1}
-    places = _places(of("route") + of("affected"), touched, edited)
-    mixed = len({_firm(x) for x in places}) > 1
-    names = {tuple(x["evidence"]): _name(x) for x in of("affected")}
 
     def target(x: JSON) -> JSON | None:
         """The changed code this place ends up using, named in the last line on the way."""
@@ -200,35 +232,38 @@ def render(
         line = code.lines.get(x["evidence"][-1], "")
         if IMPORTS.search(line):  # it may only name the file's other exports
             return None
-        hit = {_name(e): e for e in edits if _uses(line, _name(e))}
+        hit = {_name(e): e for e in edits if use.named(line, _name(e))}
         return next(iter(hit.values())) if len(hit) == 1 else None
 
-    def place(x: JSON) -> str:
-        via = names.get(tuple(x["evidence"][1:])) if len(x["evidence"]) > 1 else None
-        line = code.lines.get(x["evidence"][0])
-        through = f", through {_tick(via)}" if via else ""
+    found = [_rank(x, target(x), code) for x in of("route") + of("affected") if x.get("evidence")]
+    places = _places(found, touched, edited)
+    mixed = len({_firm(p.row) for p in places}) > 1
+    ids = {tuple(x["evidence"]): x for x in of("affected")}
+
+    def place(p: Place) -> str:
+        x = p.row
+        via = ids.get(tuple(x["evidence"][1:])) if len(x["evidence"]) > 1 else None
+        through = f", through {_tick(_name(via))}" if via else ""
         unsure = " (maybe)" if mixed and not _firm(x) else ""
-        return f"- {_tick(_name(x))}{unsure}, {link(x['evidence'][0])}{through}" + (
-            f": {_tick(line)}" if line else ""
+        return f"- {_tick(_name(x))}{unsure}, {link(p.at)}{through}" + quoted(p.at, via or p.target)
+
+    def quoted(ref: str, names: JSON | None) -> str:
+        line = code.lines.get(ref)
+        return (
+            f": {_tick(clip(line, _name(names).split('.')[-1] if names else ''))}" if line else ""
         )
 
-    # 1. What changed
+    # 1. What changed, as a table
     uses: dict[str, int] = {}
-    for x in places:
-        if (hit := target(x)) is not None:
-            uses[hit["id"]] = uses.get(hit["id"], 0) + 1
+    for p in places:
+        if p.target is not None:
+            uses[p.target["id"]] = uses.get(p.target["id"], 0) + 1
     title = _headline(edits, gone, deleted, models, edited, rules, code, uses, risk)
-    out = [f"### {title}", ""]
+    items = _items(
+        edits, gone, deleted, models, edited, rules, code, places, of("unknown"), of("hub"), link
+    )
+    out = _table(items, risk) or [f"{title}.", ""]
 
-    # 2. Where else it's used
-    if places:
-        firm = [x for x in places if _firm(x)]
-        n = len(firm or places)
-        said = "Used" if firm else "May be used"
-        maybe = f", and maybe in {len(places) - n} more" if len(places) > n else ""
-        which = ". The closest three:" if len(places) > SHOWN else ":"
-        out.append(f"{said} outside this PR in {_plural(n, 'place')}{maybe}{which}")
-        out += ["", *map(place, _closest(places)), ""]
     wide = of("hub")
     if wide:  # the engine counts these callers and doesn't list them
         at = [e for x in rules.get("truncated-impact", []) for e in x.get("evidence") or []]
@@ -236,42 +271,47 @@ def render(
             count = re.search(r": (\d+) callers", str(x["message"]))
             where = next((f" ({link(e)})" for e in at if e.startswith(f"{_file(x)}:")), "")
             out.append(
-                f"{'It also' if places else 'This change'} reaches {_tick(_name(x))}{where}, which "
+                f"This change reaches {_tick(_name(x))}{where}, which "
                 f"has {count[1] if count else 'many'} callers. That's too many for Evident to list."
             )
         out.append("")
 
-    # 3. One thing to check
-    check = _check(gone, deleted, models, schemaless, rules, link)
-    if not check:
-        pairs = [(x, target(x)) for x in _closest(places)]
-        first, hit = next((p for p in pairs if p[1] is not None), (None, None))
-        if first is not None and hit is not None:
-            old, new = code.values.get(hit["id"], (None, None))
-            what = (
-                f"is still right when {_said(hit)} is {_tick(new)} instead of {_tick(old)}"
-                if old and new and old != new
-                else f"still works with the changed {_said(hit)}"
-            )
-            check = f"{_tick(_name(first))} {what} ({link(first['evidence'][0])})"
+    # 2. Something specific to check, or else where it's used
+    check, behind = _check(gone, rules, places, code)
+    shown = _first(behind or places)
+    lines = [place(p) for p in shown]
+    if "dangling-reference" in rules and not gone:
+        refs = list(dict.fromkeys(rules["dangling-reference"][0].get("evidence") or []))[:SHOWN]
+        lines = [f"- {link(e)}{quoted(e, None)}" for e in refs]
+    specific = bool(check)
+    if not check and edited:
+        check = _clients(edited)
     if check:
         out += [f"**Check:** {check}.", ""]
+    if places and not behind and not ("dangling-reference" in rules and not gone):
+        sure = [p for p in places if _firm(p.row)]
+        n = len(sure or places)
+        said = "Used" if sure else "May be used"
+        maybe = f", and maybe in {len(places) - n} more" if len(places) > n else ""
+        which = ". Look at these first:" if len(places) > SHOWN else ":"
+        out += [f"{said} outside this PR in {_plural(n, 'place')}{maybe}{which}", ""]
+    out += [*lines, ""]
 
-    # 4. The level, with every reason
+    # 3. The level, with every reason
     routes = {str(x["id"]) for x in of("route") if _firm(x)} | edited
-    out += [
-        f"**Risk: {risk}.** {_reasons(risk, rules, len(routes), of('command'), of('unknown'))}",
-        "",
-    ]
+    out += [*_reasons(risk, rules, len(routes), of("command"), of("unknown")), ""]
 
-    # 5. Folded: the rest
+    # 4. Folded: the rest
     if len(places) > SHOWN:
-        listed = [place(x) for x in places[:LISTED]]
+        listed = [place(p) for p in places[:LISTED]]
         if len(places) > LISTED:
             listed.append(f"- {len(places) - LISTED} more aren't listed here")
         out += _fold(f"All {len(places)} places", listed)
-    limits = _limits(of("unknown"), of("external"), rules, link)
-    if unsure := sum(not _firm(x) for x in places):
+    if places:
+        out += _fold("Path", _path(shown, places, ids))
+    limits = _unsettled(models, deleted, schemaless, rules)
+    limits += _limits(of("unknown"), of("external"), rules, link)
+    if unsure := sum(not _firm(p.row) for p in places):
         them = "it" if unsure == 1 else "them"
         limits.insert(
             0,
@@ -293,7 +333,7 @@ def render(
         lines += ["", f"[What each rule means]({RULES_URL})"]
         out += _fold("The rules behind the risk level", lines)
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
-    return Comment(title.replace("`", "")[:250], body, bool(places or wide or check), risk)
+    return Comment(title.replace("`", "")[:250], body, bool(places or wide or specific), risk)
 
 
 def _fold(title: str, lines: list[str]) -> list[str]:
@@ -324,9 +364,6 @@ def _headline(
     if "dangling-reference" in rules:
         return f"Removes {_tick(_dangling(rules))}, which other code still uses"
 
-    def new(x: JSON) -> bool:
-        return str(x["message"]).endswith("(new)") and x["id"] not in code.existed
-
     ids = [str(x["id"]) for x in edits]  # a method says more than its class
     edits = [x for x in edits if not any(i.startswith(f"{x['id']}.") for i in ids)]
     edits.sort(key=lambda x: (-uses.get(x["id"], 0), x["id"] not in code.values))
@@ -336,8 +373,8 @@ def _headline(
         value = f" ({_tick(old)} → {_tick(now)})" if old and now and old != now else ""
         return ("the " if _name(x) == "default" else "") + _said(x) + value
 
-    was = [x for x in edits if not new(x)]
-    added = [x for x in edits if new(x)]
+    was = [x for x in edits if not _new(x, code)]
+    added = [x for x in edits if _new(x, code)]
     if edits:
         shown = was or added
         files = list(dict.fromkeys(_tick(_short(_file(x))) for x in shown))
@@ -379,35 +416,223 @@ def _dangling(rules: dict[str, list[JSON]]) -> str:
 
 
 def _check(
-    gone: list[JSON],
-    deleted: list[str],
-    models: list[str],
-    schemaless: frozenset[str],
-    rules: dict[str, list[JSON]],
-    link: Any,
-) -> str:
-    """What follows by logic from a removal or a changed model."""
+    gone: list[JSON], rules: dict[str, list[JSON]], places: list[Place], code: Code
+) -> tuple[str, list[Place]]:
+    """What follows by logic from this change, with the places it's about. Empty when nothing
+    specific does: a general "still works" tells a reviewer nothing."""
     if gone:
-        return f"nothing still calls {_tick(str(gone[0]['id'])[6:])}, which this PR removes"
+        return f"nothing still calls {_tick(str(gone[0]['id'])[6:])}, which this PR removes", []
     if "dangling-reference" in rules:
-        at = rules["dangling-reference"][0].get("evidence") or []
-        where = f" at {link(at[0])}" if at else ""
-        return f"the code that still uses {_tick(_dangling(rules))}{where}, or put it back"
+        return f"this code still uses {_tick(_dangling(rules))}, which this PR removes", []
+    for p in places:
+        x = p.target
+        if x is None or p.tier or not _constant(x) or not _firm(p.row):
+            continue
+        old, new = code.values.get(x["id"], (None, None))
+        if not old or not new or old == new:
+            continue
+        name = _name(x)
+        behind = [q for q in places if q.target is x and not q.tier and _firm(q.row)]
+
+        def lasting(q: Place, name: str = name) -> bool:
+            line = code.lines.get(q.at, "")
+            return use.equality(line, name) and use.kept(line, _file(q.row), _name(q.row))
+
+        if kept := [q for q in behind if lasting(q)]:
+            return (
+                f"anything cached or stored with {_tick(name)} {_tick(old)} won't match "
+                f"{_tick(new)}, so it won't be reused after this change",
+                kept,
+            )
+        if use.COMPARE in p.how:
+            does = "compares against"
+        else:
+            does = "looks something up by" if use.LOOKUP in p.how else "branches on"
+        return f"this code {does} {_tick(name)}, now {_tick(new)} instead of {_tick(old)}", behind
+    return "", []
+
+
+def _clients(edited: set[str]) -> str:
+    names = [_tick(r[6:]) for r in sorted(edited)]
+    if len(names) > SHOWN:
+        names = [*names[: SHOWN - 1], f"{len(names) - SHOWN + 1} other routes"]
+    return f"the clients of {_and(names)}. This PR changes the code behind " + (
+        "it" if len(edited) == 1 else "them"
+    )
+
+
+def _unsettled(
+    models: list[str], deleted: list[str], schemaless: frozenset[str], rules: dict[str, list[JSON]]
+) -> list[str]:
+    out = []
     migrated = any("migration(s) changed" in x["message"] for x in rules.get("database-impact", []))
     needs = [m for m in models if m not in schemaless]
     if needs and not migrated:
-        return (
-            f"whether {_tick(needs[0][6:])} needs a migration. "
-            "The model changed, and this PR has no migration"
+        names = _and([_tick(m[6:]) for m in needs])
+        out.append(
+            f"{names} changed, and this PR has no migration. Evident can't tell if it needs one."
         )
     if deleted and any(
         "deleted, with no" in x["message"] for x in rules.get("unknown-dependents", [])
     ):
-        return (
-            f"nothing still needs {_tick(deleted[0])}, which this PR deletes. "
-            "Evident found no use of it"
+        out.append(
+            f"This PR deletes {_tick(deleted[0])}. Evident found no use of it, but one may exist."
         )
-    return ""
+    return out
+
+
+@dataclass(frozen=True)
+class Item:
+    """One row of the table."""
+
+    what: str
+    value: str
+    used: str
+
+
+def _items(
+    edits: list[JSON],
+    gone: list[JSON],
+    deleted: list[str],
+    models: list[str],
+    edited: set[str],
+    rules: dict[str, list[JSON]],
+    code: Code,
+    places: list[Place],
+    unknown: list[JSON],
+    hubs: list[JSON],
+    link: Any,
+) -> list[Item]:
+    """Every changed item, the ones a reviewer should see first on top."""
+    out = [Item(f"{_tick(str(x['id'])[6:])} (route removed)", "", "not known") for x in gone]
+    for x in rules.get("dangling-reference", []):
+        n = len(set(x.get("evidence") or []))
+        name = _tick(_dangling({"dangling-reference": [x]}))
+        out.append(Item(f"{name} (removed)", "", _plural(n, "place") if n else "yes"))
+    wide = {x["id"]: re.search(r": (\d+) callers", str(x["message"])) for x in hubs}
+    vague = any(p.target is None for p in places)
+    new = {x["id"] for x in edits if _new(x, code)}
+    unused = new | {x["id"] for x in unknown if x["attrs"]["reason"] == "unknown-dependents"}
+    ids = [str(x["id"]) for x in edits]
+
+    def used(x: JSON) -> tuple[int, int, str]:
+        mine = [p for p in places if p.target is x]
+        sure = sum(_firm(p.row) for p in mine)
+        maybe = len(mine) - sure
+        if x["id"] in wide:
+            many = wide[x["id"]]
+            return 0, -999, f"{many[1]} callers" if many else "many callers"
+        if sure:
+            said = ("at least " if vague else "") + _plural(sure, "place")
+            said += f", maybe {maybe} more" if maybe else ""
+        elif maybe:
+            said = f"maybe {_plural(maybe, 'place')}"
+        elif vague:
+            said = "not sure"
+        elif x["id"] in unused:
+            said = "none found"
+        else:  # the engine names changed code nothing uses, so this is used somewhere it changed
+            said = "in files this PR changes"
+        return -sum(not p.tier for p in mine), -len(mine), said
+
+    rows = []
+    for x in edits:
+        if any(i.startswith(f"{x['id']}.") for i in ids):  # a method says more than its class
+            continue
+        old, now = code.values.get(x["id"], (None, None))
+        value = f"{_tick(old)} → {_tick(now)}" if old and now and old != now else ""
+        ref = (x.get("evidence") or [""])[0]
+        where = link(ref).replace(f":{ref.rpartition(':')[2].split('-')[0]}]", "]") if ref else ""
+        what = (
+            _said(x)
+            + (f" in {where or _tick(_short(_file(x)))}")
+            + (" (new)" if x["id"] in new else "")
+        )
+        decisive, count, said = used(x)
+        rows.append(((x["id"] in new, decisive, count, not value), Item(what, value, said)))
+    rows.sort(key=lambda r: r[0])
+    top = [i for k, i in rows if not k[0] and k[2]]
+    quiet = [i for k, i in rows if not k[0] and not k[2]]
+    names = {_name(x) for x in edits}
+    out += top
+    out += [Item(f"{_tick(m[6:])} (model)", "", "not sure") for m in models if m[6:] not in names]
+    out += [Item(f"{_tick(r[6:])} (route)", "", "not known") for r in sorted(edited)]
+    none = any("deleted, with no" in x["message"] for x in rules.get("unknown-dependents", []))
+    out += quiet
+    out += [
+        Item(f"{_tick(d)} (deleted)", "", "none found" if none else "not sure") for d in deleted
+    ]
+    return out + [i for k, i in rows if k[0]]
+
+
+def _table(items: list[Item], risk: str) -> list[str]:
+    """The level is the whole PR's: Evident doesn't rate single items."""
+    if not items:
+        return []
+    shown = items[:SHOWN]
+    valued = any(i.value for i in shown)
+    head = ["Changed", *(["Value"] if valued else []), "Used elsewhere", "Risk (whole PR)"]
+    out = ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
+    for i in shown:
+        cells = [i.what, *([i.value or "-"] if valued else []), i.used, risk]
+        out.append("| " + " | ".join(re.sub(r"(?<!\\)\|", r"\\|", c) for c in cells) + " |")
+    out.append("")
+    if rest := len(items) - len(shown):
+        out += [f"{_plural(rest, 'more changed item')} not shown.", ""]
+    return out
+
+
+def _path(shown: list[Place], places: list[Place], ids: dict[tuple[str, ...], JSON]) -> list[str]:
+    """The evidence as a diagram: from the changed code to the places above and their callers."""
+    nodes: dict[str, str] = {}
+    edges: dict[tuple[str, str], str] = {}
+
+    def text(said: str) -> str:
+        said = re.sub(r"[`\r\n]", "'", said).replace("#", "#35;").replace('"', "#quot;")
+        return '"' + said.replace("<", "#lt;").replace(">", "#gt;") + '"'
+
+    def steps(p: Place) -> list[tuple[str, str, str, bool]]:
+        """Each caller on the way out: its key, its name, the line it uses the last one on."""
+        chain = [str(e) for e in p.row["evidence"]]
+        out = []
+        for i in range(len(chain) - 1, -1, -1):
+            row = p.row if i == 0 else ids.get(tuple(chain[i:]))
+            file = chain[i].rpartition(":")[0]
+            key, name = (str(row["id"]), _name(row)) if row else (file, _short(file))
+            out.append((key, name, chain[i], _firm(row or p.row)))
+        return out
+
+    def add(p: Place) -> None:
+        root = str(p.target["id"]) if p.target else "changed"
+        way = steps(p)
+        if len(nodes) + len({k for k in (root, *(w[0] for w in way)) if k not in nodes}) > NODES:
+            return
+        nodes.setdefault(root, f"{_name(p.target)} (changed)" if p.target else "the changed code")
+        last = root
+        for key, name, ref, sure in way:
+            nodes.setdefault(key, name)
+            if key != last:
+                file, _, at = ref.rpartition(":")
+                where = text(f"{_short(file)}:{at.split('-')[0]}")
+                edges.setdefault((last, key), f"{'-->' if sure else '-.->'}|{where}|")
+            last = key
+
+    for p in shown:
+        add(p)
+    for p in sorted(places, key=lambda p: len(p.row["evidence"])):  # who calls those
+        rest = ids.get(tuple(p.row["evidence"][1:]))
+        if rest is not None and str(rest["id"]) in nodes:
+            add(p)
+    if not nodes:
+        return ["The way to these places is too long to draw."]
+    number = {key: f"n{i}" for i, key in enumerate(nodes, 1)}
+    return [
+        "```mermaid",
+        "flowchart TD",
+        *(f"  {number[k]}[{text(v)}]" for k, v in nodes.items()),
+        *(f"  {number[a]} {how} {number[b]}" for (a, b), how in edges.items()),
+        "```",
+    ]
 
 
 def _reasons(
@@ -416,17 +641,17 @@ def _reasons(
     routes: int,
     commands: list[JSON],
     unknown: list[JSON],
-) -> str:
-    """Every reason the rules gave, in one sentence."""
+) -> list[str]:
+    """The main reason in a sentence, then the others as phrases."""
     if risk == "LOW":
-        return "No existing code that runs changed."
+        return ["**Risk: LOW.** No existing code that runs changed."]
     scripts = "importing or running "
     ran = dict.fromkeys(str(x["id"]).split(":", 1)[1] for x in commands)
     run = sorted(ran, key=lambda c: (c.startswith(scripts), bool(DEPLOY.search(c))))
-    may = bool(commands) and not any(_firm(x) for x in commands)
+    may = "may " if commands and not any(_firm(x) for x in commands) else ""
     command = _tick(run[0].removeprefix(scripts)) if run else "a command or script"
     if len(run) > 1:
-        command = f"{len(run)} commands or scripts, such as {command},"
+        command = f"{len(run)} commands or scripts"
     kinds = {"auth": "login", "payments": "payments"}
     paths = " ".join(str(x["message"]) for x in rules.get("sensitive-service", []))
     sensitive = [word for kind, word in kinds.items() if f"{kind} code path" in paths]
@@ -435,24 +660,27 @@ def _reasons(
     unread = len([f for f in files if not TEST.search(f)]) + more
     fill = {
         "routes": f"{routes} routes run" if routes != 1 else "1 route runs",
-        "commands": f"{command} {'may run' if may else 'runs' if len(run) < 2 else 'run'}",
+        "commands": f"{command} {may}{'run' if may or len(run) > 1 else 'runs'}",
         "ends": "part of this code"
         if not ends
         else ends[0] + (f" and {_plural(len(ends) - 1, 'other name')}" if len(ends) > 1 else ""),
         "sensitive": _and(sensitive or ["a sensitive service"]),
-        "unread": _plural(unread, "changed file") if unread else "every change in this PR",
+        "unread": f"{_plural(unread, 'changed file')} {'was' if unread == 1 else 'were'}n't read"
+        if unread
+        else "part of this change wasn't analysed",
     }
-    fired = {r for r, xs in rules.items() if any(x["attrs"].get("level") != "INFO" for x in xs)}
-    facts = [text.format(**fill) for r, text in FOUND.items() if r in fired]
-    limits = [text.format(**fill) for r, text in LIMITS.items() if r in fired]
-    if limits:
-        facts.append(f"Evident {_and(limits)}")
-    if not facts:
-        return "The check run has the details."
-    said = facts[0] if len(facts) == 1 else ", ".join(facts[:-1]) + ", and " + facts[-1]
-    first, *rest = said.split("this code")  # named once, then "it"
-    said = first + ("this code" + "it".join(rest) if rest else "")
-    return said[0].upper() + said[1:] + "."
+    level: dict[str, int] = {}
+    for rule, xs in rules.items():
+        ranks = [LEVELS.get(x["attrs"].get("level", risk), 9) for x in xs]
+        level[rule] = min(ranks)
+    order = [r for r in (*FOUND, *LIMITS) if level.get(r, 9) < LEVELS["LOW"]]
+    order.sort(key=lambda r: level[r])
+    said = [{**FOUND, **LIMITS}[r].format(**fill) for r in order]
+    if not said:
+        return [f"**Risk: {risk}.** The check run has the details."]
+    if len(said) == 1:
+        return [f"**Risk: {risk}**, because {said[0]}."]
+    return [f"**Risk: {risk}**, mainly because {said[0]}.", "", f"Also: {' · '.join(said[1:])}"]
 
 
 def _unread(rules: dict[str, list[JSON]]) -> tuple[list[str], int]:

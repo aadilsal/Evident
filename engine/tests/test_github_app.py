@@ -20,8 +20,8 @@ from evident.models import AnalysisError
 from evident.risk import rules
 from evident.service.api import create_app
 from evident.service.broker import MemoryBroker
-from evident.service.code import Code, quoted, read
-from evident.service.comment import FOUND, LIMITS, NOTHING, render
+from evident.service.code import Code, clip, quoted, read
+from evident.service.comment import FOOTER, FOUND, LIMITS, NOTHING, render
 from evident.service.config import Settings
 from evident.service.github import MARKER, GitHub, app_jwt, verify_signature
 from evident.service.pr import (
@@ -36,6 +36,7 @@ from evident.service.pr import (
     run_pr,
 )
 from evident.service.store import MemoryStore
+from evident.service.uses import decides
 
 from .graph_helpers import git_repo
 
@@ -272,6 +273,7 @@ def test_a_pr_that_reaches_code_beyond_its_diff_gets_a_check_and_a_comment(tmp_p
     title = "Changes total in lib/price.js"
     assert ("done", ("neutral", title)) in gh.calls
     assert gh.body is not None and "GET /api/cart" in gh.body
+    assert gh.body.endswith(FOOTER) and FOOTER not in gh.summary  # a check run has no reactions
     assert "router.get('/cart', (req, res) => res.json({ total: total([]) }));`" in gh.body
     assert f"https://github.com/acme/shop/blob/{head}/routes/cart.js#L4)" in gh.body
     assert not list(tmp_path.parent.glob("evident-pr-*"))  # nothing of the repo is kept
@@ -375,11 +377,12 @@ def test_only_callers_outside_the_changed_files_are_named() -> None:
     assert c.worth
     assert c.title == "Changes _plural in svc/comment.py"
     at = f"[svc/pr.py:175](https://github.com/acme/shop/blob/{SHA_B}/svc/pr.py#L175)"
+    where = f"[svc/comment.py](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L36)"
     assert _visible(c.body) == (
-        "### Changes `_plural` in `svc/comment.py`\n\n"
+        "| Changed | Used elsewhere | Risk (whole PR) |\n| --- | --- | --- |\n"
+        f"| `_plural` in {where} | 1 place | MEDIUM |\n\n"
         "Used outside this PR in 1 place:\n\n"
         f"- `run_pr`, {at}, through `render`: `c = render(diff, repo)`\n\n"
-        f"**Check:** `run_pr` still works with the changed `_plural` ({at}).\n\n"
         "**Risk: MEDIUM.** The check run has the details.\n\n"
     )
 
@@ -398,7 +401,7 @@ def test_a_file_the_pr_changes_isnt_outside_it() -> None:
     assert not render(_helper_pr("run_pr"), "acme/shop", SHA_B, code=code).worth
 
 
-def test_the_closest_three_are_shown_and_the_rest_is_folded() -> None:
+def test_three_places_are_shown_and_the_rest_is_folded() -> None:
     diff = _routes("POST /checkout", "GET /orders/:id", "GET /orders")
     diff["results"] += [
         {
@@ -412,7 +415,7 @@ def test_the_closest_three_are_shown_and_the_rest_is_folded() -> None:
     ]
     c = render(diff, "acme/shop", SHA_B)
     shown, _, folded = c.body.partition("<details>")
-    assert "Used outside this PR in 4 places, and maybe in 1 more. The closest three:" in shown
+    assert "Used outside this PR in 4 places, and maybe in 1 more. Look at these first:" in shown
     items = [x.split("`")[1] for x in shown.split("\n") if x.startswith("- ")]
     assert items == ["near", "POST /checkout", "GET /orders/:id"]
     assert "<summary>All 5 places</summary>" in folded
@@ -458,53 +461,128 @@ def test_files_evident_cant_read_alone_post_no_comment() -> None:
     assert "- `pyproject.toml`: not read (build file)." in limits
     assert "- 2 more changed files not read." in limits
     assert "__fixtures__" not in limits
-    assert "Evident didn't read 6 changed files." in _visible(c.body)
+    assert "because 6 changed files weren't read." in _visible(c.body)
 
 
-def _constant(name: str, old: str, new: str) -> str:
-    sid = f"sym:app/__init__.py#{name}"
-    rows = [
-        {"type": "changed", "id": sid, "message": f"binding {name} (new)", "evidence": ["x:1"]},
-        {
-            "type": "affected",
-            "id": "sym:app/cli.py#parser",
-            "message": "parser",
-            "evidence": ["app/cli.py:7"],
-            "attrs": {"confidence": "high"},
-        },
+def _constant(*uses: tuple[str, str, str], values: tuple[str, str] | None = None) -> str:
+    """The visible part when VERSION changes and each (function, file, line) uses it."""
+    sid = "sym:app/__init__.py#VERSION"
+    rows: list[dict[str, Any]] = [
+        {"type": "changed", "id": sid, "message": "binding VERSION", "evidence": ["app/v.py:1"]}
     ]
-    code = Code({"app/cli.py:7": f"version={name}"}, {sid: (old, new)}, frozenset({sid}))
+    lines = {}
+    for i, (name, file, line) in enumerate(uses, 1):
+        lines[f"{file}:{i}"] = line
+        rows.append(
+            {
+                "type": "affected",
+                "id": f"sym:{file}#{name}",
+                "message": name,
+                "evidence": [f"{file}:{i}"],
+                "attrs": {"confidence": "high"},
+            }
+        )
+    code = Code(lines, {sid: values or ('"0.6.0"', '"0.6.1"')}, frozenset({sid}))
     diff = {"query": {"risk": "MEDIUM"}, "results": rows}
     return _visible(render(diff, "acme/shop", SHA_B, code=code).body)
 
 
+def _shown(body: str) -> list[str]:
+    return [x.split("`")[1] for x in body.split("\n") if x.startswith("- ")]
+
+
 def test_a_constant_shows_its_old_and_new_value() -> None:
-    body = _constant("VERSION", '"0.6.0"', '"0.6.1"')
-    assert body.startswith('### Changes `VERSION` (`"0.6.0"` → `"0.6.1"`) in `app/__init__.py`\n')
-    assert '`parser` is still right when `VERSION` is `"0.6.1"` instead of `"0.6.0"`' in body
+    body = _constant(("parser", "app/cli.py", "version=VERSION"))
+    assert "| Changed | Value | Used elsewhere | Risk (whole PR) |" in body
+    assert '| `"0.6.0"` → `"0.6.1"` | 1 place | MEDIUM |' in body
+    assert "**Check:**" not in body  # nothing is decided by it
+
+
+PRINTED = [
+    ("to_dict", "app/a.py", '"version": VERSION,'),
+    ("parser", "app/b.py", 'f"evident {VERSION}"'),
+    ("say", "app/c.py", "print(VERSION)"),
+    ("get", "app/d.py", "return VERSION"),
+]
+
+
+def test_uses_that_decide_something_come_before_uses_that_print() -> None:
+    body = _constant(
+        *PRINTED,
+        ("load", "app/cache.py", "return graph if graph.version == VERSION else None"),
+        ("submit", "app/api.py", "if store.get_graph(sha, VERSION) is not None:"),
+    )
+    assert _shown(body) == ["load", "submit"]
+    assert (
+        '**Check:** anything cached or stored with `VERSION` `"0.6.0"` won\'t match `"0.6.1"`, '
+        "so it won't be reused after this change." in body
+    )
+    body = _constant(*PRINTED, ("build", "app/e.py", "start(VERSION)"))
+    assert _shown(body)[0] == "build" and "**Check:**" not in body
+
+
+@pytest.mark.parametrize(
+    ("line", "said"),
+    [
+        ("if retries > VERSION:", "compares against"),
+        ("plan = PLANS[VERSION]", "looks something up by"),
+        ("if VERSION:", "branches on"),
+    ],
+)
+def test_the_check_says_what_the_code_does_with_the_value(line: str, said: str) -> None:
+    body = _constant(("f", "app/f.py", line), values=("5", "50"))
+    assert f"**Check:** this code {said} `VERSION`, now `50` instead of `5`." in body
+
+
+@pytest.mark.parametrize(
+    ("line", "constant", "how"),
+    [
+        ("if raw.get('v') != X:", True, {"compare", "branch"}),
+        ("return g if g.v == X else None", True, {"compare", "branch"}),
+        ("if (a) return b(X);", True, set()),
+        ("while (n < X) {", True, {"compare", "branch"}),
+        ("const y = X ? 1 : 2;", True, {"branch"}),
+        ("cache.set(X, value)", True, {"lookup"}),
+        ("os.getenv(X)", True, {"lookup"}),
+        ("app.get(X, handler)", True, set()),
+        ("map.set(X, value)", True, set()),
+        ("for rule in X:", True, set()),
+        ("[rule(x) for rule in X]", True, set()),
+        ("const f = () => X", True, set()),
+        ("return <X />", True, set()),
+        ("items: List<X>", True, set()),
+        ("print('if X == 1')", True, set()),
+        ("if X_MAX == 1:", True, set()),
+        ("if X(a) > 3:", False, {"compare", "branch"}),
+        ("store.get(X(a))", False, set()),
+    ],
+)
+def test_how_a_line_uses_a_name(line: str, constant: bool, how: set[str]) -> None:
+    assert decides(line, "X", constant) == how
 
 
 def _reasons(level: str, *fired: str) -> str:
     diff = _helper_pr("run_pr")
     diff["query"]["risk"] = level
     for rule in fired:
-        attrs = {"rule": rule, "level": "INFO" if rule == "blast-radius" else "MEDIUM"}
+        raised = "HIGH" if rule == "removed-route" else "MEDIUM"
+        attrs = {"rule": rule, "level": "INFO" if rule == "blast-radius" else raised}
         diff["results"].append({"type": "risk", "message": rule, "evidence": [], "attrs": attrs})
-    return next(x for x in render(diff, "acme/shop", SHA_B).body.split("\n") if "Risk:" in x)
+    return "**Risk" + _visible(render(diff, "acme/shop", SHA_B).body).split("**Risk")[1].strip()
 
 
-def test_the_risk_line_gives_every_reason_in_plain_words() -> None:
+def test_the_risk_line_gives_the_main_reason_then_the_others() -> None:
     assert _reasons("MEDIUM", "unknown-dependents", "blast-radius") == (
-        "**Risk: MEDIUM.** Evident couldn't find what uses `WorkerSettings`."
+        "**Risk: MEDIUM**, because Evident couldn't find what uses `WorkerSettings`."
     )
-    assert _reasons("HIGH", "removed-route", "unknown-path", "low-coverage") == (
-        "**Risk: HIGH.** This PR removes a route, and Evident couldn't confirm everything that "
-        "uses this code and didn't read every change in this PR."
+    assert _reasons("HIGH", "low-coverage", "startup-impact", "unknown-path", "removed-route") == (
+        "**Risk: HIGH**, mainly because this PR removes a route.\n\n"
+        "Also: this code runs when the app starts · some uses couldn't be confirmed · "
+        "part of this change wasn't analysed"
     )
     assert _reasons("LOW") == "**Risk: LOW.** No existing code that runs changed."
     everything = _reasons("MEDIUM", *FOUND, *LIMITS)
-    assert " more" not in everything and "{" not in everything
-    assert everything.count("this code") == 1
+    assert "{" not in everything and everything.count(" · ") == len(FOUND) + len(LIMITS) - 2
 
 
 BANNED = re.compile(
@@ -557,7 +635,40 @@ def test_a_removed_function_still_used_is_the_thing_to_check() -> None:
     c = render(diff, "acme/shop", SHA_B)
     assert c.worth
     assert c.title == "Removes legacy_fee, which other code still uses"
-    assert "**Check:** the code that still uses `legacy_fee` at [lib/checkout.js:9](" in c.body
+    assert "**Check:** this code still uses `legacy_fee`, which this PR removes." in c.body
+    assert "\n- [lib/checkout.js:9](" in _visible(c.body)
+    assert "| `legacy_fee` (removed) | 1 place | HIGH |" in c.body
+
+
+def test_a_changed_route_names_its_clients_but_posts_nothing_alone() -> None:
+    c = render(QUIET, "acme/shop", SHA_B)
+    assert "**Check:** the clients of `GET /a`. This PR changes the code behind it." in c.body
+    assert not c.worth  # the diff already shows it
+
+
+def test_the_table_has_three_rows_and_cells_stay_cells() -> None:
+    diff = _helper_pr("run_pr")
+    for name in ("a|b", "c", "d"):
+        row = {"type": "changed", "id": f"sym:x.py#{name}", "message": name, "evidence": ["x.py:1"]}
+        diff["results"].append(row)
+    body = _visible(render(diff, "acme/shop", SHA_B).body)
+    assert sum(x.startswith("| `") for x in body.split("\n")) == 3
+    assert "1 more changed item not shown." in body
+    assert "`a\\|b`" in body
+
+
+def test_the_path_follows_the_evidence_and_stays_small() -> None:
+    body = render(_helper_pr("render", "run_pr"), "acme/shop", SHA_B).body
+    path = body.split("<summary>Path</summary>")[1].split("</details>")[0]
+    assert path.strip() == (
+        "```mermaid\nflowchart TD\n"
+        '  n1["_plural (changed)"]\n  n2["render"]\n  n3["run_pr"]\n'
+        '  n1 -->|"svc/comment.py:176"| n2\n  n2 -->|"svc/pr.py:175"| n3\n```'
+    )
+    many = render(_routes(*(f'GET /{i}"]' for i in range(20))), "acme/shop", SHA_B).body
+    path = many.split("<summary>Path</summary>")[1].split("</details>")[0]
+    assert len(re.findall(r"(?m)^  n\d+\[", path)) <= 8
+    assert 'GET /0#quot;]"]' in path  # a name can't end its label
 
 
 def test_a_document_store_model_asks_for_no_migration() -> None:
@@ -633,7 +744,9 @@ def test_a_link_in_the_repository_is_never_followed(tmp_path: Path) -> None:
 
 
 def test_a_long_line_is_cut() -> None:
-    assert len(quoted(["x" * 30 + " " + "y" * 300], 1)) == 80
+    line = "x" * 30 + " " + "y" * 300
+    assert quoted([line], 1) == line and len(clip(line)) == 80
+    assert "NAME" in clip(line + " NAME", "NAME") and len(clip(line + " NAME", "NAME")) <= 80
 
 
 def test_the_comment_carries_a_marker_and_the_check_never_fails() -> None:

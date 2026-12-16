@@ -20,7 +20,8 @@ from evident.models import AnalysisError
 from evident.risk import rules
 from evident.service.api import create_app
 from evident.service.broker import MemoryBroker
-from evident.service.comment import NOTHING, RAISED, render
+from evident.service.code import Code, clip, quoted, read
+from evident.service.comment import FOOTER, FOUND, LIMITS, NOTHING, render
 from evident.service.config import Settings
 from evident.service.github import MARKER, GitHub, app_jwt, verify_signature
 from evident.service.pr import (
@@ -35,6 +36,7 @@ from evident.service.pr import (
     run_pr,
 )
 from evident.service.store import MemoryStore
+from evident.service.uses import decides
 
 from .graph_helpers import git_repo
 
@@ -227,19 +229,10 @@ BASE = {
 }
 
 
-def _shop(tmp_path: Path) -> tuple[Path, str, str]:
+def _repo(tmp_path: Path, files: dict[str, str], changes: dict[str, str]) -> tuple[Path, str, str]:
     base, head = tmp_path / "base", tmp_path / "head"
-    for root, files in (
-        (base, BASE),
-        (
-            head,
-            {
-                **BASE,
-                "lib/price.js": BASE["lib/price.js"].replace("items.length", "items.length * 2"),
-            },
-        ),
-    ):
-        for name, text in files.items():
+    for root, tree in ((base, files), (head, {**files, **changes})):
+        for name, text in tree.items():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_text(text, encoding="utf-8", newline="\n")
     repo = git_repo(tmp_path / "shop", base, head)
@@ -251,6 +244,11 @@ def _shop(tmp_path: Path) -> tuple[Path, str, str]:
         return out.stdout.strip()
 
     return repo, rev("HEAD~1"), rev("HEAD")
+
+
+def _shop(tmp_path: Path) -> tuple[Path, str, str]:
+    price = BASE["lib/price.js"].replace("items.length", "items.length * 2")
+    return _repo(tmp_path, BASE, {"lib/price.js": price})
 
 
 def _deps(gh: FakeGitHub, source: Path, **over: Any) -> Deps:
@@ -268,12 +266,95 @@ def test_a_pr_that_reaches_code_beyond_its_diff_gets_a_check_and_a_comment(tmp_p
     job = PrJob(7, "acme", "shop", 12, base, head)
     assert run_pr(job, _deps(gh, repo), timeout_s=120) == "commented"
     assert gh.calls[0] == ("token", (7, "shop"))
-    title = "If this change is wrong, it shows up in GET /api/cart this PR doesn't edit"
+    title = "Changes total in lib/price.js"
     assert ("done", ("neutral", title)) in gh.calls
     assert gh.body is not None and "GET /api/cart" in gh.body
-    assert "`GET /api/cart` isn't edited by this PR, but it " in gh.body
+    assert gh.body.endswith(FOOTER) and FOOTER not in gh.summary  # a check run has no reactions
+    assert "router.get('/cart', (req, res) => res.json({ total: total([]) }));`" in gh.body
     assert f"https://github.com/acme/shop/blob/{head}/routes/cart.js#L4)" in gh.body
     assert not list(tmp_path.parent.glob("evident-pr-*"))  # nothing of the repo is kept
+
+
+HANDLER = {
+    **BASE,
+    "controllers/cart.js": (
+        "function show(req, res) {\n  res.json([]);\n}\nmodule.exports = { show };\n"
+    ),
+    "routes/cart.js": (
+        "const express = require('express');\n"
+        "const cart = require('../controllers/cart');\n"
+        "const router = express.Router();\n"
+        "router.get('/cart', cart.show);\n"
+        "module.exports = router;\n"
+    ),
+}
+
+
+def test_a_changed_handler_posts_when_its_route_is_outside_the_diff(tmp_path: Path) -> None:
+    """The reviewer sees the controller, not the file that says which URL runs it."""
+    changed = HANDLER["controllers/cart.js"].replace("json([])", "json([1, 2])")
+    repo, base, head = _repo(tmp_path, HANDLER, {"controllers/cart.js": changed})
+    gh = FakeGitHub()
+    gh.base = base
+    assert run_pr(PrJob(7, "acme", "shop", 12, base, head), _deps(gh, repo), 120) == "commented"
+    assert gh.body is not None
+    shown = _visible(gh.body)
+    assert "| 1 place |" in shown
+    assert "**Check:** the clients of `GET /api/cart`. This PR changes the code behind it." in shown
+    assert "- `GET /api/cart`, [routes/cart.js:4](" in shown
+    assert "`router.get('/cart', cart.show);`" in shown
+
+
+FILLER = "".join(f"const p{i} = {i};\n" for i in range(12))
+ONE_FILE = {
+    "package.json": BASE["package.json"],
+    "app.js": (
+        "const express = require('express');\nconst app = express();\n"
+        f"function show(req, res) {{\n  res.json([]);\n}}\n{FILLER}app.get('/x', show);\n"
+    ),
+}
+
+
+def _comment_on(tmp_path: Path, files: dict[str, str], changes: dict[str, str]) -> str | None:
+    repo, base, head = _repo(tmp_path, files, changes)
+    gh = FakeGitHub()
+    gh.base = base
+    said = run_pr(PrJob(7, "acme", "shop", 12, base, head), _deps(gh, repo), 120)
+    assert said == ("quiet" if gh.body is None else "commented")
+    return gh.body
+
+
+def test_a_route_far_from_its_changed_handler_is_named(tmp_path: Path) -> None:
+    """GitHub shows three lines around a change, so the same file isn't enough."""
+    edited = {"app.js": ONE_FILE["app.js"].replace("json([])", "json([1, 2])")}
+    body = _comment_on(tmp_path, ONE_FILE, edited)
+    assert body is not None
+    assert "Used outside the changed lines in 1 place:" in body
+    assert "- `GET /x`, [app.js:18](" in body and "`app.get('/x', show);`" in body
+
+
+def test_a_route_whose_long_handler_changed_far_below_is_named(tmp_path: Path) -> None:
+    inline = {
+        **ONE_FILE,
+        "app.js": "const express = require('express');\nconst app = express();\n"
+        f"app.get('/x', (req, res) => {{\n{FILLER}  res.json([]);\n}});\n",
+    }
+    edited = {"app.js": inline["app.js"].replace("json([])", "json([1, 2])")}
+    body = _comment_on(tmp_path, inline, edited)
+    assert body is not None and "- `GET /x`, [app.js:3](" in body
+
+
+@pytest.mark.parametrize("gap", [0, 12])
+def test_a_decorator_above_a_changed_handler_is_in_the_diff(tmp_path: Path, gap: int) -> None:
+    filler = "".join(f"    a{i} = {i}\n" for i in range(gap))
+    files = {
+        "requirements.txt": "fastapi\n",
+        "main.py": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n"
+        f"@app.get('/x')\ndef show():\n{filler}    return 1\n",
+    }
+    edited = {"main.py": files["main.py"].replace("return 1", "return 22")}
+    body = _comment_on(tmp_path, files, edited)
+    assert (body is None) if not gap else (body is not None and "`GET /x`" in body)
 
 
 def test_a_failed_analysis_says_so_in_the_check_and_never_comments(tmp_path: Path) -> None:
@@ -302,7 +383,11 @@ QUIET = {
 }
 
 
-def test_nothing_beyond_the_diff_means_no_comment() -> None:
+IN_DIFF = Code(visible={"a.js": ((1, 6),)})
+
+
+def test_nothing_beyond_the_diff_means_no_comment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("evident.service.pr.read", lambda *a: IN_DIFF)
     gh = FakeGitHub()
     deps = Deps(
         app=lambda: gh,  # type: ignore[arg-type,return-value]
@@ -312,10 +397,13 @@ def test_nothing_beyond_the_diff_means_no_comment() -> None:
     )
     assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "quiet"
     assert gh.body is None
-    assert ("done", ("neutral", "Changes the code behind GET /a")) in gh.calls
+    assert ("done", ("neutral", "Changes GET /a")) in gh.calls
 
 
-def test_an_earlier_comment_is_updated_when_its_finding_is_gone() -> None:
+def test_an_earlier_comment_is_updated_when_its_finding_is_gone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("evident.service.pr.read", lambda *a: IN_DIFF)
     gh = FakeGitHub(comment=5)
     deps = Deps(
         app=lambda: gh,  # type: ignore[arg-type,return-value]
@@ -364,44 +452,87 @@ def _helper_pr(*affected: str, unknown: str = "further") -> dict[str, Any]:
     return {"query": {"risk": "MEDIUM", "riskBasis": "unknown"}, "results": rows}
 
 
+def _visible(body: str) -> str:
+    return body.split("<details>")[0]
+
+
 def test_only_callers_outside_the_changed_files_are_named() -> None:
-    c = render(_helper_pr("render", "render.others", "run_pr"), "acme/shop", SHA_B)
+    code = Code({"svc/pr.py:175": "c = render(diff, repo)"})
+    c = render(_helper_pr("render", "render.others", "run_pr"), "acme/shop", SHA_B, code=code)
     assert c.worth
-    assert c.title == (
-        "If this change is wrong, it shows up in run_pr in svc/pr.py, which this PR doesn't change"
+    assert c.title == "Changes _plural in svc/comment.py"
+    at = f"[svc/pr.py:175](https://github.com/acme/shop/blob/{SHA_B}/svc/pr.py#L175)"
+    where = f"[svc/comment.py](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L36)"
+    assert _visible(c.body) == (
+        "| Changed | Used elsewhere |\n| --- | --- |\n"
+        f"| `_plural` in {where} | 1 place |\n\n"
+        "Used outside this PR in 1 place:\n\n"
+        f"- `run_pr`, {at}, through `render`: `c = render(diff, repo)`\n\n"
+        "**Risk: MEDIUM.** The check run has the details.\n\n"
     )
-    # why, from the evidence: run_pr's call reaches render's line, and render calls the change
-    assert (
-        "`run_pr` isn't changed by this PR, but it calls `render`, which calls the changed"
-        in c.body
+
+
+def test_no_use_outside_the_pr_and_nothing_to_check_post_no_comment() -> None:
+    for unknown in ("further", "no dependent found"):
+        c = render(_helper_pr("render", "render.others", unknown=unknown), "acme/shop", SHA_B)
+        assert not c.worth
+        assert "**Check:**" not in c.body
+        assert "Nothing Evident can read uses `WorkerSettings`" in c.body  # in the check run
+
+
+def test_a_file_the_pr_changes_isnt_outside_it() -> None:
+    """The analysis lists changed functions; the PR may change other lines of a file."""
+    code = Code(files=frozenset({"svc/pr.py"}))
+    assert not render(_helper_pr("run_pr"), "acme/shop", SHA_B, code=code).worth
+
+
+def test_three_places_are_shown_and_the_rest_is_folded() -> None:
+    diff = _routes("POST /checkout", "GET /orders/:id", "GET /orders")
+    diff["results"] += [
+        {
+            "type": "affected",
+            "id": f"sym:lib/{n}.js#{n}",
+            "message": n,
+            "evidence": [f"lib/{n}.js:9"],
+            "attrs": {"confidence": sure},
+        }
+        for n, sure in (("near", "high"), ("unsure", "low"))
+    ]
+    c = render(diff, "acme/shop", SHA_B)
+    shown, _, folded = c.body.partition("<details>")
+    assert "Used outside this PR in 4 places, and maybe in 1 more. Look at these first:" in shown
+    items = [x.split("`")[1] for x in shown.split("\n") if x.startswith("- ")]
+    assert items == ["near", "POST /checkout", "GET /orders/:id"]
+    assert "<summary>All 5 places</summary>" in folded
+    assert "- `unsure` (maybe), " in folded
+
+
+def test_only_unsure_uses_are_said_to_be_unsure() -> None:
+    diff = _helper_pr("run_pr")
+    diff["results"][-1]["attrs"]["confidence"] = "low"
+    assert "May be used outside this PR in 1 place:" in render(diff, "acme/shop", SHA_B).body
+
+
+def test_code_used_too_widely_to_list_still_posts() -> None:
+    """One settings object, 63 callers: the engine counts them and doesn't follow them."""
+    diff = _helper_pr()
+    message = "settings: 63 callers, blast radius not expanded"
+    diff["results"].append(
+        {"type": "hub", "id": "sym:core/config.py#settings", "message": message, "evidence": []}
     )
-    assert "`_plural`" in c.body
-    assert (
-        "- **Verify:** `run_pr` still works with the updated `_plural`\n"
-        "  - **Reason:** it depends on `_plural`, but isn't changed by this PR\n"
-    ) in c.body
-    assert "- `render`" not in c.body
-    assert "- `render.others`" not in c.body
-
-
-def test_callers_in_the_changed_files_and_far_unknowns_post_no_comment() -> None:
-    c = render(_helper_pr("render", "render.others"), "acme/shop", SHA_B)
-    assert not c.worth
-    assert "WorkerSettings" in c.body  # still in the check run
-
-
-def test_an_unknown_next_to_the_change_still_posts() -> None:
-    c = render(_helper_pr("render", unknown="no dependent found"), "acme/shop", SHA_B)
+    c = render(diff, "acme/shop", SHA_B)
     assert c.worth
+    assert "This change reaches `settings`, which has 63 callers." in c.body
 
 
 def test_files_evident_cant_read_alone_post_no_comment() -> None:
+    files = "views/home.html, uv.lock, web/__fixtures__/a.json, pyproject.toml, b.css and 2 more"
     diff = {
         "query": {"risk": "MEDIUM", "riskBasis": "unknown"},
         "results": [
             {
                 "type": "risk",
-                "message": "low coverage. Evident doesn't read: views/home.html; 0 of 1 hunks",
+                "message": f"changed file(s) Evident doesn't read: {files}; 0/1 hunks mapped",
                 "evidence": [],
                 "attrs": {"rule": "low-coverage"},
             }
@@ -409,36 +540,158 @@ def test_files_evident_cant_read_alone_post_no_comment() -> None:
     }
     c = render(diff, "acme/shop", SHA_B)
     assert not c.worth
-    assert "home.html" in c.body
+    limits = c.body.split("<summary>What Evident couldn't check</summary>")[1].split("</det")[0]
+    assert "- `views/home.html`: not read.\n" in limits
+    assert "- `uv.lock`: not read (build file)." in limits
+    assert "- `pyproject.toml`: not read (build file)." in limits
+    assert "- 2 more changed files not read." in limits
+    assert "__fixtures__" not in limits
+    assert (
+        "because 6 changed files weren't read (build, style, template and other files)."
+        in _visible(c.body)
+    )
 
 
-def _raised(level: str, *fired: str) -> str:
+def _constant(*uses: tuple[str, str, str], values: tuple[str, str] | None = None) -> str:
+    """The visible part when VERSION changes and each (function, file, line) uses it."""
+    sid = "sym:app/__init__.py#VERSION"
+    rows: list[dict[str, Any]] = [
+        {"type": "changed", "id": sid, "message": "binding VERSION", "evidence": ["app/v.py:1"]}
+    ]
+    lines = {}
+    for i, (name, file, line) in enumerate(uses, 1):
+        lines[f"{file}:{i}"] = line
+        rows.append(
+            {
+                "type": "affected",
+                "id": f"sym:{file}#{name}",
+                "message": name,
+                "evidence": [f"{file}:{i}"],
+                "attrs": {"confidence": "high"},
+            }
+        )
+    code = Code(lines, {sid: values or ('"0.6.0"', '"0.6.1"')}, frozenset({sid}))
+    diff = {"query": {"risk": "MEDIUM"}, "results": rows}
+    return _visible(render(diff, "acme/shop", SHA_B, code=code).body)
+
+
+def _shown(body: str) -> list[str]:
+    return [x.split("`")[1] for x in body.split("\n") if x.startswith("- ")]
+
+
+def test_a_constant_shows_its_old_and_new_value() -> None:
+    body = _constant(("parser", "app/cli.py", "version=VERSION"))
+    assert "| Changed | Value | Used elsewhere |" in body
+    assert '| `"0.6.0"` → `"0.6.1"` | 1 place |' in body
+    assert "**Check:**" not in body  # nothing is decided by it
+
+
+PRINTED = [
+    ("to_dict", "app/a.py", '"version": VERSION,'),
+    ("parser", "app/b.py", 'f"evident {VERSION}"'),
+    ("say", "app/c.py", "print(VERSION)"),
+    ("get", "app/d.py", "return VERSION"),
+]
+
+
+def test_uses_that_decide_something_come_before_uses_that_print() -> None:
+    body = _constant(
+        *PRINTED,
+        ("load", "app/cache.py", "return graph if graph.version == VERSION else None"),
+        ("submit", "app/api.py", "if store.get_graph(sha, VERSION) is not None:"),
+    )
+    assert _shown(body) == ["load", "submit"]
+    assert (
+        '**Check:** anything cached or stored with `VERSION` `"0.6.0"` won\'t match `"0.6.1"`, '
+        "so it won't be reused after this change." in body
+    )
+    body = _constant(*PRINTED, ("build", "app/e.py", "start(VERSION)"))
+    assert _shown(body)[0] == "build" and "**Check:**" not in body
+
+
+@pytest.mark.parametrize(
+    ("line", "said"),
+    [
+        ("if retries > VERSION:", "compares against"),
+        ("plan = PLANS[VERSION]", "looks something up by"),
+        ("if VERSION:", "branches on"),
+    ],
+)
+def test_the_check_says_what_the_code_does_with_the_value(line: str, said: str) -> None:
+    body = _constant(("f", "app/f.py", line), values=("5", "50"))
+    assert f"**Check:** this code {said} `VERSION`, now `50` instead of `5`." in body
+
+
+@pytest.mark.parametrize(
+    ("line", "constant", "how"),
+    [
+        ("if raw.get('v') != X:", True, {"compare", "branch"}),
+        ("return g if g.v == X else None", True, {"compare", "branch"}),
+        ("if (a) return b(X);", True, set()),
+        ("while (n < X) {", True, {"compare", "branch"}),
+        ("const y = X ? 1 : 2;", True, {"branch"}),
+        ("cache.set(X, value)", True, {"lookup"}),
+        ("os.getenv(X)", True, {"lookup"}),
+        ("app.get(X, handler)", True, set()),
+        ("map.set(X, value)", True, set()),
+        ("for rule in X:", True, set()),
+        ("[rule(x) for rule in X]", True, set()),
+        ("const f = () => X", True, set()),
+        ("return <X />", True, set()),
+        ("items: List<X>", True, set()),
+        ("print('if X == 1')", True, set()),
+        ("if X_MAX == 1:", True, set()),
+        ("if X(a) > 3:", False, {"compare", "branch"}),
+        ("store.get(X(a))", False, set()),
+    ],
+)
+def test_how_a_line_uses_a_name(line: str, constant: bool, how: set[str]) -> None:
+    assert decides(line, "X", constant) == how
+
+
+def _reasons(level: str, *fired: str) -> str:
     diff = _helper_pr("run_pr")
     diff["query"]["risk"] = level
     for rule in fired:
-        attrs = {"rule": rule, "level": "INFO" if rule == "blast-radius" else "MEDIUM"}
-        if rule == "removed-route":
-            attrs["level"] = "HIGH"
+        raised = "HIGH" if rule == "removed-route" else "MEDIUM"
+        attrs = {"rule": rule, "level": "INFO" if rule == "blast-radius" else raised}
         diff["results"].append({"type": "risk", "message": rule, "evidence": [], "attrs": attrs})
-    return next(x for x in render(diff, "acme/shop", SHA_B).body.split("\n") if "Risk:" in x)
+    return "**Risk" + _visible(render(diff, "acme/shop", SHA_B).body).split("**Risk")[1].strip()
 
 
-def test_the_risk_line_names_only_the_rules_that_raised_the_level() -> None:
-    """PR #3 on our own repo: three named callers, above "nothing certain was found"."""
-    assert _raised("MEDIUM", "unknown-dependents", "blast-radius") == (
-        "<sub>Risk: MEDIUM, not LOW because what uses part of this code couldn't be verified.</sub>"
+def test_the_risk_line_gives_the_main_reason_then_the_others() -> None:
+    assert _reasons("MEDIUM", "unknown-dependents", "blast-radius") == (
+        "**Risk: MEDIUM**, because Evident couldn't trace some of this code further."
     )
-    assert _raised("HIGH", "removed-route", "low-coverage") == (
-        "<sub>Risk: HIGH, because a route is no longer served.</sub>"
+    assert _reasons("HIGH", "low-coverage", "startup-impact", "unknown-path", "removed-route") == (
+        "**Risk: HIGH**, mainly because this PR removes a route.\n\n"
+        "Also: this code runs when the app starts · some uses couldn't be confirmed · "
+        "part of this change wasn't analysed"
     )
-    assert _raised("LOW") == "<sub>Risk: LOW, because no existing running code changed.</sub>"
+    assert "Also: some code Evident couldn't trace further" in _reasons(
+        "MEDIUM", "startup-impact", "unknown-dependents"
+    )
+    assert _reasons("LOW") == "**Risk: LOW.** No existing code that runs changed."
+    everything = _reasons("MEDIUM", *FOUND, *LIMITS)
+    assert "{" not in everything and everything.count(" · ") == len(FOUND) + len(LIMITS) - 2
+
+
+BANNED = re.compile(
+    r"(?i)\b(chains?|resolved|unresolved|possibl[ey]|certain|hops?|symbols?|edges?)\b"
+)
+
+
+def test_the_visible_part_uses_no_engine_words() -> None:
+    for words in (*FOUND.values(), *LIMITS.values()):
+        assert not BANNED.search(words)
+    assert not BANNED.search(_visible(render(_helper_pr("run_pr"), "acme/shop", SHA_B).body))
 
 
 def test_every_risk_rule_has_words_for_the_comment() -> None:
     source = (Path(rules.__file__)).read_text(encoding="utf-8")
     named = set(re.findall(r'Reason\(\s*"([a-z-]+)"', source)) - {"blast-radius"}
     assert named
-    assert named == set(RAISED)
+    assert named == {*FOUND, *LIMITS}
 
 
 def _routes(*paths: str) -> dict[str, Any]:
@@ -458,19 +711,7 @@ def _routes(*paths: str) -> dict[str, Any]:
     return {"query": {"risk": "MEDIUM", "riskBasis": "impact"}, "results": rows}
 
 
-def test_routes_in_one_area_are_named_by_their_path() -> None:
-    c = render(_routes("POST /api/checkout", "POST /api/checkout/refund"), "acme/shop", SHA_B)
-    assert c.title.startswith(
-        "If this change is wrong, it shows up in 2 routes under /api/checkout"
-    )
-
-
-def test_routes_in_several_areas_are_counted_by_area() -> None:
-    c = render(_routes("POST /checkout", "GET /orders/:id", "GET /orders"), "acme/shop", SHA_B)
-    assert "By area: `/orders` (2), `/checkout` (1)" in c.body
-
-
-def test_a_removed_function_still_used_gets_a_fix_from_logic() -> None:
+def test_a_removed_function_still_used_is_the_thing_to_check() -> None:
     diff = {
         "query": {"risk": "HIGH", "riskBasis": "impact"},
         "results": [
@@ -483,7 +724,42 @@ def test_a_removed_function_still_used_gets_a_fix_from_logic() -> None:
         ],
     }
     c = render(diff, "acme/shop", SHA_B)
-    assert "**Verify:** the remaining uses of `legacy_fee` are removed, or restore it" in c.body
+    assert c.worth
+    assert c.title == "Removes legacy_fee, which other code still uses"
+    assert "**Check:** this code still uses `legacy_fee`, which this PR removes." in c.body
+    assert "\n- [lib/checkout.js:9](" in _visible(c.body)
+    assert "| `legacy_fee` (removed) | 1 place |" in c.body
+
+
+def test_a_changed_route_names_its_clients_but_posts_nothing_alone() -> None:
+    c = render(QUIET, "acme/shop", SHA_B, code=IN_DIFF)
+    assert "**Check:** the clients of `GET /a`. This PR changes the code behind it." in c.body
+    assert not c.worth  # the diff already shows it
+
+
+def test_the_table_has_three_rows_and_cells_stay_cells() -> None:
+    diff = _helper_pr("run_pr")
+    for name in ("a|b", "c", "d"):
+        row = {"type": "changed", "id": f"sym:x.py#{name}", "message": name, "evidence": ["x.py:1"]}
+        diff["results"].append(row)
+    body = _visible(render(diff, "acme/shop", SHA_B).body)
+    assert sum(x.startswith("| `") for x in body.split("\n")) == 3
+    assert "1 more changed item not shown." in body
+    assert "`a\\|b`" in body
+
+
+def test_the_path_follows_the_evidence_and_stays_small() -> None:
+    body = render(_helper_pr("render", "run_pr"), "acme/shop", SHA_B).body
+    path = body.split("<summary>Path</summary>")[1].split("</details>")[0]
+    assert path.strip() == (
+        "```mermaid\nflowchart TD\n"
+        '  n1["_plural (changed)"]\n  n2["render"]\n  n3["run_pr"]\n'
+        '  n1 -->|"svc/comment.py:176"| n2\n  n2 -->|"svc/pr.py:175"| n3\n```'
+    )
+    many = render(_routes(*(f'GET /{i}"]' for i in range(20))), "acme/shop", SHA_B).body
+    path = many.split("<summary>Path</summary>")[1].split("</details>")[0]
+    assert len(re.findall(r"(?m)^  n\d+\[", path)) <= 8
+    assert 'GET /0#quot;]"]' in path  # a name can't end its label
 
 
 def test_a_document_store_model_asks_for_no_migration() -> None:
@@ -493,8 +769,79 @@ def test_a_document_store_model_asks_for_no_migration() -> None:
             {"type": "changed", "id": "model:User", "message": "model User", "evidence": ["m.js:1"]}
         ],
     }
-    assert "no migration" in render(diff, "acme/shop", SHA_B).body
+    c = render(diff, "acme/shop", SHA_B)
+    assert c.worth  # it posts, even with no use outside the PR
+    check = "**Check:** whether `User` needs a migration. The model changed, and this PR has no"
+    assert check in _visible(c.body)
     assert "no migration" not in render(diff, "acme/shop", SHA_B, frozenset({"model:User"})).body
+
+
+def test_names_from_the_repository_cant_become_markup_or_mentions() -> None:
+    diff = _helper_pr("run_pr")
+    diff["results"][1]["id"] = "sym:svc/worker.py#a`b@team"
+    attrs = {"rule": "unknown-path", "level": "MEDIUM"}
+    message = "[MEDIUM] unknown-path: @acme/team <img src=x> [a](http://b)"
+    diff["results"].append({"type": "risk", "message": message, "evidence": [], "attrs": attrs})
+    code = Code({"svc/pr.py:175": "x = `@acme/team`\n# hi"})
+    body = render(diff, "acme/shop", SHA_B, code=code).body
+    outside = re.sub(r"`[^`\n]*`", "", body)
+    assert "@acme" not in outside and "@team" not in outside
+    assert not re.search(r"(?<!\\)(<img|\[a)", outside)
+
+
+def test_the_code_quoted_is_read_from_the_checkout_only(tmp_path: Path) -> None:
+    base, head = tmp_path / "base", tmp_path / "head"
+    for root, version in ((base, "1"), (head, "1.1")):  # sizes differ, so git sees it
+        root.mkdir()
+        (root / "v.py").write_text(
+            f'VERSION = "{version}"  # bumped\nAPI_TOKEN = "{version}"\n',
+            encoding="utf-8",
+        )
+        (root / "use.py").write_text(
+            "run(\n    VERSION, password='hunter2')\n"
+            "url = 'postgres://me:hunter2@db/x'\nkey('aaaabbbbcccc1111222233')\n",
+            encoding="utf-8",
+        )
+    (head / "new.py").write_text("LIMIT = 5\n", encoding="utf-8")
+    repo = git_repo(tmp_path / "r", base, head)
+    (tmp_path / "outside.py").write_text("server secret\n", encoding="utf-8")
+    refs = ["use.py:1", "use.py:3", "use.py:4", "../outside.py:1", "gone.py:1", "use.py:99"]
+    changed = [("v.py", "VERSION"), ("v.py", "API_TOKEN"), ("new.py", "LIMIT")]
+    diff = {
+        "results": [{"type": "affected", "id": "sym:use.py#f", "message": "f", "evidence": refs}]
+        + [
+            {"type": "changed", "id": f"sym:{f}#{n}", "message": f"binding {n}", "evidence": []}
+            for f, n in changed
+        ]
+    }
+    code = read(repo, "HEAD~1", diff)
+    assert code.lines == {
+        "use.py:1": 'run(VERSION, password="…")',
+        "use.py:3": "url = 'postgres://…@db/x'",
+        "use.py:4": 'key("…")',
+    }
+    assert code.values == {"sym:v.py#VERSION": ('"1"', '"1.1"'), "sym:new.py#LIMIT": (None, "5")}
+    assert code.existed == {"sym:v.py#VERSION", "sym:v.py#API_TOKEN"}
+    assert code.files == {"v.py", "new.py"}
+    assert code.visible == {"v.py": ((1, 2),), "new.py": ((1, 1),)}
+
+
+def test_a_link_in_the_repository_is_never_followed(tmp_path: Path) -> None:
+    (tmp_path / "outside.py").write_text("server secret\n", encoding="utf-8")
+    root = tmp_path / "r"
+    root.mkdir()
+    try:
+        (root / "a.py").symlink_to(tmp_path / "outside.py")
+    except OSError:
+        pytest.skip("this system doesn't allow links")
+    diff = {"results": [{"type": "affected", "id": "sym:a.py#f", "evidence": ["a.py:1"]}]}
+    assert read(root, "HEAD", diff).lines == {}
+
+
+def test_a_long_line_is_cut() -> None:
+    line = "x" * 30 + " " + "y" * 300
+    assert quoted([line], 1) == line and len(clip(line)) == 80
+    assert "NAME" in clip(line + " NAME", "NAME") and len(clip(line + " NAME", "NAME")) <= 80
 
 
 def test_the_comment_carries_a_marker_and_the_check_never_fails() -> None:
@@ -598,3 +945,22 @@ def test_the_tree_size_adds_up_files_and_skips_submodules() -> None:
 
     client = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(answer))
     assert GitHub("t", client).tree_bytes("acme", "shop", SHA_B) == 12
+
+
+def test_a_new_method_doesnt_hide_that_its_class_is_used() -> None:
+    changed = [
+        {"type": "changed", "id": "sym:v.py#View", "message": "View", "evidence": ["v.py:1"]},
+        {
+            "type": "changed",
+            "id": "sym:v.py#View.initial",
+            "message": "View.initial (new)",
+            "evidence": ["v.py:3"],
+        },
+    ]
+    diff = _routes("GET /a")
+    diff["results"] = changed + diff["results"][1:]
+    diff["results"][-1]["evidence"] = ["urls.py:8"]
+    code = Code({"urls.py:8": "router.register('a', View)"})
+    body = _visible(render(diff, "acme/shop", SHA_B, code=code).body)
+    rows = [x for x in body.split("\n") if x.startswith("| `")]
+    assert "`View` in" in rows[0] and rows[0].endswith("| 1 place |")

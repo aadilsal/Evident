@@ -235,7 +235,8 @@ def create_app(
             detail = {"message": "Graph failed integrity checks.", "errors": problems[:5]}
             raise HTTPException(422, detail)
         store.purge_shares()
-        share_id, token = secrets.token_urlsafe(12), secrets.token_urlsafe(24)
+        # Hex, not urlsafe: an id starting with "-" reads as an option in `share --delete ID`.
+        share_id, token = secrets.token_hex(12), secrets.token_urlsafe(24)
         days = ttl_days or settings.share_ttl_days
         expires = datetime.now(UTC) + timedelta(days=min(days, MAX_SHARE_TTL_DAYS))
         # Re-serialised from the parsed graph: only schema fields are stored, never raw input.

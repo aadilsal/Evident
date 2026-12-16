@@ -664,7 +664,7 @@ def _share_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
     link = res.url or f"{api}/api/shares/{res.id} (no viewer URL configured on the server)"
     summary = (
         f"Shared {what}.\n  link: {link}\n  expires: {res.expires_at}\n"
-        f"  delete early: evident share --delete {res.id}"
+        f"  delete early: evident share --delete={res.id}"
     )
     query = {"id": res.id, "url": res.url, "expiresAt": res.expires_at}
     return CommandResult("share", EXIT_OK, summary, query=query)

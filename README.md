@@ -55,7 +55,7 @@ When a change reaches nothing beyond its diff and leaves no open question next t
 
 ## Why
 
-AI has made writing code much cheaper. It hasn't made checking it any cheaper. A diff shows what changed, not what depends on it, so reviewers work that out from memory or by searching.
+AI has dramatically reduced the cost of producing code. It hasn't reduced the cost of verifying it. A diff shows what changed, not what depends on it, so reviewers work that out from memory or by searching.
 
 Evident answers that one question with evidence. It isn't a code reviewer or a bug finder, it never blocks a merge, and the decision stays yours ([vision](docs/VISION.md)).
 

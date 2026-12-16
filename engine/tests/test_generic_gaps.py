@@ -279,3 +279,23 @@ def test_an_edited_one_line_method_is_not_new(
     assert changed == {"method A.stop", "method A.extra (new)"}
     assert _ids(out, "unknown") == {"sym:a.js#A.stop"}
     assert out["summary"].startswith("Change risk assessment: MEDIUM.")
+
+
+@pytest.mark.parametrize(
+    ("name", "old", "new"),
+    [
+        ("conf.py", "TIMEOUT = 5\n", "TIMEOUT = 50\n"),
+        ("conf.js", "export const TIMEOUT = 5;\n", "export const TIMEOUT = 50;\n"),
+    ],
+)
+def test_an_edited_constant_is_not_new(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], name: str, old: str, new: str
+) -> None:
+    """It was LOW, as "new code nothing uses yet" (found on PR #18, our own version bump)."""
+    repo = _repo(tmp_path / "const", {name: old})
+    _write(repo, {name: new + ("EXTRA = 1\n" if name.endswith("py") else "const EXTRA = 1;\n")})
+    out = _diff(repo, capsys)
+    changed = {r["message"] for r in out["results"] if r["type"] == "changed"}
+    assert changed == {"binding TIMEOUT", "binding EXTRA (new)"}
+    assert _ids(out, "unknown") == {f"sym:{name}#TIMEOUT"}
+    assert out["summary"].startswith("Change risk assessment: MEDIUM.")

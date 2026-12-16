@@ -382,7 +382,7 @@ def changed(root: Path, graph: Graph, base: str, head: str | None) -> Change:
     # Every line changed isn't the same as new: an edited one-liner was there before (F-012).
     modified = {f.path for f in files if f.status == "modified"}
     before = {
-        path: {d["name"] for d in base_definitions(root, base, path)}
+        path: {d["name"] for d in base_definitions(root, base, path)} | _base_vars(root, base, path)
         for path in {sym_by_id[sid]["file"] for sid in change.added} & modified
     }
     change.added = [
@@ -435,6 +435,15 @@ def base_definitions(root: Path, base: str, path: str) -> list[JSON]:
         for k, v in [*summary.get("scopes", {}).items(), *summary.get("classes", {}).items()]
         if k != MODULE and not re.match(r"^L\d+", k.split(".")[-1])
     ]
+
+
+def _base_vars(root: Path, base: str, path: str) -> set[str]:
+    """Names of the module-level constants and objects a file had in the base version."""
+    try:
+        summary = _summary(path, _git(["show", "--no-textconv", f"{base}:{path}"], cwd=root))
+    except AnalysisError:
+        return set()
+    return set((summary or {}).get("vars", {}))
 
 
 def _owners_of_deleted(root: Path, base: str, path: str, hunk: Hunk) -> set[str]:

@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The App posts no comment when nothing outside the pull request uses the change and there's nothing to check.** The check run still has the result. On the 71 regression PRs, 49 would get a comment, down from 55
 - **The comment and the check run now quote lines of code** from the pull request's own repository. Values that look like secrets are replaced with `…`, and links in the repository are never followed
 
+### Fixed
+
+- **An edited constant is no longer called new.** Changing `TIMEOUT = 5` to `TIMEOUT = 50` counted as "new code nothing uses yet", so with no visible use of it the change came out LOW. It's now an unknown, and MEDIUM. Found on our own version bump (#18)
+
 ## [0.6.1] - 2026-12-16
 
 ### Fixed

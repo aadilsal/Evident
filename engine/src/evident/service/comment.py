@@ -235,12 +235,19 @@ def render(
     gone = [x for x in removed if x.get("id")]  # routes
     deleted = [str(x["message"]).split(" (")[0] for x in removed if not x.get("id")]
     touched = {_file(x) for x in changed + removed} | code.files
-    # Routes whose own code the PR changes. One registered in a file it doesn't touch is still
-    # outside the diff: the reviewer can't see which URL runs the changed handler.
-    edited = {str(x["id"]) for x in changed if str(x["id"]).startswith("route:")}
+    # Routes whose own code the PR changes. The reviewer only sees which URL runs it when the line
+    # that registers the route is in the diff as GitHub shows it. The same file isn't enough.
+    own = {str(x["id"]): x for x in changed if str(x["id"]).startswith("route:")}
     direct = {str(x["id"]): x for x in of("route") if _firm(x) and len(x["evidence"]) == 1}
-    inside = edited | {i for i, x in direct.items() if _file(x) in touched}
-    edited |= set(direct)
+    edited = {*own, *direct}
+    inside = {i for i, x in {**own, **direct}.items() if code.shows(str(x["evidence"][0]))}
+    # A route that changed itself isn't listed as a use, so it's added when it can't be seen.
+    listed_routes = {str(x["id"]) for x in of("route")}
+    unseen = [
+        {**x, "type": "route", "evidence": x["evidence"][:1]}
+        for i, x in own.items()
+        if i not in inside and i not in listed_routes
+    ]
 
     def target(x: JSON) -> JSON | None:
         """The changed code this place ends up using, named in the last line on the way."""
@@ -253,6 +260,7 @@ def render(
         return next(iter(hit.values())) if len(hit) == 1 else None
 
     found = [_rank(x, target(x), code) for x in of("route") + of("affected") if x.get("evidence")]
+    found += [_rank(x, own[str(x["id"])], code) for x in unseen]
     places = _places(found, touched, inside)
     mixed = len({_firm(p.row) for p in places}) > 1
     ids = {tuple(x["evidence"]): x for x in of("affected")}
@@ -277,7 +285,17 @@ def render(
             uses[p.target["id"]] = uses.get(p.target["id"], 0) + 1
     title = _headline(edits, gone, deleted, models, edited, rules, code, uses, risk)
     items = _items(
-        edits, gone, deleted, models, inside, rules, code, places, of("unknown"), of("hub"), link
+        edits,
+        gone,
+        deleted,
+        models,
+        inside | set(own),
+        rules,
+        code,
+        places,
+        of("unknown"),
+        of("hub"),
+        link,
     )
     out = _table(items) or [f"{title}.", ""]
 
@@ -312,7 +330,8 @@ def render(
         said = "Used" if sure else "May be used"
         maybe = f", and maybe in {len(places) - n} more" if len(places) > n else ""
         which = ". Look at these first:" if len(places) > SHOWN else ":"
-        out += [f"{said} outside this PR in {_plural(n, 'place')}{maybe}{which}", ""]
+        where = "the changed lines" if any(_file(p.row) in touched for p in places) else "this PR"
+        out += [f"{said} outside {where} in {_plural(n, 'place')}{maybe}{which}", ""]
     out += [*lines, ""]
 
     # 3. The level, with every reason
@@ -325,8 +344,8 @@ def render(
         if len(places) > LISTED:
             listed.append(f"- {len(places) - LISTED} more aren't listed here")
         out += _fold(f"All {len(places)} places", listed)
-    if places:
-        out += _fold("Path", _path(shown, places, ids))
+    if path := _path(shown, places, ids):
+        out += _fold("Path", path)
     limits = []
     if deleted and any(
         "deleted, with no" in x["message"] for x in rules.get("unknown-dependents", [])
@@ -644,8 +663,8 @@ def _path(shown: list[Place], places: list[Place], ids: dict[tuple[str, ...], JS
         rest = ids.get(tuple(p.row["evidence"][1:]))
         if rest is not None and str(rest["id"]) in nodes:
             add(p)
-    if not nodes:
-        return ["The way to these places is too long to draw."]
+    if not edges:
+        return ["The way to these places is too long to draw."] if shown and not nodes else []
     number = {key: f"n{i}" for i, key in enumerate(nodes, 1)}
     return [
         "```mermaid",

@@ -20,6 +20,7 @@ LONG = 400  # kept to see what a line does; a comment shows WIDTH of it
 SECRET = re.compile(r"(?i)secret|token|passw|credential|api_?key|private_?key|auth_?key|salt")
 _LITERAL = re.compile(r"""(["'`])(?=[^"'`\s]*\d)(?=[^"'`\s]*[A-Za-z])[A-Za-z0-9+/=_.\-]{20,}\1""")
 _LOGIN = re.compile(r"://[^/\s:@\"']+:[^@\s\"']+@")
+_HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 _ASSIGNED = re.compile(r"""(?P<key>[\w-]+)["']?\]?\s*[:=]\s*(?P<q>["'`])[^"'`]+(?P=q)""")
 
 
@@ -30,6 +31,14 @@ class Code:
     values: dict[str, tuple[str | None, str]] = field(default_factory=dict)
     existed: frozenset[str] = frozenset()  # constants the base version has too
     files: frozenset[str] = frozenset()  # every file the PR changes
+    # The lines GitHub shows in the diff: each change with three lines around it
+    visible: dict[str, tuple[tuple[int, int], ...]] = field(default_factory=dict)
+
+    def shows(self, ref: str) -> bool:
+        """Whether the first line of "file:line" or "file:from-to" is in the diff as shown."""
+        file, _, at = ref.rpartition(":")
+        line = int(at.split("-")[0]) if at.split("-")[0].isdigit() else 0
+        return any(a <= line <= b for a, b in self.visible.get(file, ()))
 
 
 def _git(root: Path, *args: str) -> str:
@@ -99,13 +108,32 @@ def _value(text: str, name: str) -> tuple[bool, str | None]:
     return True, value
 
 
+def _visible(diff: str) -> dict[str, tuple[tuple[int, int], ...]]:
+    """The head's lines in a unified diff. A line's content can look like a header, so the
+    lines each hunk announces are skipped."""
+    out: dict[str, list[tuple[int, int]]] = {}
+    file, old, new = "", 0, 0
+    for line in diff.split("\n"):
+        if old > 0 or new > 0:
+            old -= line[:1] in ("-", " ")
+            new -= line[:1] in ("+", " ")
+        elif line.startswith("+++ "):
+            file = line[6:].rstrip("\t") if line.startswith("+++ b/") else ""
+        elif found := _HUNK.match(line):
+            old, new = (int(n) if n is not None else 1 for n in (found[1], found[3]))
+            if file and new:
+                out.setdefault(file, []).append((int(found[2]), int(found[2]) + new - 1))
+    return {f: tuple(spans) for f, spans in out.items()}
+
+
 def read(root: Path, base: str, diff: JSON) -> Code:
     rows: list[JSON] = diff.get("results", [])
     texts: dict[str, list[str]] = {}
     lines: dict[str, str] = {}
     for x in rows:
         dangling = (x.get("attrs") or {}).get("rule") == "dangling-reference"
-        if x.get("type") not in ("affected", "route") and not dangling:
+        route = x.get("type") == "changed" and str(x["id"]).startswith("route:")
+        if x.get("type") not in ("affected", "route") and not dangling and not route:
             continue
         for ref in x.get("evidence") or []:
             file, _, at = str(ref).rpartition(":")
@@ -131,4 +159,16 @@ def read(root: Path, base: str, diff: JSON) -> Code:
         if new is not None and (old is not None or not there) and not SECRET.search(name):
             values[x["id"]] = (masked(old) if old else None, masked(new))
     names = _git(root, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", base, "HEAD")
-    return Code(lines, values, frozenset(existed), frozenset(n for n in names.split("\0") if n))
+    shown = _git(
+        root,
+        *("-c", "core.quotePath=false", "diff", "--no-ext-diff", "--no-textconv", "--no-color"),
+        *("--find-renames", "-U3", "--inter-hunk-context=0", "--src-prefix=a/", "--dst-prefix=b/"),
+        *(base, "HEAD"),
+    )
+    return Code(
+        lines,
+        values,
+        frozenset(existed),
+        frozenset(n for n in names.split("\0") if n),
+        _visible(shown),
+    )

@@ -305,6 +305,58 @@ def test_a_changed_handler_posts_when_its_route_is_outside_the_diff(tmp_path: Pa
     assert "`router.get('/cart', cart.show);`" in shown
 
 
+FILLER = "".join(f"const p{i} = {i};\n" for i in range(12))
+ONE_FILE = {
+    "package.json": BASE["package.json"],
+    "app.js": (
+        "const express = require('express');\nconst app = express();\n"
+        f"function show(req, res) {{\n  res.json([]);\n}}\n{FILLER}app.get('/x', show);\n"
+    ),
+}
+
+
+def _comment_on(tmp_path: Path, files: dict[str, str], changes: dict[str, str]) -> str | None:
+    repo, base, head = _repo(tmp_path, files, changes)
+    gh = FakeGitHub()
+    gh.base = base
+    said = run_pr(PrJob(7, "acme", "shop", 12, base, head), _deps(gh, repo), 120)
+    assert said == ("quiet" if gh.body is None else "commented")
+    return gh.body
+
+
+def test_a_route_far_from_its_changed_handler_is_named(tmp_path: Path) -> None:
+    """GitHub shows three lines around a change, so the same file isn't enough."""
+    edited = {"app.js": ONE_FILE["app.js"].replace("json([])", "json([1, 2])")}
+    body = _comment_on(tmp_path, ONE_FILE, edited)
+    assert body is not None
+    assert "Used outside the changed lines in 1 place:" in body
+    assert "- `GET /x`, [app.js:18](" in body and "`app.get('/x', show);`" in body
+
+
+def test_a_route_whose_long_handler_changed_far_below_is_named(tmp_path: Path) -> None:
+    inline = {
+        **ONE_FILE,
+        "app.js": "const express = require('express');\nconst app = express();\n"
+        f"app.get('/x', (req, res) => {{\n{FILLER}  res.json([]);\n}});\n",
+    }
+    edited = {"app.js": inline["app.js"].replace("json([])", "json([1, 2])")}
+    body = _comment_on(tmp_path, inline, edited)
+    assert body is not None and "- `GET /x`, [app.js:3](" in body
+
+
+@pytest.mark.parametrize("gap", [0, 12])
+def test_a_decorator_above_a_changed_handler_is_in_the_diff(tmp_path: Path, gap: int) -> None:
+    filler = "".join(f"    a{i} = {i}\n" for i in range(gap))
+    files = {
+        "requirements.txt": "fastapi\n",
+        "main.py": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n"
+        f"@app.get('/x')\ndef show():\n{filler}    return 1\n",
+    }
+    edited = {"main.py": files["main.py"].replace("return 1", "return 22")}
+    body = _comment_on(tmp_path, files, edited)
+    assert (body is None) if not gap else (body is not None and "`GET /x`" in body)
+
+
 def test_a_failed_analysis_says_so_in_the_check_and_never_comments(tmp_path: Path) -> None:
     gh = FakeGitHub()
 
@@ -331,7 +383,11 @@ QUIET = {
 }
 
 
-def test_nothing_beyond_the_diff_means_no_comment() -> None:
+IN_DIFF = Code(visible={"a.js": ((1, 6),)})
+
+
+def test_nothing_beyond_the_diff_means_no_comment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("evident.service.pr.read", lambda *a: IN_DIFF)
     gh = FakeGitHub()
     deps = Deps(
         app=lambda: gh,  # type: ignore[arg-type,return-value]
@@ -344,7 +400,10 @@ def test_nothing_beyond_the_diff_means_no_comment() -> None:
     assert ("done", ("neutral", "Changes GET /a")) in gh.calls
 
 
-def test_an_earlier_comment_is_updated_when_its_finding_is_gone() -> None:
+def test_an_earlier_comment_is_updated_when_its_finding_is_gone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("evident.service.pr.read", lambda *a: IN_DIFF)
     gh = FakeGitHub(comment=5)
     deps = Deps(
         app=lambda: gh,  # type: ignore[arg-type,return-value]
@@ -673,7 +732,7 @@ def test_a_removed_function_still_used_is_the_thing_to_check() -> None:
 
 
 def test_a_changed_route_names_its_clients_but_posts_nothing_alone() -> None:
-    c = render(QUIET, "acme/shop", SHA_B)
+    c = render(QUIET, "acme/shop", SHA_B, code=IN_DIFF)
     assert "**Check:** the clients of `GET /a`. This PR changes the code behind it." in c.body
     assert not c.worth  # the diff already shows it
 
@@ -764,6 +823,7 @@ def test_the_code_quoted_is_read_from_the_checkout_only(tmp_path: Path) -> None:
     assert code.values == {"sym:v.py#VERSION": ('"1"', '"1.1"'), "sym:new.py#LIMIT": (None, "5")}
     assert code.existed == {"sym:v.py#VERSION", "sym:v.py#API_TOKEN"}
     assert code.files == {"v.py", "new.py"}
+    assert code.visible == {"v.py": ((1, 2),), "new.py": ((1, 1),)}
 
 
 def test_a_link_in_the_repository_is_never_followed(tmp_path: Path) -> None:

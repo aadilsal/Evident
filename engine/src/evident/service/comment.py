@@ -169,8 +169,9 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
 
     # 1. The finding: where a mistake in this change would show up, if it's beyond the diff
     reason = ""
-    focus = ""  # where to look first, when the finding is something the diff doesn't show
+    focus: tuple[str, str] | None = None  # where to look first, outside the diff
     target = f"`{_name(edits[0])}`" if changed_one else "the changed code"
+    updated = f"the updated {target}" if changed_one else target
     if gone:
         head_line = f"Removes `{str(gone[0]['id'])[6:]}`" + others(len(gone) - 1, "route")
     elif "dangling-reference" in rules:
@@ -184,7 +185,10 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
             where = f"`{_label(first)}`" + others(len(beyond) - 1, "route")
         head_line = f"If this change is wrong, it shows up in {where} this PR doesn't edit"
         reason = why(_label(first), first["evidence"], "runs", "edited")
-        focus = f"Check what `{_label(first)}` does now: it runs {target}, but isn't in this diff"
+        focus = (
+            f"`{_label(first)}` still behaves as expected",
+            f"it runs {target}, but isn't edited by this PR",
+        )
     elif packages:
         head_line = f"Changes what `{packages[0]}` offers to other applications"
     elif edited_names:
@@ -201,8 +205,8 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
         head_line = f"If this change is wrong, it shows up in {where}, which this PR doesn't change"
         reason = why(_name(funcs[0]), funcs[0]["evidence"], "calls", "changed")
         focus = (
-            f"Check that `{_name(funcs[0])}` still works with what {target} now returns or does:"
-            " it isn't in this diff"
+            f"`{_name(funcs[0])}` still works with {updated}",
+            f"it depends on {target}, but isn't changed by this PR",
         )
     elif commands and not starts:
         head_line = f"Changes what runs with `{commands[0].replace('importing or running ', '')}`"
@@ -312,33 +316,51 @@ def render(diff: JSON, repo: str, head: str, schemaless: frozenset[str] = frozen
     if open_:
         out += ["**Couldn't verify**", *[f"- {o}" for o in open_[:2]], ""]
 
-    # 4. Pointers, only from a fact
+    # 4. What to verify and the fact behind it, two at most
     todo = [
-        f"`{str(x['id'])[6:]}` is gone. Callers outside this repository will get an error:"
-        " restore the route, or make sure no client still calls it"
+        (
+            f"no client still calls `{str(x['id'])[6:]}`, or restore the route",
+            "this PR removes it, and Evident can't see callers outside this repository",
+        )
         for x in gone[:1]
     ]
     if "dangling-reference" in rules and not gone:
         what = rules["dangling-reference"][0]["message"].split(": ", 1)[-1]
-        what = what.split(" was removed")[0]
-        todo.append(f"Remove the remaining uses of `{what.strip('`')}`, or restore it")
+        what = what.split(" was removed")[0].strip("`")
+        todo.append(
+            (
+                f"the remaining uses of `{what}` are removed, or restore it",
+                "this PR removes it, but code still uses it",
+            )
+        )
     needs_migration = [m for m in models if m not in schemaless]
     if needs_migration and not migration:
         todo.append(
-            f"The `{needs_migration[0][6:]}` model changed, and no migration was found in this PR"
+            (
+                f"whether `{needs_migration[0][6:]}` needs a migration",
+                "the model changed, and no migration was found in this PR",
+            )
         )
     if packages:
         todo.append(
-            f"Applications that install `{packages[0]}` may depend on this. Evident can't see them"
+            (
+                f"applications that install `{packages[0]}` still work with this change",
+                "they may depend on it, and Evident can't see them",
+            )
         )
     if deleted and any(
         "deleted, with no" in y["message"] for y in rules.get("unknown-dependents", [])
     ):
         what = str(deleted[0]["message"]).split(" (")[0]
-        todo.append(f"`{what}` was deleted. No use of it is left that Evident can see")
-    review = [*todo[:2], *([focus] if focus and len(todo) < 2 else [])]
+        todo.append(
+            (f"nothing still needs `{what}`", "it was deleted, and Evident found no use of it left")
+        )
+    review = [*todo, *([focus] if focus else [])][:2]
     if review:
-        out += ["**Review**", *[f"- {t}" for t in review], ""]
+        out += ["**Review**", ""]
+        for verify, because in review:
+            out += [f"- **Verify:** {verify}", f"  - **Reason:** {because}"]
+        out.append("")
 
     # 5. The level, last
     risk = str(q.get("risk", "MEDIUM"))

@@ -360,7 +360,10 @@ def test_only_callers_outside_the_changed_files_are_named() -> None:
         in c.body
     )
     assert "`_plural`" in c.body
-    assert "- Check that `run_pr` still works with what `_plural` now returns or does" in c.body
+    assert (
+        "- **Verify:** `run_pr` still works with the updated `_plural`\n"
+        "  - **Reason:** it depends on `_plural`, but isn't changed by this PR\n"
+    ) in c.body
     assert "- `render`" not in c.body
     assert "- `render.others`" not in c.body
 
@@ -435,7 +438,7 @@ def test_a_removed_function_still_used_gets_a_fix_from_logic() -> None:
         ],
     }
     c = render(diff, "acme/shop", SHA_B)
-    assert "Remove the remaining uses of `legacy_fee`, or restore it" in c.body
+    assert "**Verify:** the remaining uses of `legacy_fee` are removed, or restore it" in c.body
 
 
 def test_a_document_store_model_asks_for_no_migration() -> None:

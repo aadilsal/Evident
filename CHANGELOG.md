@@ -63,6 +63,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The App's risk line contradicted its own headline:** it could say "nothing certain was found" under a list of functions the change reaches. It now names the rules that raised the level ("Risk: MEDIUM, not LOW because what uses part of this code couldn't be verified"). The level itself is unchanged
 - **`evident diff` had the same contradiction:** its first line could say "no certain impact" above a list of affected functions. It now says that it found code the change reaches and that the level rests on what it couldn't verify. The level, `riskBasis` and exit code are unchanged
 - The README leads with pull request impact and a real comment, labels its accuracy table as the architecture map's, and no longer implies that `evident diff` is in the PyPI release
+- `evident share --delete ID` failed for about 1 link in 64, when its random ID started with `-`. New IDs can't, and the printed command uses `--delete=ID`, which works for older links too
 
 ## [0.5.0] - 2026-11-23
 

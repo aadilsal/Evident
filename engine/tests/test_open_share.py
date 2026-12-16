@@ -134,6 +134,20 @@ def test_share_needs_explicit_consent_and_a_server(
     assert main(["share", "--repo", str(fixture_repo), "--no-llm", "--yes"]) == 2
 
 
+def test_share_ids_never_look_like_an_option(
+    fixture_repo: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An id starting with "-" made `share --delete ID` a usage error, 1 time in 64."""
+    fake = FakeShareServer()
+    monkeypatch.setattr(httpx, "post", fake.post)
+    monkeypatch.setenv("EVIDENT_API_URL", "https://example.test")
+    monkeypatch.setattr("secrets.token_urlsafe", lambda n: "-" * n)
+    assert main(["share", "--repo", str(fixture_repo), "--no-llm", "--yes"]) == 0
+    (share_id,) = fake.store.shares
+    assert not share_id.startswith("-")
+    assert f"--delete={share_id}" in capsys.readouterr().out
+
+
 def test_share_uploads_metadata_and_deletes_with_the_saved_token(
     fixture_repo: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:

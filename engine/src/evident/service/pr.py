@@ -31,7 +31,9 @@ JSON = dict[str, Any]
 _OWNER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
 _REPO = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
 _SHA = re.compile(r"^[0-9a-f]{40}$")
+KILLED = 9  # SIGKILL; the name is missing on Windows
 FAILED = "Evident couldn't analyse this PR"
+MEMORY_MAX = Path("/sys/fs/cgroup/memory.max")  # the container's limit (cgroup v2)
 
 
 @dataclass(frozen=True)
@@ -90,8 +92,17 @@ def fetch(dest: Path, job: PrJob, token: str, base: str) -> None:
                 check=True,
             )
         except subprocess.TimeoutExpired as exc:
-            raise AnalysisError(f"git {args[0]} timed out") from exc
+            raise AnalysisError(
+                f"git {args[0]} took longer than {CLONE_TIMEOUT_S} seconds, the current limit"
+            ) from exc
         except subprocess.CalledProcessError as exc:
+            if b"No space left on device" in (exc.stderr or b""):
+                room = shutil.disk_usage(dest).total >> 20
+                raise AnalysisError(
+                    f"this PR's files don't fit in the {room} MB the server sets aside for them"
+                ) from exc
+            if exc.returncode == -KILLED:
+                raise AnalysisError(_killed()) from exc
             raise AnalysisError(f"git {args[0]} failed") from exc  # stderr may name the URL
 
     git("init", "-q")
@@ -99,6 +110,14 @@ def fetch(dest: Path, job: PrJob, token: str, base: str) -> None:
     git("fetch", "-q", "--depth", "1", "--no-tags", "origin", base, job.head)
     git("checkout", "-q", "--detach", job.head)
     (dest / ".git" / "info" / "exclude").write_text(".evident/\n", encoding="utf-8")
+
+
+def _killed() -> str:
+    """The container stops whatever goes over its memory limit, without a message."""
+    limit = ""
+    with contextlib.suppress(OSError, ValueError):
+        limit = f" ({int(MEMORY_MAX.read_text(encoding='ascii')) >> 20} MB)"
+    return f"the server stopped it, most likely because it needed more memory than allowed{limit}"
 
 
 def _child(root: str, base: str, head: str, out: str) -> None:
@@ -109,13 +128,24 @@ def _child(root: str, base: str, head: str, out: str) -> None:
     with contextlib.redirect_stdout(buf):
         main(["diff", base, head, "--repo", root, "--json", "--no-llm",
               "--limit", "1000", "--fail-on", "never"])  # fmt: skip
+    diff = json.loads(buf.getvalue())
+    if diff.get("error"):  # Evident's own words: a limit, or what it couldn't do
+        Path(out).write_text(json.dumps({"error": str(diff["error"])[:300]}), encoding="utf-8")
+        return
     graph = json.loads((Path(root) / ".evident" / "graph.json").read_text(encoding="utf-8"))
     schemaless = [
         n["id"]
         for n in graph.get("nodes", [])
         if n.get("type") == "model" and (n.get("attrs") or {}).get("orm") == "mongoose"
     ]
-    Path(out).write_text(json.dumps({"diff": json.loads(buf.getvalue()), "schemaless": schemaless}))
+    Path(out).write_text(json.dumps({"diff": diff, "schemaless": schemaless}), encoding="utf-8")
+
+
+def _result(out: Path) -> tuple[JSON, frozenset[str]]:
+    data = json.loads(out.read_text(encoding="utf-8"))
+    if "error" in data:
+        raise AnalysisError(data["error"])
+    return data["diff"], frozenset(data["schemaless"])
 
 
 def analyse(root: Path, base: str, head: str, timeout_s: int) -> tuple[JSON, frozenset[str]]:
@@ -129,11 +159,12 @@ def analyse(root: Path, base: str, head: str, timeout_s: int) -> tuple[JSON, fro
     if child.is_alive():
         child.kill()
         child.join(5)
-        raise AnalysisError(f"analysis timed out after {timeout_s}s")
+        raise AnalysisError(f"the analysis took longer than {timeout_s} seconds, the current limit")
+    if child.exitcode == -KILLED:
+        raise AnalysisError(_killed())
     if child.exitcode != 0 or not out.is_file():
-        raise AnalysisError("analysis failed")
-    data = json.loads(out.read_text(encoding="utf-8"))
-    return data["diff"], frozenset(data["schemaless"])
+        raise AnalysisError("the analysis stopped without giving a reason")
+    return _result(out)
 
 
 @dataclass
@@ -168,7 +199,9 @@ def run_pr(job: PrJob, deps: Deps, timeout_s: int) -> str:
         diff, schemaless = deps.analyse(root, base, job.head, timeout_s)
     except Exception as exc:
         reason = str(exc) if isinstance(exc, AnalysisError) else "internal error"
-        gh.finish_check(job.owner, job.repo, check, "neutral", FAILED, f"{FAILED}: {reason}.")
+        gh.finish_check(
+            job.owner, job.repo, check, "neutral", f"{FAILED}: {reason}", f"{FAILED}: {reason}."
+        )
         return "failed"
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

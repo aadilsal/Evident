@@ -156,7 +156,10 @@ def discover(
                 continue
             found.append((rel, path, path.stat()))
             if len(found) > MAX_FILES:
-                raise AnalysisError(f"more than {MAX_FILES} analysable files; limit exceeded")
+                raise AnalysisError(
+                    f"this repository has more than {MAX_FILES:,} source files, "
+                    "the most Evident can analyse today"
+                )
     return found
 
 
@@ -251,7 +254,10 @@ def _analyze_dir(
     files = discover(root, inventory)
     report("parse", {"files": len(files)})
     if sum(st.st_size for _, _, st in files) > MAX_REPO_BYTES:
-        raise AnalysisError(f"analysable files exceed {MAX_REPO_BYTES >> 20} MB")
+        raise AnalysisError(
+            f"this repository has more than {MAX_REPO_BYTES >> 20} MB of source files, "
+            "the most Evident can analyse today"
+        )
     previous = cache.load_manifest(cache_dir)
     entries: dict[str, cache.FileEntry] = {}
     fresh: set[str] = set()

@@ -10,6 +10,8 @@ How the App is registered and switched on. Decisions: [ADR-0012](../adr/0012-git
 4. The check run gets the finding as its title and the comment as its summary: `success` when the risk is LOW, otherwise `neutral`. Never `failure`.
 5. A comment is posted, or the earlier one edited, only when there's something beyond the diff, an unknown or a review pointer. If an earlier comment's finding has gone, it's edited to say so.
 
+If it can't analyse the PR, the check run is `neutral` and its title says why, with the limit that was hit and its value. No comment is posted.
+
 Nothing is stored per installation, so uninstalling leaves nothing to delete.
 
 ## Register it

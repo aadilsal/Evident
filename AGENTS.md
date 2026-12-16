@@ -12,6 +12,8 @@ Read [docs/architecture-essentials.md](docs/architecture-essentials.md) before c
 
 ## Product rules
 
+Every feature has to help a reviewer answer one question: **"Can I confidently approve this PR without missing something?"** It's the reviewer's question, not a promise. Evident shows what it found and what it couldn't verify, and never says that nothing was missed.
+
 1. **A silent LOW is the worst failure.** Never trade one for better recall, precision or a quieter comment. If Evident can't tell, it says so.
 2. **Impact means a path exists in the code.** Never write that a change breaks something, is safe, or has no effect. Say what was found and what couldn't be verified.
 3. **Non-goals are a reason to say no.** If a feature makes Evident a code reviewer, bug finder, chatbot or code generator ([what Evident is not](docs/VISION.md#what-evident-is-not)), don't build it. Say why instead.

@@ -58,13 +58,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Landing page and site metadata repositioned: "Ship AI-generated code with confidence", the AI trust layer for software changes. The copy says plainly that PR impact analysis is next, not shipped
 
+### Fixed
+
+- **The App's risk line contradicted its own headline:** it could say "nothing certain was found" under a list of functions the change reaches. It now names the rules that raised the level ("Risk: MEDIUM, not LOW because what uses part of this code couldn't be verified"). The level itself is unchanged
+- The README leads with pull request impact and a real comment, labels its accuracy table as the architecture map's, and no longer implies that `evident diff` is in the PyPI release
+
 ## [0.5.0] - 2026-11-23
 
 Found by running 0.3.0 on nine well-known apps outside the benchmark: the handlers were found, but six of the nine lost their URL prefixes. Cached maps are rebuilt. 0.4.0 was an engine version used for benchmarking and was never released.
 
 ### Fixed
 
-- **The App's risk line contradicted its own headline:** it could say "nothing certain was found" under a list of functions the change reaches. It now names the rules that raised the level ("Risk: MEDIUM, not LOW because what uses part of this code couldn't be verified"). The level itself is unchanged
 - Prefixes that aren't plain literals are resolved in every framework: constants, config tables, settings classes, f-strings and templates, and env defaults. A prefix that can't be read makes its routes `dynamic` (drawn dashed) instead of wrong at confidence 1.0
 - Django: `path(prefix, include(...))` no longer drops everything under it; `include(list)`, `include((list, "ns"))`, `include([...])` and `include(module)` are followed, and included lists aren't also drawn at the top level
 - Express: chained routers (`export default Router().use('/api', api)`), mounts in a loop over a literal list, `routes(app)` / `require('./routes')(app)`, and `require('express').Router()`

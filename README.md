@@ -7,12 +7,11 @@
 
 # Evident
 
-### The AI trust layer for software changes.
+### What does this change affect?
 
-**AI writes code faster than teams can verify it. Evident shows what your code, and every change to it, actually reaches, and proves each claim with the exact line of code.**
+**Evident traces a pull request to the code it reaches beyond the diff, shows the line behind every claim, and says what it couldn't verify.**
 
-Today: an evidence-backed architecture map of every route, database table and external service, from the CLI, a coding-agent skill or the web.
-Next: [impact analysis on every pull request](#roadmap).
+Read [what Evident promises, and what it doesn't](docs/TRUST.md).
 
 [![CI](https://github.com/aadilsal/Evident/actions/workflows/ci.yml/badge.svg)](https://github.com/aadilsal/Evident/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -20,30 +19,90 @@ Next: [impact analysis on every pull request](#roadmap).
 ![Status](https://img.shields.io/badge/status-beta-orange)
 ![Stack](https://img.shields.io/badge/stacks-Next.js%20·%20Express%20·%20Prisma%20·%20Django%20·%20FastAPI%20·%20more-black)
 
-**[Try it live → www.evident-pk.company](https://www.evident-pk.company)**
-
-[**CLI**](#use-it-from-the-terminal) · [**Coding agents**](#use-with-coding-agents) · [**Benchmarks**](#accuracy-measured-not-promised) · [**How it works**](#how-it-works) · [**Docs**](docs/)
-
-<!-- Swap for docs/assets/demo.gif: paste URL → map renders → click a route → request path lights up → evidence panel opens. -->
-<img src="docs/assets/demo-placeholder.svg" alt="Evident demo: a request traced from route to database table, with the code for each hop" width="860">
+[**See a real comment**](#a-real-comment) · [**Try it**](#try-it) · [**Supported stacks**](#supported-stacks) · [**The architecture map**](#the-architecture-map) · [**How it works**](#how-it-works) · [**Docs**](#documentation)
 
 </div>
 
 ---
 
-## The problem
+## A real comment
 
-You join a new codebase, or you're about to review a pull request in a project you don't know. The first question is always the same: **what talks to what?**
+Evident runs on its own pull requests. This is from [#4](https://github.com/aadilsal/Evident/pull/4), which changed `render`, the function that writes these comments:
 
-Which routes write to the `User` table? What breaks if I change `Invoice`? Where does Stripe get called? Is this endpoint behind auth?
+> ### If this change is wrong, it shows up in 3 functions in 2 files, which this PR doesn't change
+>
+> `run_pr` isn't changed by this PR, but it calls the changed code.
+>
+> Changed: `RAISED`, `render`
+>
+> - `run_pr`: [pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175)
+> - `pr_job`: [worker.py:46](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L46) → [pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175)
+> - `WorkerSettings`: [worker.py:65](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L65) → [worker.py:46](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L46) → [pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175)
+> - By file: `service/worker.py` (2), `service/pr.py` (1)
+>
+> **Couldn't verify**
+>
+> - What uses `WorkerSettings` ([worker.py:64](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L64)), further up the chain
+>
+> **Review**
+>
+> - **Verify:** `run_pr` still works with the changed code
+>   - **Reason:** it depends on the changed code, but isn't changed by this PR
 
-Today's AI diagram tools answer with a picture of folders, drawn by an LLM guessing from the file tree. It looks convincing until you notice a component that doesn't exist. Coding agents have the same blind spot and fill it by guessing. **A diagram you can't verify is a diagram you can't trust.**
+The comment ends with a risk line, left out here because #4 is the pull request that corrected its wording.
 
-## The approach: facts first, AI second
+When a change reaches nothing beyond its diff and leaves no open question next to it, Evident posts no comment. The result stays in the check run.
 
-Evident reads the code the way a compiler would. Static analysis with [tree-sitter](https://tree-sitter.github.io/) extracts the real routes, middleware, models, database calls, SDK imports and environment variables. Only then does an LLM step in, and its only job is to **group and label nodes that already exist**. Its output must reference real node IDs, and a validator rejects anything else.
+## Why
 
-The result is a map you can check, claim by claim: every box and arrow points at the line it came from.
+AI has made writing code much cheaper. It hasn't made checking it any cheaper. A diff shows what changed, not what depends on it, so reviewers work that out from memory or by searching.
+
+Evident answers that one question with evidence. It isn't a code reviewer or a bug finder, it never blocks a merge, and the decision stays yours ([vision](docs/VISION.md)).
+
+## How to read the result
+
+- **Impact means a path exists in the code.** It doesn't mean something along that path is broken.
+- **Risk is LOW, MEDIUM or HIGH, set by [rules](docs/risk-rules.md), never by a model.** LOW means no existing code that runs was changed and every changed file was read. It doesn't mean the change is safe to merge.
+- **"Couldn't verify" is part of the answer.** Evident misses real impact, so finding nothing isn't proof that nothing is affected.
+
+React components are followed where they're rendered by name, not when they're picked at runtime, and Evident can't see who uses your package from outside ([what it follows](docs/impact-taxonomy.md)).
+
+## Try it
+
+**On your own changes, from the terminal.** The PyPI release (0.3.0) is older than `evident diff`, so install from this repository:
+
+```bash
+uv tool install "evident-map @ git+https://github.com/aadilsal/Evident#subdirectory=engine"
+evident diff HEAD~1 HEAD --no-llm    # what the last commit affects, with evidence and risk
+```
+
+It's static and read-only: it never runs your code and writes only inside `.evident/`. With `--no-llm` it doesn't call a model.
+
+**On pull requests.** The GitHub App is in an internal beta on this repository and isn't open for installs yet. It runs with the model switched off and keeps nothing from a private repository ([how it handles code](docs/TRUST.md#what-evident-guarantees)).
+
+## Supported stacks
+
+Adapters are tree-sitter queries plus a small mapper ([ADR-0006](docs/adr/0006-adapter-architecture.md)). Each one ships with fixtures, tests and benchmark cases.
+
+| Ecosystem                          | Frameworks                                                                    | ORMs                                                      | State               |
+| ---------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------- |
+| JS / TS                            | Next.js (App Router, server actions, middleware), Express, NestJS, Fastify    | Prisma, Drizzle, TypeORM, Mongoose                        | ✅ v1               |
+| Python                             | Django (+ Django REST Framework), FastAPI, Flask                              | Django ORM, SQLAlchemy (incl. SQLModel, Flask-SQLAlchemy) | ✅ v1               |
+| Any language                       | Universal layer: imports, SDK services, env vars, `docker-compose` containers |                                                           | ✅ JS/TS and Python |
+| Java/Kotlin · PHP · Ruby · C# · Go | Spring Boot, Laravel, Rails, ASP.NET Core, Gin/Echo/Chi                       | JPA, Eloquent, ActiveRecord, EF Core, GORM                | After launch        |
+
+Plus `tsconfig` path aliases and npm/pnpm/yarn workspaces.
+
+## The architecture map
+
+The same engine draws a map of a whole repository: every route, database table and external service it finds, and the code between them. It answers questions like _which routes write to the `User` table?_ and _where is Stripe called?_
+
+**[Try it live → www.evident-pk.company](https://www.evident-pk.company)**
+
+<!-- Swap for docs/assets/demo.gif: paste URL → map renders → click a route → request path lights up → evidence panel opens. -->
+<img src="docs/assets/demo-placeholder.svg" alt="Evident demo: a request traced from route to database table, with the code for each hop" width="860">
+
+Static analysis with [tree-sitter](https://tree-sitter.github.io/) extracts the facts. An LLM may then **group and label nodes that already exist**. Its output must reference real node IDs, and a validator rejects anything else.
 
 <table>
 <tr>
@@ -75,7 +134,7 @@ _"`POST /api/users` writes to `User` with no auth middleware."_ Plus unvalidated
 
 ### 💥 Blast radius
 
-Select a table, file or env var and everything that depends on it is highlighted. It answers the real question: _what breaks if I change this?_
+Select a table, file or env var and everything that depends on it is highlighted. It answers the question you have before a refactor: _what depends on this?_
 
 </td>
 </tr>
@@ -97,9 +156,32 @@ Not a static Mermaid image. A zoomable map built with React Flow and ELK auto-la
 </tr>
 </table>
 
-## Accuracy, measured not promised
+### Map commands
 
-"It doesn't hallucinate" is a claim. Evident publishes a number instead.
+[`evident-map`](https://pypi.org/project/evident-map/) is on PyPI. `symbol` is newer than that release, so it needs the [install from this repository](#try-it).
+
+```bash
+uv tool install evident-map    # or: pipx install evident-map / pip install evident-map
+evident analyze .              # build or refresh .evident/graph.json
+evident trace "POST /api/users"
+evident impact User.email
+evident find --writes Invoice
+evident health --severity warning
+evident show model:User
+evident symbol process_payment  # what contains it, what it calls, what calls it; unknowns with reasons
+```
+
+`evident export --format md --out docs/architecture.md` writes a commit-stamped architecture report in which every row cites `file:line`; `--format json` prints the graph.
+
+`evident open` serves the interactive map for the repo on `127.0.0.1` (no Node, nothing uploaded). `evident share` uploads the graph's metadata, never code, to the hosted viewer and prints an expiring link; it asks first, and `evident share --delete ID` removes it early.
+
+Every command takes `--json`, `--limit`, `--depth`, `--no-llm` and `--repo PATH|URL`. Exit codes: `0` ok · `1` findings or no match · `2` usage error · `3` analysis error.
+
+`uv run evident-bench` scores the engine against the labelled benchmark repos (cloned read-only at their pinned commits).
+
+### Architecture map accuracy
+
+**These numbers are for the map: how well Evident finds routes, models, services and the edges between them. They don't measure pull request analysis.** Those results aren't public yet. [TRUST.md](docs/TRUST.md#the-benchmark) says what will be published, and when.
 
 Engine 0.5.0 on **21 repos it wasn't developed on**, three per supported framework:
 
@@ -118,7 +200,7 @@ A separate suite of 19 repos is used to _develop_ the engine. It scores about 10
 
 A GitDiagram baseline is planned. Method: [labelling guide](docs/labelling-guide.md). Results: the public [`/benchmarks`](https://www.evident-pk.company/benchmarks/) page.
 
-## How it is different
+### How the map is different
 
 |                                     |                 Evident                  |     GitDiagram      |     DeepWiki     |      CodeBoarding      |
 | ----------------------------------- | :--------------------------------------: | :-----------------: | :--------------: | :--------------------: |
@@ -132,45 +214,6 @@ A GitDiagram baseline is planned. Method: [labelling guide](docs/labelling-guide
 | Language breadth                    | Per-framework adapters, each benchmarked |         Any         |       Any        |          Many          |
 
 Evident doesn't compete on breadth. Each stack it supports gets a dedicated adapter and its own published score, and every edge can be checked. Unsupported stacks still get the module and service map.
-
-## Supported stacks
-
-Adapters are tree-sitter queries plus a small mapper ([ADR-0006](docs/adr/0006-adapter-architecture.md)). Each one ships with fixtures, tests and benchmark cases.
-
-| Ecosystem                          | Frameworks                                                                    | ORMs                                                      | State               |
-| ---------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------- |
-| JS / TS                            | Next.js (App Router, server actions, middleware), Express, NestJS, Fastify    | Prisma, Drizzle, TypeORM, Mongoose                        | ✅ v1               |
-| Python                             | Django (+ Django REST Framework), FastAPI, Flask                              | Django ORM, SQLAlchemy (incl. SQLModel, Flask-SQLAlchemy) | ✅ v1               |
-| Any language                       | Universal layer: imports, SDK services, env vars, `docker-compose` containers |                                                           | ✅ JS/TS and Python |
-| Java/Kotlin · PHP · Ruby · C# · Go | Spring Boot, Laravel, Rails, ASP.NET Core, Gin/Echo/Chi                       | JPA, Eloquent, ActiveRecord, EF Core, GORM                | After launch        |
-
-Plus `tsconfig` path aliases and npm/pnpm/yarn workspaces.
-
-## Use it from the terminal
-
-The engine is a standalone Python package, [`evident-map`](https://pypi.org/project/evident-map/) on PyPI. It's static and read-only: it never runs your code and writes only inside `.evident/`.
-
-```bash
-uv tool install evident-map    # or: pipx install evident-map / pip install evident-map
-evident analyze .              # build or refresh .evident/graph.json
-evident trace "POST /api/users"
-evident impact User.email
-evident find --writes Invoice
-evident health --severity warning
-evident show model:User
-evident symbol process_payment  # what contains it, what it calls, what calls it; unknowns with reasons
-evident diff HEAD~1 HEAD       # change risk assessment (LOW/MEDIUM/HIGH and why) + impact, with evidence paths
-```
-
-`evident diff` shows what a change may reach, the evidence for each claim, and where its analysis stops. It doesn't find every affected part, LOW doesn't mean safe to merge, and it can't see who uses your package from outside. React components are followed where they're rendered by name, not when they're picked at runtime ([what it follows](docs/impact-taxonomy.md)).
-
-`evident export --format md --out docs/architecture.md` writes a commit-stamped architecture report in which every row cites `file:line`; `--format json` prints the graph.
-
-`evident open` serves the interactive map for the repo on `127.0.0.1` (no Node, nothing uploaded). `evident share` uploads the graph's metadata, never code, to the hosted viewer and prints an expiring link; it asks first, and `evident share --delete ID` removes it early.
-
-Every command takes `--json`, `--limit`, `--depth`, `--no-llm` and `--repo PATH|URL`. Exit codes: `0` ok · `1` findings or no match · `2` usage error · `3` analysis error.
-
-`uv run evident-bench` scores the engine against the labelled benchmark repos (cloned read-only at their pinned commits).
 
 ## Use with coding agents
 
@@ -268,10 +311,11 @@ Working on the code instead? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
-- **v1 (shipped):** engine + JS/TS and Python adapters, CLI, Claude skill, five views (system overview, route map, data model, request tracer, health findings), blast radius, live progress, featured gallery, PNG/SVG/Markdown/JSON exports, "report a wrong edge"
-- **Next: PR impact analysis** ([ADR-0010](docs/adr/0010-pr-impact-analysis-next.md)). Every analysis says what a change touches, what depends on it, and which risks it raises, each with evidence:
-  - **MVP 0.1:** `evident diff <base> <head>` in the CLI and the skill; **analysis coverage** on every graph (how much of the code Evident resolved, never presented as accuracy); deterministic risk rules with a **LOW / MEDIUM / HIGH** level instead of a confidence percentage ([ADR-0011](docs/adr/0011-risk-levels-and-coverage-not-confidence.md)); a published benchmark of real merged PRs
-  - **MVP 0.2:** a GitHub App that posts one check run and one comment per pull request, including private repos; no code stored, none sent to an LLM ([ADR-0012](docs/adr/0012-github-app-first.md), [ADR-0013](docs/adr/0013-private-repos-on-the-single-server.md))
+- **v1 (shipped), the architecture map:** engine + JS/TS and Python adapters, CLI, Claude skill, five views (system overview, route map, data model, request tracer, health findings), blast radius, live progress, featured gallery, PNG/SVG/Markdown/JSON exports, "report a wrong edge"
+- **Now: pull request impact** ([ADR-0010](docs/adr/0010-pr-impact-analysis-next.md)):
+  - **Built:** `evident diff`, analysis coverage (how much of the code Evident resolved, never presented as accuracy), risk levels set by rules ([ADR-0011](docs/adr/0011-risk-levels-and-coverage-not-confidence.md), [ADR-0016](docs/adr/0016-a-low-must-be-earned.md))
+  - **Internal beta:** the GitHub App, one check run and at most one comment per pull request ([ADR-0012](docs/adr/0012-github-app-first.md), [ADR-0013](docs/adr/0013-private-repos-on-the-single-server.md))
+  - **Next:** a private beta with outside teams, and the change-impact benchmark published, misses included
 - **Later:** _Ask the map_, commit time machine, README embed, onboarding tour, more exports, MCP server
 - **Adapters, as users need them:** Spring Boot → Laravel → Rails → ASP.NET Core → Go
 
@@ -281,6 +325,8 @@ Full scope and rationale: [PRD](docs/PRD.md) · [Architecture](docs/architecture
 
 | Doc                                                                                  | What's in it                                                                           |
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| [Trust](docs/TRUST.md) · [Vision](docs/VISION.md) | What Evident promises and doesn't · why it exists |
+| [Risk rules](docs/risk-rules.md) · [What impact follows](docs/impact-taxonomy.md) | What sets LOW, MEDIUM and HIGH · which relationships count as impact |
 | [PRD](docs/PRD.md)                                                                   | Users, requirements, success metrics, milestones                                       |
 | [Architecture](docs/architecture.md) · [Essentials](docs/architecture-essentials.md) | Full system design · the one-page rules                                                |
 | [Graph schema](schema/)                                                              | The engine ↔ front-end contract                                                        |

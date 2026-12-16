@@ -30,7 +30,7 @@ Read this before installing Evident on a private repository. It's one page on pu
 
 The one failure that matters most is a **silent LOW**: Evident calls a change LOW when it does affect a route or start-up. We report it first, before recall and precision.
 
-- **Architecture map:** precision and recall per category on repositories Evident wasn't developed on, with every miss and its cause, are published in the [README](../README.md#accuracy-measured-not-promised) and [held-out results](../benchmark/held-out/README.md).
+- **Architecture map:** precision and recall per category on repositories Evident wasn't developed on, with every miss and its cause, are published in the [README](../README.md#architecture-map-accuracy) and [held-out results](../benchmark/held-out/README.md).
 - **Change impact (pull requests):** scored blind, on labels committed before each run. Blind runs have found silent LOWs. Each was fixed afterwards, and the original scores stand ([CHANGELOG](../CHANGELOG.md)). These results aren't public yet. **We will publish the change-impact benchmark, misses included, before calling Evident production-ready.**
 
 ## Proof

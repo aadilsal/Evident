@@ -586,7 +586,7 @@ def test_names_from_the_repository_cant_become_markup_or_mentions() -> None:
 
 def test_the_code_quoted_is_read_from_the_checkout_only(tmp_path: Path) -> None:
     base, head = tmp_path / "base", tmp_path / "head"
-    for root, version in ((base, "1"), (head, "2")):
+    for root, version in ((base, "1"), (head, "1.1")):  # sizes differ, so git sees it
         root.mkdir()
         (root / "v.py").write_text(
             f'VERSION = "{version}"  # bumped\nAPI_TOKEN = "{version}"\n',
@@ -615,7 +615,7 @@ def test_the_code_quoted_is_read_from_the_checkout_only(tmp_path: Path) -> None:
         "use.py:3": "url = 'postgres://…@db/x'",
         "use.py:4": 'key("…")',
     }
-    assert code.values == {"sym:v.py#VERSION": ('"1"', '"2"'), "sym:new.py#LIMIT": (None, "5")}
+    assert code.values == {"sym:v.py#VERSION": ('"1"', '"1.1"'), "sym:new.py#LIMIT": (None, "5")}
     assert code.existed == {"sym:v.py#VERSION", "sym:v.py#API_TOKEN"}
     assert code.files == {"v.py", "new.py"}
 

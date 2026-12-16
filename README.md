@@ -27,31 +27,23 @@ Read [what Evident promises, and what it doesn't](docs/TRUST.md).
 
 ## A real comment
 
-Evident runs on its own pull requests. This is from [#4](https://github.com/aadilsal/Evident/pull/4), which changed `render`, the function that writes these comments:
+Evident runs on its own pull requests. This is what it says about [#4](https://github.com/aadilsal/Evident/pull/4), which changed `render`, the function that writes these comments:
 
-> ### If this change is wrong, it shows up in 3 functions in 2 files, which this PR doesn't change
+> ### Changes `render` and `RAISED` in `service/comment.py`
 >
-> `run_pr` isn't changed by this PR, but it calls the changed code.
+> Used outside this PR in 3 places:
 >
-> Changed: `RAISED`, `render`
+> - `run_pr`, [service/pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175): `c = render(diff, f"{job.owner}/{job.repo}", job.head, schemaless)`
+> - `pr_job`, [service/worker.py:46](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L46), through `run_pr`: `return await asyncio.to_thread(run_pr, PrJob(**payload), deps, settings.pr_time…`
+> - `WorkerSettings`, [service/worker.py:65](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L65), through `pr_job`: `functions: ClassVar[list[Any]] = [analyze_job, pr_job]`
 >
-> - `run_pr`: [pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175)
-> - `pr_job`: [worker.py:46](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L46) → [pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175)
-> - `WorkerSettings`: [worker.py:65](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L65) → [worker.py:46](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L46) → [pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175)
-> - By file: `service/worker.py` (2), `service/pr.py` (1)
+> **Check:** `run_pr` still works with the changed `render` ([service/pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175)).
 >
-> **Couldn't verify**
->
-> - What uses `WorkerSettings` ([worker.py:64](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L64)), further up the chain
->
-> **Review**
->
-> - **Verify:** `run_pr` still works with the changed code
->   - **Reason:** it depends on the changed code, but isn't changed by this PR
+> **Risk: MEDIUM.** Evident couldn't find what uses `WorkerSettings`.
 
-The comment ends with a risk line, left out here because #4 is the pull request that corrected its wording.
+Below that, folded: every place when there are more than three, what Evident couldn't check, and the rules behind the risk level.
 
-When a change reaches nothing beyond its diff and leaves no open question next to it, Evident posts no comment. The result stays in the check run.
+When nothing outside the pull request uses the change and there's nothing to check, Evident posts no comment. The result stays in the check run.
 
 ## Why
 
@@ -63,7 +55,7 @@ Evident answers that one question with evidence. It isn't a code reviewer or a b
 
 - **Impact means a path exists in the code.** It doesn't mean something along that path is broken.
 - **Risk is LOW, MEDIUM or HIGH, set by [rules](docs/risk-rules.md), never by a model.** LOW means no existing code that runs was changed and every changed file was read. It doesn't mean the change is safe to merge.
-- **"Couldn't verify" is part of the answer.** Evident misses real impact, so finding nothing isn't proof that nothing is affected.
+- **"What Evident couldn't check" is part of the answer.** Evident misses real impact, so finding nothing isn't proof that nothing is affected.
 
 React components are followed where they're rendered by name, not when they're picked at runtime, and Evident can't see who uses your package from outside ([what it follows](docs/impact-taxonomy.md)).
 

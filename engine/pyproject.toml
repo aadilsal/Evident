@@ -76,6 +76,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PTH", "N"]
 # git is invoked with a fixed argv list, never through a shell
 "src/evident/repo.py" = ["S603", "S607"]
 "src/evident/service/pr.py" = ["S603", "S607"]
+"src/evident/service/code.py" = ["S603"]
 "tests/**" = ["S101", "S603", "S607"]
 
 [tool.mypy]

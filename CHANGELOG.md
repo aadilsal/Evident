@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **The PR comment is written for a reviewer who didn't write the code.** Top to bottom: what changed (a constant shows its old and new value), where else it's used with the line of code for the closest three, one thing to check, and the risk level with every reason in plain words. The full list, what Evident couldn't check and the rules behind the level are folded. The analysis and the risk rules are the same
+- **The App posts no comment when nothing outside the pull request uses the change and there's nothing to check.** The check run still has the result. On the 71 regression PRs, 49 would get a comment, down from 55
+- **The comment and the check run now quote lines of code** from the pull request's own repository. Values that look like secrets are replaced with `…`, and links in the repository are never followed
+
 ## [0.6.1] - 2026-12-16
 
 ### Fixed

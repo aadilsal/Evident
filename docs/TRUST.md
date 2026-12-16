@@ -8,7 +8,7 @@ Read this before installing Evident on a private repository. It's one page on pu
 
 - **Your code is never run.** Evident parses files as text with tree-sitter. No installs, builds, scripts or git hooks.
 - **Nothing from a private repository goes to an LLM.** GitHub App analysis runs with the model switched off.
-- **Nothing from a private repository is kept.** Each job fetches the two commits it needs into a temporary folder that is deleted when the job ends. The result goes only to the check run and the PR comment.
+- **Nothing from a private repository is kept.** Each job fetches the two commits it needs into a temporary folder that is deleted when the job ends. The result goes only to the check run and the PR comment, which quote the few lines of code they point at.
 - **Evident can't block a merge.** The check run is never marked as failed.
 - **Every claim points to code.** Each affected route, command or model comes with the chain of file and line evidence behind it.
 - **Risk is set by rules, not a model.** The same change always gets the same level, and the comment names the rules that raised it ([risk rules](risk-rules.md)).

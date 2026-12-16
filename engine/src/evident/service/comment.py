@@ -44,10 +44,24 @@ FOUND = {
 # … or what Evident couldn't do.
 LIMITS = {
     "unknown-path": "some uses couldn't be confirmed",
-    "unknown-dependents": "Evident couldn't find what uses {ends}",
+    "unknown-dependents": "some code Evident couldn't trace further",
     "truncated-impact": "callers weren't followed to the end",
     "low-coverage": "{unread}",
 }
+# The same, where the phrase above can't follow "because".
+MAIN = {"unknown-dependents": "Evident couldn't trace some of this code further"}
+KINDS = (
+    ("build", BUILD),
+    ("style", re.compile(r"\.(css|scss|sass|less|styl)$")),
+    (
+        "template",
+        re.compile(
+            r"\.(html?|vue|svelte|ejs|hbs|pug|jade|haml|jinja2?|j2|mako|twig|erb|liquid|template)$"
+        ),
+    ),
+    ("script", re.compile(r"\.(sh|bash|ps1|bat|cmd)$")),
+    ("config", re.compile(r"\.(ya?ml|json5?|jsonc|conf|properties|xml)$")),
+)
 FOOTER = "<sub>Was this useful? React 👍 or 👎.</sub>"
 LEVELS = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
 IMPORTS = re.compile(r"^\s*(import|from|export)\b|\brequire\(|^[\w$]+,?$")
@@ -221,9 +235,12 @@ def render(
     gone = [x for x in removed if x.get("id")]  # routes
     deleted = [str(x["message"]).split(" (")[0] for x in removed if not x.get("id")]
     touched = {_file(x) for x in changed + removed} | code.files
-    # A route the PR edits, or whose handler it edits, is in the diff already.
+    # Routes whose own code the PR changes. One registered in a file it doesn't touch is still
+    # outside the diff: the reviewer can't see which URL runs the changed handler.
     edited = {str(x["id"]) for x in changed if str(x["id"]).startswith("route:")}
-    edited |= {str(x["id"]) for x in of("route") if _firm(x) and len(x["evidence"]) == 1}
+    direct = {str(x["id"]): x for x in of("route") if _firm(x) and len(x["evidence"]) == 1}
+    inside = edited | {i for i, x in direct.items() if _file(x) in touched}
+    edited |= set(direct)
 
     def target(x: JSON) -> JSON | None:
         """The changed code this place ends up using, named in the last line on the way."""
@@ -236,7 +253,7 @@ def render(
         return next(iter(hit.values())) if len(hit) == 1 else None
 
     found = [_rank(x, target(x), code) for x in of("route") + of("affected") if x.get("evidence")]
-    places = _places(found, touched, edited)
+    places = _places(found, touched, inside)
     mixed = len({_firm(p.row) for p in places}) > 1
     ids = {tuple(x["evidence"]): x for x in of("affected")}
 
@@ -260,9 +277,9 @@ def render(
             uses[p.target["id"]] = uses.get(p.target["id"], 0) + 1
     title = _headline(edits, gone, deleted, models, edited, rules, code, uses, risk)
     items = _items(
-        edits, gone, deleted, models, edited, rules, code, places, of("unknown"), of("hub"), link
+        edits, gone, deleted, models, inside, rules, code, places, of("unknown"), of("hub"), link
     )
-    out = _table(items, risk) or [f"{title}.", ""]
+    out = _table(items) or [f"{title}.", ""]
 
     wide = of("hub")
     if wide:  # the engine counts these callers and doesn't list them
@@ -283,11 +300,12 @@ def render(
     if "dangling-reference" in rules and not gone:
         refs = list(dict.fromkeys(rules["dangling-reference"][0].get("evidence") or []))[:SHOWN]
         lines = [f"- {link(e)}{quoted(e, None)}" for e in refs]
-    specific = bool(check)
-    if not check and edited:
-        check = _clients(edited)
-    if check:
-        out += [f"**Check:** {check}.", ""]
+    checks = [c for c in (check, _migration(models, schemaless, rules)) if c]
+    specific = bool(checks)
+    if not checks and edited:
+        checks = [c for c in (_clients(edited),) if c]
+    for c in checks:
+        out += [f"**Check:** {c}.", ""]
     if places and not behind and not ("dangling-reference" in rules and not gone):
         sure = [p for p in places if _firm(p.row)]
         n = len(sure or places)
@@ -299,7 +317,7 @@ def render(
 
     # 3. The level, with every reason
     routes = {str(x["id"]) for x in of("route") if _firm(x)} | edited
-    out += [*_reasons(risk, rules, len(routes), of("command"), of("unknown")), ""]
+    out += [*_reasons(risk, rules, len(routes), of("command")), ""]
 
     # 4. Folded: the rest
     if len(places) > SHOWN:
@@ -309,7 +327,13 @@ def render(
         out += _fold(f"All {len(places)} places", listed)
     if places:
         out += _fold("Path", _path(shown, places, ids))
-    limits = _unsettled(models, deleted, schemaless, rules)
+    limits = []
+    if deleted and any(
+        "deleted, with no" in x["message"] for x in rules.get("unknown-dependents", [])
+    ):
+        limits.append(
+            f"This PR deletes {_tick(deleted[0])}. Evident found no use of it, but one may exist."
+        )
     limits += _limits(of("unknown"), of("external"), rules, link)
     if unsure := sum(not _firm(p.row) for p in places):
         them = "it" if unsure == 1 else "them"
@@ -464,24 +488,18 @@ def _clients(edited: set[str]) -> str:
     )
 
 
-def _unsettled(
-    models: list[str], deleted: list[str], schemaless: frozenset[str], rules: dict[str, list[JSON]]
-) -> list[str]:
-    out = []
+def _migration(models: list[str], schemaless: frozenset[str], rules: dict[str, list[JSON]]) -> str:
     migrated = any("migration(s) changed" in x["message"] for x in rules.get("database-impact", []))
-    needs = [m for m in models if m not in schemaless]
-    if needs and not migrated:
-        names = _and([_tick(m[6:]) for m in needs])
-        out.append(
-            f"{names} changed, and this PR has no migration. Evident can't tell if it needs one."
-        )
-    if deleted and any(
-        "deleted, with no" in x["message"] for x in rules.get("unknown-dependents", [])
-    ):
-        out.append(
-            f"This PR deletes {_tick(deleted[0])}. Evident found no use of it, but one may exist."
-        )
-    return out
+    needs = [_tick(m[6:]) for m in models if m not in schemaless]
+    if not needs or migrated:
+        return ""
+    if len(needs) > SHOWN:
+        needs = [*needs[: SHOWN - 1], f"{len(needs) - SHOWN + 1} other models"]
+    one = len(needs) == 1
+    return (
+        f"whether {_and(needs)} {'needs' if one else 'need'} a migration. "
+        f"The model{'' if one else 's'} changed, and this PR has no migration"
+    )
 
 
 @dataclass(frozen=True)
@@ -540,7 +558,8 @@ def _items(
 
     rows = []
     for x in edits:
-        if any(i.startswith(f"{x['id']}.") for i in ids):  # a method says more than its class
+        # A method says more than its class, unless the class is what's used.
+        if any(i.startswith(f"{x['id']}.") for i in ids) and not any(p.target is x for p in places):
             continue
         old, now = code.values.get(x["id"], (None, None))
         value = f"{_tick(old)} → {_tick(now)}" if old and now and old != now else ""
@@ -568,16 +587,15 @@ def _items(
     return out + [i for k, i in rows if k[0]]
 
 
-def _table(items: list[Item], risk: str) -> list[str]:
-    """The level is the whole PR's: Evident doesn't rate single items."""
+def _table(items: list[Item]) -> list[str]:
     if not items:
         return []
     shown = items[:SHOWN]
     valued = any(i.value for i in shown)
-    head = ["Changed", *(["Value"] if valued else []), "Used elsewhere", "Risk (whole PR)"]
+    head = ["Changed", *(["Value"] if valued else []), "Used elsewhere"]
     out = ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
     for i in shown:
-        cells = [i.what, *([i.value or "-"] if valued else []), i.used, risk]
+        cells = [i.what, *([i.value or "-"] if valued else []), i.used]
         out.append("| " + " | ".join(re.sub(r"(?<!\\)\|", r"\\|", c) for c in cells) + " |")
     out.append("")
     if rest := len(items) - len(shown):
@@ -643,7 +661,6 @@ def _reasons(
     rules: dict[str, list[JSON]],
     routes: int,
     commands: list[JSON],
-    unknown: list[JSON],
 ) -> list[str]:
     """The main reason in a sentence, then the others as phrases."""
     if risk == "LOW":
@@ -658,19 +675,11 @@ def _reasons(
     kinds = {"auth": "login", "payments": "payments"}
     paths = " ".join(str(x["message"]) for x in rules.get("sensitive-service", []))
     sensitive = [word for kind, word in kinds.items() if f"{kind} code path" in paths]
-    ends = [_tick(_name(x)) for x in unknown if x["attrs"]["reason"] == "unknown-dependents"]
-    files, more = _unread(rules)
-    unread = len([f for f in files if not TEST.search(f)]) + more
     fill = {
         "routes": f"{routes} routes run" if routes != 1 else "1 route runs",
         "commands": f"{command} {may}{'run' if may or len(run) > 1 else 'runs'}",
-        "ends": "part of this code"
-        if not ends
-        else ends[0] + (f" and {_plural(len(ends) - 1, 'other name')}" if len(ends) > 1 else ""),
         "sensitive": _and(sensitive or ["a sensitive service"]),
-        "unread": f"{_plural(unread, 'changed file')} {'was' if unread == 1 else 'were'}n't read"
-        if unread
-        else "part of this change wasn't analysed",
+        "unread": _unread_said(rules),
     }
     level: dict[str, int] = {}
     for rule, xs in rules.items():
@@ -679,11 +688,28 @@ def _reasons(
     order = [r for r in (*FOUND, *LIMITS) if level.get(r, 9) < LEVELS["LOW"]]
     order.sort(key=lambda r: level[r])
     said = [{**FOUND, **LIMITS}[r].format(**fill) for r in order]
+    if order and order[0] in MAIN:
+        said[0] = MAIN[order[0]]
     if not said:
         return [f"**Risk: {risk}.** The check run has the details."]
     if len(said) == 1:
         return [f"**Risk: {risk}**, because {said[0]}."]
     return [f"**Risk: {risk}**, mainly because {said[0]}.", "", f"Also: {' · '.join(said[1:])}"]
+
+
+def _unread_said(rules: dict[str, list[JSON]]) -> str:
+    """How many changed files weren't read, and what kind they are. Test files don't count."""
+    files, more = _unread(rules)
+    files = [f for f in files if not TEST.search(f)]
+    n = len(files) + more
+    if not n:
+        return "part of this change wasn't analysed"
+    found = [next((kind for kind, is_it in KINDS if is_it.search(f)), "other") for f in files]
+    kinds = [k for k in (*(k for k, _ in KINDS), "other") if k in found]
+    if more and "other" not in kinds:  # the engine only counted these
+        kinds.append("other")
+    what = f" ({_and(kinds)} file{'' if n == 1 else 's'})" if kinds != ["other"] else ""
+    return f"{_plural(n, 'changed file')} {'was' if n == 1 else 'were'}n't read{what}"
 
 
 def _unread(rules: dict[str, list[JSON]]) -> tuple[list[str], int]:

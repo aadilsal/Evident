@@ -229,19 +229,10 @@ BASE = {
 }
 
 
-def _shop(tmp_path: Path) -> tuple[Path, str, str]:
+def _repo(tmp_path: Path, files: dict[str, str], changes: dict[str, str]) -> tuple[Path, str, str]:
     base, head = tmp_path / "base", tmp_path / "head"
-    for root, files in (
-        (base, BASE),
-        (
-            head,
-            {
-                **BASE,
-                "lib/price.js": BASE["lib/price.js"].replace("items.length", "items.length * 2"),
-            },
-        ),
-    ):
-        for name, text in files.items():
+    for root, tree in ((base, files), (head, {**files, **changes})):
+        for name, text in tree.items():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_text(text, encoding="utf-8", newline="\n")
     repo = git_repo(tmp_path / "shop", base, head)
@@ -253,6 +244,11 @@ def _shop(tmp_path: Path) -> tuple[Path, str, str]:
         return out.stdout.strip()
 
     return repo, rev("HEAD~1"), rev("HEAD")
+
+
+def _shop(tmp_path: Path) -> tuple[Path, str, str]:
+    price = BASE["lib/price.js"].replace("items.length", "items.length * 2")
+    return _repo(tmp_path, BASE, {"lib/price.js": price})
 
 
 def _deps(gh: FakeGitHub, source: Path, **over: Any) -> Deps:
@@ -277,6 +273,36 @@ def test_a_pr_that_reaches_code_beyond_its_diff_gets_a_check_and_a_comment(tmp_p
     assert "router.get('/cart', (req, res) => res.json({ total: total([]) }));`" in gh.body
     assert f"https://github.com/acme/shop/blob/{head}/routes/cart.js#L4)" in gh.body
     assert not list(tmp_path.parent.glob("evident-pr-*"))  # nothing of the repo is kept
+
+
+HANDLER = {
+    **BASE,
+    "controllers/cart.js": (
+        "function show(req, res) {\n  res.json([]);\n}\nmodule.exports = { show };\n"
+    ),
+    "routes/cart.js": (
+        "const express = require('express');\n"
+        "const cart = require('../controllers/cart');\n"
+        "const router = express.Router();\n"
+        "router.get('/cart', cart.show);\n"
+        "module.exports = router;\n"
+    ),
+}
+
+
+def test_a_changed_handler_posts_when_its_route_is_outside_the_diff(tmp_path: Path) -> None:
+    """The reviewer sees the controller, not the file that says which URL runs it."""
+    changed = HANDLER["controllers/cart.js"].replace("json([])", "json([1, 2])")
+    repo, base, head = _repo(tmp_path, HANDLER, {"controllers/cart.js": changed})
+    gh = FakeGitHub()
+    gh.base = base
+    assert run_pr(PrJob(7, "acme", "shop", 12, base, head), _deps(gh, repo), 120) == "commented"
+    assert gh.body is not None
+    shown = _visible(gh.body)
+    assert "| 1 place |" in shown
+    assert "**Check:** the clients of `GET /api/cart`. This PR changes the code behind it." in shown
+    assert "- `GET /api/cart`, [routes/cart.js:4](" in shown
+    assert "`router.get('/cart', cart.show);`" in shown
 
 
 def test_a_failed_analysis_says_so_in_the_check_and_never_comments(tmp_path: Path) -> None:
@@ -379,8 +405,8 @@ def test_only_callers_outside_the_changed_files_are_named() -> None:
     at = f"[svc/pr.py:175](https://github.com/acme/shop/blob/{SHA_B}/svc/pr.py#L175)"
     where = f"[svc/comment.py](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L36)"
     assert _visible(c.body) == (
-        "| Changed | Used elsewhere | Risk (whole PR) |\n| --- | --- | --- |\n"
-        f"| `_plural` in {where} | 1 place | MEDIUM |\n\n"
+        "| Changed | Used elsewhere |\n| --- | --- |\n"
+        f"| `_plural` in {where} | 1 place |\n\n"
         "Used outside this PR in 1 place:\n\n"
         f"- `run_pr`, {at}, through `render`: `c = render(diff, repo)`\n\n"
         "**Risk: MEDIUM.** The check run has the details.\n\n"
@@ -461,7 +487,10 @@ def test_files_evident_cant_read_alone_post_no_comment() -> None:
     assert "- `pyproject.toml`: not read (build file)." in limits
     assert "- 2 more changed files not read." in limits
     assert "__fixtures__" not in limits
-    assert "because 6 changed files weren't read." in _visible(c.body)
+    assert (
+        "because 6 changed files weren't read (build, style, template and other files)."
+        in _visible(c.body)
+    )
 
 
 def _constant(*uses: tuple[str, str, str], values: tuple[str, str] | None = None) -> str:
@@ -493,8 +522,8 @@ def _shown(body: str) -> list[str]:
 
 def test_a_constant_shows_its_old_and_new_value() -> None:
     body = _constant(("parser", "app/cli.py", "version=VERSION"))
-    assert "| Changed | Value | Used elsewhere | Risk (whole PR) |" in body
-    assert '| `"0.6.0"` → `"0.6.1"` | 1 place | MEDIUM |' in body
+    assert "| Changed | Value | Used elsewhere |" in body
+    assert '| `"0.6.0"` → `"0.6.1"` | 1 place |' in body
     assert "**Check:**" not in body  # nothing is decided by it
 
 
@@ -573,12 +602,15 @@ def _reasons(level: str, *fired: str) -> str:
 
 def test_the_risk_line_gives_the_main_reason_then_the_others() -> None:
     assert _reasons("MEDIUM", "unknown-dependents", "blast-radius") == (
-        "**Risk: MEDIUM**, because Evident couldn't find what uses `WorkerSettings`."
+        "**Risk: MEDIUM**, because Evident couldn't trace some of this code further."
     )
     assert _reasons("HIGH", "low-coverage", "startup-impact", "unknown-path", "removed-route") == (
         "**Risk: HIGH**, mainly because this PR removes a route.\n\n"
         "Also: this code runs when the app starts · some uses couldn't be confirmed · "
         "part of this change wasn't analysed"
+    )
+    assert "Also: some code Evident couldn't trace further" in _reasons(
+        "MEDIUM", "startup-impact", "unknown-dependents"
     )
     assert _reasons("LOW") == "**Risk: LOW.** No existing code that runs changed."
     everything = _reasons("MEDIUM", *FOUND, *LIMITS)
@@ -637,7 +669,7 @@ def test_a_removed_function_still_used_is_the_thing_to_check() -> None:
     assert c.title == "Removes legacy_fee, which other code still uses"
     assert "**Check:** this code still uses `legacy_fee`, which this PR removes." in c.body
     assert "\n- [lib/checkout.js:9](" in _visible(c.body)
-    assert "| `legacy_fee` (removed) | 1 place | HIGH |" in c.body
+    assert "| `legacy_fee` (removed) | 1 place |" in c.body
 
 
 def test_a_changed_route_names_its_clients_but_posts_nothing_alone() -> None:
@@ -678,7 +710,10 @@ def test_a_document_store_model_asks_for_no_migration() -> None:
             {"type": "changed", "id": "model:User", "message": "model User", "evidence": ["m.js:1"]}
         ],
     }
-    assert "no migration" in render(diff, "acme/shop", SHA_B).body
+    c = render(diff, "acme/shop", SHA_B)
+    assert c.worth  # it posts, even with no use outside the PR
+    check = "**Check:** whether `User` needs a migration. The model changed, and this PR has no"
+    assert check in _visible(c.body)
     assert "no migration" not in render(diff, "acme/shop", SHA_B, frozenset({"model:User"})).body
 
 
@@ -850,3 +885,22 @@ def test_the_tree_size_adds_up_files_and_skips_submodules() -> None:
 
     client = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(answer))
     assert GitHub("t", client).tree_bytes("acme", "shop", SHA_B) == 12
+
+
+def test_a_new_method_doesnt_hide_that_its_class_is_used() -> None:
+    changed = [
+        {"type": "changed", "id": "sym:v.py#View", "message": "View", "evidence": ["v.py:1"]},
+        {
+            "type": "changed",
+            "id": "sym:v.py#View.initial",
+            "message": "View.initial (new)",
+            "evidence": ["v.py:3"],
+        },
+    ]
+    diff = _routes("GET /a")
+    diff["results"] = changed + diff["results"][1:]
+    diff["results"][-1]["evidence"] = ["urls.py:8"]
+    code = Code({"urls.py:8": "router.register('a', View)"})
+    body = _visible(render(diff, "acme/shop", SHA_B, code=code).body)
+    rows = [x for x in body.split("\n") if x.startswith("| `")]
+    assert "`View` in" in rows[0] and rows[0].endswith("| 1 place |")

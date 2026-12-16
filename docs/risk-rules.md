@@ -8,7 +8,7 @@ Code: `engine/src/evident/risk/` (`rules.py`, one function per rule; `evaluator.
 
 - Each rule returns reasons: a level, a message and the evidence lines.
 - The assessment is the **highest level among the reasons**. INFO reasons add context and never raise it.
-- **The output says what the level rests on** (`riskBasis` in `--json`): `impact` when Evident found something, `unknown` when it found nothing certain but couldn't rule it out. Both can be MEDIUM and they aren't the same answer.
+- **The output says what the level rests on** (`riskBasis` in `--json`): `impact` when a rule about impact found raised it, `unknown` when only rules about what couldn't be verified did. Both can be MEDIUM and they aren't the same answer. `unknown` doesn't mean nothing was found: functions the change reaches can still be listed, and the summary says so.
 - Exit codes: `0` below the threshold, `1` at or above it (default MEDIUM; `--fail-on high` or `--fail-on never` to change it).
 
 ## A LOW must be earned

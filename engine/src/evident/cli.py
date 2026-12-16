@@ -45,6 +45,8 @@ BASIS = {
     "impact": " Based on impact Evident found.",
     "unknown": " Evident found no certain impact, but couldn't rule it out: see the reasons.",
 }
+# Same basis, with dependents listed below: "no certain impact" would contradict them.
+REACHES = " Evident found code this reaches, but the level rests on what it couldn't verify: see the reasons."  # noqa: E501
 
 
 def _positive(value: str) -> int:
@@ -582,7 +584,8 @@ def _diff_cmd(args: argparse.Namespace, graph: Graph | None) -> CommandResult:
         if imp.cut:
             extra.append(f"walk stopped at depth {args.depth or DEPTH}")
         verdict = f"Change risk assessment: {risk.level}."
-        verdict += BASIS.get(risk.basis, "")
+        firm = any(i.confidence != "low" for i in imp.affected)
+        verdict += REACHES if firm and risk.basis == "unknown" else BASIS.get(risk.basis, "")
         if risk.checked:
             verdict += f" Checked: {risk.checked}."
         summary = (

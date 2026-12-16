@@ -188,7 +188,26 @@ def test_changes_whose_reach_isnt_established_are_not_low(
     out = _change(tmp_path, capsys, PLAIN, name, old, new)
     assert _level(out) == ("MEDIUM", "unknown")
     assert _rules(out) == {rule}
-    assert "couldn't rule it out" in out["summary"].splitlines()[0]
+    reached = [x for x in out["results"] if x["type"] == "affected"]
+    said = "Evident found code this reaches" if reached else "found no certain impact"
+    assert said in out["summary"].splitlines()[0]
+    assert bool(reached) == (name != "settings.json")
+
+
+def test_the_summary_doesnt_deny_the_impact_listed_under_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """PR #3 on our own repo: "no certain impact" above three affected functions."""
+    files = {
+        "requirements.txt": "flask\n",
+        "a.py": "def inner():\n    return 1\n\n\ndef outer():\n    return inner()\n",
+    }
+    out = _change(tmp_path, capsys, files, "a.py", "return 1", "return 2")
+    assert _level(out) == ("MEDIUM", "unknown")
+    assert _ids(out, "affected") == {"sym:a.py#outer"}
+    first = out["summary"].splitlines()[0]
+    assert "no certain impact" not in first
+    assert "Evident found code this reaches" in first and "couldn't verify" in first
 
 
 def test_one_unmapped_hunk_among_many_is_enough_to_lose_the_low(

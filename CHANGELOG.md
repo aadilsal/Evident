@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-16
+
 ### Fixed
 
 - **The GitHub App says why it couldn't analyse a pull request.** The check run, title included, now names the limit that was hit and its value: source files, size, time or memory. Before, a repository over 10,000 source files got "analysis failed" and nothing else. `evident` in the terminal uses the same words

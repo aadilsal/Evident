@@ -4,21 +4,33 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot) working 
 
 ## What this project is
 
-Evident turns a repo (a public GitHub URL or a local folder) into an evidence-backed architecture graph. A CLI-first Python package (`evident-map`) extracts facts with tree-sitter through a universal layer plus per-framework adapters (JS/TS and Python in v1). An LLM (Groq) only groups and labels them. The package powers three front-ends: the `evident` CLI, a Claude skill, and a Next.js web app that renders the graph with React Flow. Read [docs/architecture-essentials.md](docs/architecture-essentials.md) before changing anything.
+Evident shows what a code change affects beyond its diff, with a file and line for every claim, and says what it couldn't verify. A reviewer sees it as a GitHub App check run and, when there's something to say, one comment on the pull request. `evident diff` gives the same analysis in the terminal.
+
+Underneath is the Python package `evident-map`. It parses a repo as text with tree-sitter, through a universal layer plus per-framework adapters (JS/TS and Python), into a graph of routes, models, services and the code between them. `evident diff` walks that graph from the changed code and sets LOW, MEDIUM or HIGH by [rules](docs/risk-rules.md), never by a model. The same graph powers the older product, the architecture map: the CLI, a Claude skill and a Next.js site. An LLM (Groq) may group and label the map. It's off in the GitHub App.
+
+Read [docs/architecture-essentials.md](docs/architecture-essentials.md) before changing anything. [docs/VISION.md](docs/VISION.md) says why Evident exists, and [docs/TRUST.md](docs/TRUST.md) says what it does and doesn't promise.
+
+## Product rules
+
+1. **A silent LOW is the worst failure.** Never trade one for better recall, precision or a quieter comment. If Evident can't tell, it says so.
+2. **Impact means a path exists in the code.** Never write that a change breaks something, is safe, or has no effect. Say what was found and what couldn't be verified.
+3. **Non-goals are a reason to say no.** If a feature makes Evident a code reviewer, bug finder, chatbot or code generator ([what Evident is not](docs/VISION.md#what-evident-is-not)), don't build it. Say why instead.
+4. **Every change goes through Evident.** Work on a branch, open a PR, let the App analyse it, and merge with a merge commit. Don't commit to `main`, and don't open PRs only to get a comment.
+5. **Push back.** If a request conflicts with these rules, an ADR or the evidence, say so before building it, including when it comes from the owner.
 
 ## Repo map
 
 | Path | What lives there |
 | --- | --- |
-| `engine/` | Python package `evident-map`: CLI, cache, queries, health checks, universal layer (JS/TS + Python), adapters, linker, LLM grouping, benchmark runner; `evident.service` (API, worker, store, broker) behind the `[service]` extra |
+| `engine/` | Python package `evident-map`: CLI, cache, queries, health checks, universal layer (JS/TS + Python), adapters, linker, change impact and risk rules, LLM grouping, benchmark runner; `evident.service` (API, worker, GitHub App, store, broker) behind the `[service]` extra |
 | `skills/evident/` | Claude skill that drives the CLI; `engine/tests/test_skill.py` keeps it in sync with the CLI |
 | `skill-tasks/` | Graded agent tasks run with vs without the skill (`uv run --project engine python skill-tasks/run.py`) |
 | `web/` | Next.js static export (map UI, gallery, benchmarks, stacks, report). Tokens generated from DESIGN.md, types from the schema; `npm run build:bundle` copies it into the package for `evident open` |
 | `schema/graph.schema.json` | **The contract** between engine and web. Versioned. |
 | `benchmark/` | `repos.yaml` (pinned SHAs) + `ground-truth/` hand-labelled YAML per repo |
 | `DESIGN.md` | Visual design system (tokens + rules). Read before writing any UI. |
-| `docs/` | Design doc (source of truth), PRD, architecture, ADRs, threat model, labelling guide, runbook |
-| `deploy/` | Docker Compose for the service stack, built from the repo root (Caddyfile at launch). The site deploys to Vercel ([ADR-0008](docs/adr/0008-static-web-on-vercel-api-on-one-server.md)) |
+| `docs/` | Vision, trust, PRD, architecture, ADRs, threat model, labelling guide, runbook |
+| `deploy/` | Docker Compose for the service stack, built from the repo root (Caddyfile at launch). The site is on Vercel today and moves to Cloudflare Pages before the first invoice ([ADR-0014](docs/adr/0014-static-site-on-cloudflare-pages.md)) |
 
 ## Non-negotiable rules
 

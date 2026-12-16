@@ -1,5 +1,7 @@
 # Trust
 
+If Evident doesn't know, it says so instead of pretending it does.
+
 Read this before installing Evident on a private repository. It's one page on purpose: what Evident promises, what it doesn't, and where the proof lives. The details are in the linked docs; this page doesn't repeat them.
 
 ## What Evident guarantees

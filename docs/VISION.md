@@ -4,7 +4,7 @@ Evident is the trust layer for software changes. This page says why it exists an
 
 ## Why Evident exists
 
-AI has made writing software much cheaper. It hasn't made checking software any cheaper. Every gain in code generation makes it more important to know what a change affects. Evident exists to close that gap.
+AI has dramatically reduced the cost of producing code. It hasn't reduced the cost of verifying it. Every gain in code generation makes it more important to know what a change affects. Evident exists to close that gap.
 
 ## The question we answer
 
@@ -17,13 +17,13 @@ Whether to merge stays the reviewer's decision. Evident gives them what they nee
 ## Principles
 
 1. **Facts come from code.** Every relationship is extracted by static analysis and points to a file and line. A model may summarise or label facts. It never creates them, and it never sets a risk level.
-2. **Customer code is never executed, kept or trained on.** On private repositories, analysis runs with the LLM switched off, so no source code, symbols, labels or analysis go to any model. The public demo sends a model only graph metadata (node names, types and paths), never file contents. Details: [security.md](security.md).
-3. **Humans decide.** Evident never approves or blocks a merge.
-4. **Unknowns are shown, never hidden.** When Evident can't follow a relationship, it says where and why. An unknown travels through every conclusion it touches.
+2. **Unknowns are shown, never hidden.** When Evident can't follow a relationship, it says where and why. An unknown travels through every conclusion it touches.
+3. **Customer code is never executed, kept or trained on.** On private repositories, analysis runs with the LLM switched off, so no source code, symbols, labels or analysis go to any model. The public demo sends a model only graph metadata (node names, types and paths), never file contents. Details: [security.md](security.md).
+4. **Humans decide.** Evident never approves or blocks a merge.
 5. **Analysed isn't the same as correct.** Coverage says what Evident read. It's never presented as accuracy.
 6. **No fake confidence.** Risk is LOW, MEDIUM or HIGH, with the rules that set it. No scores, no percentages. A LOW has to be earned ([ADR-0016](adr/0016-a-low-must-be-earned.md)).
 7. **Every conclusion links to evidence.** If a statement can't be traced to lines in the code, Evident doesn't make it.
-8. **Misses are published.** We measure ourselves on code we didn't build Evident on, freeze the labels before running, and publish failures with the successes.
+8. **Misses are published.** We measure ourselves on code we didn't build Evident on, freeze the labels before running, and publish failures with the successes. We publish a benchmark once its method is defensible (labels reviewed by someone other than the people who built the engine), not once its numbers are flattering.
 
 ## What Evident is not
 
@@ -41,4 +41,4 @@ Today Evident analyses JavaScript, TypeScript and Python, and comments on pull r
 
 Not "the best AI code reviewer". Success is a team saying:
 
-> We don't merge important pull requests until we've seen what Evident says they affect.
+> Before approving important changes, we check what Evident says they affect.

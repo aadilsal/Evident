@@ -188,8 +188,12 @@ def run_pr(job: PrJob, deps: Deps, timeout_s: int) -> str:
     check = gh.start_check(job.owner, job.repo, job.head)
     tmp = Path(tempfile.mkdtemp(prefix="evident-pr-"))
     try:
-        if gh.repo_size_kb(job.owner, job.repo) * 1024 > MAX_REPO_BYTES:
-            raise AnalysisError(f"the repository is over {MAX_REPO_BYTES >> 20} MB")
+        size = gh.tree_bytes(job.owner, job.repo, job.head)  # what's fetched, not the history
+        if size > MAX_REPO_BYTES:
+            raise AnalysisError(
+                f"this commit has {size / (1 << 20):,.0f} MB of files, "
+                f"and the most Evident can fetch today is {MAX_REPO_BYTES >> 20} MB"
+            )
         base = gh.merge_base(job.owner, job.repo, job.base, job.head)
         if not _SHA.match(base):
             raise AnalysisError("no merge base")

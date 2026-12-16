@@ -15,13 +15,24 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from evident.models import AnalysisError
 from evident.risk import rules
 from evident.service.api import create_app
 from evident.service.broker import MemoryBroker
 from evident.service.comment import NOTHING, RAISED, render
 from evident.service.config import Settings
 from evident.service.github import MARKER, app_jwt, verify_signature
-from evident.service.pr import FAILED, Deps, PrJob, _git_env, analyse, run_pr
+from evident.service.pr import (
+    FAILED,
+    Deps,
+    PrJob,
+    _child,
+    _git_env,
+    _killed,
+    _result,
+    analyse,
+    run_pr,
+)
 from evident.service.store import MemoryStore
 
 from .graph_helpers import git_repo
@@ -270,7 +281,7 @@ def test_a_failed_analysis_says_so_in_the_check_and_never_comments(tmp_path: Pat
 
     deps = Deps(app=lambda: gh, as_installation=lambda _t: gh, fetch=broken)  # type: ignore[arg-type,return-value]
     assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "failed"
-    assert ("done", ("neutral", FAILED)) in gh.calls
+    assert ("done", ("neutral", f"{FAILED}: internal error")) in gh.calls
     assert "ghs_test" not in gh.summary  # internal errors aren't echoed
     assert gh.body is None
 
@@ -512,3 +523,48 @@ def test_analysis_runs_in_a_child_process_with_a_deadline(tmp_path: Path) -> Non
     repo, base, head = _shop(tmp_path)
     diff, schemaless = analyse(repo, base, head, timeout_s=120)
     assert diff["query"]["base"] == base and schemaless == frozenset()
+
+
+# --- a refused repository: the check names the limit and its value -----------------------------
+
+
+def test_too_many_source_files_is_the_reason_in_the_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, base, head = _shop(tmp_path)
+    monkeypatch.setattr("evident.analyze.MAX_FILES", 2)
+    gh = FakeGitHub()
+    gh.base = base
+
+    def in_process(root: Path, base: str, head: str, timeout_s: int) -> Any:
+        _child(str(root), base, head, str(root.parent / "out.json"))
+        return _result(root.parent / "out.json")
+
+    deps = _deps(gh, repo, analyse=in_process)
+    assert run_pr(PrJob(7, "acme", "shop", 12, base, head), deps, 60) == "failed"
+    reason = "this repository has more than 2 source files, the most Evident can analyse today"
+    assert ("done", ("neutral", f"{FAILED}: {reason}")) in gh.calls
+    assert reason in gh.summary and gh.body is None
+
+
+def test_the_childs_reason_reaches_the_parent(tmp_path: Path) -> None:
+    repo, base, _ = _shop(tmp_path)
+    with pytest.raises(AnalysisError, match="unknown revision"):
+        analyse(repo, base, "f" * 40, timeout_s=120)
+
+
+def test_a_timeout_names_the_limit(tmp_path: Path) -> None:
+    repo, base, head = _shop(tmp_path)
+    with pytest.raises(AnalysisError, match="longer than 0 seconds, the current limit"):
+        analyse(repo, base, head, timeout_s=0)
+
+
+def test_a_child_the_server_killed_names_the_memory_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    limit = tmp_path / "memory.max"
+    limit.write_text(f"{768 * 1024 * 1024}\n", encoding="utf-8")
+    monkeypatch.setattr("evident.service.pr.MEMORY_MAX", limit)
+    assert "most likely" in _killed() and "768 MB" in _killed()
+    limit.write_text("max\n", encoding="utf-8")
+    assert "MB" not in _killed()

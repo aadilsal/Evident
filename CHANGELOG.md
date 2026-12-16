@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The PR comment is written for a reviewer who didn't write the code.** A table comes first: what changed, the old and new value of a constant, how many places outside the pull request use it, and the risk level of the whole pull request. Then the specific thing to check with up to three lines of code, and the risk level with its main reason. The full list, a diagram of the path, what Evident couldn't check and the rules behind the level are folded. The analysis and the risk rules are the same
 - **Uses that decide something come first.** Lines that compare, branch on or look something up by the changed value rank above lines that only print, format or return it. Distance breaks ties
 - **"Check:" appears only for something specific:** a comparison or lookup on a changed value, a removed name still in use, or a changed or removed route
-- **The App posts no comment when nothing outside the pull request uses the change and there's nothing specific to check.** The check run still has the result. On the 71 regression PRs, @@N@@ would get a comment, down from 55
+- **The App posts no comment when nothing outside the pull request uses the change and there's nothing specific to check.** The check run still has the result. On the 71 regression PRs, 49 would get a comment, down from 55
 - **The comment and the check run now quote lines of code** from the pull request's own repository. Values that look like secrets are replaced with `…`, and links in the repository are never followed
 
 ## [0.6.2] - 2026-12-16

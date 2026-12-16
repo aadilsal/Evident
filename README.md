@@ -29,7 +29,10 @@ Read [what Evident promises, and what it doesn't](docs/TRUST.md).
 
 Evident runs on its own pull requests. This is what it says about [#4](https://github.com/aadilsal/Evident/pull/4), which changed `render`, the function that writes these comments:
 
-> ### Changes `render` and `RAISED` in `service/comment.py`
+> | Changed | Used elsewhere | Risk (whole PR) |
+> | --- | --- | --- |
+> | `render` in [service/comment.py](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/comment.py#L87) | 3 places | MEDIUM |
+> | `RAISED` in [service/comment.py](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/comment.py#L23) | in files this PR changes | MEDIUM |
 >
 > Used outside this PR in 3 places:
 >
@@ -37,13 +40,11 @@ Evident runs on its own pull requests. This is what it says about [#4](https://g
 > - `pr_job`, [service/worker.py:46](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L46), through `run_pr`: `return await asyncio.to_thread(run_pr, PrJob(**payload), deps, settings.pr_time…`
 > - `WorkerSettings`, [service/worker.py:65](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/worker.py#L65), through `pr_job`: `functions: ClassVar[list[Any]] = [analyze_job, pr_job]`
 >
-> **Check:** `run_pr` still works with the changed `render` ([service/pr.py:175](https://github.com/aadilsal/Evident/blob/6346e91077a99a5621b2c1d22f53538b00436745/engine/src/evident/service/pr.py#L175)).
->
-> **Risk: MEDIUM.** Evident couldn't find what uses `WorkerSettings`.
+> **Risk: MEDIUM**, because Evident couldn't find what uses `WorkerSettings`.
 
-Below that, folded: every place when there are more than three, what Evident couldn't check, and the rules behind the risk level.
+When a changed value is compared or used as a key, a **Check:** line says what that means, with the lines of code. Below, folded: every place when there are more than three, a diagram of the path, what Evident couldn't check, and the rules behind the risk level.
 
-When nothing outside the pull request uses the change and there's nothing to check, Evident posts no comment. The result stays in the check run.
+When nothing outside the pull request uses the change and there's nothing specific to check, Evident posts no comment. The result stays in the check run.
 
 ## Why
 

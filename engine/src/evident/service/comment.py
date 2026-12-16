@@ -453,11 +453,14 @@ def _check(
 
 
 def _clients(edited: set[str]) -> str:
-    names = [_tick(r[6:]) for r in sorted(edited)]
-    if len(names) > SHOWN:
+    names = [_tick(r[6:]) for r in sorted(edited) if not r.endswith(" (layout)")]  # nobody calls it
+    if not names:
+        return ""
+    n = len(names)
+    if n > SHOWN:
         names = [*names[: SHOWN - 1], f"{len(names) - SHOWN + 1} other routes"]
     return f"the clients of {_and(names)}. This PR changes the code behind " + (
-        "it" if len(edited) == 1 else "them"
+        "it" if n == 1 else "them"
     )
 
 
@@ -527,10 +530,10 @@ def _items(
             said += f", maybe {maybe} more" if maybe else ""
         elif maybe:
             said = f"maybe {_plural(maybe, 'place')}"
-        elif vague:
-            said = "not sure"
         elif x["id"] in unused:
             said = "none found"
+        elif vague:
+            said = "not sure"
         else:  # the engine names changed code nothing uses, so this is used somewhere it changed
             said = "in files this PR changes"
         return -sum(not p.tier for p in mine), -len(mine), said

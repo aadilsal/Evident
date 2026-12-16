@@ -76,8 +76,11 @@ class GitHub:
 
     # --- as the installation -----------------------------------------------------------------
 
-    def repo_size_kb(self, owner: str, repo: str) -> int:
-        return int(self._call("GET", f"/repos/{owner}/{repo}").get("size", 0))
+    def tree_bytes(self, owner: str, repo: str, commit: str) -> int:
+        """The size of a commit's files, without history. Very large trees come back cut short,
+        so then it's a lower bound; the file limit answers for those."""
+        out = self._call("GET", f"/repos/{owner}/{repo}/git/trees/{commit}?recursive=1")
+        return sum(int(e.get("size", 0)) for e in out["tree"] if e["type"] == "blob")
 
     def merge_base(self, owner: str, repo: str, base: str, head: str) -> str:
         """What the PR's diff is taken against: GitHub shows base...head."""

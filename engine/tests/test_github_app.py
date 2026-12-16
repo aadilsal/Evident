@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -21,7 +22,7 @@ from evident.service.api import create_app
 from evident.service.broker import MemoryBroker
 from evident.service.comment import NOTHING, RAISED, render
 from evident.service.config import Settings
-from evident.service.github import MARKER, app_jwt, verify_signature
+from evident.service.github import MARKER, GitHub, app_jwt, verify_signature
 from evident.service.pr import (
     FAILED,
     Deps,
@@ -177,8 +178,9 @@ class FakeGitHub:
         self.calls.append(("token", (installation_id, repo)))
         return "ghs_test"
 
-    def repo_size_kb(self, owner: str, repo: str) -> int:
-        return 10
+    def tree_bytes(self, owner: str, repo: str, commit: str) -> int:
+        self.calls.append(("tree", commit))
+        return self.tree
 
     def merge_base(self, owner: str, repo: str, base: str, head: str) -> str:
         return self.base
@@ -201,6 +203,7 @@ class FakeGitHub:
         self.body = body
 
     base = SHA_A
+    tree = 10
 
 
 BASE = {
@@ -568,3 +571,30 @@ def test_a_child_the_server_killed_names_the_memory_limit(
     assert "most likely" in _killed() and "768 MB" in _killed()
     limit.write_text("max\n", encoding="utf-8")
     assert "MB" not in _killed()
+
+
+def test_size_is_the_head_commits_files_not_the_history(tmp_path: Path) -> None:
+    repo, base, head = _shop(tmp_path)
+    gh = FakeGitHub()
+    gh.base = base
+    gh.tree = 201 * 1024 * 1024
+    job = PrJob(7, "acme", "shop", 12, base, head)
+    assert run_pr(job, _deps(gh, repo), 60) == "failed"
+    assert "201 MB of files" in gh.summary and "200 MB" in gh.summary
+    assert ("tree", head) in gh.calls
+
+
+def test_the_tree_size_adds_up_files_and_skips_submodules() -> None:
+    def answer(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == f"/repos/acme/shop/git/trees/{SHA_B}"
+        assert request.url.params["recursive"] == "1"
+        tree = [
+            {"type": "tree", "path": "a"},
+            {"type": "blob", "path": "a/b.js", "size": 5},
+            {"type": "blob", "path": "c.js", "size": 7},
+            {"type": "commit", "path": "sub"},
+        ]
+        return httpx.Response(200, json={"tree": tree, "truncated": False})
+
+    client = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(answer))
+    assert GitHub("t", client).tree_bytes("acme", "shop", SHA_B) == 12

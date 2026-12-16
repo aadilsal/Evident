@@ -459,3 +459,15 @@ failures:
     prevented_by: null
     fixed: null
     note: 'reported as unknown dependents'
+  - id: F-041
+    category: edited constant taken for a new one
+    class: H
+    language: [TypeScript, JavaScript, Python]
+    pattern: 'a one-line constant is edited (`TIMEOUT = 5` to `50`), so every line of it changed and it was marked (new). New code is exempt from unknown-dependents: with no visible use, a silent LOW'
+    discovered: 2026-12-16
+    found_by: Evident's own version bump (PR 18) while rewriting the PR comment, not a benchmark PR
+    prevented_by: risk rule
+    fixed: 2026-12-16
+    fix: the F-012 check for "was it there before" now covers module-level constants and objects, not only functions and classes
+    effect: no benchmark PR was LOW because of it. Seven had a constant wrongly marked new; in two of them (pr-001, pr-011) it is now also reported as an unknown. Recall, precision and risk levels are unchanged
+    released: 0.6.2 (affected 0.6.1 and earlier)

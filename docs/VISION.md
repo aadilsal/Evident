@@ -23,7 +23,7 @@ Whether to merge stays the reviewer's decision. Evident gives them what they nee
 5. **Analysed isn't the same as correct.** Coverage says what Evident read. It's never presented as accuracy.
 6. **No fake confidence.** Risk is LOW, MEDIUM or HIGH, with the rules that set it. No scores, no percentages. A LOW has to be earned ([ADR-0016](adr/0016-a-low-must-be-earned.md)).
 7. **Every conclusion links to evidence.** If a statement can't be traced to lines in the code, Evident doesn't make it.
-8. **Misses are published.** We measure ourselves on code we didn't build Evident on, freeze the labels before running, and publish failures with the successes. We publish a benchmark once its method is defensible (labels reviewed by someone other than the people who built the engine), not once its numbers are flattering.
+8. **Misses are published.** We measure ourselves on code we didn't build Evident on, freeze the labels before running, and publish failures with the successes. We publish a benchmark once a person has reviewed its labels, and we say next to the numbers who wrote them and who reviewed them, not once the numbers are flattering. The change-impact benchmark waits for that review. The architecture map's numbers went out before it, with their labels' origin stated, and that review is still owed.
 
 ## What Evident is not
 

@@ -9,6 +9,7 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +24,16 @@ from evident.service.broker import MemoryBroker
 from evident.service.code import Code, clip, quoted, read
 from evident.service.comment import FOOTER, FOUND, LIMITS, NOTHING, render
 from evident.service.config import Settings
-from evident.service.github import MARKER, GitHub, app_jwt, verify_signature
+from evident.service.github import (
+    INLINE_MARKER,
+    MARKER,
+    MAX_NOTES,
+    GitHub,
+    GitHubError,
+    app_jwt,
+    verify_signature,
+)
+from evident.service.notes import Inline
 from evident.service.pr import (
     FAILED,
     Deps,
@@ -204,7 +214,15 @@ class FakeGitHub:
         self.calls.append(("comment", number))
         self.body = body
 
+    def put_review(
+        self, owner: str, repo: str, number: int, head: str, notes: Sequence[Inline]
+    ) -> None:
+        self.calls.append(("review", (head, tuple(notes))))
+        if self.review_error:
+            raise GitHubError("GitHub POST /repos/acme/shop/pulls/12/reviews: 422")
+
     base = SHA_A
+    review_error = False
     tree = 10
 
 
@@ -964,3 +982,142 @@ def test_a_new_method_doesnt_hide_that_its_class_is_used() -> None:
     body = _visible(render(diff, "acme/shop", SHA_B, code=code).body)
     rows = [x for x in body.split("\n") if x.startswith("| `")]
     assert "`View` in" in rows[0] and rows[0].endswith("| 1 place |")
+
+
+# --- notes on changed lines: one review that only comments ---------------------------------------
+
+
+def _bot(id: int, body: str, **more: Any) -> dict[str, Any]:
+    return {"id": id, "body": body, "user": {"type": "Bot"}, "path": "a.js", "line": 3, **more}
+
+
+def _review_api(comments: list[dict[str, Any]], fail: int = 0) -> tuple[GitHub, list[Any]]:
+    sent: list[Any] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content) if request.content else None
+        sent.append((request.method, request.url.path, body))
+        if request.method == "GET":
+            return httpx.Response(200, json=comments)
+        if request.method == "POST" and fail:
+            return httpx.Response(fail, json={"message": "line must be part of the diff"})
+        return httpx.Response(204 if request.method == "DELETE" else 200, json={})
+
+    client = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(answer))
+    return GitHub("t", client), sent
+
+
+def _posted(sent: list[Any]) -> list[Any]:
+    return [s for s in sent if s[0] == "POST"]
+
+
+def test_notes_go_in_one_review_that_only_comments() -> None:
+    gh, sent = _review_api([])
+    gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", 3, "Used by `GET /cart`.")])
+    assert sent[0][:2] == ("GET", "/repos/acme/shop/pulls/12/comments")
+    [(_, path, review)] = _posted(sent)
+    assert path == "/repos/acme/shop/pulls/12/reviews"
+    assert review["event"] == "COMMENT" and review["commit_id"] == SHA_B
+    assert (
+        review["body"].startswith(INLINE_MARKER) and "1 note on the changed lines" in review["body"]
+    )
+    assert review["comments"] == [
+        {
+            "path": "a.js",
+            "line": 3,
+            "side": "RIGHT",
+            "body": f"{INLINE_MARKER}\nUsed by `GET /cart`.",
+        }
+    ]
+
+
+def test_at_most_five_notes_are_posted() -> None:
+    gh, sent = _review_api([])
+    gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", i, "x") for i in range(1, 9)])
+    [(_, _, review)] = _posted(sent)
+    assert len(review["comments"]) == MAX_NOTES == 5
+    assert "5 notes" in review["body"]
+
+
+def test_old_notes_go_unless_someone_replied_and_other_comments_stay() -> None:
+    old = [
+        _bot(1, f"{INLINE_MARKER}\nold, unanswered"),
+        _bot(2, f"{INLINE_MARKER}\nx"),  # answered below, so it stays
+        {"id": 3, "body": "why?", "user": {"type": "User"}, "in_reply_to_id": 2},
+        {"id": 4, "body": f"{INLINE_MARKER}\npasted by a person", "user": {"type": "User"}},
+        _bot(5, "another bot's note"),
+    ]
+    gh, sent = _review_api(old)
+    gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", 3, "x"), Inline("b.js", 1, "y")])
+    deleted = [s[1] for s in sent if s[0] == "DELETE"]
+    assert deleted == ["/repos/acme/shop/pulls/comments/1"]
+    [(_, _, review)] = _posted(sent)
+    assert [c["path"] for c in review["comments"]] == ["b.js"]  # a.js:3 "x" is still there
+
+
+def test_no_notes_only_clears_the_old_ones() -> None:
+    gh, sent = _review_api([_bot(1, f"{INLINE_MARKER}\nold")])
+    gh.put_review("acme", "shop", 12, SHA_B, [])
+    assert [s[0] for s in sent] == ["GET", "DELETE"]
+
+
+def test_a_refused_review_drops_the_notes_and_says_so(caplog: pytest.LogCaptureFixture) -> None:
+    gh, sent = _review_api([], fail=422)
+    with caplog.at_level("WARNING", logger="evident.service.github"):
+        gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", 99, "x")])
+    assert len(_posted(sent)) == 1 and "422" in caplog.text
+
+
+def _quiet_deps(gh: FakeGitHub, worth: bool, monkeypatch: pytest.MonkeyPatch) -> Deps:
+    from evident.service.comment import Comment
+
+    note = Inline("a.js", 3, "x")
+    made = Comment("Changes GET /a", "body", worth, "MEDIUM", (note,))
+    monkeypatch.setattr("evident.service.pr.read", lambda *a: IN_DIFF)
+    monkeypatch.setattr("evident.service.pr.render", lambda *a: made)
+    return Deps(
+        app=lambda: gh,  # type: ignore[arg-type,return-value]
+        as_installation=lambda _t: gh,  # type: ignore[arg-type,return-value]
+        fetch=lambda *a: None,
+        analyse=lambda *a: (QUIET, frozenset()),
+    )
+
+
+@pytest.mark.parametrize("worth", [True, False])
+def test_the_job_posts_notes_only_with_a_comment(
+    worth: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gh = FakeGitHub()
+    want = "commented" if worth else "quiet"
+    assert (
+        run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), _quiet_deps(gh, worth, monkeypatch), 60)
+        == want
+    )
+    [(_, (head, notes))] = [c for c in gh.calls if c[0] == "review"]
+    assert head == SHA_B and notes == ((Inline("a.js", 3, "x"),) if worth else ())
+
+
+def test_a_failed_review_changes_nothing_else(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    gh = FakeGitHub()
+    gh.review_error = True
+    deps = _quiet_deps(gh, True, monkeypatch)
+    with caplog.at_level("WARNING", logger="evident.service.pr"):
+        assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "commented"
+    assert ("done", ("neutral", "Changes GET /a")) in gh.calls and gh.body is not None
+    assert "inline notes failed" in caplog.text
+
+
+def test_an_internal_error_is_logged_without_its_message(caplog: pytest.LogCaptureFixture) -> None:
+    gh = FakeGitHub()
+
+    def broken(dest: Path, job: PrJob, token: str, base: str) -> None:
+        raise RuntimeError(f"token {token} leaked?")  # the frame shows this line, not the token
+
+    deps = Deps(app=lambda: gh, as_installation=lambda _t: gh, fetch=broken)  # type: ignore[arg-type,return-value]
+    with caplog.at_level("ERROR", logger="evident.service.pr"):
+        assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "failed"
+    assert "pr analysis failed for acme/shop#12: RuntimeError" in caplog.text
+    assert "ghs_test" not in caplog.text
+    assert not [c for c in gh.calls if c[0] == "review"]

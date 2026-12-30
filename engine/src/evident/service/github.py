@@ -5,20 +5,27 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import logging
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
 
+from evident.service.notes import Inline
+
 API = "https://api.github.com"
 TIMEOUT_S = 20
 MARKER = "<!-- evident:pr-comment -->"  # finds our sticky comment again
+INLINE_MARKER = "<!-- evident:inline -->"  # finds our notes on changed lines again
+MAX_NOTES = 5  # a few notes help a reviewer; more would bury their own
 # What a job's token may do, whatever the installation allows (ADR-0012).
 JOB_PERMISSIONS = {"contents": "read", "checks": "write", "pull_requests": "write"}
 CHECK_NAME = "Evident"
 
 JSON = dict[str, Any]
+log = logging.getLogger(__name__)
 
 
 def verify_signature(secret: str, body: bytes, header: str | None) -> bool:
@@ -133,6 +140,59 @@ class GitHub:
             self._call("POST", f"/repos/{owner}/{repo}/issues/{number}/comments", {"body": text})
         else:
             self._call("PATCH", f"/repos/{owner}/{repo}/issues/comments/{found}", {"body": text})
+
+    def _review_comments(self, owner: str, repo: str, number: int) -> list[JSON]:
+        out: list[JSON] = []
+        for page in range(1, 11):
+            batch = self._call(
+                "GET", f"/repos/{owner}/{repo}/pulls/{number}/comments?per_page=100&page={page}"
+            )
+            out.extend(batch or [])
+            if len(batch or []) < 100:
+                break
+        return out
+
+    def put_review(
+        self, owner: str, repo: str, number: int, head: str, notes: Sequence[Inline]
+    ) -> None:
+        """Replace Evident's earlier notes with these, as one review that only comments: it never
+        approves or requests changes. A note someone replied to stays, with its conversation."""
+        old = self._review_comments(owner, repo, number)
+        replied = {c.get("in_reply_to_id") for c in old if c.get("in_reply_to_id")}
+        kept: set[tuple[str, int, str]] = set()
+        for c in old:
+            ours = c.get("performed_via_github_app") or (c.get("user") or {}).get("type") == "Bot"
+            if not (ours and INLINE_MARKER in str(c.get("body", ""))):
+                continue
+            if c["id"] in replied:
+                kept.add((str(c.get("path")), int(c.get("line") or 0), str(c.get("body"))))
+            else:
+                self._call("DELETE", f"/repos/{owner}/{repo}/pulls/comments/{c['id']}")
+        fresh = [
+            {"path": n.path, "line": n.line, "side": "RIGHT", "body": f"{INLINE_MARKER}\n{n.body}"}
+            for n in notes
+        ]
+        fresh = [f for f in fresh if (f["path"], f["line"], f["body"]) not in kept][:MAX_NOTES]
+        if not fresh:
+            return
+        n = len(fresh)
+        summary = (
+            f"Evident left {n} note{'' if n == 1 else 's'} on the changed lines. "
+            "The comment on this pull request has the full analysis."
+        )
+        try:
+            self._call(
+                "POST",
+                f"/repos/{owner}/{repo}/pulls/{number}/reviews",
+                {
+                    "commit_id": head,
+                    "event": "COMMENT",  # never APPROVE or REQUEST_CHANGES
+                    "body": f"{INLINE_MARKER}\n{summary}",
+                    "comments": fresh,
+                },
+            )
+        except GitHubError as exc:  # e.g. 422: a line isn't in the diff
+            log.warning("inline notes dropped: %s", exc)
 
 
 class GitHubError(RuntimeError):

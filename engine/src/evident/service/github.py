@@ -157,6 +157,11 @@ class GitHub:
     ) -> None:
         """Replace Evident's earlier notes with these, as one review that only comments: it never
         approves or requests changes. A note someone replied to stays, with its conversation."""
+        fresh = [
+            {"path": n.path, "line": n.line, "side": "RIGHT", "body": f"{INLINE_MARKER}\n{n.body}"}
+            for n in notes
+        ][:MAX_NOTES]
+        wanted = {(f["path"], f["line"], f["body"]) for f in fresh}
         old = self._review_comments(owner, repo, number)
         replied = {c.get("in_reply_to_id") for c in old if c.get("in_reply_to_id")}
         kept: set[tuple[str, int, str]] = set()
@@ -164,15 +169,12 @@ class GitHub:
             ours = c.get("performed_via_github_app") or (c.get("user") or {}).get("type") == "Bot"
             if not (ours and INLINE_MARKER in str(c.get("body", ""))):
                 continue
-            if c["id"] in replied:
-                kept.add((str(c.get("path")), int(c.get("line") or 0), str(c.get("body"))))
+            key = (str(c.get("path")), int(c.get("line") or 0), str(c.get("body")))
+            if c["id"] in replied or key in wanted:  # unchanged notes stay: no new notification
+                kept.add(key)
             else:
                 self._call("DELETE", f"/repos/{owner}/{repo}/pulls/comments/{c['id']}")
-        fresh = [
-            {"path": n.path, "line": n.line, "side": "RIGHT", "body": f"{INLINE_MARKER}\n{n.body}"}
-            for n in notes
-        ]
-        fresh = [f for f in fresh if (f["path"], f["line"], f["body"]) not in kept][:MAX_NOTES]
+        fresh = [f for f in fresh if (f["path"], f["line"], f["body"]) not in kept]
         if not fresh:
             return
         n = len(fresh)

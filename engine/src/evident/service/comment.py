@@ -409,7 +409,7 @@ def render(
                 f"({link(str(both[r]['evidence'][0]))}), so its response is where a mistake shows."
             )
     sure = [p for p in places if _firm(p.row)]
-    if sure:
+    if sure and not specific:  # a specific check already says what to look at
         more = ", and the full list below" if len(places) > SHOWN else ""
         todo.append(
             (
@@ -473,7 +473,46 @@ def render(
         lines += ["", f"[What each rule means]({RULES_URL})"]
         out += _fold("The rules behind the risk level", lines)
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
-    return Comment(title.replace("`", "")[:250], body, bool(places or wide or specific), risk)
+    # 5. A note on each changed definition used outside the PR, on a line the diff shows
+    notes: list[tuple[int, Inline]] = []
+    for x in edits:
+        mine = [p for p in places if p.target is x]
+        ref = str((x.get("evidence") or [""])[0])
+        file, _, span = ref.rpartition(":")
+        if not mine or not span.split("-")[0].isdigit():
+            continue
+        a, _, b = span.partition("-")
+        lo, hi = int(a), int(b or a)
+        anchor: int | None = next(
+            (max(lo, top) for top, end in code.visible.get(file, ()) if top <= hi and end >= lo),
+            None,
+        )
+        if anchor is None:
+            continue
+        sure = [p for p in mine if _firm(p.row)]
+        lead = (
+            f"**{_said(x)} is used outside this PR in {_plural(len(sure), 'place')}**"
+            if sure
+            else f"**{_said(x)} may be used outside this PR in {_plural(len(mine), 'place')}**"
+        )
+        said = [lead, ""]
+        for p in mine[:SHOWN]:
+            line = code.lines.get(p.at)
+            quote_ = f": {_tick(clip(line))}" if line else ""
+            maybe = " (maybe)" if not _firm(p.row) else ""
+            said.append(f"- {_said(p.row)}{maybe}, {link(p.at)}{quote_}")
+        if len(mine) > SHOWN:
+            said.append(f"- and {len(mine) - SHOWN} more, listed in the comment on this PR")
+        if check and any(q.target is x for q in behind):
+            said += ["", f"**Check:** {check}."]
+        else:
+            said += ["", "A mistake in this code shows up in these places first."]
+        notes.append((-len(sure) * 10 - len(mine), Inline(file, anchor, "\n".join(said))))
+    notes.sort(key=lambda n: n[0])
+    inline = tuple(n for _, n in notes[:5])
+    return Comment(
+        title.replace("`", "")[:250], body, bool(places or wide or specific), risk, inline
+    )
 
 
 def _fold(title: str, lines: list[str]) -> list[str]:
@@ -723,8 +762,8 @@ def _what(x: JSON, new: bool, old: str | None, now: str | None, ref: str) -> str
     """What happened to one changed symbol, in words."""
     if old and now and old != now:
         return f"{_tick(old)} → {_tick(now)}"
-    span = ref.rpartition(":")[2]
-    lines = f", lines {span.replace('-', ' to ')}" if "-" in span else ""
+    a, _, b = ref.rpartition(":")[2].partition("-")
+    lines = f", lines {a} to {b}" if b and b != a else f", line {a}" if a.isdigit() else ""
     return f"{'new' if new else 'edited'} {_kind(x)}{lines}"
 
 

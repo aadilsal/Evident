@@ -1139,3 +1139,43 @@ def test_an_internal_error_is_logged_without_its_message(caplog: pytest.LogCaptu
     assert "pr analysis failed for acme/shop#12: RuntimeError" in caplog.text
     assert "ghs_test" not in caplog.text
     assert not [c for c in gh.calls if c[0] == "review"]
+
+
+def test_a_changed_definition_used_outside_gets_a_note_on_a_line_the_diff_shows() -> None:
+    lines = {"svc/pr.py:175": "c = render(diff, repo)"}
+    shown = Code(lines, visible={"svc/comment.py": ((30, 37),)})
+    c = render(_helper_pr("render", "render.others", "run_pr"), "acme/shop", SHA_B, code=shown)
+    [note] = c.inline
+    assert (note.path, note.line) == ("svc/comment.py", 36)
+    assert note.body.startswith("**`_plural` is used outside this PR in 1 place**")
+    assert "- `run_pr`, [svc/pr.py:175](" in note.body and "`c = render(diff, repo)`" in note.body
+    hidden = Code(lines, visible={"svc/comment.py": ((1, 10),)})
+    assert not render(_helper_pr("run_pr"), "acme/shop", SHA_B, code=hidden).inline
+
+
+def test_no_note_without_a_use_outside_the_pr_and_never_more_than_five() -> None:
+    lone = render(_helper_pr("render", "render.others", unknown="further"), "acme/shop", SHA_B)
+    assert not lone.inline
+    diff = _routes(*(f"GET /r{i}" for i in range(7)))
+    diff["results"] = [r for r in diff["results"] if r["type"] != "changed"]
+    for i in range(7):
+        diff["results"].append(
+            {
+                "type": "changed",
+                "id": f"sym:lib/a.js#f{i}",
+                "message": f"function f{i}",
+                "evidence": [f"lib/a.js:{i * 10 + 1}-{i * 10 + 5}"],
+            }
+        )
+        diff["results"][i]["evidence"] = [f"routes/r{i}.js:4", f"lib/a.js:{i * 10 + 2}"]
+    code = Code(
+        {f"lib/a.js:{i * 10 + 2}": f"f{i}()" for i in range(7)}, visible={"lib/a.js": ((1, 80),)}
+    )
+    assert len(render(diff, "acme/shop", SHA_B, code=code).inline) == 5
+
+
+def test_notes_that_didnt_change_stay_and_nothing_is_posted_again() -> None:
+    """A push that leaves the analysis the same sends no new notification."""
+    gh, sent = _review_api([_bot(1, f"{INLINE_MARKER}\nsame")])
+    gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", 3, "same")])
+    assert [s[0] for s in sent] == ["GET"]

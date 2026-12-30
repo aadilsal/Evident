@@ -150,6 +150,22 @@ def test_an_opened_pr_queues_one_job_per_commit() -> None:
     }  # fmt: skip
 
 
+def test_one_installation_cant_queue_more_than_its_hourly_limit() -> None:
+    broker = MemoryBroker()
+    settings = Settings.from_env()
+    settings = Settings(
+        **{**settings.__dict__, "github_webhook_secret": SECRET, "pr_limit_per_hour": 2}
+    )
+    client = TestClient(create_app(MemoryStore(), broker, settings))
+    heads = ["c" * 40, "d" * 40, "e" * 40]
+    for head in heads:
+        assert _post(client, _event(head={"sha": head})).status_code == 202
+    assert list(broker.prs) == [f"pr:acme/shop#12@{h}" for h in heads[:2]]
+    other = _event(head={"sha": "f" * 40})
+    other["installation"] = {"id": 8}
+    assert _post(client, other).json() == {"queued": f"pr:acme/shop#12@{'f' * 40}"}
+
+
 @pytest.mark.parametrize(
     ("event", "kind"),
     [

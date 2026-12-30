@@ -38,6 +38,8 @@ class Settings:
     github_key_file: Path | None = None
     github_webhook_secret: str = ""
     pr_timeout_s: int = 300
+    # One installation can't fill the single worker's queue for everyone else.
+    pr_limit_per_hour: int = 60
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -72,4 +74,5 @@ class Settings:
             github_key_file=path("EVIDENT_GITHUB_KEY_FILE"),
             github_webhook_secret=os.environ.get("EVIDENT_GITHUB_WEBHOOK_SECRET", ""),
             pr_timeout_s=_int("EVIDENT_PR_TIMEOUT_S", 300),
+            pr_limit_per_hour=_int("EVIDENT_PR_LIMIT_PER_HOUR", 60),
         )

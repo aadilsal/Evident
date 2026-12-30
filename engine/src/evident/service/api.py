@@ -6,6 +6,7 @@ import asyncio
 import dataclasses
 import hashlib
 import json
+import logging
 import re
 import secrets
 from collections.abc import AsyncIterator, Callable
@@ -29,6 +30,7 @@ from evident.service.pr import PrJob
 from evident.service.store import Job, MemoryStore, PostgresStore, Report, Share, Store
 
 JSON = dict[str, Any]
+log = logging.getLogger(__name__)
 Resolver = Callable[[GitHubRepo], str]
 _OWNER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
 _REPO = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
@@ -306,6 +308,9 @@ def create_app(
         except (KeyError, TypeError, ValueError) as exc:
             raise HTTPException(400, "not a pull request event Evident can read") from exc
         key = f"pr:{job.owner}/{job.repo}#{job.number}@{job.head}"
+        if not await broker.allow(f"gh:{job.installation}", settings.pr_limit_per_hour):
+            log.warning("installation %d is over its hourly PR limit", job.installation)
+            return {"ignored": "over the hourly limit for this installation"}
         await broker.enqueue_pr(key, dataclasses.asdict(job))
         return {"queued": key}
 

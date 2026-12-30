@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { OG_IMAGE, SITE_URL } from "@/lib/site";
 
 const sans = IBM_Plex_Sans({
   subsets: ["latin"],
@@ -24,6 +25,9 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  openGraph: { type: "website", siteName: "Evident", url: "/", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
   title: { default: "Evident: the AI trust layer for software changes", template: "%s · Evident" },
   description:
     "Ship AI-generated code with confidence. Evident maps what your code reaches (routes, models and services) and links every claim to the line of code that proves it.",

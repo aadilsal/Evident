@@ -9,6 +9,7 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -21,9 +22,18 @@ from evident.risk import rules
 from evident.service.api import create_app
 from evident.service.broker import MemoryBroker
 from evident.service.code import Code, clip, quoted, read
-from evident.service.comment import FOOTER, FOUND, LIMITS, NOTHING, render
+from evident.service.comment import FOOTER, FOUND, LIMITS, NOTHING, STANCE, render
 from evident.service.config import Settings
-from evident.service.github import MARKER, GitHub, app_jwt, verify_signature
+from evident.service.github import (
+    INLINE_MARKER,
+    MARKER,
+    MAX_NOTES,
+    GitHub,
+    GitHubError,
+    app_jwt,
+    verify_signature,
+)
+from evident.service.notes import Inline
 from evident.service.pr import (
     FAILED,
     Deps,
@@ -204,7 +214,15 @@ class FakeGitHub:
         self.calls.append(("comment", number))
         self.body = body
 
+    def put_review(
+        self, owner: str, repo: str, number: int, head: str, notes: Sequence[Inline]
+    ) -> None:
+        self.calls.append(("review", (head, tuple(notes))))
+        if self.review_error:
+            raise GitHubError("GitHub POST /repos/acme/shop/pulls/12/reviews: 422")
+
     base = SHA_A
+    review_error = False
     tree = 10
 
 
@@ -300,9 +318,10 @@ def test_a_changed_handler_posts_when_its_route_is_outside_the_diff(tmp_path: Pa
     assert gh.body is not None
     shown = _visible(gh.body)
     assert "| 1 place |" in shown
-    assert "**Check:** the clients of `GET /api/cart`. This PR changes the code behind it." in shown
-    assert "- `GET /api/cart`, [routes/cart.js:4](" in shown
-    assert "`router.get('/cart', cart.show);`" in shown
+    assert "**1. `GET /api/cart` runs `show`**" in shown
+    assert "[routes/cart.js:4](" in shown
+    assert "registered as `GET /api/cart`: `router.get('/cart', cart.show);`" in shown
+    assert "- [ ] Read the place the change reaches" in shown
 
 
 FILLER = "".join(f"const p{i} = {i};\n" for i in range(12))
@@ -329,8 +348,8 @@ def test_a_route_far_from_its_changed_handler_is_named(tmp_path: Path) -> None:
     edited = {"app.js": ONE_FILE["app.js"].replace("json([])", "json([1, 2])")}
     body = _comment_on(tmp_path, ONE_FILE, edited)
     assert body is not None
-    assert "Used outside the changed lines in 1 place:" in body
-    assert "- `GET /x`, [app.js:18](" in body and "`app.get('/x', show);`" in body
+    assert "the changed code is used in 1 place" in body
+    assert "[app.js:18](" in body and "registered as `GET /x`: `app.get('/x', show);`" in body
 
 
 def test_a_route_whose_long_handler_changed_far_below_is_named(tmp_path: Path) -> None:
@@ -341,7 +360,7 @@ def test_a_route_whose_long_handler_changed_far_below_is_named(tmp_path: Path) -
     }
     edited = {"app.js": inline["app.js"].replace("json([])", "json([1, 2])")}
     body = _comment_on(tmp_path, inline, edited)
-    assert body is not None and "- `GET /x`, [app.js:3](" in body
+    assert body is not None and "[app.js:3](" in body and "registered as `GET /x`" in body
 
 
 @pytest.mark.parametrize("gap", [0, 12])
@@ -463,12 +482,23 @@ def test_only_callers_outside_the_changed_files_are_named() -> None:
     assert c.title == "Changes _plural in svc/comment.py"
     at = f"[svc/pr.py:175](https://github.com/acme/shop/blob/{SHA_B}/svc/pr.py#L175)"
     where = f"[svc/comment.py](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L36)"
+    line = f"[svc/comment.py:176](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L176)"
+    start = f"[svc/comment.py:36](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L36)"
     assert _visible(c.body) == (
-        "| Changed | Used elsewhere |\n| --- | --- |\n"
-        f"| `_plural` in {where} | 1 place |\n\n"
-        "Used outside this PR in 1 place:\n\n"
-        f"- `run_pr`, {at}, through `render`: `c = render(diff, repo)`\n\n"
+        "### What this pull request changes\n\n"
+        "Edits 1 definition, in 1 file. Outside this PR, the changed code is used in 1 place.\n\n"
         "**Risk: MEDIUM.** The check run has the details.\n\n"
+        "| Changed | What changed | Used outside this PR |\n| --- | --- | --- |\n"
+        f"| `_plural` in {where} | edited definition, lines 36 to 38 | 1 place |\n\n"
+        "### Where the change reaches\n\n"
+        "**1. `run_pr` uses `_plural`**\n\n"
+        f"1. {start}: `_plural`, changed in this PR\n"
+        f"2. {line} in `render`\n"
+        f"3. {at} in `run_pr`: `c = render(diff, repo)`\n\n"
+        "### Before you approve\n\n"
+        "- [ ] Read the place the change reaches (above). "
+        "It runs the changed code, so a mistake shows up there.\n\n"
+        f"{STANCE}\n\n"
     )
 
 
@@ -500,8 +530,8 @@ def test_three_places_are_shown_and_the_rest_is_folded() -> None:
     ]
     c = render(diff, "acme/shop", SHA_B)
     shown, _, folded = c.body.partition("<details>")
-    assert "Used outside this PR in 4 places, and maybe in 1 more. Look at these first:" in shown
-    items = [x.split("`")[1] for x in shown.split("\n") if x.startswith("- ")]
+    assert "the changed code is used in 4 places, and maybe in 1 more" in shown
+    items = re.findall(r"^\*\*\d\. `([^`]+)`", shown, re.M)
     assert items == ["near", "POST /checkout", "GET /orders/:id"]
     assert "<summary>All 5 places</summary>" in folded
     assert "- `unsure` (maybe), " in folded
@@ -510,7 +540,9 @@ def test_three_places_are_shown_and_the_rest_is_folded() -> None:
 def test_only_unsure_uses_are_said_to_be_unsure() -> None:
     diff = _helper_pr("run_pr")
     diff["results"][-1]["attrs"]["confidence"] = "low"
-    assert "May be used outside this PR in 1 place:" in render(diff, "acme/shop", SHA_B).body
+    body = render(diff, "acme/shop", SHA_B).body
+    assert "the changed code may be used in 1 place" in body
+    assert "**1. `run_pr` uses `_plural`** (maybe)" in body
 
 
 def test_code_used_too_widely_to_list_still_posts() -> None:
@@ -576,12 +608,13 @@ def _constant(*uses: tuple[str, str, str], values: tuple[str, str] | None = None
 
 
 def _shown(body: str) -> list[str]:
-    return [x.split("`")[1] for x in body.split("\n") if x.startswith("- ")]
+    """The places the comment walks through, in order."""
+    return re.findall(r"^\*\*\d\. `([^`]+)`", body, re.M)
 
 
 def test_a_constant_shows_its_old_and_new_value() -> None:
     body = _constant(("parser", "app/cli.py", "version=VERSION"))
-    assert "| Changed | Value | Used elsewhere |" in body
+    assert "| Changed | What changed | Used outside this PR |" in body
     assert '| `"0.6.0"` → `"0.6.1"` | 1 place |' in body
     assert "**Check:**" not in body  # nothing is decided by it
 
@@ -656,7 +689,8 @@ def _reasons(level: str, *fired: str) -> str:
         raised = "HIGH" if rule == "removed-route" else "MEDIUM"
         attrs = {"rule": rule, "level": "INFO" if rule == "blast-radius" else raised}
         diff["results"].append({"type": "risk", "message": rule, "evidence": [], "attrs": attrs})
-    return "**Risk" + _visible(render(diff, "acme/shop", SHA_B).body).split("**Risk")[1].strip()
+    said = _visible(render(diff, "acme/shop", SHA_B).body).split("**Risk")[1]
+    return "**Risk" + said.split("\n\n| ")[0].strip()
 
 
 def test_the_risk_line_gives_the_main_reason_then_the_others() -> None:
@@ -727,25 +761,27 @@ def test_a_removed_function_still_used_is_the_thing_to_check() -> None:
     assert c.worth
     assert c.title == "Removes legacy_fee, which other code still uses"
     assert "**Check:** this code still uses `legacy_fee`, which this PR removes." in c.body
-    assert "\n- [lib/checkout.js:9](" in _visible(c.body)
-    assert "| `legacy_fee` (removed) | 1 place |" in c.body
+    assert "\n  - [lib/checkout.js:9](" in _visible(c.body)
+    assert "| `legacy_fee` | removed, still used | 1 place |" in c.body
+    assert "found no use" not in c.body
 
 
 def test_a_changed_route_names_its_clients_but_posts_nothing_alone() -> None:
     c = render(QUIET, "acme/shop", SHA_B, code=IN_DIFF)
-    assert "**Check:** the clients of `GET /a`. This PR changes the code behind it." in c.body
+    assert "- [ ] `GET /a` runs this code directly (" in c.body
     assert not c.worth  # the diff already shows it
 
 
-def test_the_table_has_three_rows_and_cells_stay_cells() -> None:
+def test_the_table_has_eight_rows_and_cells_stay_cells() -> None:
     diff = _helper_pr("run_pr")
-    for name in ("a|b", "c", "d"):
+    for name in ("a|b", "c", "d", "e", "f", "g", "h", "i", "j"):
         row = {"type": "changed", "id": f"sym:x.py#{name}", "message": name, "evidence": ["x.py:1"]}
         diff["results"].append(row)
-    body = _visible(render(diff, "acme/shop", SHA_B).body)
-    assert sum(x.startswith("| `") for x in body.split("\n")) == 3
-    assert "1 more changed item not shown." in body
-    assert "`a\\|b`" in body
+    full = render(diff, "acme/shop", SHA_B).body
+    body = _visible(full)
+    assert sum(x.startswith("| `") for x in body.split("\n")) == 8
+    assert "<summary>2 more changed items</summary>" in full
+    assert "`a\\|b`" in full
 
 
 def test_the_path_follows_the_evidence_and_stays_small() -> None:
@@ -964,3 +1000,182 @@ def test_a_new_method_doesnt_hide_that_its_class_is_used() -> None:
     body = _visible(render(diff, "acme/shop", SHA_B, code=code).body)
     rows = [x for x in body.split("\n") if x.startswith("| `")]
     assert "`View` in" in rows[0] and rows[0].endswith("| 1 place |")
+
+
+# --- notes on changed lines: one review that only comments ---------------------------------------
+
+
+def _bot(id: int, body: str, **more: Any) -> dict[str, Any]:
+    return {"id": id, "body": body, "user": {"type": "Bot"}, "path": "a.js", "line": 3, **more}
+
+
+def _review_api(comments: list[dict[str, Any]], fail: int = 0) -> tuple[GitHub, list[Any]]:
+    sent: list[Any] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content) if request.content else None
+        sent.append((request.method, request.url.path, body))
+        if request.method == "GET":
+            return httpx.Response(200, json=comments)
+        if request.method == "POST" and fail:
+            return httpx.Response(fail, json={"message": "line must be part of the diff"})
+        return httpx.Response(204 if request.method == "DELETE" else 200, json={})
+
+    client = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(answer))
+    return GitHub("t", client), sent
+
+
+def _posted(sent: list[Any]) -> list[Any]:
+    return [s for s in sent if s[0] == "POST"]
+
+
+def test_notes_go_in_one_review_that_only_comments() -> None:
+    gh, sent = _review_api([])
+    gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", 3, "Used by `GET /cart`.")])
+    assert sent[0][:2] == ("GET", "/repos/acme/shop/pulls/12/comments")
+    [(_, path, review)] = _posted(sent)
+    assert path == "/repos/acme/shop/pulls/12/reviews"
+    assert review["event"] == "COMMENT" and review["commit_id"] == SHA_B
+    assert (
+        review["body"].startswith(INLINE_MARKER) and "1 note on the changed lines" in review["body"]
+    )
+    assert review["comments"] == [
+        {
+            "path": "a.js",
+            "line": 3,
+            "side": "RIGHT",
+            "body": f"{INLINE_MARKER}\nUsed by `GET /cart`.",
+        }
+    ]
+
+
+def test_at_most_five_notes_are_posted() -> None:
+    gh, sent = _review_api([])
+    gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", i, "x") for i in range(1, 9)])
+    [(_, _, review)] = _posted(sent)
+    assert len(review["comments"]) == MAX_NOTES == 5
+    assert "5 notes" in review["body"]
+
+
+def test_old_notes_go_unless_someone_replied_and_other_comments_stay() -> None:
+    old = [
+        _bot(1, f"{INLINE_MARKER}\nold, unanswered"),
+        _bot(2, f"{INLINE_MARKER}\nx"),  # answered below, so it stays
+        {"id": 3, "body": "why?", "user": {"type": "User"}, "in_reply_to_id": 2},
+        {"id": 4, "body": f"{INLINE_MARKER}\npasted by a person", "user": {"type": "User"}},
+        _bot(5, "another bot's note"),
+    ]
+    gh, sent = _review_api(old)
+    gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", 3, "x"), Inline("b.js", 1, "y")])
+    deleted = [s[1] for s in sent if s[0] == "DELETE"]
+    assert deleted == ["/repos/acme/shop/pulls/comments/1"]
+    [(_, _, review)] = _posted(sent)
+    assert [c["path"] for c in review["comments"]] == ["b.js"]  # a.js:3 "x" is still there
+
+
+def test_no_notes_only_clears_the_old_ones() -> None:
+    gh, sent = _review_api([_bot(1, f"{INLINE_MARKER}\nold")])
+    gh.put_review("acme", "shop", 12, SHA_B, [])
+    assert [s[0] for s in sent] == ["GET", "DELETE"]
+
+
+def test_a_refused_review_drops_the_notes_and_says_so(caplog: pytest.LogCaptureFixture) -> None:
+    gh, sent = _review_api([], fail=422)
+    with caplog.at_level("WARNING", logger="evident.service.github"):
+        gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", 99, "x")])
+    assert len(_posted(sent)) == 1 and "422" in caplog.text
+
+
+def _quiet_deps(gh: FakeGitHub, worth: bool, monkeypatch: pytest.MonkeyPatch) -> Deps:
+    from evident.service.comment import Comment
+
+    note = Inline("a.js", 3, "x")
+    made = Comment("Changes GET /a", "body", worth, "MEDIUM", (note,))
+    monkeypatch.setattr("evident.service.pr.read", lambda *a: IN_DIFF)
+    monkeypatch.setattr("evident.service.pr.render", lambda *a: made)
+    return Deps(
+        app=lambda: gh,  # type: ignore[arg-type,return-value]
+        as_installation=lambda _t: gh,  # type: ignore[arg-type,return-value]
+        fetch=lambda *a: None,
+        analyse=lambda *a: (QUIET, frozenset()),
+    )
+
+
+@pytest.mark.parametrize("worth", [True, False])
+def test_the_job_posts_notes_only_with_a_comment(
+    worth: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gh = FakeGitHub()
+    want = "commented" if worth else "quiet"
+    assert (
+        run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), _quiet_deps(gh, worth, monkeypatch), 60)
+        == want
+    )
+    [(_, (head, notes))] = [c for c in gh.calls if c[0] == "review"]
+    assert head == SHA_B and notes == ((Inline("a.js", 3, "x"),) if worth else ())
+
+
+def test_a_failed_review_changes_nothing_else(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    gh = FakeGitHub()
+    gh.review_error = True
+    deps = _quiet_deps(gh, True, monkeypatch)
+    with caplog.at_level("WARNING", logger="evident.service.pr"):
+        assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "commented"
+    assert ("done", ("neutral", "Changes GET /a")) in gh.calls and gh.body is not None
+    assert "inline notes failed" in caplog.text
+
+
+def test_an_internal_error_is_logged_without_its_message(caplog: pytest.LogCaptureFixture) -> None:
+    gh = FakeGitHub()
+
+    def broken(dest: Path, job: PrJob, token: str, base: str) -> None:
+        raise RuntimeError(f"token {token} leaked?")  # the frame shows this line, not the token
+
+    deps = Deps(app=lambda: gh, as_installation=lambda _t: gh, fetch=broken)  # type: ignore[arg-type,return-value]
+    with caplog.at_level("ERROR", logger="evident.service.pr"):
+        assert run_pr(PrJob(7, "acme", "shop", 12, SHA_A, SHA_B), deps, 60) == "failed"
+    assert "pr analysis failed for acme/shop#12: RuntimeError" in caplog.text
+    assert "ghs_test" not in caplog.text
+    assert not [c for c in gh.calls if c[0] == "review"]
+
+
+def test_a_changed_definition_used_outside_gets_a_note_on_a_line_the_diff_shows() -> None:
+    lines = {"svc/pr.py:175": "c = render(diff, repo)"}
+    shown = Code(lines, visible={"svc/comment.py": ((30, 37),)})
+    c = render(_helper_pr("render", "render.others", "run_pr"), "acme/shop", SHA_B, code=shown)
+    [note] = c.inline
+    assert (note.path, note.line) == ("svc/comment.py", 36)
+    assert note.body.startswith("**`_plural` is used outside this PR in 1 place**")
+    assert "- `run_pr`, [svc/pr.py:175](" in note.body and "`c = render(diff, repo)`" in note.body
+    hidden = Code(lines, visible={"svc/comment.py": ((1, 10),)})
+    assert not render(_helper_pr("run_pr"), "acme/shop", SHA_B, code=hidden).inline
+
+
+def test_no_note_without_a_use_outside_the_pr_and_never_more_than_five() -> None:
+    lone = render(_helper_pr("render", "render.others", unknown="further"), "acme/shop", SHA_B)
+    assert not lone.inline
+    diff = _routes(*(f"GET /r{i}" for i in range(7)))
+    diff["results"] = [r for r in diff["results"] if r["type"] != "changed"]
+    for i in range(7):
+        diff["results"].append(
+            {
+                "type": "changed",
+                "id": f"sym:lib/a.js#f{i}",
+                "message": f"function f{i}",
+                "evidence": [f"lib/a.js:{i * 10 + 1}-{i * 10 + 5}"],
+            }
+        )
+        diff["results"][i]["evidence"] = [f"routes/r{i}.js:4", f"lib/a.js:{i * 10 + 2}"]
+    code = Code(
+        {f"lib/a.js:{i * 10 + 2}": f"f{i}()" for i in range(7)}, visible={"lib/a.js": ((1, 80),)}
+    )
+    assert len(render(diff, "acme/shop", SHA_B, code=code).inline) == 5
+
+
+def test_notes_that_didnt_change_stay_and_nothing_is_posted_again() -> None:
+    """A push that leaves the analysis the same sends no new notification."""
+    gh, sent = _review_api([_bot(1, f"{INLINE_MARKER}\nsame")])
+    gh.put_review("acme", "shop", 12, SHA_B, [Inline("a.js", 3, "same")])
+    assert [s[0] for s in sent] == ["GET"]

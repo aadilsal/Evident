@@ -11,12 +11,14 @@ import base64
 import contextlib
 import io
 import json
+import logging
 import multiprocessing as mp
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,7 +28,7 @@ from evident.models import AnalysisError
 from evident.repo import _SAFE_GIT, CLONE_TIMEOUT_S, MAX_REPO_BYTES
 from evident.service.code import read
 from evident.service.comment import FOOTER, NOTHING, render
-from evident.service.github import GitHub, app_jwt
+from evident.service.github import GitHub, GitHubError, app_jwt
 
 JSON = dict[str, Any]
 _OWNER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
@@ -35,6 +37,7 @@ _SHA = re.compile(r"^[0-9a-f]{40}$")
 KILLED = 9  # SIGKILL; the name is missing on Windows
 FAILED = "Evident couldn't analyse this PR"
 MEMORY_MAX = Path("/sys/fs/cgroup/memory.max")  # the container's limit (cgroup v2)
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -205,6 +208,15 @@ def run_pr(job: PrJob, deps: Deps, timeout_s: int) -> str:
         code = read(root, base, diff)
     except Exception as exc:
         reason = str(exc) if isinstance(exc, AnalysisError) else "internal error"
+        if not isinstance(exc, AnalysisError):  # type and frames only: a message may hold a secret
+            log.error(
+                "pr analysis failed for %s/%s#%s: %s\n%s",
+                job.owner,
+                job.repo,
+                job.number,
+                type(exc).__name__,
+                "".join(traceback.format_tb(exc.__traceback__)),
+            )
         gh.finish_check(
             job.owner, job.repo, check, "neutral", f"{FAILED}: {reason}", f"{FAILED}: {reason}."
         )
@@ -216,7 +228,10 @@ def run_pr(job: PrJob, deps: Deps, timeout_s: int) -> str:
     gh.finish_check(job.owner, job.repo, check, conclusion, c.title, c.body)
     if c.worth:
         gh.put_comment(job.owner, job.repo, job.number, f"{c.body}\n{FOOTER}")
-        return "commented"
-    if gh.our_comment(job.owner, job.repo, job.number) is not None:
+    elif gh.our_comment(job.owner, job.repo, job.number) is not None:
         gh.put_comment(job.owner, job.repo, job.number, NOTHING)  # an older finding is gone
-    return "quiet"
+    try:  # extra: the check run and the comment already carry everything
+        gh.put_review(job.owner, job.repo, job.number, job.head, c.inline if c.worth else ())
+    except GitHubError as exc:
+        log.warning("inline notes failed for %s/%s#%s: %s", job.owner, job.repo, job.number, exc)
+    return "commented" if c.worth else "quiet"

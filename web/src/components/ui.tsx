@@ -87,16 +87,31 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 export function ButtonLink({
   href,
   variant = "secondary",
+  size = "md",
+  external = false,
   children,
   className,
 }: {
   href: string;
   variant?: "primary" | "secondary" | "ghost";
+  size?: "md" | "sm";
+  /** Another site: a plain anchor, so the opener isn't exposed and Next doesn't prefetch. */
+  external?: boolean;
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <Link href={href} className={cx(BUTTON_BASE, BUTTON_VARIANT[variant], "h-10 px-lg", className)}>
+  const cls = cx(
+    BUTTON_BASE,
+    BUTTON_VARIANT[variant],
+    size === "md" ? "h-10 px-lg" : "h-8 px-md text-label-md",
+    className,
+  );
+  return external ? (
+    <a href={href} rel="noopener noreferrer" className={cls}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} className={cls}>
       {children}
     </Link>
   );

@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { HeroMap } from "@/components/HeroMap";
 import { InstallSkill } from "@/components/InstallSkill";
-import { CompareTable, Section, TraceExhibit, TransitSteps } from "@/components/landing";
+import { CompareTable, Section, TraceExhibit, TransitSteps, type Stop } from "@/components/landing";
 import { RepoInput } from "@/components/RepoInput";
 import { Page } from "@/components/SiteChrome";
+import { PrCommentExample } from "@/components/PrComment";
 import { ButtonLink, Mono, Severity } from "@/components/ui";
 import { gallery, heldOut, pct, STACKS } from "@/lib/data";
 import { plural } from "@/lib/format";
 import { showcase } from "@/lib/showcase";
+import { INSTALL_URL } from "@/lib/site";
+import { REPO_URL } from "@/lib/source";
 
 const USES = [
   {
@@ -27,6 +30,66 @@ const USES = [
   },
 ];
 
+const PR_STEPS: Stop[] = [
+  {
+    name: "Install",
+    body: "Install the GitHub App and choose the repositories it can see.",
+    sample: "github.com/apps/evident-change-impact",
+  },
+  {
+    name: "Open a pull request",
+    body: "Open or update a pull request. Evident reads both commits as text and follows the changed code to the code that uses it, and lists what it couldn't follow.",
+    sample: "opened · synchronize · reopened",
+  },
+  {
+    name: "Read the result",
+    body: "A check run on the pull request. One comment when the change reaches code outside its diff, and up to 5 notes on changed lines.",
+    sample: "Risk: MEDIUM · used in 35 places",
+  },
+];
+
+const DOES: [string, string][] = [
+  [
+    "Points every claim at code.",
+    "Each place a change reaches comes with the file and line, and the chain of lines that connects it to the diff.",
+  ],
+  [
+    "Says what it couldn't follow.",
+    "Dynamic imports, objects of unknown type and runtime registrations are listed as unknowns, and a change with unknowns can't be LOW.",
+  ],
+  [
+    "Sets risk by rules, not a model.",
+    "The same change always gets the same level, and the comment names the rules that raised it.",
+  ],
+  [
+    "Reads your code as text.",
+    "Files are parsed with tree-sitter. No installs, builds, scripts or git hooks: your code is never run.",
+  ],
+  [
+    "Keeps no code.",
+    "Each analysis fetches two commits into a temporary folder that is deleted when it ends. Nothing from your repository goes to an LLM.",
+  ],
+];
+
+const DOESNT: [string, string][] = [
+  [
+    "Approve or reject a pull request.",
+    "Its check run is never marked as failed, so it can't block a merge or fail a build.",
+  ],
+  [
+    "Treat LOW as a verdict.",
+    "LOW means no existing code that runs was changed and every changed file was read. A new function nobody calls yet can still be wrong.",
+  ],
+  [
+    "Find every effect.",
+    "It misses real impact, more on unfamiliar code. What it leaves out isn't proof of no effect.",
+  ],
+  [
+    "Say a behaviour changed.",
+    "Impact means a path exists in the code, not that the change breaks anything along it.",
+  ],
+];
+
 export default function Home() {
   const bench = heldOut();
   const featured = gallery();
@@ -38,67 +101,149 @@ export default function Home() {
 
   return (
     <Page>
-      {/* 1. What it is, in one screen. */}
-      <section className="grid grid-cols-12 gap-x-xl gap-y-2xl pt-2xl pb-xl">
-        <div className="col-span-12 lg:col-span-7">
+      {/* 1. What the GitHub App does, in one screen. */}
+      <section className="pt-2xl pb-xl">
+        <div className="max-w-[44rem]">
           <p className="font-condensed text-label-sm uppercase text-on-surface-muted">
             The AI trust layer for software changes
           </p>
           <h1 className="mt-md text-headline-lg sm:text-display">
-            Ship AI-generated code with confidence.
+            See what a pull request reaches before you approve it.
           </h1>
-          <p className="mt-lg max-w-[36rem] text-body-lg text-on-surface-muted">
-            Evident maps what your code actually reaches (routes, middleware, database tables and
-            external services) and proves every claim with the exact lines of code. Today it maps
-            JS/TS and Python web apps. Next: evidence-backed impact and risk on every pull request,
-            before code reaches production.
+          <p className="mt-lg max-w-[38rem] text-body-lg text-on-surface-muted">
+            The Evident GitHub App shows what a code change affects beyond its diff, with a file and
+            line for every claim, and says what it couldn&apos;t verify. You see it as a check run
+            and, when there&apos;s something to say, one comment on the pull request.
           </p>
-          <div className="mt-xl max-w-[36rem]">
-            <RepoInput autoFocus />
+          <div className="mt-xl flex flex-wrap gap-md">
+            <ButtonLink href={INSTALL_URL} external variant="primary">
+              Install the GitHub App
+            </ButtonLink>
+            <ButtonLink href="#example">See an example</ButtonLink>
           </div>
-          <div className="mt-xl max-w-[36rem]">
-            <p className="text-label-lg">Or give it to your coding agent</p>
-            <p className="mt-xs text-body-sm text-on-surface-muted">
-              One command adds the Evident skill to Claude Code, Codex, Cursor and other agents. It
-              checks the blast radius before an edit and cites file:line instead of guessing.
-            </p>
-            <div className="mt-sm">
-              <InstallSkill />
-            </div>
-          </div>
-          <ul className="mt-lg flex flex-wrap gap-x-lg gap-y-xs text-body-sm text-on-surface-muted">
-            <li>
-              <Mono className="text-on-surface">{pct(routes.precision.value)}</Mono> route precision
-            </li>
-            <li>
-              <Mono className="text-on-surface">{pct(routes.recall.value)}</Mono> route recall
-            </li>
-            <li>
-              <Mono className="text-on-surface">{totalRepos}</Mono> repos it had never seen
-            </li>
-            <li>
-              <Mono className="text-on-surface">0</Mono> lines of your code executed
-            </li>
-          </ul>
+          <p className="mt-md text-body-sm text-on-surface-muted">
+            Free while in beta · JavaScript, TypeScript and Python repositories · Your code is
+            fetched for one analysis, then deleted (
+            <Link href="/privacy/" className="underline underline-offset-4 hover:text-on-surface">
+              privacy
+            </Link>
+            )
+          </p>
         </div>
-        {sample && (
-          <div className="col-span-12 lg:col-span-5">
-            <TraceExhibit
-              route={sample.trace.route}
-              hops={sample.trace.hops}
-              repo={sample.repo}
-              sha={sample.sha}
-            />
-            <p className="mt-sm text-body-sm text-on-surface-muted">
-              A real trace from the gallery. Each hop cites the line that creates it.
-            </p>
-          </div>
-        )}
       </section>
 
-      {/* 2. The product itself, not a screenshot. */}
+      {/* 2. A real comment, not a mock-up. */}
+      <Section
+        id="example"
+        eyebrow="Example"
+        title="What a reviewer sees on the pull request"
+        lead="A version bump, from 0.6.0 to 0.6.1. Evident found where the changed values are used, the lines to read before approving, and what it couldn't confirm."
+      >
+        <PrCommentExample className="max-w-[52rem]" />
+      </Section>
+
+      {/* 3. How the App works. */}
+      <Section
+        id="how"
+        eyebrow="How it works"
+        title="Three stops from install to comment"
+        lead="It stays quiet when nothing outside the diff is reached: you get the check run and no comment."
+        className="mt-3xl"
+      >
+        <TransitSteps stops={PR_STEPS} cols="md:grid-cols-3" />
+      </Section>
+
+      {/* 4. What it promises, and what it doesn't. */}
+      <Section
+        id="trust"
+        eyebrow="What it promises"
+        title="What Evident does, and what it doesn't"
+        className="mt-3xl"
+      >
+        <div className="grid gap-2xl md:grid-cols-2">
+          <div>
+            <h3 className="text-headline-md">It does</h3>
+            <ul className="mt-md space-y-md text-body-md">
+              {DOES.map(([title, body]) => (
+                <li key={title} className="border-l-[3px] border-layer-model pl-md">
+                  <span className="font-semibold">{title}</span>{" "}
+                  <span className="text-on-surface-muted">{body}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-headline-md">It doesn&apos;t</h3>
+            <ul className="mt-md space-y-md text-body-md">
+              {DOESNT.map(([title, body]) => (
+                <li key={title} className="border-l-[3px] border-outline-strong pl-md">
+                  <span className="font-semibold">{title}</span>{" "}
+                  <span className="text-on-surface-muted">{body}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <p className="mt-xl text-body-sm text-on-surface-muted">
+          The details, and what it can&apos;t follow yet:{" "}
+          <a
+            href={`${REPO_URL}/blob/main/docs/TRUST.md`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 hover:text-on-surface"
+          >
+            Trust
+          </a>{" "}
+          ·{" "}
+          <Link href="/privacy/" className="underline underline-offset-4 hover:text-on-surface">
+            Privacy
+          </Link>
+        </p>
+      </Section>
+
+      {/* 5. The second product: the same engine as a map. */}
+      <Section
+        id="map"
+        eyebrow="Also from the same engine"
+        title="Architecture maps"
+        lead="The graph behind every pull request comment is also a map you can open: routes, middleware, database tables and external services, each with the lines that prove it. Paste a public GitHub repo, or run it in your terminal or coding agent."
+        className="mt-3xl"
+      >
+        <div className="grid grid-cols-12 gap-x-xl gap-y-2xl">
+          <div className="col-span-12 lg:col-span-7">
+            <div className="max-w-[36rem]">
+              <RepoInput />
+            </div>
+            <div className="mt-xl max-w-[36rem]">
+              <p className="text-label-lg">Or give it to your coding agent</p>
+              <p className="mt-xs text-body-sm text-on-surface-muted">
+                One command adds the Evident skill to Claude Code, Codex, Cursor and other agents.
+                It checks the blast radius before an edit and cites file:line instead of guessing.
+              </p>
+              <div className="mt-sm">
+                <InstallSkill />
+              </div>
+            </div>
+          </div>
+          {sample && (
+            <div className="col-span-12 min-w-0 lg:col-span-5">
+              <TraceExhibit
+                route={sample.trace.route}
+                hops={sample.trace.hops}
+                repo={sample.repo}
+                sha={sample.sha}
+              />
+              <p className="mt-sm text-body-sm text-on-surface-muted">
+                A real trace from the gallery. Each hop cites the line that creates it.
+              </p>
+            </div>
+          )}
+        </div>
+      </Section>
+
+      {/* The map itself, not a screenshot. */}
       {featured[0] && (
-        <section aria-label="Live sample map" className="pb-2xl">
+        <section aria-label="Live sample map" className="pt-2xl pb-2xl">
           <HeroMap
             slug={featured[0].slug}
             traceRoot={sample?.trace.routeId ?? ""}
@@ -109,20 +254,20 @@ export default function Home() {
         </section>
       )}
 
-      {/* 3. Why it exists. */}
+      {/* Why the map exists. */}
       <Section
         id="why"
-        eyebrow="Why Evident"
+        eyebrow="Why the map"
         title="Most architecture diagrams are guesses. This one shows its work."
         lead="AI diagram tools ask a model to imagine your system from its folders. The result looks right until a box turns out not to exist. Evident extracts the facts first and lets the model do one small, checked job."
       >
         <CompareTable />
       </Section>
 
-      {/* 4. How it works. */}
+      {/* How the map is built. */}
       <Section
-        id="how"
-        eyebrow="How it works"
+        id="map-how"
+        eyebrow="How the map is built"
         title="Five stops from repo to map"
         lead="The same pipeline runs on the web, in the CLI and in the Claude skill. Only the last stop involves an LLM, and its output is validated against the graph."
         className="mt-3xl"
@@ -130,7 +275,7 @@ export default function Home() {
         <TransitSteps />
       </Section>
 
-      {/* 5. What you can ask it, with real answers. */}
+      {/* What you can ask the map, with real answers. */}
       {sample && (
         <Section
           id="questions"
@@ -150,10 +295,10 @@ export default function Home() {
               </Mono>
             </div>
             <div className="border-t-[3px] border-layer-model pt-md">
-              <h3 className="text-headline-md">What breaks if I change this?</h3>
+              <h3 className="text-headline-md">What depends on this?</h3>
               <p className="mt-sm text-body-md text-on-surface-muted">
-                Select a table, file or env var and see everything that depends on it before you
-                edit it.
+                Select a table, file or env var and see what Evident found depending on it before
+                you edit it.
               </p>
               {sample.blast.model && (
                 <Mono className="mt-md block text-code-sm">
@@ -163,7 +308,7 @@ export default function Home() {
               )}
             </div>
             <div className="border-t-[3px] border-layer-middleware pt-md">
-              <h3 className="text-headline-md">Is this endpoint safe?</h3>
+              <h3 className="text-headline-md">What needs a second look?</h3>
               <p className="mt-sm text-body-md text-on-surface-muted">
                 Health checks flag writes with no auth guard, unvalidated request bodies, import
                 cycles, unused models and undocumented env vars.
@@ -187,14 +332,29 @@ export default function Home() {
         </Section>
       )}
 
-      {/* 6. Proof. */}
+      {/* Map benchmark. */}
       <Section
         id="accuracy"
-        eyebrow="Accuracy"
-        title="Measured, not promised"
-        lead={`Scored on ${totalRepos} repos the engine wasn't developed on, chosen by a fixed rule and labelled before it ran. It isn't perfect, and the misses are published too.`}
+        eyebrow="Map accuracy"
+        title="The map is measured, not promised"
+        lead={`These numbers are for the architecture map only. It was scored on ${totalRepos} repos the engine wasn't developed on, chosen by a fixed rule and labelled before it ran. It isn't perfect, and the misses are published too.`}
         className="mt-3xl"
       >
+        <ul className="mb-xl flex flex-wrap gap-x-lg gap-y-xs text-body-sm text-on-surface-muted">
+          <li>
+            <Mono className="text-on-surface">{pct(routes.precision.value)}</Mono> map route
+            precision
+          </li>
+          <li>
+            <Mono className="text-on-surface">{pct(routes.recall.value)}</Mono> map route recall
+          </li>
+          <li>
+            <Mono className="text-on-surface">{totalRepos}</Mono> repos it had never seen
+          </li>
+          <li>
+            <Mono className="text-on-surface">0</Mono> lines of your code executed
+          </li>
+        </ul>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[32rem] text-left">
             <thead>
@@ -239,12 +399,16 @@ export default function Home() {
             Per-adapter scores
           </Link>
         </p>
+        <p className="mt-sm text-body-sm text-on-surface-muted">
+          The benchmark for pull request analysis isn&apos;t public yet. It will be published,
+          misses included, before Evident is called production-ready.
+        </p>
       </Section>
 
-      {/* 7. Where to use it. */}
+      {/* Where to use the map. */}
       <Section
         id="use"
-        eyebrow="Three ways to use it"
+        eyebrow="Three ways to use the map"
         title="Same engine, wherever you work"
         className="mt-3xl"
       >
@@ -261,7 +425,7 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* 8. Try it. */}
+      {/* Try the map. */}
       <Section
         id="gallery"
         eyebrow="Try it now"

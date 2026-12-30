@@ -185,7 +185,7 @@ Accepted 2026-12-09 ([ADR-0010](adr/0010-pr-impact-analysis-next.md) to [ADR-001
 | Milestone            | Surface                                           | Gate                                                                                    |
 | -------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | **MVP 0.1**, demo    | `evident diff <base> <head>` in the CLI and skill | Diff fixtures pass; PR benchmark measured and published; demo on 3 real open-source PRs |
-| **MVP 0.2**, product | GitHub App: one check run and one comment per PR  | Running on the owner's repos for 2 weeks; first design partner installed                |
+| **MVP 0.2**, product | GitHub App: one check run, one comment and up to 5 notes on changed lines per PR | Running on the owner's repos for 2 weeks; first design partner installed                |
 
 ### 11.2 Functional requirements
 

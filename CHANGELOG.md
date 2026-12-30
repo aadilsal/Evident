@@ -5,7 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Notes on changed lines.** Each changed function or value that's used outside the pull request gets a short note on a line the diff shows: where it's used, with the quoted line. Up to 5, posted as one review that only comments: it never approves or requests changes. A push that leaves the notes the same doesn't post them again, and a note someone replied to stays
+- **The website has a sitemap, robots.txt, a 404 page and a preview image for shared links**
+
 ### Changed
+
+- **The PR comment explains the change instead of listing it.** It starts with what the pull request does and what it reaches, then the risk level with a line of code behind each reason. A table says what happened to each changed item (edited, new, deleted, or its old and new value). Each place the change reaches is walked hop by hop, from the changed code outward, with the quoted line at every step and, when a use is only possible, the reason. It ends with "Before you approve": the specific checks, the places to read, the uses Evident couldn't confirm and the files it didn't read, each with its lines. Evident still never approves or rejects a pull request
+- **The privacy policy and terms cover the GitHub App:** what it fetches, that it keeps no code or results, what the job queue keeps for an hour, and that uninstalling leaves nothing to delete
+- **One installation can queue at most 60 pull request commits an hour** (`EVIDENT_PR_LIMIT_PER_HOUR`), so one busy account can't hold up everyone else's analyses
+- **Internal errors in the App are logged** with where they happened, and never with the message, which could hold a secret
 
 - **The PR comment is written for a reviewer who didn't write the code.** A table comes first: what changed, the old and new value of a constant, and how many places outside the pull request use it. Then the specific thing to check with up to three lines of code, and the risk level with its main reason. The full list, a diagram of the path, what Evident couldn't check and the rules behind the level are folded. The analysis and the risk rules are the same
 - **Uses that decide something come first.** Lines that compare, branch on or look something up by the changed value rank above lines that only print, format or return it. Distance breaks ties

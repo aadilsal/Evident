@@ -42,9 +42,10 @@ export default function PrivacyPage() {
             succeeds or fails.
           </li>
           <li>
-            It keeps no code and no analysis. The result goes to a check run and at most one comment
-            on the pull request. Both are on GitHub, in your repository, and can quote single lines
-            of the changed code. They stay there until you delete them.
+            It keeps no code and no analysis. The result goes to a check run, at most one comment on
+            the pull request and up to five notes on its changed lines. All are on GitHub, in your
+            repository, and can quote single lines of the changed code. They stay there until you
+            delete them.
           </li>
           <li>
             The job queue keeps the repository&apos;s owner and name, the pull request number and

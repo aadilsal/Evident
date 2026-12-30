@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot) working 
 
 ## What this project is
 
-Evident shows what a code change affects beyond its diff, with a file and line for every claim, and says what it couldn't verify. A reviewer sees it as a GitHub App check run and, when there's something to say, one comment on the pull request. `evident diff` gives the same analysis in the terminal.
+Evident shows what a code change affects beyond its diff, with a file and line for every claim, and says what it couldn't verify. A reviewer sees it as a GitHub App check run and, when there's something to say, one comment on the pull request, plus up to 5 notes on changed lines in a review that only comments: it never approves or requests changes. `evident diff` gives the same analysis in the terminal.
 
 Underneath is the Python package `evident-map`. It parses a repo as text with tree-sitter, through a universal layer plus per-framework adapters (JS/TS and Python), into a graph of routes, models, services and the code between them. `evident diff` walks that graph from the changed code and sets LOW, MEDIUM or HIGH by [rules](docs/risk-rules.md), never by a model. The same graph powers the older product, the architecture map: the CLI, a Claude skill and a Next.js site. An LLM (Groq) may group and label the map. It's off in the GitHub App.
 

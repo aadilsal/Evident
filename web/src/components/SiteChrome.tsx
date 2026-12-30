@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { INSTALL_URL } from "@/lib/site";
 import { REPO_URL } from "@/lib/source";
+import { ButtonLink } from "./ui";
 import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "./Logo";
 import { BackButton } from "./BackButton";
 
 const NAV = [
   ["/#how", "How it works"],
+  ["/#map", "Maps"],
   ["/gallery/", "Gallery"],
   ["/benchmarks/", "Benchmarks"],
   ["/stacks/", "Supported stacks"],
@@ -13,17 +16,17 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex h-16 w-full max-w-[1120px] items-center gap-lg px-lg">
+    <header className="mx-auto flex h-16 w-full max-w-[1120px] items-center gap-md px-lg sm:gap-lg">
       <BackButton className="-ml-sm" />
       <Link href="/" aria-label="Evident home">
         <Logo size={24} />
       </Link>
       <nav
         aria-label="Site"
-        className="ml-auto flex items-center gap-lg text-body-sm text-on-surface-muted"
+        className="ml-auto flex items-center gap-md text-body-sm text-on-surface-muted sm:gap-lg"
       >
         {NAV.map(([href, label]) => (
-          <Link key={href} href={href} className="hidden hover:text-on-surface sm:inline">
+          <Link key={href} href={href} className="hidden hover:text-on-surface lg:inline">
             {label}
           </Link>
         ))}
@@ -31,10 +34,13 @@ export function SiteHeader() {
           href={REPO_URL}
           target="_blank"
           rel="noreferrer noopener"
-          className="hover:text-on-surface"
+          className="hidden hover:text-on-surface sm:inline"
         >
           GitHub
         </a>
+        <ButtonLink href={INSTALL_URL} external size="sm">
+          Install
+        </ButtonLink>
         <ThemeToggle />
       </nav>
     </header>

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
   title: { default: "Evident: the AI trust layer for software changes", template: "%s · Evident" },
   description:
-    "Ship AI-generated code with confidence. Evident maps what your code reaches (routes, models and services) and links every claim to the line of code that proves it.",
+    "The Evident GitHub App shows what a pull request reaches beyond its diff, with a file and line for every claim, and says what it couldn't verify. Free while in beta, for JavaScript, TypeScript and Python.",
 };
 
 export const viewport: Viewport = {

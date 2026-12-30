@@ -80,7 +80,9 @@ export function TraceExhibit({
   );
 }
 
-const STOPS = [
+export type Stop = { name: string; body: string; sample: string };
+
+const STOPS: readonly Stop[] = [
   {
     name: "Parse",
     body: "tree-sitter reads every file as text. Nothing is installed, imported or run.",
@@ -106,12 +108,18 @@ const STOPS = [
     body: "An LLM may only label groups of nodes that already exist. Anything else is rejected.",
     sample: "group:orders  (inferred)",
   },
-] as const;
+];
 
-/** How it works, drawn as the transit line the map itself uses. */
-export function TransitSteps() {
+/** How it works, drawn as the transit line the map itself uses. `cols` is a literal md:grid-cols-* class. */
+export function TransitSteps({
+  stops = STOPS,
+  cols = "md:grid-cols-5",
+}: {
+  stops?: readonly Stop[];
+  cols?: string;
+}) {
   return (
-    <ol className="relative grid gap-xl md:grid-cols-5 md:gap-lg">
+    <ol className={cx("relative grid gap-xl md:gap-lg", cols)}>
       <span
         aria-hidden
         className="absolute left-[7px] top-2 bottom-2 w-[3px] bg-layer-route md:hidden"
@@ -120,7 +128,7 @@ export function TransitSteps() {
         aria-hidden
         className="absolute left-2 right-2 top-[7px] hidden h-[3px] bg-layer-route md:block"
       />
-      {STOPS.map((s, i) => (
+      {stops.map((s, i) => (
         <li key={s.name} className="relative pl-xl md:pl-0 md:pt-xl">
           <span
             aria-hidden

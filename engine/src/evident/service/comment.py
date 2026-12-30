@@ -17,6 +17,7 @@ from evident.service.code import Code, clip
 
 JSON = dict[str, Any]
 SHOWN = 3
+ROWS = 8  # changed items in the table before the rest are folded
 NODES = 8  # in the path diagram
 LISTED = 100  # places in the folded list; GitHub cuts a comment at 65,536 characters
 NO_CODE = Code()
@@ -63,6 +64,21 @@ KINDS = (
     ("config", re.compile(r"\.(ya?ml|json5?|jsonc|conf|properties|xml)$")),
 )
 FOOTER = "<sub>Was this useful? React 👍 or 👎.</sub>"
+STANCE = (
+    "<sub>Evident doesn't approve or reject pull requests. It shows what this change reaches, "
+    "with the lines that prove it, and what it couldn't follow.</sub>"
+)
+# Why a use is only possible, from the engine's reason, as a sentence a reviewer can check.
+MAYBE = {
+    "shared-object": "it's reached through a shared object ({0}), and Evident can't tell "
+    "whether the changed part is what runs there",
+    "guard": "it's behind a guard ({0}), and Evident can't tell whether the changed part of it "
+    "runs for this route",
+    "model-fields": "it uses the model but doesn't name the changed fields ({0})",
+    "unknown-receiver": "the call may go to this method ({0}): its object's type is unknown",
+    "overridden": "the call may go to this method or to an override of it ({0})",
+}
+KIND = {"binding": "value", "function": "function", "class": "class", "method": "method"}
 LEVELS = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
 IMPORTS = re.compile(r"^\s*(import|from|export)\b|\brequire\(|^[\w$]+,?$")
 DEPLOY = re.compile(r"(?i)docker|compose|procfile|fly\.toml|\.service")
@@ -278,12 +294,61 @@ def render(
             f": {_tick(clip(line, _name(names).split('.')[-1] if names else ''))}" if line else ""
         )
 
-    # 1. What changed, as a table
+    def hop(ref: str, x: JSON | None) -> str:
+        line = code.lines.get(ref)
+        name = f" in {_said(x)}" if x is not None else ""
+        return f"{link(ref)}{name}" + (f": {_tick(clip(line))}" if line else "")
+
+    drawn: list[tuple[int, list[str]]] = []
+
+    def chain(n: int, p: Place) -> list[str]:
+        """How one place reaches the change: each hop with its line, from the change outward."""
+        x, route = p.row, p.row["type"] == "route"
+        aim = _said(p.target) if p.target is not None else "the changed code"
+        unsure = "" if _firm(x) else " (maybe)"
+        out = [f"**{n}. {_said(x)} {'runs' if route else 'uses'} {aim}**{unsure}", ""]
+        steps = []
+        if p.target is not None and p.target.get("evidence"):
+            steps.append(f"{link(p.target['evidence'][0])}: {_said(p.target)}, changed in this PR")
+        ev = list(x["evidence"])
+        for k in range(len(ev) - 1, -1, -1):
+            if k == 0 and route:
+                line = code.lines.get(ev[0])
+                said = f": {_tick(clip(line))}" if line else ""
+                steps.append(f"{link(ev[0])}: registered as {_said(x)}{said}")
+            else:
+                steps.append(hop(ev[k], ids.get(tuple(ev[k:])) or (x if k == 0 else None)))
+        same = (
+            max(((m, sum(1 for _ in _common(steps, s))) for m, s in drawn), key=lambda t: t[1])
+            if drawn
+            else (0, 0)
+        )
+        drawn.append((n, steps))
+        if same[1] >= 2 and same[1] < len(steps):
+            out.append(f"Same path as {same[0]} up to step {same[1]}, then:")
+            out += [f"{i}. {t}" for i, t in enumerate(steps, 1) if i > same[1]]
+        else:
+            out += [f"{i}. {t}" for i, t in enumerate(steps, 1)]
+        if why := _maybe(x):
+            out += ["", f"_Maybe:_ {why[0].upper()}{why[1:]}"]
+        return [*out, ""]
+
+    # 1. What the PR does and what it reaches, then the level with its reasons
     uses: dict[str, int] = {}
     for p in places:
         if p.target is not None:
             uses[p.target["id"]] = uses.get(p.target["id"], 0) + 1
     title = _headline(edits, gone, deleted, models, edited, rules, code, uses, risk)
+    routes = {str(x["id"]) for x in of("route") if _firm(x)} | edited
+    new_ids = {str(x["id"]) for x in edits if _new(x, code)}
+    out = [
+        "### What this pull request changes",
+        "",
+        _summary(edits, new_ids, deleted, gone, models, edited, places, len(routes), title),
+        "",
+        *_reasons(risk, rules, len(routes), of("command"), link),
+        "",
+    ]
     items = _items(
         edits,
         gone,
@@ -297,7 +362,7 @@ def render(
         of("hub"),
         link,
     )
-    out = _table(items) or [f"{title}.", ""]
+    out += _table(items)
 
     wide = of("hub")
     if wide:  # the engine counts these callers and doesn't list them
@@ -311,32 +376,62 @@ def render(
             )
         out.append("")
 
-    # 2. Something specific to check, or else where it's used
+    # 2. Where it reaches, hop by hop, so nobody has to open a file to follow it
     check, behind = _check(gone, rules, places, code)
     shown = _first(behind or places)
-    lines = [place(p) for p in shown]
+    if shown:
+        out += ["### Where the change reaches", ""]
+        for n, p in enumerate(shown, 1):
+            out += chain(n, p)
+
+    # 3. What to look at before approving, each with the line it rests on
+    lines = [f"  - {place(p)[2:]}" for p in behind[:SHOWN]]
     if "dangling-reference" in rules and not gone:
         refs = list(dict.fromkeys(rules["dangling-reference"][0].get("evidence") or []))[:SHOWN]
-        lines = [f"- {link(e)}{quoted(e, None)}" for e in refs]
+        lines = [f"  - {link(e)}{quoted(e, None)}" for e in refs]
+    todo: list[str] = []
     checks = [c for c in (check, _migration(models, schemaless, rules)) if c]
     specific = bool(checks)
-    if not checks and edited:
-        checks = [c for c in (_clients(edited),) if c]
-    for c in checks:
-        out += [f"**Check:** {c}.", ""]
-    if places and not behind and not ("dangling-reference" in rules and not gone):
-        sure = [p for p in places if _firm(p.row)]
-        n = len(sure or places)
-        said = "Used" if sure else "May be used"
-        maybe = f", and maybe in {len(places) - n} more" if len(places) > n else ""
-        which = ". Look at these first:" if len(places) > SHOWN else ":"
-        where = "the changed lines" if any(_file(p.row) in touched for p in places) else "this PR"
-        out += [f"{said} outside {where} in {_plural(n, 'place')}{maybe}{which}", ""]
-    out += [*lines, ""]
-
-    # 3. The level, with every reason
-    routes = {str(x["id"]) for x in of("route") if _firm(x)} | edited
-    out += [*_reasons(risk, rules, len(routes), of("command")), ""]
+    for i, c in enumerate(checks):
+        todo.append(f"- [ ] **Check:** {c}.")
+        if i == 0:
+            todo += lines
+    if not specific:
+        both = {**own, **direct}
+        charted = {str(p.row["id"]) for p in shown}
+        for r in sorted(edited)[:SHOWN]:
+            if r.endswith(" (layout)") or r not in both or r in charted:
+                continue
+            todo.append(
+                f"- [ ] {_tick(r[6:])} runs this code directly "
+                f"({link(str(both[r]['evidence'][0]))}), so its response is where a mistake shows."
+            )
+    sure = [p for p in places if _firm(p.row)]
+    if sure:
+        more = ", and the full list below" if len(places) > SHOWN else ""
+        todo.append(
+            (
+                f"- [ ] Read the {_plural(len(sure), 'place')} the change reaches (above{more}). "
+                "Each one runs the changed code, so a mistake shows up there."
+            )
+            if len(sure) > 1
+            else f"- [ ] Read the place the change reaches (above{more}). "
+            "It runs the changed code, so a mistake shows up there."
+        )
+    if doubt := [p for p in places if not _firm(p.row)]:
+        look = ", ".join(link(p.at) for p in doubt[:SHOWN])
+        todo.append(
+            f"- [ ] Evident couldn't confirm {_plural(len(doubt), 'more use' if sure else 'use')}: "
+            f"{_maybe(doubt[0].row)} "
+            f"Look at {'it' if len(doubt) == 1 else 'them'} yourself: {look}"
+            + (f" and {len(doubt) - SHOWN} more." if len(doubt) > SHOWN else ".")
+        )
+    unread = [f for f in _unread(rules)[0] if not TEST.search(f)]
+    if unread or _unread(rules)[1]:
+        todo.append(f"- [ ] Review by hand what Evident didn't read: {_unread_said(rules)}.")
+    if todo:
+        out += ["### Before you approve", "", *todo, ""]
+    out += [STANCE, ""]
 
     # 4. Folded: the rest
     if len(places) > SHOWN:
@@ -544,11 +639,14 @@ def _items(
     link: Any,
 ) -> list[Item]:
     """Every changed item, the ones a reviewer should see first on top."""
-    out = [Item(f"{_tick(str(x['id'])[6:])} (route removed)", "", "not known") for x in gone]
+    out = [
+        Item(f"{_tick(str(x['id'])[6:])}", "route removed", "its clients, outside this repo")
+        for x in gone
+    ]
     for x in rules.get("dangling-reference", []):
         n = len(set(x.get("evidence") or []))
         name = _tick(_dangling({"dangling-reference": [x]}))
-        out.append(Item(f"{name} (removed)", "", _plural(n, "place") if n else "yes"))
+        out.append(Item(name, "removed, still used", _plural(n, "place") if n else "yes"))
     wide = {x["id"]: re.search(r": (\d+) callers", str(x["message"])) for x in hubs}
     vague = any(p.target is None for p in places)
     new = {x["id"] for x in edits if _new(x, code)}
@@ -581,44 +679,134 @@ def _items(
         if any(i.startswith(f"{x['id']}.") for i in ids) and not any(p.target is x for p in places):
             continue
         old, now = code.values.get(x["id"], (None, None))
-        value = f"{_tick(old)} → {_tick(now)}" if old and now and old != now else ""
         ref = (x.get("evidence") or [""])[0]
+        value = _what(x, x["id"] in new, old, now, ref)
         where = link(ref).replace(f":{ref.rpartition(':')[2].split('-')[0]}]", "]") if ref else ""
-        what = (
-            _said(x)
-            + (f" in {where or _tick(_short(_file(x)))}")
-            + (" (new)" if x["id"] in new else "")
-        )
+        what = _said(x) + (f" in {where or _tick(_short(_file(x)))}")
         decisive, count, said = used(x)
-        rows.append(((x["id"] in new, decisive, count, not value), Item(what, value, said)))
+        valued = bool(old and now and old != now)
+        rows.append(((x["id"] in new, decisive, count, not valued), Item(what, value, said)))
     rows.sort(key=lambda r: r[0])
     top = [i for k, i in rows if not k[0] and k[2]]
     quiet = [i for k, i in rows if not k[0] and not k[2]]
     names = {_name(x) for x in edits}
     out += top
-    out += [Item(f"{_tick(m[6:])} (model)", "", "not sure") for m in models if m[6:] not in names]
-    out += [Item(f"{_tick(r[6:])} (route)", "", "not known") for r in sorted(edited)]
+    out += [
+        Item(f"{_tick(m[6:])}", "model edited", "not sure") for m in models if m[6:] not in names
+    ]
+    out += [
+        Item(f"{_tick(r[6:])}", "route's own code edited", "its clients, outside this repo")
+        for r in sorted(edited)
+    ]
     none = any("deleted, with no" in x["message"] for x in rules.get("unknown-dependents", []))
     out += quiet
-    out += [
-        Item(f"{_tick(d)} (deleted)", "", "none found" if none else "not sure") for d in deleted
-    ]
+    out += [Item(_tick(d), "deleted", "none found" if none else "not sure") for d in deleted]
     return out + [i for k, i in rows if k[0]]
+
+
+def _common(a: list[str], b: list[str]) -> list[str]:
+    out = []
+    for x, y in zip(a, b, strict=False):
+        if x != y:
+            break
+        out.append(x)
+    return out
+
+
+def _kind(x: JSON) -> str:
+    return KIND.get(str(x.get("message", "")).split(" ")[0], "definition")
+
+
+def _what(x: JSON, new: bool, old: str | None, now: str | None, ref: str) -> str:
+    """What happened to one changed symbol, in words."""
+    if old and now and old != now:
+        return f"{_tick(old)} → {_tick(now)}"
+    span = ref.rpartition(":")[2]
+    lines = f", lines {span.replace('-', ' to ')}" if "-" in span else ""
+    return f"{'new' if new else 'edited'} {_kind(x)}{lines}"
+
+
+def _maybe(x: JSON) -> str:
+    """Why the engine only says a use is possible, or nothing when it's firm."""
+    if _firm(x):
+        return ""
+    kind, _, said = str((x.get("attrs") or {}).get("reason") or "").partition(": ")
+    if kind not in MAYBE or not said:
+        return "Evident can't tell whether the changed part is what runs there."
+    return MAYBE[kind].format(_plain(said)) + "."
+
+
+def _summary(
+    edits: list[JSON],
+    new: set[str],
+    deleted: list[str],
+    gone: list[JSON],
+    models: list[str],
+    edited: set[str],
+    places: list[Place],
+    reached: int,
+    title: str,
+) -> str:
+    """What the PR does and what it reaches, in two sentences of counts and names."""
+    files = {_file(x) for x in edits}
+    kinds: dict[str, list[int]] = {}
+    for x in edits:
+        kinds.setdefault(_kind(x), [0, 0])[x["id"] in new] += 1
+    did: list[str] = []
+    for i, verb in ((0, "Edits"), (1, "adds")):
+        parts = [_plural(n[i], k) for k, n in kinds.items() if n[i]]
+        if parts:
+            did.append(f"{verb if not did else verb.lower()} {_and(parts)}")
+    if deleted:
+        names = [_tick(d) for d in deleted]
+        did.append(
+            f"deletes {_and(names) if len(names) <= SHOWN else _plural(len(names), 'definition')}"
+        )
+    if gone:
+        did.append(f"removes {_plural(len(gone), 'route')}")
+    if models:
+        did.append(f"changes {_plural(len(models), 'model')}")
+    if not did and edited:
+        did.append(f"changes {_plural(len(edited), 'route')}")
+    if not did:  # nothing named changed: the headline says what did
+        return f"{title}." + (f" {_reach(places, reached)}" if places else "")
+    first = _and(did)
+    first = first[0].upper() + first[1:]
+    if files:
+        first += f", in {_plural(len(files), 'file')}"
+    return f"{first}. {_reach(places, reached)}"
+
+
+def _reach(places: list[Place], reached: int) -> str:
+    sure = sum(_firm(p.row) for p in places)
+    maybe = len(places) - sure
+    if not places:
+        then = "Evident found no use of the changed code outside this PR."
+    else:
+        then = (
+            f"Outside this PR, the changed code is used in {_plural(sure, 'place')}"
+            + (f", and maybe in {maybe} more" if maybe else "")
+            if sure
+            else f"Outside this PR, the changed code may be used in {_plural(maybe, 'place')}"
+        )
+        runs = "route runs" if reached == 1 else "routes run"
+        then += f", and {reached} {runs} it." if reached else "."
+    return then
 
 
 def _table(items: list[Item]) -> list[str]:
     if not items:
         return []
-    shown = items[:SHOWN]
-    valued = any(i.value for i in shown)
-    head = ["Changed", *(["Value"] if valued else []), "Used elsewhere"]
-    out = ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
-    for i in shown:
-        cells = [i.what, *([i.value or "-"] if valued else []), i.used]
-        out.append("| " + " | ".join(re.sub(r"(?<!\\)\|", r"\\|", c) for c in cells) + " |")
-    out.append("")
-    if rest := len(items) - len(shown):
-        out += [f"{_plural(rest, 'more changed item')} not shown.", ""]
+    head = ["Changed", "What changed", "Used outside this PR"]
+
+    def row(i: Item) -> str:
+        cells = [i.what, i.value or "-", i.used]
+        return "| " + " | ".join(re.sub(r"(?<!\\)\|", r"\\|", c) for c in cells) + " |"
+
+    top = ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
+    out = [*top, *(row(i) for i in items[:ROWS]), ""]
+    if rest := items[ROWS:]:
+        out += _fold(f"{_plural(len(rest), 'more changed item')}", [*top, *(row(i) for i in rest)])
     return out
 
 
@@ -680,8 +868,9 @@ def _reasons(
     rules: dict[str, list[JSON]],
     routes: int,
     commands: list[JSON],
+    link: Any = None,
 ) -> list[str]:
-    """The main reason in a sentence, then the others as phrases."""
+    """The main reason in a sentence, then the others as phrases, each with a line behind it."""
     if risk == "LOW":
         return ["**Risk: LOW.** No existing code that runs changed."]
     scripts = "importing or running "
@@ -709,6 +898,11 @@ def _reasons(
     said = [{**FOUND, **LIMITS}[r].format(**fill) for r in order]
     if order and order[0] in MAIN:
         said[0] = MAIN[order[0]]
+    if link is not None:
+        for i, rule in enumerate(order):
+            ev = next((e for x in rules[rule] for e in x.get("evidence") or []), None)
+            if ev and re.search(r":\d", ev):
+                said[i] += f" ({link(ev)})"
     if not said:
         return [f"**Risk: {risk}.** The check run has the details."]
     if len(said) == 1:

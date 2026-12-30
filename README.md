@@ -304,7 +304,7 @@ Working on the code instead? See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **v1 (shipped), the architecture map:** engine + JS/TS and Python adapters, CLI, Claude skill, five views (system overview, route map, data model, request tracer, health findings), blast radius, live progress, featured gallery, PNG/SVG/Markdown/JSON exports, "report a wrong edge"
 - **Now: pull request impact** ([ADR-0010](docs/adr/0010-pr-impact-analysis-next.md)):
   - **Built:** `evident diff`, analysis coverage (how much of the code Evident resolved, never presented as accuracy), risk levels set by rules ([ADR-0011](docs/adr/0011-risk-levels-and-coverage-not-confidence.md), [ADR-0016](docs/adr/0016-a-low-must-be-earned.md))
-  - **Internal beta:** the GitHub App, one check run and at most one comment per pull request ([ADR-0012](docs/adr/0012-github-app-first.md), [ADR-0013](docs/adr/0013-private-repos-on-the-single-server.md))
+  - **Internal beta:** the GitHub App, one check run, at most one comment per pull request and up to 5 notes on changed lines in a review that never approves or requests changes ([ADR-0012](docs/adr/0012-github-app-first.md), [ADR-0013](docs/adr/0013-private-repos-on-the-single-server.md))
   - **Next:** a private beta with outside teams, and the change-impact benchmark published, misses included
 - **Later:** _Ask the map_, commit time machine, README embed, onboarding tour, more exports, MCP server
 - **Adapters, as users need them:** Spring Boot → Laravel → Rails → ASP.NET Core → Go

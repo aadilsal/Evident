@@ -14,6 +14,7 @@ from urllib.parse import quote
 
 from evident.service import uses as use
 from evident.service.code import Code, clip
+from evident.service.notes import Inline
 
 JSON = dict[str, Any]
 SHOWN = 3
@@ -90,6 +91,7 @@ class Comment:
     body: str  # markdown
     worth: bool  # used outside the PR, or something specific to check
     risk: str
+    inline: tuple[Inline, ...] = ()  # notes on changed lines
 
 
 def _plural(n: int, word: str) -> str:

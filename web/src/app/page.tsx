@@ -38,7 +38,7 @@ const PR_STEPS: Stop[] = [
   },
   {
     name: "Open a pull request",
-    body: "Open or update a pull request. Evident reads both commits as text and follows the changed code to everything that uses it.",
+    body: "Open or update a pull request. Evident reads both commits as text and follows the changed code to the code that uses it, and lists what it couldn't follow.",
     sample: "opened · synchronize · reopened",
   },
   {
@@ -295,10 +295,10 @@ export default function Home() {
               </Mono>
             </div>
             <div className="border-t-[3px] border-layer-model pt-md">
-              <h3 className="text-headline-md">What breaks if I change this?</h3>
+              <h3 className="text-headline-md">What depends on this?</h3>
               <p className="mt-sm text-body-md text-on-surface-muted">
-                Select a table, file or env var and see everything that depends on it before you
-                edit it.
+                Select a table, file or env var and see what Evident found depending on it before
+                you edit it.
               </p>
               {sample.blast.model && (
                 <Mono className="mt-md block text-code-sm">

@@ -4,6 +4,9 @@
 services:
   caddy:
     image: caddy:2
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }
     restart: unless-stopped
     env_file: [../.env]
     ports: ['80:80', '443:443', '443:443/udp']

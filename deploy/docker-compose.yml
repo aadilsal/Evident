@@ -3,6 +3,12 @@
 # Secrets come from ../.env (gitignored).
 name: evident
 
+# Logs are rotated by size so the server never keeps them indefinitely (privacy page).
+x-logging: &logging
+  logging:
+    driver: json-file
+    options: { max-size: '10m', max-file: '3' }
+
 x-hardening: &hardening
   read_only: true
   security_opt: ['no-new-privileges:true']
@@ -10,6 +16,7 @@ x-hardening: &hardening
 
 services:
   postgres:
+    <<: *logging
     restart: unless-stopped
     image: postgres:16-alpine
     environment:
@@ -24,6 +31,7 @@ services:
     networks: [internal]
 
   redis:
+    <<: *logging
     restart: unless-stopped
     image: redis:7-alpine
     command: ['redis-server', '--save', '', '--appendonly', 'no']
@@ -35,7 +43,7 @@ services:
 
   api:
     restart: unless-stopped
-    <<: *hardening
+    <<: [*hardening, *logging]
     build: &build
       context: ..
       dockerfile: engine/Dockerfile
@@ -55,7 +63,7 @@ services:
 
   worker:
     restart: unless-stopped
-    <<: *hardening
+    <<: [*hardening, *logging]
     build: *build
     command: ['arq', 'evident.service.worker.WorkerSettings']
     env_file: [../.env]

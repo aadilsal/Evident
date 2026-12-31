@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { Page } from "@/components/SiteChrome";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = pageMeta(
+  "/privacy/",
+  "Privacy",
+  "What Evident Change Impact collects when it analyses a pull request, how long it keeps it, and what it never stores: your code is fetched, read, then deleted.",
+);
 
 export default function PrivacyPage() {
   return (

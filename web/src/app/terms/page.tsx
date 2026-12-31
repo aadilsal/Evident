@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { Page } from "@/components/SiteChrome";
 
-export const metadata: Metadata = { title: "Terms" };
+export const metadata: Metadata = pageMeta(
+  "/terms/",
+  "Terms",
+  "The terms for Evident Change Impact, a free public beta: provided as is, never a merge gate, for repositories you may share. The software is MIT-licensed.",
+);
 
 export default function TermsPage() {
   return (

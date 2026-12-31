@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { HeroMap } from "@/components/HeroMap";
 import { InstallSkill } from "@/components/InstallSkill";
@@ -28,7 +29,11 @@ const USES = [
   },
 ];
 
-export const metadata: Metadata = { title: "Architecture maps" };
+export const metadata: Metadata = pageMeta(
+  "/architecture-map/",
+  "Architecture maps",
+  "Map any JavaScript, TypeScript or Python repository: routes, middleware, tables and external services, each with the lines that prove it. On the web or offline.",
+);
 
 export default function ArchitectureMap() {
   const bench = heldOut();

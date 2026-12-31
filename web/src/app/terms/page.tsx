@@ -19,9 +19,9 @@ export default function TermsPage() {
             attack it or anyone else, or to get around its rate limits.
           </li>
           <li>
-            The GitHub App is a free public beta, provided as is, without warranty. Its findings
-            say what a change reaches and what it couldn&apos;t follow, not that a change is safe.
-            Its check run is never a failure, so it can&apos;t block a merge. Install it only on
+            The GitHub App is a free public beta, provided as is, without warranty. Its findings say
+            what a change reaches and what it couldn&apos;t follow, not that a change is safe. Its
+            check run is never a failure, so it can&apos;t block a merge. Install it only on
             repositories you&apos;re allowed to grant access to.
           </li>
           <li>

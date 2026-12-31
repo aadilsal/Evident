@@ -4,7 +4,7 @@ import { Section, TransitSteps, type Stop } from "@/components/landing";
 import { Page } from "@/components/SiteChrome";
 import { PrCommentExample } from "@/components/PrComment";
 import { ButtonLink } from "@/components/ui";
-import { DESCRIPTION, INSTALL_URL, pageMeta, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DEMO_PR_URL, DESCRIPTION, INSTALL_URL, pageMeta, SITE_NAME, SITE_URL } from "@/lib/site";
 import { REPO_URL } from "@/lib/source";
 
 export const metadata: Metadata = pageMeta("/", undefined, DESCRIPTION);
@@ -140,6 +140,19 @@ export default function Home() {
         lead="A version bump, from 0.6.0 to 0.6.1. Evident found where the changed values are used, the lines to read before approving, and what it couldn't confirm."
       >
         <PrCommentExample className="max-w-[52rem]" />
+        <p className="mt-md text-body-sm text-on-surface-muted">
+          See one live: a one-line tax change in a demo bookshop, which reaches 5 routes outside the
+          diff (
+          <a
+            href={DEMO_PR_URL}
+            className="underline underline-offset-4 hover:text-on-surface"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            the pull request on GitHub
+          </a>
+          ).
+        </p>
       </Section>
 
       {/* 3. How the App works. */}

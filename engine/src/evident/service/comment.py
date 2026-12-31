@@ -31,27 +31,6 @@ TEST = re.compile(
     r"(^|/)(__fixtures__|__tests__|__snapshots__|__mocks__|fixtures|tests?|specs?|testdata)/"
     r"|\.(test|spec)\.|\.snap$"
 )
-# Every risk rule that can raise the level, in a reviewer's words: what it found …
-FOUND = {
-    "dangling-reference": "code still uses something this PR removes",
-    "removed-route": "this PR removes a route",
-    "public-entry-point": "{routes} this code",
-    "startup-impact": "this code runs when the app starts",
-    "command-impact": "{commands} this code",
-    "launch-config": "this PR changes how the app is built or started",
-    "external-users": "applications that install this package may use it",
-    "database-impact": "this code involves the database",
-    "sensitive-service": "this code involves {sensitive}",
-}
-# … or what Evident couldn't do.
-LIMITS = {
-    "unknown-path": "some uses couldn't be confirmed",
-    "unknown-dependents": "some code Evident couldn't trace further",
-    "truncated-impact": "callers weren't followed to the end",
-    "low-coverage": "{unread}",
-}
-# The same, where the phrase above can't follow "because".
-MAIN = {"unknown-dependents": "Evident couldn't trace some of this code further"}
 KINDS = (
     ("build", BUILD),
     ("style", re.compile(r"\.(css|scss|sass|less|styl)$")),
@@ -64,25 +43,14 @@ KINDS = (
     ("script", re.compile(r"\.(sh|bash|ps1|bat|cmd)$")),
     ("config", re.compile(r"\.(ya?ml|json5?|jsonc|conf|properties|xml)$")),
 )
-FOOTER = "<sub>Was this useful? React 👍 or 👎.</sub>"
-STANCE = (
-    "<sub>Evident doesn't approve or reject pull requests. It shows what this change reaches, "
-    "with the lines that prove it, and what it couldn't follow.</sub>"
-)
-# Why a use is only possible, from the engine's reason, as a sentence a reviewer can check.
-MAYBE = {
-    "shared-object": "it's reached through a shared object ({0}), and Evident can't tell "
-    "whether the changed part is what runs there",
-    "guard": "it's behind a guard ({0}), and Evident can't tell whether the changed part of it "
-    "runs for this route",
-    "model-fields": "it uses the model but doesn't name the changed fields ({0})",
-    "unknown-receiver": "the call may go to this method ({0}): its object's type is unknown",
-    "overridden": "the call may go to this method or to an override of it ({0})",
-}
+FOOTER = "---\n\n- [ ] Changed what I reviewed\n- [ ] Already knew\n- [ ] False alarm"
+EMOJI = {"HIGH": "🔴", "MEDIUM": "🟡", "LOW": "🟢"}
+ENTRIES = 5  # entry points in the table before the rest are folded
+STORED = {"model", "table", "collection", "cache"}
+ORDER = {"route": 0, "command": 1, "startup": 2, "data": 3}
+
 KIND = {"binding": "value", "function": "function", "class": "class", "method": "method"}
-LEVELS = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
 IMPORTS = re.compile(r"^\s*(import|from|export)\b|\brequire\(|^[\w$]+,?$")
-DEPLOY = re.compile(r"(?i)docker|compose|procfile|fly\.toml|\.service")
 
 
 @dataclass(frozen=True)
@@ -107,6 +75,14 @@ def _split(said: str) -> str:
     more = re.search(r" and (\d+) more$", said)
     items = [_tick(n) for n in (said[: more.start()] if more else said).split(", ")]
     return _and([*items, f"{more[1]} more"] if more else items)
+
+
+def _few(items: list[str]) -> str:
+    """Up to three, then how many more; "none" when there are none."""
+    if not items:
+        return "none"
+    more = [f"{len(items) - SHOWN} more"] if len(items) > SHOWN else []
+    return _and(items[:SHOWN] + more)
 
 
 def _tick(text: object) -> str:
@@ -296,61 +272,12 @@ def render(
             f": {_tick(clip(line, _name(names).split('.')[-1] if names else ''))}" if line else ""
         )
 
-    def hop(ref: str, x: JSON | None) -> str:
-        line = code.lines.get(ref)
-        name = f" in {_said(x)}" if x is not None else ""
-        return f"{link(ref)}{name}" + (f": {_tick(clip(line))}" if line else "")
-
-    drawn: list[tuple[int, list[str]]] = []
-
-    def chain(n: int, p: Place) -> list[str]:
-        """How one place reaches the change: each hop with its line, from the change outward."""
-        x, route = p.row, p.row["type"] == "route"
-        aim = _said(p.target) if p.target is not None else "the changed code"
-        unsure = "" if _firm(x) else " (maybe)"
-        out = [f"**{n}. {_said(x)} {'runs' if route else 'uses'} {aim}**{unsure}", ""]
-        steps = []
-        if p.target is not None and p.target.get("evidence"):
-            steps.append(f"{link(p.target['evidence'][0])}: {_said(p.target)}, changed in this PR")
-        ev = list(x["evidence"])
-        for k in range(len(ev) - 1, -1, -1):
-            if k == 0 and route:
-                line = code.lines.get(ev[0])
-                said = f": {_tick(clip(line))}" if line else ""
-                steps.append(f"{link(ev[0])}: registered as {_said(x)}{said}")
-            else:
-                steps.append(hop(ev[k], ids.get(tuple(ev[k:])) or (x if k == 0 else None)))
-        same = (
-            max(((m, sum(1 for _ in _common(steps, s))) for m, s in drawn), key=lambda t: t[1])
-            if drawn
-            else (0, 0)
-        )
-        drawn.append((n, steps))
-        if same[1] >= 2 and same[1] < len(steps):
-            out.append(f"Same path as {same[0]} up to step {same[1]}, then:")
-            out += [f"{i}. {t}" for i, t in enumerate(steps, 1) if i > same[1]]
-        else:
-            out += [f"{i}. {t}" for i, t in enumerate(steps, 1)]
-        if why := _maybe(x):
-            out += ["", f"_Maybe:_ {why[0].upper()}{why[1:]}"]
-        return [*out, ""]
-
-    # 1. What the PR does and what it reaches, then the level with its reasons
+    # What the PR does, for the check run's title
     uses: dict[str, int] = {}
     for p in places:
         if p.target is not None:
             uses[p.target["id"]] = uses.get(p.target["id"], 0) + 1
     title = _headline(edits, gone, deleted, models, edited, rules, code, uses, risk)
-    routes = {str(x["id"]) for x in of("route") if _firm(x)} | edited
-    new_ids = {str(x["id"]) for x in edits if _new(x, code)}
-    out = [
-        "### What this pull request changes",
-        "",
-        _summary(edits, new_ids, deleted, gone, models, edited, places, len(routes), title),
-        "",
-        *_reasons(risk, rules, len(routes), of("command"), link),
-        "",
-    ]
     items = _items(
         edits,
         gone,
@@ -364,114 +291,145 @@ def render(
         of("hub"),
         link,
     )
-    out += _table(items)
-
     wide = of("hub")
-    if wide:  # the engine counts these callers and doesn't list them
-        at = [e for x in rules.get("truncated-impact", []) for e in x.get("evidence") or []]
-        for x in wide[:SHOWN]:
-            count = re.search(r": (\d+) callers", str(x["message"]))
-            where = next((f" ({link(e)})" for e in at if e.startswith(f"{_file(x)}:")), "")
-            out.append(
-                f"This change reaches {_tick(_name(x))}{where}, which "
-                f"has {count[1] if count else 'many'} callers. That's too many for Evident to list."
-            )
-        out.append("")
-
-    # 2. Where it reaches, hop by hop, so nobody has to open a file to follow it
     check, behind = _check(gone, rules, places, code)
+    checks = [c for c in (check, _migration(models, schemaless, rules)) if c]
+    specific = bool(checks)
     shown = _first(behind or places)
-    if shown:
-        out += ["### Where the change reaches", ""]
-        for n, p in enumerate(shown, 1):
-            out += chain(n, p)
 
-    # 3. What to look at before approving, each with the line it rests on
+    def names(x: JSON) -> list[str]:
+        """The functions between the changed code and this entry point, from the change out."""
+        ev = list(x.get("evidence") or [])
+        out = [_name(t)] if (t := target(x) if ev else None) is not None else []
+        for k in range(len(ev) - 1, 0, -1):
+            step = ids.get(tuple(ev[k:]))
+            # Unnamed on the way: the file it's in, so a longer way never reads as "directly".
+            said = _name(step) if step is not None else _short(str(ev[k]).rpartition(":")[0])
+            if said not in out:
+                out.append(said)
+        if len(ev) == 1 and x.get("type") == "command":  # module code that runs on import
+            out.append(_short(str(ev[0]).rpartition(":")[0]))
+        return out
+
+    entries = _entries(of, rules, own, models, code, names)
+    away = [e for e in entries if not e.seen]
+    others = [p for p in places if p.row["type"] != "route"]
+    follow = _unfollowed(of("unknown"), of("external"), rules, link)
+    doubt = sum(not _firm(p.row) for p in places)
+    if doubt:
+        follow.insert(
+            0, f"whether the changed part runs in the {_plural(doubt, 'place')} marked maybe"
+        )
+    cut = bool(wide or "truncated-impact" in rules)
+    level = f"{EMOJI.get(risk, '🟡')} {risk}"
     lines = [f"  - {place(p)[2:]}" for p in behind[:SHOWN]]
     if "dangling-reference" in rules and not gone:
         refs = list(dict.fromkeys(rules["dangling-reference"][0].get("evidence") or []))[:SHOWN]
         lines = [f"  - {link(e)}{quoted(e, None)}" for e in refs]
-    todo: list[str] = []
-    checks = [c for c in (check, _migration(models, schemaless, rules)) if c]
-    specific = bool(checks)
-    for i, c in enumerate(checks):
-        todo.append(f"- [ ] **Check:** {c}.")
-        if i == 0:
-            todo += lines
-    if not specific:
-        both = {**own, **direct}
-        charted = {str(p.row["id"]) for p in shown}
-        for r in sorted(edited)[:SHOWN]:
-            if r.endswith(" (layout)") or r not in both or r in charted:
-                continue
-            todo.append(
-                f"- [ ] {_tick(r[6:])} runs this code directly "
-                f"({link(str(both[r]['evidence'][0]))}), so its response is where a mistake shows."
-            )
-    sure = [p for p in places if _firm(p.row)]
-    if sure and not specific:  # a specific check already says what to look at
-        more = ", and the full list below" if len(places) > SHOWN else ""
-        todo.append(
-            (
-                f"- [ ] Read the {_plural(len(sure), 'place')} the change reaches (above{more}). "
-                "Each one runs the changed code, so a mistake shows up there."
-            )
-            if len(sure) > 1
-            else f"- [ ] Read the place the change reaches (above{more}). "
-            "It runs the changed code, so a mistake shows up there."
-        )
-    if doubt := [p for p in places if not _firm(p.row)]:
-        look = ", ".join(link(p.at) for p in doubt[:SHOWN])
-        todo.append(
-            f"- [ ] Evident couldn't confirm {_plural(len(doubt), 'more use' if sure else 'use')}: "
-            f"{_maybe(doubt[0].row)} "
-            f"Look at {'it' if len(doubt) == 1 else 'them'} yourself: {look}"
-            + (f" and {len(doubt) - SHOWN} more." if len(doubt) > SHOWN else ".")
-        )
-    unread = [f for f in _unread(rules)[0] if not TEST.search(f)]
-    if unread or _unread(rules)[1]:
-        todo.append(f"- [ ] Review by hand what Evident didn't read: {_unread_said(rules)}.")
-    if todo:
-        out += ["### Before you approve", "", *todo, ""]
-    out += [STANCE, ""]
 
-    # 4. Folded: the rest
-    if len(places) > SHOWN:
+    if not away and not others and not specific and not wide:
+        # Case A: everything the change reaches is already on the reviewer's screen
+        near = [e for e in entries if e.seen]
+        if near:
+            who = _and(
+                [e.label + (f" ({link(e.at)})" if e.at else "") for e in near[:SHOWN]]
+                + ([f"{len(near) - SHOWN} more"] if len(near) > SHOWN else [])
+            )
+            which = "which this PR edits" if all(e.edits for e in near) else "which the diff shows"
+            verb = "uses" if len(near) == 1 else "use"
+            text = (
+                f"{level}: only {who}, {which}, {verb} the changed code. "
+                "Evident found nothing else it reaches."
+            )
+        else:
+            text = f"{level}: Evident found nothing outside this PR that uses the changed code."
+        out = [
+            f"{text} (Couldn't follow: {_few(follow)}.)",
+            "",
+        ]
+        valued = _values(edits, code)
+        if valued:
+            out[0:0] = [valued, ""]
+        body = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
+        return Comment(
+            title.replace("`", "")[:250], body, bool(places or wide or specific), risk, ()
+        )
+
+    # Case B: 1. how careful to be, and where
+    if away:
+        top = f"this change reaches {_plural(len(away), 'entry point')} outside this PR"
+    elif others or places:
+        users = others or places
+        top = (
+            f"this change {'is' if any(_firm(p.row) for p in users) else 'may be'} used in "
+            f"{_plural(len(users), 'place')} outside this PR, and Evident found no entry point "
+            "among them"
+        )
+    elif wide:
+        top = "this change reaches code with too many callers for Evident to list"
+    else:
+        top = "Evident found something specific to check"
+    out = [f"### {level}: {top}", ""]
+    if valued := _values(edits, code):
+        out += [valued, ""]
+    # 2. what could break if the change is wrong
+    rows_ = [(e.label, _via(e.via), link(e.at) if e.at else "-") for e in away]
+    if not away:
+        rows_ = [
+            (_said(p.row) + ("" if _firm(p.row) else " (maybe)"), _via(names(p.row)), link(p.at))
+            for p in (others or places)
+        ]
+    cols = ["Entry point" if away else "Used by", "Reached through", "Line"]
+    if rows_:
+        out += [
+            "**What could break if this change is wrong**",
+            "",
+            *_grid(cols, rows_[:ENTRIES]),
+            "",
+        ]
+    if len(rows_) > ENTRIES:
+        out += _fold(f"{len(rows_) - ENTRIES} more", _grid(cols, rows_[ENTRIES:]))
+    for x in wide[:SHOWN]:  # the engine counts these callers and doesn't list them
+        count = re.search(r": (\d+) callers", str(x["message"]))
+        out += [
+            f"It also reaches {_tick(_name(x))}, which has "
+            f"{count[1] if count else 'many'} callers, too many for Evident to list.",
+            "",
+        ]
+    # 3. what to check, only when something specific follows from the change
+    if checks:
+        out += ["**Before you approve:**", ""]
+        for i, c in enumerate(checks):
+            out.append(f"- [ ] {c[0].upper()}{c[1:]}.")
+            if i == 0:
+                out += lines
+        out.append("")
+    # 4. why trust it
+    out += [f"**How far Evident looked:** {_looked(rules, code, follow, cut, bool(away))}", ""]
+    # 5. the proof, folded
+    if path := _path(shown, places, ids):
+        out += _fold("Execution path", path)
+    if places:
         listed = [place(p) for p in places[:LISTED]]
         if len(places) > LISTED:
             listed.append(f"- {len(places) - LISTED} more aren't listed here")
-        out += _fold(f"All {len(places)} places", listed)
-    if path := _path(shown, places, ids):
-        out += _fold("Path", path)
-    limits = []
-    if deleted and any(
-        "deleted, with no" in x["message"] for x in rules.get("unknown-dependents", [])
-    ):
-        limits.append(
-            f"This PR deletes {_tick(deleted[0])}. Evident found no use of it, but one may exist."
-        )
-    limits += _limits(of("unknown"), of("external"), rules, link)
-    if unsure := sum(not _firm(p.row) for p in places):
-        them = "it" if unsure == 1 else "them"
-        limits.insert(
-            0,
-            f"{_plural(unsure, 'place')} may not use the change: the code leads to {them}, "
-            "but Evident can't tell whether the changed part is what runs there.",
-        )
-    if limits:
-        out += _fold("What Evident couldn't check", [f"- {x}" for x in limits])
+        out += _fold(f"Every affected function ({len(places)})", listed)
+    if items:
+        out += _fold("What changed", _table(items))
+    if len(follow) > SHOWN:
+        out += _fold("Everything Evident couldn't follow", [f"- {x}" for x in follow])
     if rules:
-        lines = []
+        said_ = []
         for x in of("risk"):
             message = str(x["message"]).removeprefix(f"[{x['attrs'].get('level')}] ")
             message = message.removeprefix(f"{x['attrs']['rule']}: ")
             proof = ", ".join(link(e) for e in (x.get("evidence") or [])[:SHOWN])
-            lines.append(
+            said_.append(
                 f"- `{x['attrs']['rule']}` ({x['attrs'].get('level', risk)}): {_plain(message)}"
                 + (f" ({proof})" if proof else "")
             )
-        lines += ["", f"[What each rule means]({RULES_URL})"]
-        out += _fold("The rules behind the risk level", lines)
+        said_ += ["", f"[What each rule means]({RULES_URL})"]
+        out += _fold("Rules behind the level", said_)
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
     # 5. A note on each changed definition used outside the PR, on a line the diff shows
     notes: list[tuple[int, Inline]] = []
@@ -631,18 +589,6 @@ def _check(
     return "", []
 
 
-def _clients(edited: set[str]) -> str:
-    names = [_tick(r[6:]) for r in sorted(edited) if not r.endswith(" (layout)")]  # nobody calls it
-    if not names:
-        return ""
-    n = len(names)
-    if n > SHOWN:
-        names = [*names[: SHOWN - 1], f"{len(names) - SHOWN + 1} other routes"]
-    return f"the clients of {_and(names)}. This PR changes the code behind " + (
-        "it" if n == 1 else "them"
-    )
-
-
 def _migration(models: list[str], schemaless: frozenset[str], rules: dict[str, list[JSON]]) -> str:
     migrated = any("migration(s) changed" in x["message"] for x in rules.get("database-impact", []))
     needs = [_tick(m[6:]) for m in models if m not in schemaless]
@@ -745,6 +691,180 @@ def _items(
     return out + [i for k, i in rows if k[0]]
 
 
+@dataclass(frozen=True)
+class Entry:
+    """Where the change leaves the code: a route, a command, start-up code or stored data."""
+
+    kind: str
+    label: str  # markdown
+    at: str  # its line
+    via: tuple[str, ...]  # the functions between the changed code and it, from the change out
+    seen: bool  # its line is in the diff as GitHub shows it, or this PR edits it
+    edits: bool  # this PR edits it
+    sure: bool
+
+
+def _entries(
+    of: Any, rules: dict[str, list[JSON]], own: dict[str, JSON], models: list[str], code: Code,
+    names: Any,
+) -> list[Entry]:  # fmt: skip
+    out: dict[str, Entry] = {}
+
+    def add(key: str, e: Entry) -> None:
+        if key not in out or (e.sure and not out[key].sure):
+            out[key] = e
+
+    def first(x: JSON) -> str:
+        return str((x.get("evidence") or [""])[0])
+
+    for x in of("route"):
+        i, at = str(x["id"]), first(x)
+        label = _tick(i[6:]) + ("" if _firm(x) else " (maybe)")
+        add(
+            i,
+            Entry(
+                "route", label, at, tuple(names(x)), code.shows(at) or i in own, i in own, _firm(x)
+            ),
+        )
+    for i, x in own.items():
+        if i not in out:
+            add(i, Entry("route", _tick(i[6:]), first(x), (), True, True, True))
+    for x in of("command"):
+        i, at = str(x["id"]), first(x)
+        name = i.split(":", 1)[-1]
+        file = name.removeprefix("importing or running ")
+        how = "imported or run directly" if file != name else "command"
+        label = f"{_tick(file)} ({how})" + ("" if _firm(x) else " (maybe)")
+        add(i, Entry("command", label, at, tuple(names(x)), code.shows(at), False, _firm(x)))
+    for x in rules.get("startup-impact", []):
+        for at in x.get("evidence") or []:
+            file = str(at).rpartition(":")[0]
+            label = f"start-up of {_tick(_short(file))}"
+            add(
+                f"startup:{file}",
+                Entry("startup", label, str(at), (), code.shows(str(at)), False, True),
+            )
+    for x in of("touches"):
+        i, at = str(x["id"]), first(x)
+        kind, _, name = str(x["message"]).partition(" ")
+        if kind not in STORED:  # what the change calls or reads, not where it's stored
+            continue
+        mine = i in models
+        add(
+            i,
+            Entry(
+                "data",
+                f"{_tick(name or i)} ({kind})",
+                at,
+                tuple(names(x)),
+                code.shows(at) or mine,
+                mine,
+                True,
+            ),
+        )
+    return sorted(out.values(), key=lambda e: (not e.sure, ORDER[e.kind]))
+
+
+def _via(names: list[str] | tuple[str, ...]) -> str:
+    """The shortest way from the changed code, at most two steps: the rest is an ellipsis."""
+    if not names:
+        return "directly"
+    said = [_tick(n) for n in names]
+    return " → ".join(said) if len(said) <= 2 else f"{said[0]} → … → {said[-1]}"
+
+
+def _grid(head: list[str], rows: list[tuple[str, str, str]]) -> list[str]:
+    def row(cells: tuple[str, ...] | list[str]) -> str:
+        return "| " + " | ".join(re.sub(r"(?<!\\)\|", r"\\|", c) for c in cells) + " |"
+
+    return [row(head), "|" + " --- |" * len(head), *(row(r) for r in rows)]
+
+
+def _values(edits: list[JSON], code: Code) -> str:
+    """A changed constant's old and new value, where a reviewer sees it first."""
+    said = []
+    for x in edits:
+        old, now = code.values.get(x["id"], (None, None))
+        if old and now and old != now:
+            said.append(f"{_said(x)}: {_tick(old)} → {_tick(now)}")
+    return " · ".join(said[:SHOWN])
+
+
+def _unfollowed(
+    unknown: list[JSON], external: list[JSON], rules: dict[str, list[JSON]], link: Any
+) -> list[str]:
+    """Each thing the analysis couldn't follow, short, with its line."""
+    out: list[str] = []
+    for x in unknown:
+        at = f" ({link(x['evidence'][0])})" if x.get("evidence") else ""
+        if x["attrs"]["reason"] == "unknown-dependents":
+            out.append(f"what uses {_tick(_name(x))}{at}")
+        else:
+            what = " ".join(str(x["message"]).split("  [")[0].split(" ")[2:])
+            out.append(f"a call in {_tick(_name(x))}" + (f" to {_tick(what)}" if what else "") + at)
+    for x in rules.get("unknown-path", []):
+        for n, short, _method in re.findall(
+            r"(\d+) call\(s\) to \.(\S+)\(\) in .+? may run ([^\s;]+?)(?=[;.] |[;.]?$)",
+            x["message"],
+        ):
+            out.append(
+                f"{_plural(int(n), 'call')} to {_tick(f'.{short}()')} on objects of unknown type"
+            )
+        if "handed to middleware" in x["message"]:
+            at = f" ({link(x['evidence'][0])})" if x.get("evidence") else ""
+            out.append(f"the routes behind `use()`{at}")
+    for x in rules.get("truncated-impact", []):
+        if "past " in x["message"]:
+            out.append(f"callers past {_split(x['message'].split('past ')[-1])}")
+        elif ": " in x["message"]:
+            hubs = re.sub(r" \(\d+ callers\)", "", x["message"].split(": ")[-1])
+            out.append(f"every caller of {_split(hubs)}")
+    if any("Angular templates" in x["message"] for x in rules.get("unknown-dependents", [])):
+        out.append("Angular templates")
+    if any("deleted, with no" in x["message"] for x in rules.get("unknown-dependents", [])):
+        out.append("uses of the deleted code from outside the repository")
+    for x in external:
+        out.append(f"the applications that install {_tick(str(x['id']).split(':', 1)[1])}")
+    for x in rules.get("low-coverage", []):
+        if "hunks mapped" in x["message"]:
+            at = f" ({link(x['evidence'][0])})" if x.get("evidence") else ""
+            out.append(f"edits outside any function{at}")
+        if found := re.search(r"(\d+) changed file\(s\) in languages", x["message"]):
+            out.append(f"{_plural(int(found[1]), 'file')} in a language Evident doesn't read")
+    files, more = _unread(rules)
+    out += [f"{_tick(f)} (not read)" for f in files if not TEST.search(f)]
+    if more:
+        out.append(f"{_plural(more, 'more changed file')} (not read)")
+    return out
+
+
+def _looked(
+    rules: dict[str, list[JSON]], code: Code, follow: list[str], cut: bool, found: bool
+) -> str:
+    """How far the analysis went, from what it did on this PR: no percentages."""
+    parts = []
+    if code.files:
+        files, more = _unread(rules)
+        skipped = {f for f in code.files if TEST.search(f) or f in files}
+        n = len(code.files)
+        read = max(0, n - len(skipped) - more)
+        tests = sum(1 for f in code.files if TEST.search(f))
+        why = [_plural(tests, "test file")] if tests else []
+        if n - read - tests:
+            why.append(f"{n - read - tests} Evident doesn't read")
+        parts.append(
+            f"read {read} of {_plural(n, 'changed file')}" + (f" ({_and(why)})" if why else "")
+        )
+    parts.append("followed imports, calls, route registrations and model use from the changed code")
+    if cut:
+        parts.append("stopped following callers where there were too many")
+    else:
+        parts.append(f"found no {'other ' if found else ''}entry points")
+    parts.append(f"couldn't follow: {_few(follow)}")
+    said = "; ".join(parts)
+    return said[0].upper() + said[1:] + "."
+
+
 def _common(a: list[str], b: list[str]) -> list[str]:
     out = []
     for x, y in zip(a, b, strict=False):
@@ -765,74 +885,6 @@ def _what(x: JSON, new: bool, old: str | None, now: str | None, ref: str) -> str
     a, _, b = ref.rpartition(":")[2].partition("-")
     lines = f", lines {a} to {b}" if b and b != a else f", line {a}" if a.isdigit() else ""
     return f"{'new' if new else 'edited'} {_kind(x)}{lines}"
-
-
-def _maybe(x: JSON) -> str:
-    """Why the engine only says a use is possible, or nothing when it's firm."""
-    if _firm(x):
-        return ""
-    kind, _, said = str((x.get("attrs") or {}).get("reason") or "").partition(": ")
-    if kind not in MAYBE or not said:
-        return "Evident can't tell whether the changed part is what runs there."
-    return MAYBE[kind].format(_plain(said)) + "."
-
-
-def _summary(
-    edits: list[JSON],
-    new: set[str],
-    deleted: list[str],
-    gone: list[JSON],
-    models: list[str],
-    edited: set[str],
-    places: list[Place],
-    reached: int,
-    title: str,
-) -> str:
-    """What the PR does and what it reaches, in two sentences of counts and names."""
-    files = {_file(x) for x in edits}
-    kinds: dict[str, list[int]] = {}
-    for x in edits:
-        kinds.setdefault(_kind(x), [0, 0])[x["id"] in new] += 1
-    did: list[str] = []
-    for i, verb in ((0, "Edits"), (1, "adds")):
-        parts = [_plural(n[i], k) for k, n in kinds.items() if n[i]]
-        if parts:
-            did.append(f"{verb if not did else verb.lower()} {_and(parts)}")
-    if deleted:
-        names = [_tick(d) for d in deleted]
-        did.append(
-            f"deletes {_and(names) if len(names) <= SHOWN else _plural(len(names), 'definition')}"
-        )
-    if gone:
-        did.append(f"removes {_plural(len(gone), 'route')}")
-    if models:
-        did.append(f"changes {_plural(len(models), 'model')}")
-    if not did and edited:
-        did.append(f"changes {_plural(len(edited), 'route')}")
-    if not did:  # nothing named changed: the headline says what did
-        return f"{title}." + (f" {_reach(places, reached)}" if places else "")
-    first = _and(did)
-    first = first[0].upper() + first[1:]
-    if files:
-        first += f", in {_plural(len(files), 'file')}"
-    return f"{first}. {_reach(places, reached)}"
-
-
-def _reach(places: list[Place], reached: int) -> str:
-    sure = sum(_firm(p.row) for p in places)
-    maybe = len(places) - sure
-    if not places:
-        then = "Evident found no use of the changed code outside this PR."
-    else:
-        then = (
-            f"Outside this PR, the changed code is used in {_plural(sure, 'place')}"
-            + (f", and maybe in {maybe} more" if maybe else "")
-            if sure
-            else f"Outside this PR, the changed code may be used in {_plural(maybe, 'place')}"
-        )
-        runs = "route runs" if reached == 1 else "routes run"
-        then += f", and {reached} {runs} it." if reached else "."
-    return then
 
 
 def _table(items: list[Item]) -> list[str]:
@@ -904,68 +956,6 @@ def _path(shown: list[Place], places: list[Place], ids: dict[tuple[str, ...], JS
     ]
 
 
-def _reasons(
-    risk: str,
-    rules: dict[str, list[JSON]],
-    routes: int,
-    commands: list[JSON],
-    link: Any = None,
-) -> list[str]:
-    """The main reason in a sentence, then the others as phrases, each with a line behind it."""
-    if risk == "LOW":
-        return ["**Risk: LOW.** No existing code that runs changed."]
-    scripts = "importing or running "
-    ran = dict.fromkeys(str(x["id"]).split(":", 1)[1] for x in commands)
-    run = sorted(ran, key=lambda c: (c.startswith(scripts), bool(DEPLOY.search(c))))
-    may = "may " if commands and not any(_firm(x) for x in commands) else ""
-    command = _tick(run[0].removeprefix(scripts)) if run else "a command or script"
-    if len(run) > 1:
-        command = f"{len(run)} commands or scripts"
-    kinds = {"auth": "login", "payments": "payments"}
-    paths = " ".join(str(x["message"]) for x in rules.get("sensitive-service", []))
-    sensitive = [word for kind, word in kinds.items() if f"{kind} code path" in paths]
-    fill = {
-        "routes": f"{routes} routes run" if routes != 1 else "1 route runs",
-        "commands": f"{command} {may}{'run' if may or len(run) > 1 else 'runs'}",
-        "sensitive": _and(sensitive or ["a sensitive service"]),
-        "unread": _unread_said(rules),
-    }
-    level: dict[str, int] = {}
-    for rule, xs in rules.items():
-        ranks = [LEVELS.get(x["attrs"].get("level", risk), 9) for x in xs]
-        level[rule] = min(ranks)
-    order = [r for r in (*FOUND, *LIMITS) if level.get(r, 9) < LEVELS["LOW"]]
-    order.sort(key=lambda r: level[r])
-    said = [{**FOUND, **LIMITS}[r].format(**fill) for r in order]
-    if order and order[0] in MAIN:
-        said[0] = MAIN[order[0]]
-    if link is not None:
-        for i, rule in enumerate(order):
-            ev = next((e for x in rules[rule] for e in x.get("evidence") or []), None)
-            if ev and re.search(r":\d", ev):
-                said[i] += f" ({link(ev)})"
-    if not said:
-        return [f"**Risk: {risk}.** The check run has the details."]
-    if len(said) == 1:
-        return [f"**Risk: {risk}**, because {said[0]}."]
-    return [f"**Risk: {risk}**, mainly because {said[0]}.", "", f"Also: {' · '.join(said[1:])}"]
-
-
-def _unread_said(rules: dict[str, list[JSON]]) -> str:
-    """How many changed files weren't read, and what kind they are. Test files don't count."""
-    files, more = _unread(rules)
-    files = [f for f in files if not TEST.search(f)]
-    n = len(files) + more
-    if not n:
-        return "part of this change wasn't analysed"
-    found = [next((kind for kind, is_it in KINDS if is_it.search(f)), "other") for f in files]
-    kinds = [k for k in (*(k for k, _ in KINDS), "other") if k in found]
-    if more and "other" not in kinds:  # the engine only counted these
-        kinds.append("other")
-    what = f" ({_and(kinds)} file{'' if n == 1 else 's'})" if kinds != ["other"] else ""
-    return f"{_plural(n, 'changed file')} {'was' if n == 1 else 'were'}n't read{what}"
-
-
 def _unread(rules: dict[str, list[JSON]]) -> tuple[list[str], int]:
     """Changed files Evident doesn't read, and how many more the engine only counted."""
     files: list[str] = []
@@ -978,70 +968,6 @@ def _unread(rules: dict[str, list[JSON]]) -> tuple[list[str], int]:
                 said = said[: found.start()]
             files += said.split(", ")
     return files, more
-
-
-def _limits(
-    unknown: list[JSON], external: list[JSON], rules: dict[str, list[JSON]], link: Any
-) -> list[str]:
-    """What the analysis couldn't settle, one plain sentence each."""
-    out: list[str] = []
-    calls = [x for x in unknown if x["attrs"]["reason"] != "unknown-dependents"]
-    for x in calls[:10]:
-        what = str(x["message"]).split("  [")[0].split(" ")[2:]
-        out.append(
-            f"{_tick(_name(x))} uses something Evident can't follow"
-            + (f", {_tick(' '.join(what))}" if what else "")
-            + f" ({link(x['evidence'][0])})."
-        )
-    if len(calls) > 10:
-        out.append(f"{len(calls) - 10} more like these in the changed code.")
-    ends = [x for x in unknown if x["attrs"]["reason"] == "unknown-dependents"]
-    for x in ends[:10]:
-        out.append(
-            f"Nothing Evident can read uses {_tick(_name(x))} ({link(x['evidence'][0])}). "
-            "Something else may."
-        )
-    if len(ends) > 10:
-        out.append(f"The same goes for {len(ends) - 10} more.")
-    for x in rules.get("unknown-path", []):
-        for n, short, method in re.findall(
-            r"(\d+) call\(s\) to \.(\S+)\(\) in .+? may run ([^\s;]+?)(?=[;.] |[;.]?$)",
-            x["message"],
-        ):
-            out.append(
-                f"{_plural(int(n), 'call')} to {_tick(f'.{short}()')} may run {_tick(method)}. "
-                "Other classes have a method with that name, so Evident didn't follow them."
-            )
-        if "handed to middleware" in x["message"]:
-            at = f" ({link(x['evidence'][0])})" if x.get("evidence") else ""
-            out.append(f"This code is passed to `use()`{at}, so any route behind it may notice.")
-    for x in rules.get("truncated-impact", []):
-        if "past " in x["message"]:
-            stops = x["message"].split("past ")[-1]
-            out.append(f"Evident stopped following callers at {_split(stops)}.")
-        elif ": " in x["message"]:
-            hubs = x["message"].split(": ")[-1]
-            out.append(f"Too many callers to follow all of them: {_split(hubs)}.")
-    if any("Angular templates" in x["message"] for x in rules.get("unknown-dependents", [])):
-        out.append("Evident doesn't read Angular templates, and some may use this code.")
-    for x in external:
-        package = _tick(str(x["id"]).split(":", 1)[1])
-        out.append(f"Evident can't see the applications that install {package}.")
-    for x in rules.get("low-coverage", []):
-        if "hunks mapped" in x["message"]:
-            at = f", such as {link(x['evidence'][0])}" if x.get("evidence") else ""
-            out.append(f"Some edits are outside any function{at}.")
-        if found := re.search(r"(\d+) changed file\(s\) in languages", x["message"]):
-            out.append(f"{_plural(int(found[1]), 'file')} in a language Evident doesn't read.")
-    files, more = _unread(rules)
-    for f in files:
-        if BUILD.search(f):
-            out.append(f"{_tick(f)}: not read (build file).")
-        elif not TEST.search(f):
-            out.append(f"{_tick(f)}: not read.")
-    if more:
-        out.append(f"{_plural(more, 'more changed file')} not read.")
-    return out
 
 
 NOTHING = "Evident found no use of this change outside the PR. The Evident check has the details."

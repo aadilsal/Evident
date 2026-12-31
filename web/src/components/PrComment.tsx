@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { LogoMark } from "./Logo";
 import { Mono, cx } from "./ui";
 
-// The visible part of the comment Evident posted on its own PR #18 (version bump 0.6.0 → 0.6.1),
-// copied from the posted Markdown. Don't edit the wording here: regenerate it from a real comment.
+// The visible part of the comment Evident renders for its own PR #18 (version bump 0.6.0 → 0.6.1),
+// copied from the rendered Markdown (2026-12-31 layout). Don't edit the wording here: regenerate it from a real comment.
 
 /** An identifier or value from the repo, set like GitHub's inline code. */
 function C({ children }: { children: ReactNode }) {
@@ -32,7 +32,43 @@ function H({ children }: { children: ReactNode }) {
   return <h3 className="mt-xl text-headline-md first:mt-0">{children}</h3>;
 }
 
-const CHAINS: { user: string; ref: string; line: string }[] = [
+const ENTRIES: { name: string; kind: string; via: ReactNode; ref: string }[] = [
+  {
+    name: "evident-bench",
+    kind: "command",
+    via: <C>evident/bench.py</C>,
+    ref: "evident/bench.py:28",
+  },
+  { name: "Dockerfile", kind: "command", via: <C>evident/cache.py</C>, ref: "evident/cache.py:10" },
+  {
+    name: "engine/src/evident/prbench.py",
+    kind: "imported or run directly",
+    via: <C>evident/prbench.py</C>,
+    ref: "evident/prbench.py:26",
+  },
+  {
+    name: "engine/src/evident/__main__.py",
+    kind: "imported or run directly",
+    via: (
+      <>
+        <C>__version__</C> → … → <C>run</C>
+      </>
+    ),
+    ref: "evident/__main__.py:3",
+  },
+  {
+    name: "evident",
+    kind: "command",
+    via: (
+      <>
+        <C>__version__</C> → … → <C>run</C>
+      </>
+    ),
+    ref: "engine/pyproject.toml:29",
+  },
+];
+
+const STORED: { user: string; ref: string; line: string }[] = [
   {
     user: "create_app.submit",
     ref: "service/api.py:128",
@@ -50,18 +86,12 @@ const CHAINS: { user: string; ref: string; line: string }[] = [
   },
 ];
 
-const UNCHECKED = [
-  "3 places may not use the change: the code leads to them, but Evident can't tell whether the changed part is what runs there.",
-  "Nothing Evident can read uses create_app.graph (service/api.py:178). Something else may.",
-  "Nothing Evident can read uses create_app.health (service/api.py:312). Something else may.",
-  "Nothing Evident can read uses create_app.submit (service/api.py:114). Something else may.",
-  "Nothing Evident can read uses __getattr__ (service/api.py:327). Something else may.",
-  "14 calls to .to_dict() may run CommandResult.to_dict. Other classes have a method with that name, so Evident didn't follow them.",
-  "Evident stopped following callers at main, _child and analyse.",
-  "engine/pyproject.toml: not read (build file).",
-  "engine/uv.lock: not read (build file).",
-  "web/package-lock.json: not read (build file).",
-  "web/package.json: not read (build file).",
+const FOLDS = [
+  "Execution path",
+  "Every affected function (38)",
+  "What changed",
+  "Everything Evident couldn't follow",
+  "Rules behind the level",
 ];
 
 function Box({ children }: { children: ReactNode }) {
@@ -92,133 +122,98 @@ export function PrCommentExample({ className }: { className?: string }) {
         </div>
 
         <div className="px-lg py-xl text-body-md">
-          <H>What this pull request changes</H>
+          <H>
+            <span
+              aria-hidden
+              className="inline-block h-[0.7em] w-[0.7em] rounded-full bg-warning align-baseline"
+            />{" "}
+            <span className="text-warning">MEDIUM</span>: this change reaches 5 entry points outside
+            this PR
+          </H>
           <p className="mt-sm">
-            Edits 2 values, in 1 file. Outside this PR, the changed code is used in 35 places, and
-            maybe in 3 more.
-          </p>
-          <p className="mt-md">
-            <strong className="font-semibold">
-              Risk: <span className="text-warning">MEDIUM</span>
-            </strong>
-            , mainly because 5 commands or scripts run this code (<Ref>evident/bench.py:28</Ref>).
-          </p>
-          <p className="mt-md text-body-sm text-on-surface-muted">
-            Also: some uses couldn&apos;t be confirmed (<Ref>evident/cli.py:686</Ref>) · some code
-            Evident couldn&apos;t trace further (<Ref>service/api.py:178</Ref>) · callers
-            weren&apos;t followed to the end (<Ref>scripts/build_gallery.py:47</Ref>) · 4 changed
-            files weren&apos;t read (build files) (<Ref>engine/pyproject.toml:1</Ref>)
+            <C>ENGINE_VERSION</C>: <C>&quot;0.6.0&quot;</C> → <C>&quot;0.6.1&quot;</C> ·{" "}
+            <C>__version__</C>: <C>&quot;0.6.0&quot;</C> → <C>&quot;0.6.1&quot;</C>
           </p>
 
-          <div className="mt-lg overflow-x-auto">
+          <p className="mt-lg font-semibold">What could break if this change is wrong</p>
+          <div className="mt-sm overflow-x-auto">
             <table className="w-full min-w-[34rem] border-collapse text-left text-body-sm">
               <thead>
                 <tr className="border-b border-outline-strong">
                   <th scope="col" className="py-sm pr-lg font-semibold">
-                    Changed
+                    Entry point
                   </th>
                   <th scope="col" className="py-sm pr-lg font-semibold">
-                    What changed
+                    Reached through
                   </th>
                   <th scope="col" className="py-sm font-semibold">
-                    Used outside this PR
+                    Line
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-outline align-top">
-                  <td className="py-sm pr-lg">
-                    <C>ENGINE_VERSION</C> in <Ref>evident/__init__.py:8</Ref>
-                  </td>
-                  <td className="py-sm pr-lg">
-                    <C>&quot;0.6.0&quot;</C> → <C>&quot;0.6.1&quot;</C>
-                  </td>
-                  <td className="py-sm">28 places, maybe 3 more</td>
-                </tr>
-                <tr className="border-b border-outline align-top">
-                  <td className="py-sm pr-lg">
-                    <C>__version__</C> in <Ref>evident/__init__.py:6</Ref>
-                  </td>
-                  <td className="py-sm pr-lg">
-                    <C>&quot;0.6.0&quot;</C> → <C>&quot;0.6.1&quot;</C>
-                  </td>
-                  <td className="py-sm">7 places</td>
-                </tr>
+                {ENTRIES.map((e) => (
+                  <tr key={e.ref} className="border-b border-outline align-top">
+                    <td className="py-sm pr-lg [overflow-wrap:anywhere]">
+                      <C>{e.name}</C> ({e.kind})
+                    </td>
+                    <td className="py-sm pr-lg">{e.via}</td>
+                    <td className="py-sm">
+                      <Ref>{e.ref}</Ref>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
 
-          <H>Where the change reaches</H>
-          {CHAINS.map((c, i) => (
-            <div key={c.user} className="mt-lg">
-              <h4 className="font-semibold">
-                {i + 1}. <C>{c.user}</C> uses <C>ENGINE_VERSION</C>
-              </h4>
-              <ol className="mt-sm list-decimal space-y-xs pl-xl marker:font-mono marker:text-on-surface-muted">
-                <li>
-                  <Ref>evident/__init__.py:8</Ref>: <C>ENGINE_VERSION</C>, changed in this PR
-                </li>
-                <li>
-                  <Ref>{c.ref}</Ref> in <C>{c.user}</C>: <Line>{c.line}</Line>
-                </li>
-              </ol>
-            </div>
-          ))}
-
-          <H>Before you approve</H>
+          <p className="mt-lg font-semibold">Before you approve:</p>
           <ul className="mt-sm space-y-md">
             <Box>
-              <strong className="font-semibold">Check:</strong> anything cached or stored with{" "}
-              <C>ENGINE_VERSION</C> <C>&quot;0.6.0&quot;</C> won&apos;t match{" "}
-              <C>&quot;0.6.1&quot;</C>, so it won&apos;t be reused after this change.
+              Anything cached or stored with <C>ENGINE_VERSION</C> <C>&quot;0.6.0&quot;</C>{" "}
+              won&apos;t match <C>&quot;0.6.1&quot;</C>, so it won&apos;t be reused after this
+              change.
               <ul className="mt-sm list-disc space-y-xs pl-xl">
-                {CHAINS.map((c) => (
+                {STORED.map((c) => (
                   <li key={c.user}>
                     <C>{c.user}</C>, <Ref>{c.ref}</Ref>: <Line>{c.line}</Line>
                   </li>
                 ))}
               </ul>
             </Box>
-            <Box>
-              Read the 35 places the change reaches (above, and the full list below). Each one runs
-              the changed code, so a mistake shows up there.
-            </Box>
-            <Box>
-              Evident couldn&apos;t confirm 3 more uses: it&apos;s reached through a shared object
-              (COMMANDS is built from _diff_cmd), and Evident can&apos;t tell whether the changed
-              part is what runs there. Look at them yourself: <Ref>evident/cli.py:686</Ref>,{" "}
-              <Ref>risk/rules.py:432</Ref>, <Ref>risk/evaluator.py:39</Ref>.
-            </Box>
-            <Box>
-              Review by hand what Evident didn&apos;t read: 4 changed files weren&apos;t read (build
-              files).
-            </Box>
           </ul>
 
-          <p className="mt-lg text-body-sm text-on-surface-muted">
-            Evident doesn&apos;t approve or reject pull requests. It shows what this change reaches,
-            with the lines that prove it, and what it couldn&apos;t follow.
+          <p className="mt-lg">
+            <strong className="font-semibold">How far Evident looked:</strong> Read 2 of 7 changed
+            files (1 test file and 4 Evident doesn&apos;t read); followed imports, calls, route
+            registrations and model use from the changed code; stopped following callers where there
+            were too many; couldn&apos;t follow: whether the changed part runs in the 3 places
+            marked maybe, what uses <C>create_app.graph</C> (<Ref>service/api.py:178</Ref>), what
+            uses <C>create_app.health</C> (<Ref>service/api.py:312</Ref>) and 8 more.
           </p>
 
-          <details className="group mt-lg rounded-md border border-outline">
-            <summary className="cursor-pointer px-md py-sm text-body-sm font-semibold hover:bg-surface-raised">
-              What Evident couldn&apos;t check
-            </summary>
-            <ul className="list-disc space-y-xs border-t border-outline py-md pl-2xl pr-md text-body-sm">
-              {UNCHECKED.map((u) => (
-                <li key={u} className="[overflow-wrap:anywhere]">
-                  {u}
-                </li>
-              ))}
-            </ul>
-          </details>
+          <div className="mt-lg space-y-xs">
+            {FOLDS.map((f) => (
+              <div
+                key={f}
+                className="rounded-md border border-outline px-md py-sm text-body-sm font-semibold text-on-surface-muted"
+              >
+                ▸ {f}
+              </div>
+            ))}
+          </div>
+
+          <ul className="mt-lg space-y-xs border-t border-outline pt-md text-body-sm">
+            {["Changed what I reviewed", "Already knew", "False alarm"].map((t) => (
+              <Box key={t}>{t}</Box>
+            ))}
+          </ul>
         </div>
       </div>
       <figcaption className="mt-sm text-body-sm text-on-surface-muted">
-        The comment Evident posted on its own pull request, a version bump from <Mono>0.6.0</Mono>{" "}
-        to <Mono>0.6.1</Mono>. In the comment every file:line links to that line at the pull
-        request&apos;s commit. Also folded below it: all 38 places, the path as a diagram, and the
-        rules behind the risk level.
+        What Evident posts on its own pull request, a version bump from <Mono>0.6.0</Mono> to{" "}
+        <Mono>0.6.1</Mono>. In the comment every file:line links to that line at the pull
+        request&apos;s commit, and the folded sections open on GitHub.
       </figcaption>
     </figure>
   );

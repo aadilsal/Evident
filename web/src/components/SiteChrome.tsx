@@ -8,7 +8,7 @@ import { BackButton } from "./BackButton";
 
 const NAV = [
   ["/#how", "How it works"],
-  ["/#map", "Maps"],
+  ["/architecture-map/", "Maps"],
   ["/gallery/", "Gallery"],
   ["/benchmarks/", "Benchmarks"],
   ["/stacks/", "Supported stacks"],

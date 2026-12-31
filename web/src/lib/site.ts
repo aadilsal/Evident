@@ -20,6 +20,9 @@ export const OG_IMAGE = {
 export const DESCRIPTION =
   "Free GitHub App that shows a pull request's blast radius: the routes, commands and stored data it reaches, with a file and line, and what it couldn't verify.";
 
+// A public demo repository with the App installed, and a pull request it commented on.
+export const DEMO_PR_URL = "https://github.com/aadilsal/evident-demo/pull/1";
+
 // Where a visitor installs the GitHub App (choose repositories on GitHub's own page).
 export const INSTALL_URL = "https://github.com/apps/evident-change-impact/installations/new";
 

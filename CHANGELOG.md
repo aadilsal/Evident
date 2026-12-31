@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - **The GitHub App is public:** any GitHub account can install it, free during the beta. The terms say so
+- **An install guide** at [/install/](https://www.evident-pk.company/install/): from the install button to the first comment, the permissions, the limits (languages, 10,000 source files, 200 MB, 300 seconds, 60 commits an hour) and how to uninstall; linked from the home page and in the sitemap
 - **A live demo:** [aadilsal/evident-demo](https://github.com/aadilsal/evident-demo), a small Express + Prisma bookshop with the App installed; its [first pull request](https://github.com/aadilsal/evident-demo/pull/1) shows a real comment, and the home page links to it under the example
 - **Search basics on the site:** every page has its own 150–160 character description and a canonical link; the home page describes the App and its maker as JSON-LD (`SoftwareApplication`, free, and `Organization`); the sitemap gives each page the date of the last commit that changed it
 - **The home page leads with the GitHub App:** an install button, the comment Evident posted on one of its own pull requests, how it works, and what it does and doesn't promise. The architecture map moved to its own page, [/architecture-map/](https://www.evident-pk.company/architecture-map/), linked in one line from home and in the sitemap; there is an Install link in the header

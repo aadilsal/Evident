@@ -8,6 +8,7 @@ export const dynamic = "force-static";
 const PAGES: Record<string, string[]> = {
   "/": ["src/app/page.tsx", "src/components/PrComment.tsx"],
   "/analyses/ten-prs-that-needed-fixing/": ["src/app/analyses/ten-prs-that-needed-fixing/page.tsx"],
+  "/install/": ["src/app/install/page.tsx"],
   "/architecture-map/": ["src/app/architecture-map/page.tsx", "public/data"],
   "/gallery/": ["src/app/gallery/page.tsx", "public/data"],
   "/benchmarks/": ["src/app/benchmarks/page.tsx", "public/data"],

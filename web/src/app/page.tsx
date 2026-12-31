@@ -164,6 +164,13 @@ export default function Home() {
         className="mt-3xl"
       >
         <TransitSteps stops={PR_STEPS} cols="md:grid-cols-3" />
+        <p className="mt-lg text-body-sm text-on-surface-muted">
+          Step by step, with the limits:{" "}
+          <Link href="/install/" className="underline underline-offset-4 hover:text-on-surface">
+            the install guide
+          </Link>
+          .
+        </p>
       </Section>
 
       {/* 4. What it promises, and what it doesn't. */}

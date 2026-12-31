@@ -5,9 +5,9 @@
   <img src="docs/assets/brand/evident-mark.svg" alt="" width="72" height="72">
 </picture>
 
-# Evident
+# Evident Change Impact
 
-### What does this change affect?
+### See what a pull request reaches before you approve it.
 
 **Evident traces a pull request to the code it reaches beyond the diff, shows the line behind every claim, and says what it couldn't verify.**
 

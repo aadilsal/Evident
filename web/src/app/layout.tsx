@@ -3,7 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { OG_IMAGE, SITE_URL } from "@/lib/site";
+import { OG_IMAGE, SITE_NAME, SITE_URL, TITLE } from "@/lib/site";
 
 const sans = IBM_Plex_Sans({
   subsets: ["latin"],
@@ -26,9 +26,9 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  openGraph: { type: "website", siteName: "Evident", url: "/", images: [OG_IMAGE] },
+  openGraph: { type: "website", siteName: SITE_NAME, url: "/", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
-  title: { default: "Evident: the AI trust layer for software changes", template: "%s · Evident" },
+  title: { default: TITLE, template: `%s · ${SITE_NAME}` },
   description:
     "The Evident GitHub App shows what a pull request reaches beyond its diff, with a file and line for every claim, and says what it couldn't verify. Free while in beta, for JavaScript, TypeScript and Python.",
 };

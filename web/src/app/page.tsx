@@ -105,7 +105,7 @@ export default function Home() {
       <section className="pt-2xl pb-xl">
         <div className="max-w-[44rem]">
           <p className="font-condensed text-label-sm uppercase text-on-surface-muted">
-            The AI trust layer for software changes
+            Evident Change Impact
           </p>
           <h1 className="mt-md text-headline-lg sm:text-display">
             See what a pull request reaches before you approve it.

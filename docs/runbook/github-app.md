@@ -9,7 +9,7 @@ How the App is registered and switched on. Decisions: [ADR-0012](../adr/0012-git
 3. The worker mints a token for that one repository, starts a check run, fetches the merge base and the head, and runs `evident diff` in a child process (LLM off, `EVIDENT_PR_TIMEOUT_S`, default 300 s).
 4. The check run gets the finding as its title and the comment as its summary: `success` when the risk is LOW, otherwise `neutral`. Never `failure`.
 5. A comment is posted, or the earlier one edited, only when there's something beyond the diff, an unknown or a review pointer. If an earlier comment's finding has gone, it's edited to say so.
-6. With the comment, up to 5 short notes go on changed lines, in one review with event `COMMENT`: it never approves or requests changes. Earlier notes nobody replied to are deleted first; answered ones stay. If GitHub refuses the review (a line outside the diff), the notes are dropped and the check run and comment stand.
+6. With the comment, up to 5 short notes go on changed lines (none when everything the change reaches is already in the diff), in one review with event `COMMENT`: it never approves or requests changes. Earlier notes nobody replied to are deleted first; answered ones stay. If GitHub refuses the review (a line outside the diff), the notes are dropped and the check run and comment stand.
 
 If it can't analyse the PR, the check run is `neutral` and its title says why, with the limit that was hit and its value. No comment or notes are posted.
 

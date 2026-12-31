@@ -18,11 +18,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from evident.models import AnalysisError
-from evident.risk import rules
 from evident.service.api import create_app
 from evident.service.broker import MemoryBroker
 from evident.service.code import Code, clip, quoted, read
-from evident.service.comment import FOOTER, FOUND, LIMITS, NOTHING, STANCE, render
+from evident.service.comment import FOOTER, NOTHING, render
 from evident.service.config import Settings
 from evident.service.github import (
     INLINE_MARKER,
@@ -333,11 +332,8 @@ def test_a_changed_handler_posts_when_its_route_is_outside_the_diff(tmp_path: Pa
     assert run_pr(PrJob(7, "acme", "shop", 12, base, head), _deps(gh, repo), 120) == "commented"
     assert gh.body is not None
     shown = _visible(gh.body)
-    assert "| 1 place |" in shown
-    assert "**1. `GET /api/cart` runs `show`**" in shown
-    assert "[routes/cart.js:4](" in shown
-    assert "registered as `GET /api/cart`: `router.get('/cart', cart.show);`" in shown
-    assert "- [ ] Read the place the change reaches" in shown
+    assert "this change reaches 1 entry point outside this PR" in shown
+    assert "| `GET /api/cart` | `show` | [routes/cart.js:4](" in shown
 
 
 FILLER = "".join(f"const p{i} = {i};\n" for i in range(12))
@@ -364,8 +360,8 @@ def test_a_route_far_from_its_changed_handler_is_named(tmp_path: Path) -> None:
     edited = {"app.js": ONE_FILE["app.js"].replace("json([])", "json([1, 2])")}
     body = _comment_on(tmp_path, ONE_FILE, edited)
     assert body is not None
-    assert "the changed code is used in 1 place" in body
-    assert "[app.js:18](" in body and "registered as `GET /x`: `app.get('/x', show);`" in body
+    assert "this change reaches 1 entry point outside this PR" in body
+    assert "| `GET /x` | `show` | [app.js:18](" in body
 
 
 def test_a_route_whose_long_handler_changed_far_below_is_named(tmp_path: Path) -> None:
@@ -376,7 +372,7 @@ def test_a_route_whose_long_handler_changed_far_below_is_named(tmp_path: Path) -
     }
     edited = {"app.js": inline["app.js"].replace("json([])", "json([1, 2])")}
     body = _comment_on(tmp_path, inline, edited)
-    assert body is not None and "[app.js:3](" in body and "registered as `GET /x`" in body
+    assert body is not None and "only `GET /x` ([app.js:3](" in body
 
 
 @pytest.mark.parametrize("gap", [0, 12])
@@ -488,7 +484,10 @@ def _helper_pr(*affected: str, unknown: str = "further") -> dict[str, Any]:
 
 
 def _visible(body: str) -> str:
-    return body.split("<details>")[0]
+    """What a reviewer sees without opening a fold."""
+    while "<details>" in body:
+        body = re.sub(r"<details>(?:(?!<details>).)*?</details>\n*", "", body, flags=re.S)
+    return body
 
 
 def test_only_callers_outside_the_changed_files_are_named() -> None:
@@ -497,24 +496,16 @@ def test_only_callers_outside_the_changed_files_are_named() -> None:
     assert c.worth
     assert c.title == "Changes _plural in svc/comment.py"
     at = f"[svc/pr.py:175](https://github.com/acme/shop/blob/{SHA_B}/svc/pr.py#L175)"
-    where = f"[svc/comment.py](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L36)"
-    line = f"[svc/comment.py:176](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L176)"
-    start = f"[svc/comment.py:36](https://github.com/acme/shop/blob/{SHA_B}/svc/comment.py#L36)"
+    worker = f"[svc/worker.py:64](https://github.com/acme/shop/blob/{SHA_B}/svc/worker.py#L64)"
     assert _visible(c.body) == (
-        "### What this pull request changes\n\n"
-        "Edits 1 definition, in 1 file. Outside this PR, the changed code is used in 1 place.\n\n"
-        "**Risk: MEDIUM.** The check run has the details.\n\n"
-        "| Changed | What changed | Used outside this PR |\n| --- | --- | --- |\n"
-        f"| `_plural` in {where} | edited definition, lines 36 to 38 | 1 place |\n\n"
-        "### Where the change reaches\n\n"
-        "**1. `run_pr` uses `_plural`**\n\n"
-        f"1. {start}: `_plural`, changed in this PR\n"
-        f"2. {line} in `render`\n"
-        f"3. {at} in `run_pr`: `c = render(diff, repo)`\n\n"
-        "### Before you approve\n\n"
-        "- [ ] Read the place the change reaches (above). "
-        "It runs the changed code, so a mistake shows up there.\n\n"
-        f"{STANCE}\n\n"
+        "### 🟡 MEDIUM: this change is used in 1 place outside this PR, and Evident found no "
+        "entry point among them\n\n"
+        "**What could break if this change is wrong**\n\n"
+        "| Used by | Reached through | Line |\n| --- | --- | --- |\n"
+        f"| `run_pr` | `_plural` → `render` | {at} |\n\n"
+        "**How far Evident looked:** Followed imports, calls, route registrations and model use "
+        "from the changed code; found no entry points; couldn't follow: what uses "
+        f"`WorkerSettings` ({worker}).\n\n"
     )
 
 
@@ -523,7 +514,8 @@ def test_no_use_outside_the_pr_and_nothing_to_check_post_no_comment() -> None:
         c = render(_helper_pr("render", "render.others", unknown=unknown), "acme/shop", SHA_B)
         assert not c.worth
         assert "**Check:**" not in c.body
-        assert "Nothing Evident can read uses `WorkerSettings`" in c.body  # in the check run
+        assert c.body.startswith("🟡 MEDIUM: Evident found nothing outside this PR that uses")
+        assert "(Couldn't follow: what uses `WorkerSettings` ([svc/worker.py:64](" in c.body
 
 
 def test_a_file_the_pr_changes_isnt_outside_it() -> None:
@@ -546,10 +538,10 @@ def test_three_places_are_shown_and_the_rest_is_folded() -> None:
     ]
     c = render(diff, "acme/shop", SHA_B)
     shown, _, folded = c.body.partition("<details>")
-    assert "the changed code is used in 4 places, and maybe in 1 more" in shown
-    items = re.findall(r"^\*\*\d\. `([^`]+)`", shown, re.M)
-    assert items == ["near", "POST /checkout", "GET /orders/:id"]
-    assert "<summary>All 5 places</summary>" in folded
+    assert "this change reaches 3 entry points outside this PR" in shown
+    assert _shown(shown) == ["POST /checkout", "GET /orders/:id", "GET /orders"]
+    assert "<summary>Every affected function (5)</summary>" in folded
+    assert "- `near`, " in folded
     assert "- `unsure` (maybe), " in folded
 
 
@@ -557,8 +549,9 @@ def test_only_unsure_uses_are_said_to_be_unsure() -> None:
     diff = _helper_pr("run_pr")
     diff["results"][-1]["attrs"]["confidence"] = "low"
     body = render(diff, "acme/shop", SHA_B).body
-    assert "the changed code may be used in 1 place" in body
-    assert "**1. `run_pr` uses `_plural`** (maybe)" in body
+    assert "this change may be used in 1 place outside this PR" in body
+    assert "| `run_pr` (maybe) |" in body
+    assert "couldn't follow: whether the changed part runs in the 1 place marked maybe" in body
 
 
 def test_code_used_too_widely_to_list_still_posts() -> None:
@@ -570,7 +563,9 @@ def test_code_used_too_widely_to_list_still_posts() -> None:
     )
     c = render(diff, "acme/shop", SHA_B)
     assert c.worth
-    assert "This change reaches `settings`, which has 63 callers." in c.body
+    assert (
+        "It also reaches `settings`, which has 63 callers, too many for Evident to list." in c.body
+    )
 
 
 def test_files_evident_cant_read_alone_post_no_comment() -> None:
@@ -588,16 +583,12 @@ def test_files_evident_cant_read_alone_post_no_comment() -> None:
     }
     c = render(diff, "acme/shop", SHA_B)
     assert not c.worth
-    limits = c.body.split("<summary>What Evident couldn't check</summary>")[1].split("</det")[0]
-    assert "- `views/home.html`: not read.\n" in limits
-    assert "- `uv.lock`: not read (build file)." in limits
-    assert "- `pyproject.toml`: not read (build file)." in limits
-    assert "- 2 more changed files not read." in limits
-    assert "__fixtures__" not in limits
-    assert (
-        "because 6 changed files weren't read (build, style, template and other files)."
-        in _visible(c.body)
+    said = c.body.split("(Couldn't follow: ")[1]
+    assert said.startswith(
+        "edits outside any function, `views/home.html` (not read), "
+        "`uv.lock` (not read) and 3 more.)"
     )
+    assert "__fixtures__" not in c.body
 
 
 def _constant(*uses: tuple[str, str, str], values: tuple[str, str] | None = None) -> str:
@@ -624,15 +615,14 @@ def _constant(*uses: tuple[str, str, str], values: tuple[str, str] | None = None
 
 
 def _shown(body: str) -> list[str]:
-    """The places the comment walks through, in order."""
-    return re.findall(r"^\*\*\d\. `([^`]+)`", body, re.M)
+    """The first column of the table of what the change reaches, in order."""
+    return re.findall(r"^\| `([^`]+)`", body.split("<details>")[0], re.M)
 
 
 def test_a_constant_shows_its_old_and_new_value() -> None:
     body = _constant(("parser", "app/cli.py", "version=VERSION"))
-    assert "| Changed | What changed | Used outside this PR |" in body
-    assert '| `"0.6.0"` → `"0.6.1"` | 1 place |' in body
-    assert "**Check:**" not in body  # nothing is decided by it
+    assert '\n\n`VERSION`: `"0.6.0"` → `"0.6.1"`\n\n' in body  # above the table, not folded
+    assert "Before you approve" not in body  # nothing is decided by it
 
 
 PRINTED = [
@@ -649,13 +639,13 @@ def test_uses_that_decide_something_come_before_uses_that_print() -> None:
         ("load", "app/cache.py", "return graph if graph.version == VERSION else None"),
         ("submit", "app/api.py", "if store.get_graph(sha, VERSION) is not None:"),
     )
-    assert _shown(body) == ["load", "submit"]
+    assert _shown(body)[:2] == ["load", "submit"]
     assert (
-        '**Check:** anything cached or stored with `VERSION` `"0.6.0"` won\'t match `"0.6.1"`, '
+        '- [ ] Anything cached or stored with `VERSION` `"0.6.0"` won\'t match `"0.6.1"`, '
         "so it won't be reused after this change." in body
     )
     body = _constant(*PRINTED, ("build", "app/e.py", "start(VERSION)"))
-    assert _shown(body)[0] == "build" and "**Check:**" not in body
+    assert _shown(body)[0] == "build" and "Before you approve" not in body
 
 
 @pytest.mark.parametrize(
@@ -668,7 +658,7 @@ def test_uses_that_decide_something_come_before_uses_that_print() -> None:
 )
 def test_the_check_says_what_the_code_does_with_the_value(line: str, said: str) -> None:
     body = _constant(("f", "app/f.py", line), values=("5", "50"))
-    assert f"**Check:** this code {said} `VERSION`, now `50` instead of `5`." in body
+    assert f"- [ ] This code {said} `VERSION`, now `50` instead of `5`." in body
 
 
 @pytest.mark.parametrize(
@@ -698,50 +688,26 @@ def test_how_a_line_uses_a_name(line: str, constant: bool, how: set[str]) -> Non
     assert decides(line, "X", constant) == how
 
 
-def _reasons(level: str, *fired: str) -> str:
-    diff = _helper_pr("run_pr")
-    diff["query"]["risk"] = level
-    for rule in fired:
-        raised = "HIGH" if rule == "removed-route" else "MEDIUM"
-        attrs = {"rule": rule, "level": "INFO" if rule == "blast-radius" else raised}
-        diff["results"].append({"type": "risk", "message": rule, "evidence": [], "attrs": attrs})
-    said = _visible(render(diff, "acme/shop", SHA_B).body).split("**Risk")[1]
-    return "**Risk" + said.split("\n\n| ")[0].strip()
-
-
-def test_the_risk_line_gives_the_main_reason_then_the_others() -> None:
-    assert _reasons("MEDIUM", "unknown-dependents", "blast-radius") == (
-        "**Risk: MEDIUM**, because Evident couldn't trace some of this code further."
-    )
-    assert _reasons("HIGH", "low-coverage", "startup-impact", "unknown-path", "removed-route") == (
-        "**Risk: HIGH**, mainly because this PR removes a route.\n\n"
-        "Also: this code runs when the app starts · some uses couldn't be confirmed · "
-        "part of this change wasn't analysed"
-    )
-    assert "Also: some code Evident couldn't trace further" in _reasons(
-        "MEDIUM", "startup-impact", "unknown-dependents"
-    )
-    assert _reasons("LOW") == "**Risk: LOW.** No existing code that runs changed."
-    everything = _reasons("MEDIUM", *FOUND, *LIMITS)
-    assert "{" not in everything and everything.count(" · ") == len(FOUND) + len(LIMITS) - 2
-
-
 BANNED = re.compile(
     r"(?i)\b(chains?|resolved|unresolved|possibl[ey]|certain|hops?|symbols?|edges?)\b"
 )
+# What the founder ruled out (2026-12-31): a claim of safety, an absence, a percentage.
+CLAIMS = re.compile(r"(?i)\bsafe\b|no impact|no effect|\d+(\.\d+)?\s?%")
 
 
-def test_the_visible_part_uses_no_engine_words() -> None:
-    for words in (*FOUND.values(), *LIMITS.values()):
-        assert not BANNED.search(words)
-    assert not BANNED.search(_visible(render(_helper_pr("run_pr"), "acme/shop", SHA_B).body))
-
-
-def test_every_risk_rule_has_words_for_the_comment() -> None:
-    source = (Path(rules.__file__)).read_text(encoding="utf-8")
-    named = set(re.findall(r'Reason\(\s*"([a-z-]+)"', source)) - {"blast-radius"}
-    assert named
-    assert named == {*FOUND, *LIMITS}
+def test_the_comment_makes_no_claim_and_uses_no_engine_words() -> None:
+    bodies = [
+        render(_helper_pr("run_pr"), "acme/shop", SHA_B).body,
+        render(_helper_pr("render", "render.others"), "acme/shop", SHA_B).body,
+        render(_routes("POST /checkout", "GET /orders"), "acme/shop", SHA_B).body,
+        render(QUIET, "acme/shop", SHA_B, code=IN_DIFF).body,
+    ]
+    for body in bodies:
+        shown = re.sub(r"\(https://[^)]+\)", "", _visible(body))
+        assert not BANNED.search(shown), shown
+        assert not CLAIMS.search(shown), shown
+        assert "Where the change reaches" not in shown
+        assert ("Couldn't follow:" in shown) or ("couldn't follow:" in shown)
 
 
 def _routes(*paths: str) -> dict[str, Any]:
@@ -761,6 +727,61 @@ def _routes(*paths: str) -> dict[str, Any]:
     return {"query": {"risk": "MEDIUM", "riskBasis": "impact"}, "results": rows}
 
 
+# --- the layout: one line when it's all on screen, else entry points first (2026-12-31) ----------
+
+
+def test_when_everything_reached_is_on_screen_the_comment_is_one_line() -> None:
+    """Case A: the route this PR edits is the only thing the change reaches."""
+    visible = Code(visible={"a.js": ((1, 6),)})
+    diff = {
+        "query": {"risk": "MEDIUM", "riskBasis": "impact"},
+        "results": [
+            *QUIET["results"],
+            {"type": "changed", "id": "sym:a.js#show", "message": "show", "evidence": ["a.js:3"]},
+            {
+                "type": "route",
+                "id": "route:GET /a",
+                "message": "GET /a",
+                "evidence": ["a.js:3"],
+                "attrs": {"confidence": "high"},
+            },
+        ],
+    }
+    c = render(diff, "acme/shop", SHA_B, code=visible)
+    lines = [x for x in c.body.split("\n") if x.strip()]
+    link = f"[a.js:3](https://github.com/acme/shop/blob/{SHA_B}/a.js#L3)"
+    assert lines == [
+        f"🟡 MEDIUM: only `GET /a` ({link}), which this PR edits, uses the changed code. "
+        "Evident found nothing else it reaches. (Couldn't follow: none.)"
+    ]
+    assert c.inline == ()  # no notes when nothing is off screen
+
+
+def test_entry_points_past_five_are_folded() -> None:
+    c = render(_routes(*(f"GET /{i}" for i in range(7))), "acme/shop", SHA_B)
+    shown = _visible(c.body)
+    assert shown.startswith("### 🟡 MEDIUM: this change reaches 7 entry points outside this PR")
+    assert len(_shown(shown)) == 5
+    assert "<summary>2 more</summary>" in c.body
+    assert "**How far Evident looked:** " in shown and "found no other entry points" in shown
+
+
+def test_stored_data_is_an_entry_point_and_a_called_function_isnt() -> None:
+    diff = _routes()
+    diff["results"] += [
+        {"type": "touches", "id": f"x:{k}", "message": f"{k} {n}", "evidence": [f"lib/a.js:{i}"]}
+        for i, (k, n) in enumerate((("model", "Order"), ("symbol", "send"), ("envVar", "KEY")), 2)
+    ]
+    shown = _visible(render(diff, "acme/shop", SHA_B).body)
+    assert "reaches 1 entry point outside this PR" in shown
+    assert _shown(shown) == ["Order"] and "`Order` (model)" in shown
+    assert "`send`" not in shown and "`KEY`" not in shown
+
+
+def test_the_footer_asks_what_the_comment_did() -> None:
+    assert FOOTER.endswith("- [ ] Changed what I reviewed\n- [ ] Already knew\n- [ ] False alarm")
+
+
 def test_a_removed_function_still_used_is_the_thing_to_check() -> None:
     diff = {
         "query": {"risk": "HIGH", "riskBasis": "impact"},
@@ -776,7 +797,7 @@ def test_a_removed_function_still_used_is_the_thing_to_check() -> None:
     c = render(diff, "acme/shop", SHA_B)
     assert c.worth
     assert c.title == "Removes legacy_fee, which other code still uses"
-    assert "**Check:** this code still uses `legacy_fee`, which this PR removes." in c.body
+    assert "- [ ] This code still uses `legacy_fee`, which this PR removes." in c.body
     assert "\n  - [lib/checkout.js:9](" in _visible(c.body)
     assert "| `legacy_fee` | removed, still used | 1 place |" in c.body
     assert "found no use" not in c.body
@@ -784,7 +805,7 @@ def test_a_removed_function_still_used_is_the_thing_to_check() -> None:
 
 def test_a_changed_route_names_its_clients_but_posts_nothing_alone() -> None:
     c = render(QUIET, "acme/shop", SHA_B, code=IN_DIFF)
-    assert "- [ ] `GET /a` runs this code directly (" in c.body
+    assert c.body.startswith("🟡 MEDIUM: only `GET /a` (")
     assert not c.worth  # the diff already shows it
 
 
@@ -794,22 +815,22 @@ def test_the_table_has_eight_rows_and_cells_stay_cells() -> None:
         row = {"type": "changed", "id": f"sym:x.py#{name}", "message": name, "evidence": ["x.py:1"]}
         diff["results"].append(row)
     full = render(diff, "acme/shop", SHA_B).body
-    body = _visible(full)
-    assert sum(x.startswith("| `") for x in body.split("\n")) == 8
+    table = full.split("<summary>What changed</summary>")[1].split("<details>")[0]
+    assert sum(x.startswith("| `") for x in table.split("\n")) == 8
     assert "<summary>2 more changed items</summary>" in full
     assert "`a\\|b`" in full
 
 
 def test_the_path_follows_the_evidence_and_stays_small() -> None:
     body = render(_helper_pr("render", "run_pr"), "acme/shop", SHA_B).body
-    path = body.split("<summary>Path</summary>")[1].split("</details>")[0]
+    path = body.split("<summary>Execution path</summary>")[1].split("</details>")[0]
     assert path.strip() == (
         "```mermaid\nflowchart TD\n"
         '  n1["_plural (changed)"]\n  n2["render"]\n  n3["run_pr"]\n'
         '  n1 -->|"svc/comment.py:176"| n2\n  n2 -->|"svc/pr.py:175"| n3\n```'
     )
     many = render(_routes(*(f'GET /{i}"]' for i in range(20))), "acme/shop", SHA_B).body
-    path = many.split("<summary>Path</summary>")[1].split("</details>")[0]
+    path = many.split("<summary>Execution path</summary>")[1].split("</details>")[0]
     assert len(re.findall(r"(?m)^  n\d+\[", path)) <= 8
     assert 'GET /0#quot;]"]' in path  # a name can't end its label
 
@@ -823,7 +844,7 @@ def test_a_document_store_model_asks_for_no_migration() -> None:
     }
     c = render(diff, "acme/shop", SHA_B)
     assert c.worth  # it posts, even with no use outside the PR
-    check = "**Check:** whether `User` needs a migration. The model changed, and this PR has no"
+    check = "- [ ] Whether `User` needs a migration. The model changed, and this PR has no"
     assert check in _visible(c.body)
     assert "no migration" not in render(diff, "acme/shop", SHA_B, frozenset({"model:User"})).body
 
@@ -1013,8 +1034,9 @@ def test_a_new_method_doesnt_hide_that_its_class_is_used() -> None:
     diff["results"] = changed + diff["results"][1:]
     diff["results"][-1]["evidence"] = ["urls.py:8"]
     code = Code({"urls.py:8": "router.register('a', View)"})
-    body = _visible(render(diff, "acme/shop", SHA_B, code=code).body)
-    rows = [x for x in body.split("\n") if x.startswith("| `")]
+    body = render(diff, "acme/shop", SHA_B, code=code).body
+    table = body.split("<summary>What changed</summary>")[1].split("</details>")[0]
+    rows = [x for x in table.split("\n") if x.startswith("| `")]
     assert "`View` in" in rows[0] and rows[0].endswith("| 1 place |")
 
 

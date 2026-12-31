@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { Page } from "@/components/SiteChrome";
 import { Mono } from "@/components/ui";
 import { heldOut, pct, STACKS } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Supported stacks" };
+export const metadata: Metadata = pageMeta(
+  "/stacks/",
+  "Supported stacks",
+  "The JavaScript, TypeScript and Python frameworks and ORMs Evident maps, with accuracy on held-out repositories, and the stacks it detects but doesn't map yet.",
+);
 
 const ECOSYSTEM: Record<string, string> = { js: "JavaScript / TypeScript", python: "Python" };
 

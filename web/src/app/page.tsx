@@ -1,10 +1,36 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Section, TransitSteps, type Stop } from "@/components/landing";
 import { Page } from "@/components/SiteChrome";
 import { PrCommentExample } from "@/components/PrComment";
 import { ButtonLink } from "@/components/ui";
-import { INSTALL_URL } from "@/lib/site";
+import { DESCRIPTION, INSTALL_URL, pageMeta, SITE_NAME, SITE_URL } from "@/lib/site";
 import { REPO_URL } from "@/lib/source";
+
+export const metadata: Metadata = pageMeta("/", undefined, DESCRIPTION);
+
+// Structured data for search engines: the App as free developer software, and who makes it.
+const JSON_LD = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: SITE_NAME,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "GitHub",
+    url: SITE_URL,
+    description: DESCRIPTION,
+    installUrl: INSTALL_URL,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Evident",
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.svg`,
+    sameAs: [REPO_URL],
+  },
+];
 
 const PR_STEPS: Stop[] = [
   {
@@ -69,6 +95,11 @@ const DOESNT: [string, string][] = [
 export default function Home() {
   return (
     <Page>
+      <script
+        type="application/ld+json"
+        // Escape "<" so no string in the data can close the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
+      />
       {/* 1. What the GitHub App does, in one screen. */}
       <section className="pt-2xl pb-xl">
         <div className="max-w-[44rem]">
@@ -79,9 +110,10 @@ export default function Home() {
             See what a pull request reaches before you approve it.
           </h1>
           <p className="mt-lg max-w-[38rem] text-body-lg text-on-surface-muted">
-            The Evident GitHub App shows what a code change affects beyond its diff, with a file and
-            line for every claim, and says what it couldn&apos;t verify. You see it as a check run
-            and, when there&apos;s something to say, one comment on the pull request.
+            The Evident GitHub App shows a code change&apos;s blast radius: what it affects beyond
+            its diff, with a file and line for every claim, and says what it couldn&apos;t verify.
+            You see it as a check run and, when there&apos;s something to say, one comment on the
+            pull request.
           </p>
           <div className="mt-xl flex flex-wrap gap-md">
             <ButtonLink href={INSTALL_URL} external variant="primary">

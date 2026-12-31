@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { Page } from "@/components/SiteChrome";
 import { Mono, shortSha } from "@/components/ui";
 import { gallery } from "@/lib/data";
 import { plural } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Gallery" };
+export const metadata: Metadata = pageMeta(
+  "/gallery/",
+  "Gallery",
+  "Architecture maps of real open-source repositories made by Evident: routes, models and services with the file and line behind each one, pinned to a commit.",
+);
 
 export default function GalleryPage() {
   const repos = gallery();

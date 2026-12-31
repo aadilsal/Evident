@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 // The product's name in titles and listings; "Evident" alone is fine in body text (D-019).
 export const SITE_NAME = "Evident Change Impact";
 export const TAGLINE = "See what a pull request reaches before you approve it.";
@@ -14,5 +16,27 @@ export const OG_IMAGE = {
   alt: "Evident Change Impact: see what a pull request reaches before you approve it",
 };
 
+// The home page's description, also the default for any page without its own.
+export const DESCRIPTION =
+  "Free GitHub App that shows a pull request's blast radius: the routes, commands and stored data it reaches, with a file and line, and what it couldn't verify.";
+
 // Where a visitor installs the GitHub App (choose repositories on GitHub's own page).
 export const INSTALL_URL = "https://github.com/apps/evident-change-impact/installations/new";
+
+// A page's title, description and canonical link; Open Graph is restated because a page's
+// openGraph replaces the layout's instead of merging with it.
+export function pageMeta(path: string, title: string | undefined, description: string): Metadata {
+  return {
+    ...(title ? { title } : {}),
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      url: path,
+      title: title ? `${title} · ${SITE_NAME}` : TITLE,
+      description,
+      images: [OG_IMAGE],
+    },
+  };
+}

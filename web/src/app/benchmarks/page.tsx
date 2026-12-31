@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { HistoryChart } from "@/components/HistoryChart";
 import { Page } from "@/components/SiteChrome";
 import { Mono, shortSha } from "@/components/ui";
@@ -13,7 +14,11 @@ import {
 import { plural } from "@/lib/format";
 import { REPO_URL } from "@/lib/source";
 
-export const metadata: Metadata = { title: "Benchmarks" };
+export const metadata: Metadata = pageMeta(
+  "/benchmarks/",
+  "Benchmarks",
+  "How accurately Evident finds routes, models, services and the edges between them, measured against hand-labelled ground truth on pinned open-source repos.",
+);
 
 const CATS = ["routes", "models", "services", "edges"] as const;
 

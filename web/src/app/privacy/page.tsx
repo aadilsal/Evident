@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <Page>
       <article className="max-w-[48rem] pt-2xl text-body-md">
         <h1 className="text-headline-lg">Privacy</h1>
-        <p className="mt-sm text-on-surface-muted">Last updated 2026-12-30.</p>
+        <p className="mt-sm text-on-surface-muted">Last updated 2026-12-31.</p>
         <h2 className="mt-xl text-headline-md">What the hosted service stores</h2>
         <ul className="mt-sm list-disc space-y-sm pl-xl">
           <li>
@@ -50,7 +50,8 @@ export default function PrivacyPage() {
           <li>
             The job queue keeps the repository&apos;s owner and name, the pull request number and
             the commit IDs for up to an hour after the analysis, so that a repeated webhook
-            isn&apos;t analysed twice. The same details appear in the server&apos;s logs.
+            isn&apos;t analysed twice. The same details appear in the server&apos;s logs, which are
+            rotated by size (at most 30 MB per service) and overwritten, not archived.
           </li>
           <li>
             LLM grouping is off in the App. Nothing from your repository is sent to Groq or any

@@ -8,7 +8,7 @@ export default function TermsPage() {
     <Page>
       <article className="max-w-[48rem] pt-2xl text-body-md">
         <h1 className="text-headline-lg">Terms</h1>
-        <p className="mt-sm text-on-surface-muted">Last updated 2026-12-30.</p>
+        <p className="mt-sm text-on-surface-muted">Last updated 2026-12-31.</p>
         <ul className="mt-xl list-disc space-y-md pl-xl">
           <li>
             Evident is a free demo service provided as is, without warranty. Maps can be incomplete
@@ -19,7 +19,7 @@ export default function TermsPage() {
             attack it or anyone else, or to get around its rate limits.
           </li>
           <li>
-            The GitHub App is a free private beta, provided as is, without warranty. Its findings
+            The GitHub App is a free public beta, provided as is, without warranty. Its findings
             say what a change reaches and what it couldn&apos;t follow, not that a change is safe.
             Its check run is never a failure, so it can&apos;t block a merge. Install it only on
             repositories you&apos;re allowed to grant access to.

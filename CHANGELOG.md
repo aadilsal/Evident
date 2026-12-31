@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **The GitHub App is public:** any GitHub account can install it, free during the beta. The terms say so
 - **The home page leads with the GitHub App:** an install button, the comment Evident posted on one of its own pull requests, how it works, and what it does and doesn't promise. The architecture map follows as the second product, with an Install link in the header
 - **The PR comment explains the change instead of listing it.** It starts with what the pull request does and what it reaches, then the risk level with a line of code behind each reason. A table says what happened to each changed item (edited, new, deleted, or its old and new value). Each place the change reaches is walked hop by hop, from the changed code outward, with the quoted line at every step and, when a use is only possible, the reason. It ends with "Before you approve": the specific checks, the places to read, the uses Evident couldn't confirm and the files it didn't read, each with its lines. Evident still never approves or rejects a pull request
 - **The privacy policy and terms cover the GitHub App:** what it fetches, that it keeps no code or results, what the job queue keeps for an hour, and that uninstalling leaves nothing to delete

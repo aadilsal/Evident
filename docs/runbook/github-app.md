@@ -25,7 +25,7 @@ On GitHub: Settings → Developer settings → GitHub Apps → New GitHub App.
 | Webhook secret | A long random string, also put in `.env` |
 | Repository permissions | Contents: read · Pull requests: read and write · Checks: read and write · Metadata: read |
 | Events | Pull request |
-| Where it can be installed | Only on this account, for the private beta |
+| Where it can be installed | Any account (public since 2026-12-31; at most `EVIDENT_PR_LIMIT_PER_HOUR` queued commits per installation) |
 
 Then generate a private key (a `.pem` download).
 

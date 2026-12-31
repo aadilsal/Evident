@@ -1,6 +1,6 @@
 # Benchmark methodology
 
-How Evident measures itself, and what the numbers don't say. A trust layer should be unusually open about how it's graded, so this page is public and changes only through a commit that says why.
+How Evident measures itself, and what the numbers don't say. A tool that asks reviewers to rely on it should be unusually open about how it's graded, so this page is public and changes only through a commit that says why.
 
 There are two benchmarks:
 

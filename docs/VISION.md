@@ -1,6 +1,6 @@
 # Vision
 
-Evident is the trust layer for software changes. This page says why it exists and what it will and won't become. It carries no accuracy numbers, because those change; they live in [TRUST.md](TRUST.md) and the benchmark docs.
+Evident Change Impact shows what a pull request reaches before you approve it. This page says why it exists and what it will and won't become. It carries no accuracy numbers, because those change; they live in [TRUST.md](TRUST.md) and the benchmark docs.
 
 ## Why Evident exists
 

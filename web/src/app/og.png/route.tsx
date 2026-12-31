@@ -32,11 +32,11 @@ export function GET() {
     >
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         <div style={{ width: 28, height: 28, borderRadius: 14, background: c.primary }} />
-        <div style={{ fontSize: 40, fontWeight: 600 }}>Evident</div>
+        <div style={{ fontSize: 40, fontWeight: 600 }}>Evident Change Impact</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
         <div style={{ fontSize: 68, fontWeight: 600, lineHeight: 1.08, maxWidth: 1000 }}>
-          What your pull request reaches beyond its diff.
+          See what a pull request reaches before you approve it.
         </div>
         <div style={{ fontSize: 32, color: c["on-surface-muted"], maxWidth: 1000 }}>
           A file and line for every claim, and what it couldn&apos;t verify.
